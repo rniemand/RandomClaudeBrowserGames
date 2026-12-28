@@ -6,6 +6,7 @@ A collection of small, independent browser games. The source runs as static file
 
 - Each game lives in `games/<slug>/` (kebab-case) with its own `index.html`, and shares no code with other games.
 - Register every new game in `games.js` so it appears on the landing page.
+- Every game has its own `CLAUDE.md` covering its files, features, balance, saving, checks and status. Read it before changing the game, and update it in the same change. Write one for every new game.
 - Default to plain HTML, CSS and JavaScript. Never commit a library: load it from jsdelivr in `index.html` with an import map pinned to an exact version, and add the same version to `devDependencies` so publishing can bundle it.
 - Use relative paths only, so games work from any base URL.
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).

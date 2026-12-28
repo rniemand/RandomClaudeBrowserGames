@@ -63,7 +63,7 @@ Set after the throne falls. Open from the start, with its own unlock order. Hero
 - **Graphics** (`src/raster,models,render`): units and buildings are small 3D meshes, rendered by a
   z-buffered software rasteriser into cached sprites (8 facings), drawn on Canvas 2D with interpolation.
 - **Audio** (`src/audio`): all effects and music synthesised with WebAudio.
-- **Build**: `tools/build.mjs` bundles everything into one `dist/index.html` that opens by double-click.
+- **Build**: `publish.mjs` bundles everything into one `dist/index.html` that opens by double-click.
 
 ## 6. Out of scope for v1
 Multiplayer, mid-mission saves, map editor, touch controls, walls, naval units.
