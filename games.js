@@ -42,4 +42,9 @@ const GAMES = [
     title: "Syzygy",
     description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",
   },
+  {
+    slug: "undertow",
+    title: "Undertow",
+    description: "Roguelike: put a crew of dice to work in a small submarine and find what is ringing in the trench.",
+  },
 ];

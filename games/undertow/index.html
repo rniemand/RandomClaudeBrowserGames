@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undertow</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23154a68'/><path d='M13 8h6v6h-6z' fill='%23e9dfc4'/><rect x='4' y='12' width='22' height='12' rx='6' fill='%23b7402c'/><path d='M25 14l4-2v12l-4-2z' fill='%23c79a45'/><g fill='%23ffd98a'><circle cx='10' cy='18' r='2'/><circle cx='16' cy='18' r='2'/></g></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div id="banner"><h1>Undertow</h1><p>There is a bell ringing at the bottom of the trench. Take a small boat down, throw the dice, and see who is ringing it.</p></div>
+  <header id="gauges">
+    <div class="gauge hull"><p><b>Hull</b><span id="hullText"></span></p><div class="meter"><i id="hullBar"></i></div></div>
+    <div class="gauge air"><p><b>Air</b><span id="airText"></span></p><div class="meter"><i id="airBar"></i></div></div>
+    <ul id="states"></ul>
+  </header>
+  <div id="corner"><div id="depth"><b id="depthText"></b><span id="zoneText"></span><ol id="stops" aria-hidden="true"></ol></div><div class="tabs"><button id="aboard" class="plain">Aboard</button><button id="menu" class="plain">Menu</button></div></div>
+  <div id="foes"></div>
+  <div id="floats" aria-hidden="true"></div>
+  <p id="call" aria-hidden="true"></p>
+</main>
+
+<section id="dock">
+  <p id="hint" role="status"></p>
+  <div id="panel"></div>
+  <div id="fight" hidden>
+    <div id="stations"></div>
+    <div id="dice" role="group" aria-label="Your dice"></div>
+    <div id="act"><button id="reroll" class="plain"></button><button id="end" class="go"></button></div>
+  </div>
+</section>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Every die is one of your crew. Each turn they all roll, and you put them to work at the boat's stations. Tap a die and then a station, or drag it there.</p>
+  <h3>A turn</h3>
+  <ul>
+    <li>A station only takes some dice, and works a set number of times a turn.</li>
+    <li>You can reroll once a turn. It rolls every die you have not used yet, so place the good ones first.</li>
+    <li><b>Brace</b> stops damage, and is gone by your next turn.</li>
+    <li>What each creature is about to do is shown above it. Tap a creature to aim at it.</li>
+  </ul>
+  <h3>Air</h3>
+  <p>The crew breathes every turn, and more as you go deeper. When the tanks cannot supply a turn, the hull suffers for it. Long fights cost air, so do not sit behind your brace.</p>
+  <h3>Words to know</h3>
+  <ul>
+    <li><b>Bleed</b> hurts a creature every turn, 1 less each time. Shells and guards do not stop it.</li>
+    <li><b>Shell</b> takes a little off every hit. Few big hits beat many small ones.</li>
+    <li><b>Leaks</b> go round your brace and shrink by 1 a turn.</li>
+    <li><b>Tangled</b> dice cannot be used until you reroll, which cuts them loose.</li>
+  </ul>
+  <h3>Going down</h3>
+  <p>There are three stretches of water with five stops each, the last of them a boss. After every fight you choose one thing to take aboard. Rough fights and wrecks give keepsakes, which work all the time.</p>
+  <h3 class="keys">Keys</h3>
+  <p class="keys"><kbd>1</kbd> to <kbd>9</kbd> pick a die or a choice, <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> use the stations in order, <kbd>R</kbd> rerolls, <kbd>Enter</kbd> ends the turn, <kbd>A</kbd> changes aim, <kbd>M</kbd> sound, <kbd>Esc</kbd> lets go.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="aboardBox" aria-labelledby="aboardTitle">
+  <h2 id="aboardTitle">Aboard</h2>
+  <div id="aboardText"></div>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Holding at depth</h2>
+  <p>The dive is saved after everything you do. You can close the page and pick it up later.</p>
+  <div class="stack">
+    <button id="resume" class="go">Back to the boat</button>
+    <button id="menuHelp" class="plain">How to play</button>
+    <button data-sound class="plain"></button>
+    <button id="toTitle" class="plain">Title screen</button>
+    <button id="giveUp" class="plain">Give up this dive</button>
+  </div>
+</dialog>
+
+<dialog id="askBox" aria-labelledby="askTitle">
+  <h2 id="askTitle"></h2>
+  <p id="askText"></p>
+  <form method="dialog" class="tabs"><button class="go" value="yes" id="askYes"></button><button class="plain" value="no">Keep diving</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, HemisphereLight, IcosahedronGeometry, LatheGeometry,
+    Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace,
+    Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, HemisphereLight, IcosahedronGeometry, LatheGeometry,
+    Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, SRGBColorSpace,
+    Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  };
+</script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
