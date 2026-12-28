@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angle of Repose</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The table of sand. Arrow keys choose a tile, Enter or Space drops a grain."></canvas>
+<div id="stage">
+  <div id="purse"><div><span id="glass">0</span> glass</div><small id="rate"></small></div>
+  <div id="omen" hidden><b id="omenhead"></b><span id="omentext"></span><div class="bar"><i></i></div></div>
+  <div id="slide" style="opacity:0"><b></b><span></span></div>
+  <div id="foot">
+    <div id="hint" role="status"></div>
+    <div id="tray"></div>
+    <div id="hand"><span id="handn"></span><div class="bar"><i></i></div></div>
+  </div>
+</div>
+<div id="tip" hidden></div>
+<aside id="panel">
+  <header><h1>Angle of Repose</h1><button class="plain" id="mute"></button><button class="plain" id="helpbtn">Help</button></header>
+  <div id="shop"></div>
+  <div id="tidebox"><span id="tidetext"></span><button id="tidebtn"></button><button class="plain" id="pearlbtn" hidden></button></div>
+</aside>
+<dialog id="shore">
+  <h2 id="shorehead"></h2><p id="shoretext"></p>
+  <h3>Pearls: <span id="pearls"></span></h3><div class="grid" id="perks"></div>
+  <div id="shores"></div>
+  <button class="go" id="gobtn"></button>
+</dialog>
+<dialog id="help">
+  <h2>How sand falls</h2>
+  <ul>
+    <li>Click a tile to drop a grain from your hand. A tile that reaches four grains slips, and throws one grain to each side.</li>
+    <li>Red tiles are on the brink: one more grain and they slip. A slide runs from red tile to red tile.</li>
+    <li>Every slip in a slide pays more than the one before. One long slide is worth far more than many short ones.</li>
+    <li>Slides you start pay double what the Trickle's slides do. Point at a red tile to see how a slide would begin.</li>
+    <li>A tile left red too long starts to tremble, then crumbles on its own and wastes your work.</li>
+    <li>You can drop grains into a slide while it is moving to keep it alive.</li>
+    <li>Choose a monument from the tray and click a tile to place it. Click it again with the same tool to pick it up. Moving is free.</li>
+    <li>Omens ask for a particular kind of slide. Each one you meet adds favour, which raises all pay and the pearls a tide leaves.</li>
+  </ul>
+  <p>Keys: arrows choose a tile, Enter or Space drops a grain, 1 to 5 choose a monument, Esc returns to your hand.</p>
+  <button class="go" id="helpclose">Back to the table</button> <button class="plain" id="export">Export save</button> <button class="plain" id="import">Import save</button> <button class="plain" id="wipe">Erase everything</button> <a class="plain" href="../../index.html">All games</a>
+  <input type="file" id="importfile" accept=".json,application/json" hidden>
+  <p id="savemsg" role="status"></p>
+</dialog>
+<dialog id="end">
+  <h2>Repose</h2>
+  <p>You open your hands. The table tips, slowly, the way everything has always wanted to, and the sand goes out in one long slide with no edge to stop it.</p>
+  <p>The sea is quiet afterward. It has the colour of glass.</p>
+  <p id="endstats"></p>
+  <button class="go" id="endclose">Set one more table (all glass ×10)</button>
+</dialog>
+<script src="vendor/three.js"></script>
+<script src="game.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
