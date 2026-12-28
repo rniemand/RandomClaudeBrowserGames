@@ -38,6 +38,11 @@ const GAMES = [
     description: "Incremental: run an ant colony, from a crumb on the doorstep until the whole world is eaten.",
   },
   {
+    slug: "lamplighter",
+    title: "Lamplighter",
+    description: "Daily puzzle: bend one ray of sunset past every lantern in a small town, without waking the cats.",
+  },
+  {
     slug: "syzygy",
     title: "Syzygy",
     description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",

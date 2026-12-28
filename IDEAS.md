@@ -9,7 +9,7 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 | Game | What it is | Size | Status |
 |---|---|---|---|
 | [Undertow](games/undertow) | Roguelike dice battler in a submarine | Medium | ✅ Built |
-| Lamplighter | Daily light puzzle | Small | ⬜ Not started |
+| [Lamplighter](games/lamplighter) | Daily light puzzle | Small | ✅ Built |
 | Hearsay | Deduction game | Small | ⬜ Not started |
 | Switchback | Downhill racer | Medium | ⬜ Not started |
 | Deadweight | Stacking game | Small to medium | ⬜ Not started |
@@ -23,12 +23,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Lamplighter: a daily light puzzle
 
-**Status:** ⬜ Not started
-
-- **Play:** place mirrors and prisms to bend one beam of light through every lantern in a small 3D town at dusk. Pieces are limited, and the town lights up as lanterns catch.
-- **Why come back:** one generated puzzle a day, the same for everyone (seeded by date), a streak, a spoiler-free result to share, and an endless mode.
-- **Main problem:** generating good puzzles. Build each from a solved layout, then have a solver confirm that it can be solved, and rate its difficulty by how many layouts work and how far it must search.
-- **Size:** small. A visit is about five minutes.
+**Status:** ✅ Built. See [its notes](games/lamplighter/CLAUDE.md).
 
 ## Hearsay: a deduction game
 
