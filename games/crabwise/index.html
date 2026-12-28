@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crabwise</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231c3f66'/><ellipse cx='16' cy='19' rx='9' ry='6' fill='%23e2502c'/><circle cx='6.500' cy='11' r='4' fill='%23e2502c'/><circle cx='25.500' cy='11' r='4' fill='%23e2502c'/><circle cx='13' cy='12' r='1.800' fill='%23fff'/><circle cx='19' cy='12' r='1.800' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<canvas id="view" aria-label="The causeway. Move with the arrow keys or by dragging."></canvas>
+<div id="hurt" aria-hidden="true"></div>
+
+<div id="hud">
+  <div class="xp" aria-hidden="true"><i id="xpBar"></i></div>
+  <div class="top">
+    <div class="tally"><b id="distance">0 m</b><span id="wave">Wave 1</span></div>
+    <div class="boss" id="boss" hidden><span id="bossName"></span><div class="bar"><i id="bossBar"></i></div></div>
+    <button id="pause" class="plate" aria-label="Pause">Pause</button>
+  </div>
+  <p id="call" role="status"></p>
+  <div class="bottom">
+    <ul id="crew" aria-label="Crew"></ul>
+    <div class="town"><span>Town <b id="town">100</b></span><div class="bar"><i id="townBar"></i></div></div>
+    <button id="horn" class="horn"><span id="hornFill"></span><b>Foghorn</b><kbd>Space</kbd></button>
+  </div>
+</div>
+
+<main id="title">
+  <svg id="hoist" role="img" aria-label="Signal flags spelling Crabwise"></svg>
+  <h1>Crabwise</h1>
+  <p class="lead">The tide is out and the crabs are in. Walk the causeway, gather a crew, and keep them off the town.</p>
+  <button id="play" class="go">Set out</button>
+  <dl class="keys">
+    <div><dt>Move</dt><dd><kbd>A</kbd> <kbd>D</kbd>, arrow keys, or drag</dd></div>
+    <div><dt>Shoot</dt><dd>The crew does it. You choose where they stand.</dd></div>
+    <div><dt>Gates</dt><dd>Shoot a sign to raise its number, then walk under it.</dd></div>
+    <div><dt>Foghorn</dt><dd><kbd>Space</kbd> when charged. Throws everything back.</dd></div>
+  </dl>
+  <p id="best"></p>
+  <nav>
+    <button id="openHarbour" class="plate">Harbour <span id="purse"></span></button>
+    <button class="plate" data-sound></button>
+    <a class="plate" data-all-games href="../../index.html">All games</a>
+  </nav>
+</main>
+
+<dialog id="levelBox" aria-labelledby="levelTitle">
+  <h2 id="levelTitle"></h2>
+  <div class="cards" id="cards"></div>
+</dialog>
+
+<dialog id="pauseBox" aria-labelledby="pauseTitle">
+  <h2 id="pauseTitle">Paused</h2>
+  <ul id="taken"></ul>
+  <div class="row"><button id="resume" class="go">Carry on</button><button class="plate" data-sound></button><button id="quit" class="plate">End the run</button></div>
+</dialog>
+
+<dialog id="overBox" aria-labelledby="overTitle">
+  <h2 id="overTitle"></h2>
+  <p class="lead" id="overText"></p>
+  <dl class="score" id="score"></dl>
+  <div class="row"><button id="again" class="go">Set out again</button><button id="toHarbour" class="plate">Harbour</button><button id="toTitle" class="plate">Title</button></div>
+</dialog>
+
+<dialog id="harbourBox" aria-labelledby="harbourTitle">
+  <h2 id="harbourTitle">Harbour</h2>
+  <p class="lead">Pearls come from wrecks and from the big ones. What you buy lasts for every run. You have <b id="pearls">0</b>.</p>
+  <ul id="shop"></ul>
+  <div class="row"><button id="leave" class="go">Done</button></div>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  Object.assign(globalThis, { THREE, mergeGeometries });
+</script>
+<script defer src="sim.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

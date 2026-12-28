@@ -18,6 +18,11 @@ const GAMES = [
     description: "Real-time strategy: gather, build, scout and fight through two campaigns or a skirmish.",
   },
   {
+    slug: "crabwise",
+    title: "Crabwise",
+    description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",
+  },
+  {
     slug: "syzygy",
     title: "Syzygy",
     description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",
