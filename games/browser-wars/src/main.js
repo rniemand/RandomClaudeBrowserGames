@@ -9,8 +9,6 @@ import { TPS } from './data.js';
 const $ = s => document.querySelector(s),
   scr = $('#screen'),
   KEY = 'embermarch.v1';
-// The landing page. The bundled copy sits one folder deeper than index.html.
-const HOME = location.pathname.includes('/dist/') ? '../../../index.html' : '../../index.html';
 let save = { done: {}, diff: 1, set: { sfx: 0.7, music: 0.45, edge: true, scroll: 1 } };
 try {
   const s = JSON.parse(localStorage.getItem(KEY));
@@ -165,13 +163,13 @@ function title() {
     return n >= N ? 'Complete. Replay any mission' : n ? `Next: ${c.missions[nextIn(c)].name}` : c.tag;
   };
   h(
-    `<div class="shade"><h1 class="logo">Embermarch</h1><p class="tag">Raise a hall, hold the road, and put out the fire at the end of it.</p><div class="menu">${CAMPAIGNS.map((c, i) => `<button data-c="${i}">Campaign: ${c.name}<small>${camp(c)}</small></button>`).join('')}<button id="s">Skirmish<small>One map, one opponent, either side</small></button><button id="k">How to play</button><button id="o">Settings</button><button id="g">All games</button></div></div>`,
+    `<div class="shade"><h1 class="logo">Embermarch</h1><p class="tag">Raise a hall, hold the road, and put out the fire at the end of it.</p><div class="menu">${CAMPAIGNS.map((c, i) => `<button data-c="${i}">Campaign: ${c.name}<small>${camp(c)}</small></button>`).join('')}<button id="s">Skirmish<small>One map, one opponent, either side</small></button><button id="k">How to play</button><button id="o">Settings</button><button id="g" data-all-games>All games</button></div></div>`,
     {
       '[data-c]': e => campaign(+e.dataset.c),
       '#s': skirmish,
       '#k': () => help(title),
       '#o': () => options(title),
-      '#g': () => location.assign(HOME),
+      '#g': () => location.assign('../../index.html'),
     },
   );
 }

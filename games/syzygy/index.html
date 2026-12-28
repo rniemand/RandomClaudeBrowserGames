@@ -34,7 +34,7 @@
     <div class="foot">
       <button class="ghost" data-act="relics">Relics</button><button class="ghost" id="auto" data-act="auto" hidden></button>
       <button class="ghost" id="mute" data-act="mute"></button><button class="ghost" data-act="rules">How to play</button><button class="ghost" data-act="reset">Erase save</button>
-      <a class="ghost" href="../../index.html">All games</a>
+      <a class="ghost" data-all-games href="../../index.html">All games</a>
     </div>
   </aside>
 </main>
@@ -58,8 +58,15 @@
 
 <dialog id="wipe" aria-labelledby="wipeT"><h2 id="wipeT">Erase your save?</h2><p class="lead">Everything goes, ash and relics included. This cannot be undone.</p><div class="end"><button class="buy" data-act="close">Keep it</button><button class="ghost" data-act="wipe">Erase everything</button></div></dialog>
 
-<script src="vendor/three.min.js"></script>
-<script src="sim.js"></script>
-<script src="main.js"></script>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js" } }
+</script>
+<script type="module">
+  // The game's scripts expect a global THREE. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  globalThis.THREE = THREE;
+</script>
+<script defer src="sim.js"></script>
+<script defer src="main.js"></script>
 </body>
 </html>

@@ -59,9 +59,35 @@
 <dialog id="ask"></dialog>
 <div id="between" hidden></div>
 
-<script src="vendor/three.min.js"></script>
-<script src="sim.js"></script>
-<script src="world.js"></script>
-<script src="ui.js"></script>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect a global THREE. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+  import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+  import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    ...THREE,
+    OrbitControls,
+    EffectComposer,
+    OutputPass,
+    RenderPass,
+    UnrealBloomPass,
+    mergeGeometries,
+  };
+</script>
+<script defer src="sim.js"></script>
+<script defer src="world.js"></script>
+<script defer src="ui.js"></script>
 </body>
 </html>

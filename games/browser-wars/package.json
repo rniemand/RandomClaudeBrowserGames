@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --test test/",
-    "build": "node tools/build.mjs"
+    "build": "node publish.mjs"
   }
 }

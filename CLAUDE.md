@@ -1,16 +1,17 @@
 # RandomClaudeBrowserGames
 
-A collection of small, independent browser games. Static files only, with no dependencies to install.
+A collection of small, independent browser games. The source runs as static files with no build step. npm packages are only needed for publishing.
 
 ## Conventions
 
 - Each game lives in `games/<slug>/` (kebab-case) with its own `index.html`, and shares no code with other games.
 - Register every new game in `games.js` so it appears on the landing page.
-- Default to plain HTML, CSS and JavaScript. If a game really needs a library, keep a copy in that game's folder rather than loading it from a CDN.
+- Default to plain HTML, CSS and JavaScript. Never commit a library: load it from jsdelivr in `index.html` with an import map pinned to an exact version, and add the same version to `devDependencies` so publishing can bundle it.
 - Use relative paths only, so games work from any base URL.
-- Use classic scripts rather than ES modules, so games also run when opened directly from disk.
-- Exception: `games/browser-wars` (Embermarch) uses ES modules, with tests and a bundler. After changing its `src/`, run `npm test` and `npm run build` there and commit the updated `dist/`.
-- Each game links back to the landing page (`../../index.html`).
+- Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
+- Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.
+- Every game has a `publish.mjs` that builds `dist/index.html`, one self-contained file. `dist/` is ignored by git.
+- Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file.
 
 ## Running
 

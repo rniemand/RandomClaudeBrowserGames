@@ -1,0 +1,16 @@
+{
+  "name": "random-claude-browser-games",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "publish:all": "npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:browser-wars && npm run publish:syzygy",
+    "publish:aloft": "node games/aloft/publish.mjs",
+    "publish:angle-of-repose": "node games/angle-of-repose/publish.mjs",
+    "publish:browser-wars": "node games/browser-wars/publish.mjs",
+    "publish:syzygy": "node games/syzygy/publish.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

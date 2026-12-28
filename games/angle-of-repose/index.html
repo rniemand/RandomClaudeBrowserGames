@@ -43,7 +43,7 @@
     <li>Omens ask for a particular kind of slide. Each one you meet adds favour, which raises all pay and the pearls a tide leaves.</li>
   </ul>
   <p>Keys: arrows choose a tile, Enter or Space drops a grain, 1 to 5 choose a monument, Esc returns to your hand.</p>
-  <button class="go" id="helpclose">Back to the table</button> <button class="plain" id="export">Export save</button> <button class="plain" id="import">Import save</button> <button class="plain" id="wipe">Erase everything</button> <a class="plain" href="../../index.html">All games</a>
+  <button class="go" id="helpclose">Back to the table</button> <button class="plain" id="export">Export save</button> <button class="plain" id="import">Import save</button> <button class="plain" id="wipe">Erase everything</button> <a class="plain" data-all-games href="../../index.html">All games</a>
   <input type="file" id="importfile" accept=".json,application/json" hidden>
   <p id="savemsg" role="status"></p>
 </dialog>
@@ -54,8 +54,15 @@
   <p id="endstats"></p>
   <button class="go" id="endclose">Set one more table (all glass ×10)</button>
 </dialog>
-<script src="vendor/three.js"></script>
-<script src="game.js"></script>
-<script src="main.js"></script>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js" } }
+</script>
+<script type="module">
+  // The game's scripts expect a global THREE. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  globalThis.THREE = THREE;
+</script>
+<script defer src="game.js"></script>
+<script defer src="main.js"></script>
 </body>
 </html>

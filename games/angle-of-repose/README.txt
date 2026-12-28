@@ -1,8 +1,8 @@
 ANGLE OF REPOSE - test build, 2026-12-24
 
 TO PLAY
-1. Extract the whole zip first. It will not run from inside the zip.
-2. Open index.html in a current Chrome, Edge or Firefox. No internet needed.
+Open dist/index.html, built by publish.mjs, in a current Chrome, Edge or
+Firefox. No internet needed.
 The rules are under Help, at the top right.
 
 SAVES
