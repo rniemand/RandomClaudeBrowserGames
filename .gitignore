@@ -12,3 +12,6 @@ node_modules/
 # Local Claude Code settings
 .claude/settings.local.json
 .claude/worktrees/
+
+# Drop folder for code to be imported
+_ingest/

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aloft</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M10 1l8 4.500v9L10 19l-8-4.500v-9z' fill='%23d9482b'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Your city. Arrow keys move between tiles, Enter acts on a tile."></canvas>
+
+<header id="top">
+  <div class="stat big"><b id="gold">0</b><span>gold <i id="goldRate"></i></span></div>
+  <div class="stat"><b id="insight">0</b><span>insight <i id="insightRate"></i></span></div>
+  <div class="stat"><b id="people">0</b><span id="peopleNote">people</span></div>
+  <div class="stat" id="dustStat" hidden><b id="dust">0</b><span>stars</span></div>
+</header>
+
+<section id="balance" aria-label="Lift against weight">
+  <div class="ends"><span>Lift <b id="lift">0</b></span><b id="ratio">0%</b><span>Needed <b id="need">0</b></span></div>
+  <div class="beam"><div id="fill"></div></div>
+  <button id="launch" disabled>Launch</button>
+</section>
+
+<div id="left">
+  <div id="goal"></div>
+  <div id="effects"></div>
+  <div id="log" role="status"></div>
+</div>
+
+<section id="inspect" hidden>
+  <button class="x" id="closeInspect" aria-label="Close">×</button>
+  <div id="iHead"></div><div id="iLive"></div><div id="iButtons"></div>
+</section>
+
+<div id="bellWrap">
+  <button id="bell" aria-label="Ring the bell on the beat">
+    <span id="halo"></span><span id="target"></span><b id="combo">0</b>
+  </button>
+  <p id="bellNote">Click when the ring closes (Space)</p>
+</div>
+
+<button id="whale" hidden>Hail the sky whale <kbd>W</kbd></button>
+
+<aside id="side">
+  <nav role="tablist">
+    <button role="tab" data-tab="build" aria-selected="true">Build</button>
+    <button role="tab" data-tab="research">Research</button>
+    <button role="tab" data-tab="stars">Stars</button>
+  </nav>
+  <div id="build" class="tab"></div>
+  <div id="research" class="tab" hidden></div>
+  <div id="stars" class="tab" hidden></div>
+</aside>
+
+<div id="tip" hidden></div>
+<div id="fade"></div>
+<dialog id="ask"></dialog>
+<div id="between" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="sim.js"></script>
+<script src="world.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
