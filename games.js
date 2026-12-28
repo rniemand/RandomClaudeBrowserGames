@@ -23,6 +23,11 @@ const GAMES = [
     description: "Incremental: fell small worlds bare, swing by swing and then by the crewful. Good for short visits.",
   },
   {
+    slug: "counterpane",
+    title: "Counterpane",
+    description: "Tower defense: set out bedside things on a quilt and keep bad dreams from the pillow until morning.",
+  },
+  {
     slug: "crabwise",
     title: "Crabwise",
     description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",

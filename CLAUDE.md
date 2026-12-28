@@ -12,6 +12,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Angle of Repose | `games/angle-of-repose` | Incremental sandpile | `game.js` | None yet |
 | Embermarch | `games/browser-wars` | Real-time strategy with two campaigns | `src/data.js`, `src/sim.js` | `npm test --prefix games/browser-wars` |
 | Clearfell | `games/clearfell` | Incremental tree cutting | `sim.js` | `node games/clearfell/tools/balance.mjs 4` |
+| Counterpane | `games/counterpane` | Tower defense on a patchwork quilt | `sim.js` | `node games/counterpane/tools/balance.mjs` |
 | Crabwise | `games/crabwise` | Endless shooter and runner | `sim.js` | `node games/crabwise/tools/balance.mjs 10` |
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
