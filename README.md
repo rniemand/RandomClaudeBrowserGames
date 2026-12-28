@@ -40,4 +40,4 @@ tools/publish.mjs The build shared by every publish script
 1. Create `games/<slug>/index.html`, plus any scripts, styles and assets it needs.
 2. Copy `publish.mjs` from another game and add a `publish:<slug>` script to `package.json`.
 3. Add an entry to `games.js`.
-4. Write a `CLAUDE.md` for it, using another game's as a guide.
+4. Write a `CLAUDE.md` for it, using another game's as a guide. Add the game to the table in the root `CLAUDE.md`.
