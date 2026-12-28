@@ -12,4 +12,9 @@ const GAMES = [
     title: "Angle of Repose",
     description: "Drop grains of sand, set off long slides, and turn them into glass before the tide.",
   },
+  {
+    slug: "browser-wars",
+    title: "Embermarch",
+    description: "Real-time strategy: gather, build, scout and fight through two campaigns or a skirmish.",
+  },
 ];

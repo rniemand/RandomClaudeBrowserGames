@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Sprite gallery</title><style>body{background:#58703f;font:12px sans-serif;color:#fff;margin:8px}div{display:inline-block;margin:3px;text-align:center;vertical-align:bottom}canvas{display:block}</style>
+<script type="module">
+import * as M from '../src/models.js'; import {UNITS,BUILDINGS} from '../src/data.js';
+const show=(s,n,z=1)=>{const d=document.createElement('div'),c=document.createElement('canvas'),k=z/s.s;c.width=s.w*k+60;c.height=s.h*k+20;const g=c.getContext('2d');if(s.sh){g.globalAlpha=.35;g.drawImage(s.sh.img,s.ox*k+10-s.sh.ox*z,s.oy*k+5-s.sh.oy*z,s.sh.img.width*z,s.sh.img.height*z);g.globalAlpha=1}g.drawImage(s.img,10,5,s.w*k,s.h*k);d.append(c,n);document.body.append(d)};
+const t0=performance.now(),q=location.hash.slice(1);
+if(!q||q==='u')for(const u in UNITS){const t=u[0]==='c'?1:0;show(M.unitSprite(u,t,1,'i',0),u,1.5);show(M.unitSprite(u,t,0,'w',2),'walk',1.5);show(M.unitSprite(u,t,2,'a',2),'atk',1.5);show(M.unitSprite(u,t,5,'a',4),'hit',1.5);show(M.unitSprite(u,t,1,'d',3),'die',1.5)}
+if(!q||q==='b')for(const b in BUILDINGS)show(M.buildingSprite(b,b[0]==='c'?1:0),b,1);
+if(!q||q==='t'){for(const h of ['green','autumn','snow','ash']){for(let v=0;v<3;v++)show(M.treeSprite(h,v,0),h,1);show(M.rockSprite(h,1),'rock',1)}show(M.buildingSprite('m_hall',0,1),'stage1');show(M.buildingSprite('m_barracks',0,2),'stage2');for(const d of ['shrine','pit','hearth-1','hearth0','hearth1'])show(M.decorSprite(d),d);for(const i of ['m_worker','m_melee','c_cav','c_hero','m_hall','c_tower']){const d=document.createElement('div');d.append(M.icon(i,i[0]==='c'?1:0));document.body.append(d)}}
+document.title='done '+Math.round(performance.now()-t0)+'ms '+M.cacheSize();
+</script>

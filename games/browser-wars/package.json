@@ -1,0 +1,11 @@
+{
+  "name": "browser-wars",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test test/",
+    "build": "node tools/build.mjs"
+  }
+}

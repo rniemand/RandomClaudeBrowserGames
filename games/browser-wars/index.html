@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embermarch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23141a24'/><path d='M16 4c2 6 8 8 8 15a8 8 0 0 1-16 0c0-4 3-5 4-9 2 1 3 3 3 5 2-3 2-7 1-11z' fill='%23ff8a30'/></svg>">
+<!-- dev-only -->
+<!-- Browsers block ES modules on pages opened from disk, so use the bundled copy there. -->
+<script>if (location.protocol === 'file:') location.replace('dist/index.html');</script>
+<!-- /dev-only -->
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="vignette"></div>
+<div id="hud" hidden>
+  <div id="top"><span class="res gold" title="Gold"><i></i><b id="r-gold">0</b></span><span class="res wood" title="Wood"><i></i><b id="r-wood">0</b></span><span class="res sup" title="Supply used / available"><i></i><b id="r-sup">0/0</b></span><span id="clock" title="Mission time">0:00</span><button id="idle" title="Select an idle worker (.)">Idle workers <b>0</b></button><button id="menu-btn" title="Menu (Esc or F10)">Menu</button></div>
+  <div id="goals"></div>
+  <div id="countdown" hidden></div>
+  <div id="dialog" hidden><canvas width="96" height="96"></canvas><div><b></b><p></p></div></div>
+  <div id="toast" role="status"></div>
+  <div id="bottom">
+    <div id="mini"><canvas id="minimap" width="480" height="240"></canvas></div>
+    <div id="info"></div>
+    <div id="card"></div>
+  </div>
+  <div id="tip" hidden></div>
+</div>
+<div id="screen"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
