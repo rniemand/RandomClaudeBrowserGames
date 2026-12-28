@@ -18,7 +18,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
 
-Games still to build are described in `IDEAS.md`. Move each to its "Built" list when it is started.
+Games still to build are described in `IDEAS.md`, with a status for each. Update the status when a game is started and when it is built.
 
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
