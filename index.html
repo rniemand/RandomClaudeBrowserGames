@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Claude Browser Games</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 0.75rem 0; border-top: 1px solid #8886; }
+    li a { font-size: 1.15rem; font-weight: 600; }
+    li p { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>Random Claude Browser Games</h1>
+  <p id="empty" hidden>No games yet.</p>
+  <ul id="games"></ul>
+
+  <script src="games.js"></script>
+  <script>
+    const list = document.getElementById("games");
+    document.getElementById("empty").hidden = GAMES.length > 0;
+    for (const { slug, title, description } of GAMES) {
+      const link = document.createElement("a");
+      link.href = `games/${slug}/index.html`;
+      link.textContent = title;
+      const text = document.createElement("p");
+      text.textContent = description;
+      const item = document.createElement("li");
+      item.append(link, text);
+      list.append(item);
+    }
+  </script>
+</body>
+</html>
