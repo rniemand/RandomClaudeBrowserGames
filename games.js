@@ -18,6 +18,11 @@ const GAMES = [
     description: "Real-time strategy: gather, build, scout and fight through two campaigns or a skirmish.",
   },
   {
+    slug: "clearfell",
+    title: "Clearfell",
+    description: "Incremental: fell small worlds bare, swing by swing and then by the crewful. Good for short visits.",
+  },
+  {
     slug: "crabwise",
     title: "Crabwise",
     description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",

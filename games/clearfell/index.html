@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clearfell</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%236b4329'/><circle cx='16' cy='16' r='12' fill='%23f0cf9a'/><g fill='none' stroke='%23b98350' stroke-width='1.500'><circle cx='16' cy='16' r='8.500'/><circle cx='16' cy='16' r='5'/></g><path d='M9 9L23 23M23 9L9 23' stroke='%23ff5a1f' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="The globe. Hold to cut, drag the sky or use the arrow keys to turn it."></canvas>
+<div id="floats" aria-hidden="true"></div>
+
+<header id="top">
+  <div class="purse"><b id="coins">0</b><span id="income"></span></div>
+  <div class="place">
+    <p><b id="worldName"></b> <span id="left"></span></p>
+    <div class="bar"><i id="bar"></i></div>
+    <p id="trait"></p>
+  </div>
+</header>
+
+<div id="stage">
+  <p id="toast" role="status"></p>
+  <div id="banner" hidden>
+    <p id="bannerText"></p>
+    <div id="bannerButtons"></div>
+  </div>
+  <button id="gale" hidden><i id="galeFill"></i><span id="galeText">Gale</span></button>
+  <p id="hint" hidden></p>
+</div>
+
+<section id="panel" aria-label="Upgrades">
+  <button id="goalStrip"><span id="goalText"></span><span class="bar"><i id="goalBar"></i></span></button>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="supplies">Supplies</button>
+    <button role="tab" data-tab="grove">Acorns <span id="acorns"></span></button>
+    <button role="tab" data-tab="goals">Goals</button>
+    <button role="tab" data-tab="more">More</button>
+  </nav>
+  <div id="pages">
+    <div data-page="supplies">
+      <div class="many" role="group" aria-label="How many to buy">Buy <button data-many="1">1</button><button data-many="10">10</button><button data-many="999">Max</button></div>
+      <ul id="goods" class="shop"></ul>
+      <button id="recall" class="plain" hidden>Pick up the sawmill furthest from the trees</button>
+    </div>
+    <div data-page="grove" hidden>
+      <div class="regrow">
+        <p id="regrowText"></p>
+        <button id="regrow" class="go">Let it regrow</button>
+      </div>
+      <ul id="groveList" class="shop"></ul>
+    </div>
+    <div data-page="goals" hidden>
+      <p class="note" id="goalNote"></p>
+      <ul id="goalList"></ul>
+    </div>
+    <div data-page="more" hidden>
+      <dl id="stats"></dl>
+      <div class="buttons">
+        <button id="sound" class="plain"></button>
+        <button id="saves" class="plain">Export or import save</button>
+        <button id="reset" class="plain">Start over</button>
+        <a class="plain" data-all-games href="../../index.html">All games</a>
+      </div>
+      <p class="note">Hold on the forest to swing. Hold near the edge and the globe turns that way. Drag the sky, use two fingers, the right mouse button or the arrow keys to turn it, and scroll or pinch to zoom. The game saves by itself in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<dialog id="awayBox" aria-labelledby="awayTitle">
+  <h2 id="awayTitle">While you were away</h2>
+  <p id="awayText"></p>
+  <dl id="awayList"></dl>
+  <p class="note" id="awayNote"></p>
+  <form method="dialog"><button class="go">Back to work</button></form>
+</dialog>
+
+<dialog id="regrowBox" aria-labelledby="regrowTitle">
+  <h2 id="regrowTitle">Let the forest regrow?</h2>
+  <p id="regrowAsk"></p>
+  <form method="dialog"><button class="go" value="yes">Regrow</button><button class="plain" value="no">Not yet</button></form>
+</dialog>
+
+<dialog id="saveBox" aria-labelledby="saveTitle">
+  <h2 id="saveTitle">Your save</h2>
+  <p>Copy this text to keep a backup or move to another device. To import, paste a save over it.</p>
+  <textarea id="saveText" rows="6" spellcheck="false" aria-label="Save text"></textarea>
+  <p id="saveNote" class="note" role="status"></p>
+  <div class="buttons">
+    <button id="copy" class="go">Copy</button>
+    <button id="import" class="plain">Import</button>
+    <button id="saveClose" class="plain">Close</button>
+  </div>
+</dialog>
+
+<dialog id="resetBox" aria-labelledby="resetTitle">
+  <h2 id="resetTitle">Start over?</h2>
+  <p>This erases everything: coins, acorns, goals and worlds. It cannot be undone. Export your save first if you might want it back.</p>
+  <form method="dialog"><button class="plain" value="no" autofocus>Keep playing</button><button class="danger" value="yes">Erase everything</button></form>
+</dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle">
+  <h2 id="otherTitle">Open in another tab</h2>
+  <p>Clearfell is being played in another tab, so this one has stopped to keep your save safe.</p>
+  <form method="dialog"><button class="go">Play here instead</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  Object.assign(globalThis, { THREE, mergeGeometries });
+</script>
+<script defer src="sim.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
