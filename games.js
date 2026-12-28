@@ -17,4 +17,9 @@ const GAMES = [
     title: "Embermarch",
     description: "Real-time strategy: gather, build, scout and fight through two campaigns or a skirmish.",
   },
+  {
+    slug: "syzygy",
+    title: "Syzygy",
+    description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",
+  },
 ];

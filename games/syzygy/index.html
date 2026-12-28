@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syzygy</title>
+<meta name="claude:search" content="Syzygy, a 3D incremental clicker game in the vein of Cookie Clicker and Universal Paperclips. Tune the orbits of worlds around a star so they cross a line together, strike the star on the beat, ride its heat, then go supernova for ash and permanent relics. Flat, colourful space-poster look with a musical beat strip.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%2312343b'/><circle cx='16' cy='16' r='7' fill='%23ff6b35'/><circle cx='16' cy='28' r='3' fill='%23f3e3c3'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="stage">
+    <div class="view" id="view">
+      <canvas id="gl" aria-label="The star and its worlds. Press Space to strike the star."></canvas>
+      <div class="hud"><div id="light">0</div><div id="rate"></div><p id="hint"></p></div>
+      <div class="corner"><b id="ash"></b><span id="star"></span><br><button class="ghost" id="downbeat" data-act="downbeat" hidden></button></div>
+      <div id="toasts" role="status"></div>
+      <div id="flash"></div>
+    </div>
+    <div class="heat"><span id="heatText">Heat 0</span><div class="bar"><i id="heatBar"></i></div><span id="heatMult">×1.00</span></div>
+    <canvas id="score" aria-hidden="true"></canvas>
+  </div>
+  <aside>
+    <div class="head"><h2>Worlds</h2><div class="seg" role="group" aria-label="Levels per purchase">
+      <button data-act="want" data-id="1">×1</button><button data-act="want" data-id="10">×10</button><button data-act="want" data-id="max">Max</button></div></div>
+    <ul id="worlds"></ul>
+    <button class="buy wide" id="orbit" data-act="orbit"></button>
+    <section class="part"><h2>Workshop</h2><ul id="shop"></ul></section>
+    <section class="part"><h2>Supernova</h2><p id="novaText" style="color:var(--dim)"></p><button class="buy wide" id="nova" data-act="arm" aria-pressed="false"></button></section>
+    <div class="foot">
+      <button class="ghost" data-act="relics">Relics</button><button class="ghost" id="auto" data-act="auto" hidden></button>
+      <button class="ghost" id="mute" data-act="mute"></button><button class="ghost" data-act="rules">How to play</button><button class="ghost" data-act="reset">Erase save</button>
+      <a class="ghost" href="../../index.html">All games</a>
+    </div>
+  </aside>
+</main>
+
+<dialog id="draft" aria-labelledby="draftT"><h2 id="draftT">Choose a world</h2><p class="lead">You keep it until this star dies. Its period is yours to change.</p><div class="cards" id="draftCards"></div>
+  <div class="end"><button class="ghost" id="redraw" data-act="redraw">Redraw</button></div></dialog>
+<dialog id="relicBox" aria-labelledby="relicT"><h2 id="relicT"></h2><p class="lead" id="relicLead"></p><div class="cards relics" id="relicCards"></div>
+  <div id="starPick"><h3>Next star</h3><div class="cards stars" id="starCards"></div></div>
+  <div class="end"><button class="buy" id="relicDone"></button></div></dialog>
+<dialog id="rules" aria-labelledby="rulesT"><h2 id="rulesT">How to play</h2><p class="lead">Worlds pay light each time they cross the bright line.</p><ul>
+  <li><b>Line-ups.</b> Worlds that cross on the same beat multiply each other. Every pair adds +100%: two worlds pay ×2, four pay ×7, eight pay ×29.</li>
+  <li><b>Periods.</b> The number on a world is how many beats one orbit takes. Longer orbits pay more per crossing, so the average stays the same. No two worlds can share a period. A retuned world goes dark until its next crossing.</li>
+  <li><b>Strikes.</b> Strike the star on the beat of a crossing (click it, or press Space) to be paid for that beat again. The strip along the bottom shows what is coming.</li>
+  <li><b>Heat.</b> Strikes add heat, and heat multiplies all pay. Reach the red mark and the star flares out: no pay for 12 beats.</li>
+  <li><b>Holding.</b> Click a world, or press its number key, to hold it back one beat. It costs 4 heat.</li>
+  <li><b>Comets.</b> Click one, or press C, before it leaves.</li>
+  <li><b>Supernova.</b> Arm it, then strike. The star dies and leaves ash. Every pair lined up on that beat leaves 10% more.</li>
+  <li><b>The Great Syzygy.</b> Strike all eight worlds on one beat, with heat at 90 or more.</li></ul>
+  <div class="end"><button class="buy" data-act="close">Close</button></div></dialog>
+<dialog id="won" aria-labelledby="wonT"><h2 id="wonT">The Great Syzygy</h2><p class="lead" id="wonText"></p><div class="end"><button class="buy" data-act="close">Keep playing</button></div></dialog>
+
+<dialog id="wipe" aria-labelledby="wipeT"><h2 id="wipeT">Erase your save?</h2><p class="lead">Everything goes, ash and relics included. This cannot be undone.</p><div class="end"><button class="buy" data-act="close">Keep it</button><button class="ghost" data-act="wipe">Erase everything</button></div></dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="sim.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
