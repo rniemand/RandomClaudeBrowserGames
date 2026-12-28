@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every Crumb</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f8f52'/><rect x='4' y='4' width='24' height='24' rx='4' fill='%23f0d9a3'/><g fill='%232a1c14'><ellipse cx='10' cy='17' rx='4.500' ry='3.500'/><ellipse cx='16.500' cy='16.500' rx='2.500' ry='2'/><circle cx='21.500' cy='15.500' r='3'/></g><path d='M15 18l-3 6M16.500 18v6M18 18l3 6M23 13l3-4' stroke='%232a1c14' stroke-width='1.300' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="The ant farm. Tap food to lay a scent, tap soil to dig. Drag to look around."></canvas>
+  <div id="floats" aria-hidden="true"></div>
+  <header id="where">
+    <div><h1 id="placeName"></h1><b id="placeEaten"></b></div>
+    <div class="bar"><i id="placeBar"></i></div>
+    <p id="placeText"></p>
+  </header>
+  <ol id="ladder" aria-label="Places on the way to eating the world"></ol>
+  <button id="craving" hidden>
+    <span>The queen craves</span>
+    <b id="craveName"></b>
+    <span class="bar"><i id="craveBar"></i></span>
+  </button>
+  <div id="tag" hidden></div>
+  <section id="guard" hidden aria-live="polite">
+    <h2 id="guardName"></h2>
+    <div class="bar" id="guardHealth"><i id="guardBar"></i></div>
+    <p id="guardText"></p>
+    <div class="buttons"><button id="attack" class="go"></button><button id="guardClose" class="flat">Leave it</button></div>
+  </section>
+  <section id="cleared" hidden>
+    <h2 id="clearedText"></h2>
+    <div class="buttons"><button id="move" class="go"></button></div>
+  </section>
+  <p id="toast" role="status"></p>
+  <p id="hint" hidden></p>
+  <button id="home" class="flat" hidden>Reset view</button>
+</main>
+
+<section id="panel" aria-label="The colony">
+  <dl id="stores">
+    <div><dt>Ants</dt><dd id="ants"></dd><dd id="antsMore"></dd></div>
+    <div class="sugar"><dt>Sugar</dt><dd id="sugar"></dd><dd id="sugarMore"></dd></div>
+    <div class="protein"><dt>Protein</dt><dd id="protein"></dd><dd id="proteinMore"></dd></div>
+  </dl>
+  <button id="goalStrip"><span id="goalText"></span><span class="bar"><i id="goalBar"></i></span></button>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="colony">Colony</button>
+    <button role="tab" data-tab="nest">Nest</button>
+    <button role="tab" data-tab="queens">Queens</button>
+    <button role="tab" data-tab="goals">Goals</button>
+    <button role="tab" data-tab="more">More</button>
+  </nav>
+  <div id="pages">
+    <div data-page="colony">
+      <h2>Who does what</h2>
+      <ul id="jobs"></ul>
+      <label class="tick"><input type="checkbox" id="autoAttack"> Attack guards when sure to win</label>
+      <h2>Better bodies</h2>
+      <ul id="bodies" class="shop"></ul>
+    </div>
+    <div data-page="nest" hidden>
+      <div id="cell"></div>
+      <h2>Improve every chamber of a kind</h2>
+      <ul id="levels" class="shop"></ul>
+    </div>
+    <div data-page="queens" hidden>
+      <div id="flight">
+        <p id="flyText"></p>
+        <h2>The next queen is a</h2>
+        <div id="species" role="radiogroup" aria-label="Kind of ant"></div>
+        <button id="fly" class="go">Send out the new queen</button>
+      </div>
+      <h2>Bred in for good <span id="wings"></span></h2>
+      <ul id="traits" class="shop"></ul>
+    </div>
+    <div data-page="goals" hidden>
+      <p class="note" id="goalNote"></p>
+      <ul id="goalList"></ul>
+    </div>
+    <div data-page="more" hidden>
+      <dl id="stats"></dl>
+      <div class="buttons">
+        <button id="sound" class="flat"></button>
+        <button id="instinct" class="flat" hidden></button>
+        <button id="saves" class="flat">Export or import save</button>
+        <button id="reset" class="flat">Start over</button>
+        <a class="flat" data-all-games href="../../index.html">All games</a>
+      </div>
+      <p class="note">Tap food to lay a scent on it. Tap soil to dig. Drag to look around, scroll or pinch to zoom, and drag with two fingers or the right button to move across. The game saves by itself in this browser, and the colony keeps working while you are away.</p>
+    </div>
+  </div>
+</section>
+
+<dialog id="awayBox" aria-labelledby="awayTitle">
+  <h2 id="awayTitle">While you were away</h2>
+  <p id="awayText"></p>
+  <dl id="awayList"></dl>
+  <p class="note" id="awayNote"></p>
+  <form method="dialog"><button class="go">Back to the colony</button></form>
+</dialog>
+
+<dialog id="flyBox" aria-labelledby="flyTitle">
+  <h2 id="flyTitle">Send out a new queen?</h2>
+  <p id="flyAsk"></p>
+  <form method="dialog"><button class="go" value="yes">Send her</button><button class="flat" value="no">Not yet</button></form>
+</dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle">
+  <h2 id="endTitle">You ate the world</h2>
+  <p id="endText"></p>
+  <dl id="endList"></dl>
+  <form method="dialog"><button class="go" value="fly">Look for another world</button><button class="flat" value="stay">Sit here a while</button></form>
+</dialog>
+
+<dialog id="saveBox" aria-labelledby="saveTitle">
+  <h2 id="saveTitle">Your save</h2>
+  <p>Copy this text to keep a backup or move to another device. To import, paste a save over it.</p>
+  <textarea id="saveText" rows="6" spellcheck="false" aria-label="Save text"></textarea>
+  <p id="saveNote" class="note" role="status"></p>
+  <div class="buttons">
+    <button id="copy" class="go">Copy</button>
+    <button id="import" class="flat">Import</button>
+    <button id="saveClose" class="flat">Close</button>
+  </div>
+</dialog>
+
+<dialog id="resetBox" aria-labelledby="resetTitle">
+  <h2 id="resetTitle">Start over?</h2>
+  <p>This erases everything: the colony, wings, goals and every queen before this one. It cannot be undone. Export your save first if you might want it back.</p>
+  <form method="dialog"><button class="flat" value="no" autofocus>Keep playing</button><button class="danger" value="yes">Erase everything</button></form>
+</dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle">
+  <h2 id="otherTitle">Open in another tab</h2>
+  <p>Every Crumb is being played in another tab, so this one has stopped to keep your save safe.</p>
+  <form method="dialog"><button class="go">Play here instead</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+    DynamicDrawUsage, Euler, Float32BufferAttribute, FrontSide, Group, HemisphereLight, IcosahedronGeometry,
+    InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial,
+    MeshLambertMaterial, OctahedronGeometry, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Quaternion,
+    RingGeometry, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  const THREE = {
+    BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide,
+    DynamicDrawUsage, Euler, Float32BufferAttribute, FrontSide, Group, HemisphereLight, IcosahedronGeometry,
+    InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial,
+    MeshLambertMaterial, OctahedronGeometry, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Quaternion,
+    RingGeometry, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  };
+  Object.assign(globalThis, { THREE, mergeGeometries });
+</script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

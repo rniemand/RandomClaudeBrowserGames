@@ -28,6 +28,11 @@ const GAMES = [
     description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",
   },
   {
+    slug: "every-crumb",
+    title: "Every Crumb",
+    description: "Incremental: run an ant colony, from a crumb on the doorstep until the whole world is eaten.",
+  },
+  {
     slug: "syzygy",
     title: "Syzygy",
     description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",
