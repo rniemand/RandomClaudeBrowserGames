@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Well Preserved</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffe9c4'/><rect x='7' y='10' width='18' height='18' rx='5' fill='%23c92a52'/><rect x='6' y='4' width='20' height='7' rx='2' fill='%234a2436'/><rect x='11' y='15' width='10' height='7' rx='1' fill='%23fff6e3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-label="The garden"></canvas>
+  <div id="pops" aria-hidden="true"></div>
+  <p id="tip" hidden></p>
+  <header id="hud">
+    <div id="purse"><p id="coins"><i class="coin" aria-hidden="true"></i><b id="coinText">0</b></p><p id="shelf" title="Jars on the shelf"><img alt="Jars on the shelf" width="28" height="28"><b id="shelfText">20</b></p></div>
+    <div id="clock"><b id="dayText"></b><div id="dial" role="progressbar" aria-label="Time of day"><i></i></div><div id="tonight"></div></div>
+    <div id="time"><button id="play" aria-label="Play"></button><button id="speed" aria-label="Speed">1×</button><button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  </header>
+  <p id="hint" role="status" hidden></p>
+  <p id="toast" role="status"></p>
+  <section id="low">
+    <div id="panel" hidden></div>
+    <nav id="dock" aria-label="Things to build"></nav>
+  </section>
+</main>
+<div id="noScene" hidden><h1>Well Preserved</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Well Preserved</h1>
+  <p class="lead">Pick fruit, boil jam, and run it past your towers on belts. Every jar is either sold at the stall or flung at whatever comes out of the mist.</p>
+  <div id="resume"></div>
+  <div id="gardens"></div>
+  <div class="row"><button id="daily"></button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="draft" aria-labelledby="draftTitle"><h2 id="draftTitle"></h2><p id="draftText"></p><div id="cards"></div></dialog>
+<dialog id="end" aria-labelledby="endTitle"><h2 id="endTitle"></h2><p id="endText"></p><ul id="ribbons"></ul><p id="tally"></p><div class="row"><button id="again" class="main"></button><button id="toStart">All gardens</button></div></dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Back to the garden</button></header>
+  <div class="row"><button id="sound"></button><button id="tips"></button><button id="dawnStop"></button></div>
+  <h3>How to play</h3>
+  <ul>
+    <li><b>Time only runs when you let it.</b> Building works just as well while it stands still.</li>
+    <li><b>Belts:</b> drag from a picker, a pan or another belt to wherever it should go. Drag from the middle of a belt for a branch, or straight across one for a bridge. Drag back to shorten it.</li>
+    <li><b>Look around:</b> drag the grass, or use two fingers at any time. Pinch to zoom.</li>
+    <li><b>Towers help themselves</b> from any belt beside them, and what they are fed decides what they do. What they leave goes on to the stall.</li>
+    <li><b>A pan or blender</b> can be dropped right on a belt. What it cannot use goes straight through.</li>
+    <li><b>Lanterns</b> clear the mist: more fruit, recipe tins, and the nest.</li>
+    <li><b>To win,</b> put towers near the nest, keep them fed, and then see off whoever comes out. Twenty jars stand on your shelf; when pests have taken them all, it is over.</li>
+    <li>By day everything you take away is returned at full price, and at night at half.</li>
+    <li class="keys">Keys: 1 to 7 to build, X to take away, Z to undo, Space to stop or start time, F for speed, arrows or WASD to look around, + and − to zoom, Esc to put something down. The right button drags the view.</li>
+  </ul>
+  <h3>What the fruit does</h3>
+  <div id="book"></div>
+  <h3>Your recipe cards</h3>
+  <ul id="held"></ul>
+  <h3>Prizes</h3>
+  <p>Each garden has three ribbons: for winning, for winning with 15 jars or more on the shelf, and for being quick. Winning also opens the next garden and a spicier version of the same one.</p>
+  <div class="row"><button id="quit">Leave this season</button><a href="../../index.html" data-all-games>All games</a></div>
+  <p id="sure" hidden>This ends the season for good. Are you sure? <button id="yes">Yes, leave</button> <button id="no" class="main">No, keep it</button></p>
+</dialog>
+<dialog id="who" aria-labelledby="whoTitle"><h2 id="whoTitle"></h2><div id="whoBody"></div><button class="close main">Good to know</button></dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/utils/BufferGeometryUtils.js": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/utils/BufferGeometryUtils.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, Box3, BoxGeometry, BufferAttribute, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+    Object3D, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, RepeatWrapping, RingGeometry, Scene, Shape,
+    ShapeGeometry, Sphere, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    AdditiveBlending, Box3, BoxGeometry, BufferAttribute, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+    Object3D, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, RepeatWrapping, RingGeometry, Scene, Shape,
+    ShapeGeometry, Sphere, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer, mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

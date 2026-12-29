@@ -42,6 +42,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
 | Twofold | `games/twofold` | Classic 2048 with folded paper tiles | `sim.js` | `node games/twofold/tools/check.mjs` |
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
+| Well Preserved | `games/well-preserved` | Jam factory and tower defense: belts of fruit and jam feed the towers and the stall | `sim.js` | `node games/well-preserved/tools/balance.mjs` |
 
 Games still to build are described in `IDEAS.md`, with a status for each. Update the status when a game is started and when it is built.
 
@@ -63,7 +64,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles and Running Late use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late and Well Preserved use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

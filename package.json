@@ -4,7 +4,7 @@
   "type": "commonjs",
   "scripts": {
     "check": "node tools/check-site.mjs",
-    "publish:all": "npm run publish:a-million-candles && npm run publish:ai-slop-incremental && npm run publish:all-ships && npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:attractive-nuisance && npm run publish:bone-idle && npm run publish:branch-line && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:deadweight && npm run publish:do-as-i-say && npm run publish:drystone && npm run publish:dust-bunnies && npm run publish:every-crumb && npm run publish:fright-switch && npm run publish:fussy-eaters && npm run publish:goat-boat && npm run publish:hearsay && npm run publish:hexwright && npm run publish:high-and-dry && npm run publish:kitted-out && npm run publish:lamplighter && npm run publish:last-one-spinning && npm run publish:long-haul && npm run publish:looks-good-to-me && npm run publish:nightshift && npm run publish:running-late && npm run publish:switchback && npm run publish:syzygy && npm run publish:twofold && npm run publish:undertow",
+    "publish:all": "npm run publish:a-million-candles && npm run publish:ai-slop-incremental && npm run publish:all-ships && npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:attractive-nuisance && npm run publish:bone-idle && npm run publish:branch-line && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:deadweight && npm run publish:do-as-i-say && npm run publish:drystone && npm run publish:dust-bunnies && npm run publish:every-crumb && npm run publish:fright-switch && npm run publish:fussy-eaters && npm run publish:goat-boat && npm run publish:hearsay && npm run publish:hexwright && npm run publish:high-and-dry && npm run publish:kitted-out && npm run publish:lamplighter && npm run publish:last-one-spinning && npm run publish:long-haul && npm run publish:looks-good-to-me && npm run publish:nightshift && npm run publish:running-late && npm run publish:switchback && npm run publish:syzygy && npm run publish:twofold && npm run publish:undertow && npm run publish:well-preserved",
     "publish:a-million-candles": "node games/a-million-candles/publish.mjs",
     "publish:ai-slop-incremental": "node games/ai-slop-incremental/publish.mjs",
     "publish:all-ships": "node games/all-ships/publish.mjs",
@@ -38,7 +38,8 @@
     "publish:switchback": "node games/switchback/publish.mjs",
     "publish:syzygy": "node games/syzygy/publish.mjs",
     "publish:twofold": "node games/twofold/publish.mjs",
-    "publish:undertow": "node games/undertow/publish.mjs"
+    "publish:undertow": "node games/undertow/publish.mjs",
+    "publish:well-preserved": "node games/well-preserved/publish.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

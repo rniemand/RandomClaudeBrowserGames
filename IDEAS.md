@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles and Running Late were asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late and Well Preserved were asked for later.
 
 The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -34,6 +34,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [Dust Bunnies](games/dust-bunnies) | 3D incremental about sweeping moons, for children | Medium | ✅ Built |
 | [A Million Candles](games/a-million-candles) | 3D incremental about a dragon's birthday cakes, for children | Medium | ✅ Built |
 | [Running Late](games/running-late) | Survival builder on a train that keeps up with the evening | Large | ✅ Built |
+| [Well Preserved](games/well-preserved) | Jam factory and tower defense | Large | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -145,6 +146,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Running Late: a home on a train
 
 **Status:** ✅ Built. See [its notes](games/running-late/CLAUDE.md).
+
+## Well Preserved: a jam factory under siege
+
+**Status:** ✅ Built. See [its notes](games/well-preserved/CLAUDE.md).
 
 ## Marginalia: a word game
 
