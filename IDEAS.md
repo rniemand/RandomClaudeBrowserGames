@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships and Twofold were asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold and AI Slop Incremental were asked for later.
 
 The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -23,6 +23,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [Last One Spinning](games/last-one-spinning) | Incremental about battling spinning tops | Medium | ✅ Built |
 | [All Ships](games/all-ships) | Pinball | Medium | ✅ Built |
 | [Twofold](games/twofold) | Classic 2048 | Small | ✅ Built |
+| [AI Slop Incremental](games/ai-slop-incremental) | Incremental data centre | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -90,6 +91,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Twofold: classic 2048
 
 **Status:** ✅ Built. See [its notes](games/twofold/CLAUDE.md).
+
+## AI Slop Incremental: an incremental data centre
+
+**Status:** ✅ Built. See [its notes](games/ai-slop-incremental/CLAUDE.md).
 
 ## Marginalia: a word game
 

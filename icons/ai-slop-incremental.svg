@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.h{transform-origin:22px 128px;animation:h 2.4s ease-in-out infinite}
+.b{animation:b 1.6s steps(1) infinite}
+.c{animation-delay:-.8s}
+@keyframes h{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+@keyframes b{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ellipse cx="102" cy="186" rx="68" ry="9" fill="#93b41c"/>
+<path d="M40 14h108v170H40z" fill="#4a4957"/><path d="M148 14l18 9v154l-18 7z" fill="#1d1c26"/>
+<path d="M50 26h88v24H50zM50 128h88v20H50zM50 154h88v20H50z" fill="#23222b"/>
+<path d="M50 58h88v62H50z" fill="#6d6b7d"/>
+<g fill="#ff5fa8"><path d="M58 34h14v8H58zM98 34h14v8H98z" class="b"/><path d="M78 34h14v8H78zM118 34h14v8h-14z" class="b c"/></g>
+<g fill="#59d6c8"><path d="M58 134h14v8H58zM98 134h14v8H98z" class="b c"/><path d="M78 134h14v8H78zM118 134h14v8h-14z" class="b"/></g>
+<g fill="#ff9a3c"><path d="M58 160h14v8H58zM98 160h14v8H98z" class="b"/><path d="M78 160h14v8H78zM118 160h14v8h-14z" class="b c"/></g>
+<circle cx="74" cy="76" r="15" fill="#fff"/><circle cx="114" cy="75" r="18" fill="#fff"/>
+<circle cx="75" cy="77" r="10" fill="#4a78b8"/><circle cx="115" cy="76" r="12" fill="#4a78b8"/>
+<circle cx="75" cy="77" r="6" fill="#120c1a"/><circle cx="115" cy="76" r="7.500" fill="#120c1a"/>
+<circle cx="71" cy="72" r="3.500" fill="#fff"/><circle cx="110" cy="70" r="4.500" fill="#fff"/>
+<path d="M66 99h56q-6 18-28 18T66 99z" fill="#fff"/><path d="M75 99h2v12h-2zM84 99h2v16h-2zM93 99h2v18h-2zM102 99h2v16h-2zM111 99h2v12h-2z" fill="#b9b4c4"/>
+<g class="h"><g fill="none" stroke-linecap="round"><g stroke="#b86f54" stroke-width="13"><path d="M42 142Q26 146 23 124"/></g><g stroke="#f0ad8c" stroke-width="8"><path d="M22 116L9 101M22 114L12 91M22 113L20 86M23 113L29 87M24 114L38 92M25 117L43 103"/></g></g><circle cx="23" cy="117" r="11" fill="#f0ad8c"/></g>
+</svg>
