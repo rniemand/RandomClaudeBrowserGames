@@ -9,8 +9,10 @@ desktop.ini
 *.log
 node_modules/
 
-# Published games (built by each publish.mjs)
-dist/
+# The rest of TimeClicker is installed by its updater. It comes from a private repo and holds a personal
+# photo, so keep it out of this public one.
+time-clicker/*
+!time-clicker/Update-TimeClicker.ps1
 
 # Local Claude Code settings
 .claude/settings.local.json

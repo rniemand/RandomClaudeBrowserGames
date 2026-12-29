@@ -79,8 +79,8 @@ async function replaceAsync(text, pattern, fn) {
   return parts.join('') + text.slice(end);
 }
 
-export async function publish(gameUrl) {
-  const dir = path.dirname(fileURLToPath(gameUrl));
+// The published page for the game in this folder, as text.
+export async function build(dir) {
   let html = await readFile(path.join(dir, 'index.html'), 'utf8');
   html = html.replace(/<!-- dev-only -->[\s\S]*?<!-- \/dev-only -->\r?\n?/g, '');
   html = await replaceAsync(html, /<link\b[^>]*rel="stylesheet"[^>]*>\r?\n?/g, tag => style(dir, tag));
@@ -88,8 +88,12 @@ export async function publish(gameUrl) {
     script(dir, attrs, code),
   );
   // A published game stands alone, so links to the landing page would lead nowhere.
-  html = html.replace('</head>', () => '<style>[data-all-games]{display:none!important}</style>\n</head>');
+  return html.replace('</head>', () => '<style>[data-all-games]{display:none!important}</style>\n</head>');
+}
 
+export async function publish(gameUrl) {
+  const dir = path.dirname(fileURLToPath(gameUrl));
+  const html = await build(dir);
   const out = path.join(dir, 'dist', 'index.html');
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, html);

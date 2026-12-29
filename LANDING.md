@@ -1,0 +1,64 @@
+# The landing page
+
+`index.html` in the root is the page at https://games.richardn.ca. All its CSS and JavaScript are inline. The live site serves this folder as it stands, so there is no build step for the page itself.
+
+`npm run check` confirms that tiles, icons and published games match.
+
+## Adding a game
+
+1. **Learn what the game is.** Read its notes and open it in a browser. Use the title the game shows, not the folder name: `browser-wars` is called Embermarch.
+2. **Check it at phone width (375 px) and look at its controls.** This decides whether the tile needs the mouse note below.
+3. **Publish it** with `npm run publish:<slug>`.
+4. **Draw `icons/<slug>.svg`** (see "Icons").
+5. **Add one `<li>` at the top of `<ul class="games">`.** The list is newest first.
+
+```html
+      <li data-group="idle"><a class="tile" href="games/SLUG/dist/" style="--bg:#12343b;--fg:#f3e3c3">
+        <img src="icons/SLUG.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Game title</h2>
+          <p class="kind">Idle city builder</p>
+          <p>What you do and what makes it interesting.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+```
+
+- `href` is relative, points to the published file's folder and ends in `/`.
+- `--bg` is a main colour from the game itself. `--fg` is the text colour, with a contrast of at least 4.5:1 against `--bg`. Make `--bg` clearly different from the neighbouring tiles.
+- `data-group` decides which filter buttons show the game: `idle`, `puzzle`, `action` or `strategy` (which includes building games). Use two, separated by a space, if both fit.
+- `.kind` is the genre in two to four words.
+- The description is one or two short sentences, about 100 characters at most. Say what the player does, in plain words. Only claim what you have seen in the game.
+- If the game cannot be played by touch, add this after the Play span: `<span>Needs a mouse and keyboard</span>`. Keep the words "Needs a mouse": the "Pick one for me" button uses them to skip the game on touch screens.
+- Leave `alt=""` on the icon. The title beside it already names the game.
+
+The layout adapts to any number of tiles, so no CSS changes are needed. Keep the filter to a few broad groups: only add a button when several games fit none of the existing ones.
+
+When a game is removed, remove its tile and icon too.
+
+## Icons
+
+- SVG with `viewBox="0 0 200 200"` and a **transparent background**: the tile supplies the colour.
+- Draw an object from the game, in flat solid shapes with a lighter and a darker side. No text, outlines or gradients. It must still read at 104 px, its size on phones.
+- Keep all artwork inside the viewBox, including while it moves.
+- One slow, small looping animation is welcome. Put it in a `<style>` inside the SVG, and copy the `prefers-reduced-motion` rule from an existing icon.
+- No scripts, and no links to outside files.
+- Keep icons in `icons/`, not in game folders. `time-clicker/Update-TimeClicker.ps1` deletes everything in its folder except itself.
+
+## Rules
+
+- Keep the page self-contained: no frameworks, CDNs, web fonts or trackers.
+- Tiles must stay plain links in the HTML, so the page works without JavaScript.
+- Do not link to `.md` or `.ps1` files: the server answers 404 for them.
+- All games share one origin, and so one `localStorage`. The landing page uses only the key `games-home:last`. Never clear storage: it holds players' saves.
+- **Old addresses must keep working.** Games used to be at `/<slug>/`. The server shows the landing page for an address it does not know, and the page's script sends such a visitor on. So do not rename a game's folder, and do not put a new folder in the root with a game's name.
+
+## TimeClicker
+
+`time-clicker/` is built in a separate private repo. It stays in the root because its installed app and offline copy belong to that address. Git tracks only its updater script; `README.md` says how to install the rest.
+
+## Check before finishing
+
+1. `npm run check`.
+2. Open the page at 375 px and at about 1280 px wide, in light and dark mode. Nothing scrolls sideways, and no text is cut off.
+3. Open the new game from its tile.

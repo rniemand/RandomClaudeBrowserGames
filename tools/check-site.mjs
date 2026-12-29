@@ -1,0 +1,47 @@
+// Checks that the landing page, icons, notes and published files match the games. Usage: npm run check
+// It builds every game in memory and compares it with its dist/index.html, so it needs "npm install" first.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from './publish.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Git may change line endings when it checks a file out, which does not matter to the games.
+const read = (...file) => readFileSync(path.join(repo, ...file), 'utf8').replaceAll('\r\n', '\n');
+const has = (...file) => existsSync(path.join(repo, ...file));
+const problems = [];
+const need = (ok, problem) => { if (!ok) problems.push(problem); };
+
+const games = readdirSync(path.join(repo, 'games'), { withFileTypes: true }).filter(f => f.isDirectory()).map(f => f.name);
+const page = read('index.html');
+const notes = read('CLAUDE.md');
+const { scripts } = JSON.parse(read('package.json'));
+const tiles = [...page.matchAll(/<a class="tile" href="([^"]+)"[\s\S]*?<img src="([^"]+)"/g)].map(([, href, icon]) => ({ href, icon }));
+const hrefs = tiles.map(t => t.href);
+
+for (const slug of games) {
+  need(hrefs.includes(`games/${slug}/dist/`), `${slug}: no tile on the landing page (see LANDING.md)`);
+  need(has('games', slug, 'CLAUDE.md'), `${slug}: no CLAUDE.md`);
+  need(notes.includes(`\`games/${slug}\``), `${slug}: not in the table in the root CLAUDE.md`);
+  need(scripts[`publish:${slug}`], `${slug}: no publish:${slug} script in package.json`);
+  need(scripts['publish:all'].split(' && ').includes(`npm run publish:${slug}`), `${slug}: not in publish:all in package.json`);
+}
+for (const { href, icon } of tiles) {
+  const slug = href.replace(/^games\//, '').replace(/\/(dist\/)?$/, '');
+  need(hrefs.indexOf(href) === hrefs.lastIndexOf(href), `${slug}: more than one tile`);
+  need(icon === `icons/${slug}.svg` && has(icon), `${slug}: its icon should be icons/${slug}.svg`);
+  if (has(href, 'index.html')) continue;
+  if (slug === 'time-clicker') console.log('Note: TimeClicker is not installed here. Run time-clicker/Update-TimeClicker.ps1 to add it.');
+  else need(games.includes(slug), `${slug}: its tile opens ${href}, which does not exist`);
+}
+for (const icon of readdirSync(path.join(repo, 'icons'))) need(tiles.some(t => t.icon === `icons/${icon}`), `icons/${icon}: no tile uses it`);
+
+await Promise.all(games.map(async slug => {
+  if (!has('games', slug, 'dist', 'index.html')) need(false, `${slug}: not published. Run npm run publish:${slug}`);
+  else need((await build(path.join(repo, 'games', slug))).replaceAll('\r\n', '\n') === read('games', slug, 'dist', 'index.html'), `${slug}: changed since it was published. Run npm run publish:${slug}`);
+}));
+
+if (problems.length) {
+  console.error(problems.sort().join('\n'));
+  process.exitCode = 1;
+} else console.log(`${games.length} games: all published, up to date and on the landing page.`);

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.s,.o{transform-origin:100px 100px;animation:r 60s linear infinite}
+.a{animation-duration:8s}.b{animation-duration:12s}.c{animation-duration:24s}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<circle cx="100" cy="100" r="54" fill="none" stroke="#3a6068" stroke-width="1.5"/>
+<circle cx="100" cy="100" r="72" fill="none" stroke="#3a6068" stroke-width="1.5"/>
+<circle cx="100" cy="100" r="90" fill="none" stroke="#3a6068" stroke-width="1.5"/>
+<path d="M100 100V4" stroke="#f3e3c3" stroke-width="2.5"/>
+<g class="s"><path d="M100.0 56.0L106.0 69.6L116.8 59.3L117.2 74.2L131.1 68.9L125.8 82.8L140.7 83.2L130.4 94.0L144.0 100.0L130.4 106.0L140.7 116.8L125.8 117.2L131.1 131.1L117.2 125.8L116.8 140.7L106.0 130.4L100.0 144.0L94.0 130.4L83.2 140.7L82.8 125.8L68.9 131.1L74.2 117.2L59.3 116.8L69.6 106.0L56.0 100.0L69.6 94.0L59.3 83.2L74.2 82.8L68.9 68.9L82.8 74.2L83.2 59.3L94.0 69.6Z" fill="#d9552b"/><path d="M107.4 62.7L110.7 74.1L121.1 68.4L119.8 80.2L131.6 78.9L125.9 89.3L137.3 92.6L128.0 100.0L137.3 107.4L125.9 110.7L131.6 121.1L119.8 119.8L121.1 131.6L110.7 125.9L107.4 137.3L100.0 128.0L92.6 137.3L89.3 125.9L78.9 131.6L80.2 119.8L68.4 121.1L74.1 110.7L62.7 107.4L72.0 100.0L62.7 92.6L74.1 89.3L68.4 78.9L80.2 80.2L78.9 68.4L89.3 74.1L92.6 62.7L100.0 72.0Z" fill="#e8b65a"/></g><circle cx="100" cy="100" r="26" fill="#ff6b35"/>
+<g class="o a"><circle cx="100" cy="46" r="7" fill="#f3e3c3"/></g>
+<g class="o b"><circle cx="100" cy="28" r="9" fill="#6fc3b2"/></g>
+<g class="o c"><circle cx="100" cy="10" r="8" fill="#f0b54a"/></g>
+</svg>

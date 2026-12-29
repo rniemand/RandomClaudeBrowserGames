@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.s{animation:s 3.6s ease-in-out infinite}
+.g{animation:g 2.4s ease-in-out infinite alternate}
+@keyframes s{0%,15%{transform:translateY(-16px)}50%,75%{transform:translateY(0)}100%{transform:translateY(-16px)}}
+@keyframes g{0%{opacity:1}100%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M100 96.1L181 136.6L100 177.1L19 136.6z" fill="#5a3a2c"/><path d="M19 155.5L100 196L100 177.1L19 136.6z" fill="#5a3a2c"/><path d="M181 155.5L100 196L100 177.1L181 136.6z" fill="#3f271f"/>
+<path d="M100 88L181 128.5L100 169L19 128.5z" fill="#8fc25a"/><path d="M19 136.6L100 177.1L100 169L19 128.5z" fill="#6d9f40"/><path d="M181 136.6L100 177.1L100 169L181 128.5z" fill="#4f7d2f"/>
+<path d="M100 66.94L109.72 71.8L100 76.66L90.28 71.8z" fill="#f3ecdd"/><path d="M90.28 101.5L100 106.36L100 76.66L90.28 71.8z" fill="#f3ecdd"/><path d="M109.72 101.5L100 106.36L100 76.66L109.72 71.8z" fill="#c2b8ac"/>
+<path d="M100 35.35L135.1 52.9L100 70.45L64.9 52.9z" fill="#f0c544"/><path d="M64.9 74.5L100 92.05L100 70.45L64.9 52.9z" fill="#cf9a2a"/><path d="M135.1 74.5L100 92.05L100 70.45L135.1 52.9z" fill="#a3741d"/>
+<path d="M100 27.25L121.6 38.05L100 48.85L78.4 38.05z" fill="#f0c544"/><path d="M78.4 52.9L100 63.7L100 48.85L78.4 38.05z" fill="#cf9a2a"/><path d="M121.6 52.9L100 63.7L100 48.85L121.6 38.05z" fill="#a3741d"/>
+<path d="M154 88L181 101.5L154 115L127 101.5z" fill="#cfc9c6"/><path d="M127 128.5L154 142L154 115L127 101.5z" fill="#a19b9c"/><path d="M181 128.5L154 142L154 115L181 101.5z" fill="#6f696e"/>
+<path d="M154 61L181 74.5L154 88L127 74.5z" fill="#cfc9c6"/><path d="M127 101.5L154 115L154 88L127 74.5z" fill="#a19b9c"/><path d="M181 101.5L154 115L154 88L181 74.5z" fill="#6f696e"/>
+<path d="M127 101.5L154 115L127 128.5L100 115z" fill="#cfc9c6"/><path d="M100 142L127 155.5L127 128.5L100 115z" fill="#a19b9c"/><path d="M154 142L127 155.5L127 128.5L154 115z" fill="#6f696e"/>
+<g class="s"><path d="M127 74.5L154 88L127 101.5L100 88z" fill="#cfc9c6"/><path d="M100 115L127 128.5L127 101.5L100 88z" fill="#a19b9c"/><path d="M154 115L127 128.5L127 101.5L154 88z" fill="#6f696e"/></g>
+<path d="M46 118.51L59.5 125.26L46 132.01L32.5 125.26z" fill="#6b4327"/><path d="M32.5 128.5L46 135.25L46 132.01L32.5 125.26z" fill="#6b4327"/><path d="M59.5 128.5L46 135.25L46 132.01L59.5 125.26z" fill="#4a2c1a"/>
+<g class="g"><path d="M46 107.71L56.8 113.11L46 118.51L35.2 113.11z" fill="#fff3c4"/><path d="M35.2 125.26L46 130.66L46 118.51L35.2 113.11z" fill="#ffd98c"/><path d="M56.8 125.26L46 130.66L46 118.51L56.8 113.11z" fill="#f0ae4c"/></g>
+<path d="M46 103.12L59.5 109.87L46 116.62L32.5 109.87z" fill="#8a5a36"/><path d="M32.5 113.11L46 119.86L46 116.62L32.5 109.87z" fill="#6b4327"/><path d="M59.5 113.11L46 119.86L46 116.62L59.5 109.87z" fill="#4a2c1a"/>
+</svg>

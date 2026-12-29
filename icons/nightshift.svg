@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.l{transform-origin:26px 34px;animation:l 5s ease-in-out infinite alternate}
+.t{transform-origin:160px 142px;animation:t 2.2s ease-in-out infinite alternate}
+.e{transform-origin:126px 66px;animation:e 5s linear infinite}
+@keyframes l{0%{transform:rotate(9deg)}100%{transform:rotate(-13deg)}}
+@keyframes t{0%{transform:rotate(-6deg)}100%{transform:rotate(9deg)}}
+@keyframes e{0%,46%,52%,100%{transform:scaleY(1)}49%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="l"><path d="M31 47L98 150a122 122 0 0 1-60 26z" fill="#f2c14b"/><path d="M31 47L70 166a122 122 0 0 1-32 10z" fill="#ffdc7d"/>
+<path d="M12 12l12-6 12 22-12 7z" fill="#2a2d45"/><path d="M18 9l6-3 12 22-6 4z" fill="#171930"/><path d="M20 35l19-10 5 15-17 9z" fill="#f7efdc"/></g>
+<path d="M82 146h88v12H82z" fill="#fff8e8"/><path d="M126 146h44v12h-44z" fill="#d9cdb2"/><path d="M90 158h72v30H90z" fill="#f7efdc"/><path d="M126 158h36v30h-36z" fill="#cbbd9e"/><path d="M82 186h88v10H82z" fill="#fff8e8"/><path d="M126 186h44v10h-44z" fill="#d9cdb2"/>
+<path class="t" d="M148 132c14 2 22 6 22 18 0 14-4 20 4 28 6 4 12-2 8-8 10 4 6 20-6 20-20 0-20-18-19-34 0-8-4-10-11-10z" fill="#171930"/>
+<path d="M126 78c22 0 34 30 34 68H92c0-38 12-68 34-68z" fill="#2f3350"/><path d="M126 78c22 0 34 30 34 68h-34z" fill="#171930"/>
+<path d="M98 30l22 14-20 20zM154 30l-22 14 20 20z" fill="#2f3350"/><path d="M154 30l-22 14 20 20z" fill="#171930"/><path d="M102 38l10 8-9 8zM150 38l-10 8 9 8z" fill="#f0a08a"/>
+<path d="M126 40c18 0 30 11 30 26s-13 25-30 25-30-10-30-25 12-26 30-26z" fill="#2f3350"/><path d="M126 40c18 0 30 11 30 26s-13 25-30 25z" fill="#171930"/>
+<g class="e"><ellipse cx="113" cy="66" rx="8" ry="7" fill="#ffdc7d"/><ellipse cx="139" cy="66" rx="8" ry="7" fill="#ffdc7d"/><ellipse cx="110" cy="66" rx="2.500" ry="6" fill="#171930"/><ellipse cx="136" cy="66" rx="2.500" ry="6" fill="#171930"/></g>
+<path d="M122 76h8l-4 5z" fill="#f0a08a"/>
+<path d="M108 98c10 6 26 6 36 0l2 7c-12 7-28 7-40 0z" fill="#1f8a80"/>
+<path d="M104 122h44a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-44a6 6 0 0 1-6-6v-12a6 6 0 0 1 6-6z" fill="#f2c14b"/><path d="M126 122h22a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-22z" fill="#c98f1e"/>
+<path d="M108 134c8-8 20-8 28 0l8-6v12l-8-6c-8 8-20 8-28 0z" fill="#fff3c9"/><circle cx="115" cy="133" r="1.800" fill="#2a2d45"/>
+</svg>

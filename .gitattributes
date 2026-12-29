@@ -1,1 +1,3 @@
 * text=auto
+# Published games are built files, so leave them out of diffs.
+games/*/dist/** -diff linguist-generated

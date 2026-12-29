@@ -1,38 +1,328 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Random Claude Browser Games</title>
-  <link rel="icon" href="data:,">
-  <style>
-    :root { color-scheme: light dark; }
-    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
-    ul { list-style: none; padding: 0; }
-    li { padding: 0.75rem 0; border-top: 1px solid #8886; }
-    li a { font-size: 1.15rem; font-weight: 600; }
-    li p { margin: 0; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Games</title>
+<meta name="description" content="Browser games to play right away, with nothing to install.">
+<meta name="theme-color" content="#f1f3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/syzygy.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: light dark; --page: #f1f3f1; --ink: #17211f; --soft: #52605c; --line: #c3ccc8; }
+@media (prefers-color-scheme: dark) { :root { --page: #151a19; --ink: #eef2ef; --soft: #a3b0ab; --line: #3b4643; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
+h1 { margin: 0; font-size: clamp(44px, 8vw, 76px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+header p { margin: 8px 0 0; color: var(--soft); max-width: 46ch; }
+#pick { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; }
+#pick:hover { border-color: var(--ink); }
+
+.filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.filter button { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+.filter button:hover { border-color: var(--ink); }
+.filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.filter[hidden], .games li[hidden] { display: none; }
+
+/* Tiles stretch to fill each row, so any number of games looks deliberate. */
+.games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.games li { flex: 1 1 320px; min-width: 0; container-type: inline-size; display: flex; }
+
+/* Each game sets --bg and --fg inline. Everything else on the tile derives from those two. */
+.tile { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 20px 24px 24px; border-radius: 20px; background: var(--bg); color: var(--fg); text-decoration: none; }
+.tile img { display: block; width: 200px; height: 200px; margin: 0 auto 16px; transition: transform .25s ease-out; }
+.tile .body { flex: 1; display: flex; flex-direction: column; align-items: start; }
+.tile h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 750; letter-spacing: -.015em; }
+.tile p { margin: 8px 0 0; }
+.tile .kind { margin-top: 4px; font-size: 15px; font-weight: 600; }
+.tile .foot { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; }
+.tile .play { padding: 8px 20px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700; }
+.tile.last .play::after { content: " again"; }
+@media (hover: hover) { .tile:hover img { transform: scale(1.07); } }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+footer { margin-top: 20px; }
+footer a { display: inline-block; padding: 10px 0; color: var(--soft); text-underline-offset: 3px; }
+footer a:hover { color: var(--ink); }
+
+/* A tile with room to spare puts its picture beside the text. */
+@container (min-width: 480px) {
+  .tile { flex-direction: row; align-items: center; gap: 24px; }
+  .tile img { margin: 0; flex: none; }
+  .tile .body { align-self: stretch; }
+}
+
+@media (max-width: 699px) {
+  .wrap { padding-top: 28px; }
+  header { margin-bottom: 20px; }
+  .filter button { padding: 0 9px; }
+  .games { gap: 12px; }
+  .games li { flex-basis: 100%; }
+  .tile { flex-direction: row; align-items: center; gap: 16px; padding: 16px; }
+  .tile img { width: 104px; height: 104px; margin: 0; flex: none; }
+  .tile h2 { font-size: 23px; }
+  .tile p { font-size: 16px; line-height: 1.4; }
+  .tile .foot { padding-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tile img { transition: none; } }
+</style>
 </head>
 <body>
-  <h1>Random Claude Browser Games</h1>
-  <p id="empty" hidden>No games yet.</p>
-  <ul id="games"></ul>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Games</h1>
+      <p>Play in your browser, with nothing to install. Your progress is saved on this device.</p>
+    </div>
+    <button id="pick" type="button" hidden>Pick one for me</button>
+  </header>
 
-  <script src="games.js"></script>
-  <script>
-    const list = document.getElementById("games");
-    document.getElementById("empty").hidden = GAMES.length > 0;
-    for (const { slug, title, description } of GAMES) {
-      const link = document.createElement("a");
-      link.href = `games/${slug}/index.html`;
-      link.textContent = title;
-      const text = document.createElement("p");
-      text.textContent = description;
-      const item = document.createElement("li");
-      item.append(link, text);
-      list.append(item);
-    }
-  </script>
+  <main>
+    <!-- Shown by the script. Each value matches a word in the data-group of the <li>s below. -->
+    <div class="filter" role="group" aria-label="Show games by type" hidden>
+      <button type="button" value="" aria-pressed="true">All</button>
+      <button type="button" value="idle" aria-pressed="false">Idle</button>
+      <button type="button" value="puzzle" aria-pressed="false">Puzzle</button>
+      <button type="button" value="action" aria-pressed="false">Action</button>
+      <button type="button" value="strategy" aria-pressed="false">Strategy</button>
+    </div>
+
+    <!-- One <li> per game, newest first. See LANDING.md for how to add one. -->
+    <ul class="games">
+
+      <li data-group="idle"><a class="tile" href="games/attractive-nuisance/dist/" style="--bg:#17463b;--fg:#f6ecd2">
+        <img src="icons/attractive-nuisance.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Attractive Nuisance</h2>
+          <p class="kind">Idle magnet fishing</p>
+          <p>Sweep a magnet through a canal and land the junk that sticks before the line gives way.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle puzzle"><a class="tile" href="games/looks-good-to-me/dist/" style="--bg:#ffc53d;--fg:#23264d">
+        <img src="icons/looks-good-to-me.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Looks Good to Me</h2>
+          <p class="kind">Idle code review game</p>
+          <p>You are an AI. Strike out the bad lines, merge the rest, and spend the thanks on copies of you.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="strategy"><a class="tile" href="games/branch-line/dist/" style="--bg:#1b4a9c;--fg:#ffffff">
+        <img src="icons/branch-line.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Branch Line</h2>
+          <p class="kind">Railway signalling game</p>
+          <p>Set the points and hold the signals to get every train to the right station on time.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="action"><a class="tile" href="games/nightshift/dist/" style="--bg:#b53823;--fg:#fbf4e4">
+        <img src="icons/nightshift.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Nightshift</h2>
+          <p class="kind">Stealth heist game</p>
+          <p>Rob a museum as a cat: dodge the guards' torches, grab the exhibit and slip back out.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="action"><a class="tile" href="games/deadweight/dist/" style="--bg:#1f6b69;--fg:#f4f6f3">
+        <img src="icons/deadweight.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Deadweight</h2>
+          <p class="kind">Cargo-stacking game</p>
+          <p>Swing cargo aboard and stack it high, then keep the ship upright through a storm.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="action"><a class="tile" href="games/switchback/dist/" style="--bg:#f5e2bd;--fg:#55291a">
+        <img src="icons/switchback.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Switchback</h2>
+          <p class="kind">Downhill cart racer</p>
+          <p>Steer a goat's soapbox cart down winding roads, sliding round tight bends to beat the clock.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="strategy"><a class="tile" href="games/drystone/dist/" style="--bg:#8d4a80;--fg:#f7f0e2">
+        <img src="icons/drystone.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Drystone</h2>
+          <p class="kind">Block-building sandbox</p>
+          <p>Walk a small island of moor and birch, dig into it, and build with stone, planks and glass.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="puzzle"><a class="tile" href="games/hearsay/dist/" style="--bg:#d8ae4e;--fg:#22242c">
+        <img src="icons/hearsay.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Hearsay</h2>
+          <p class="kind">Logic deduction puzzle</p>
+          <p>Read what each villager says about the others, work out who is lying and accuse them.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="puzzle"><a class="tile" href="games/lamplighter/dist/" style="--bg:#463a78;--fg:#fff0d8">
+        <img src="icons/lamplighter.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Lamplighter</h2>
+          <p class="kind">Daily light puzzle</p>
+          <p>Bend one ray of sunset with mirrors and prisms to light every lantern. A new town every day.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="strategy"><a class="tile" href="games/undertow/dist/" style="--bg:#62c1c4;--fg:#17211f">
+        <img src="icons/undertow.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Undertow</h2>
+          <p class="kind">Dice-rolling roguelike</p>
+          <p>Take a small submarine down a trench. Your crew are dice: roll them, then put them to work.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="strategy"><a class="tile" href="games/counterpane/dist/" style="--bg:#18253f;--fg:#f6ecd6">
+        <img src="icons/counterpane.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Counterpane</h2>
+          <p class="kind">Tower defence</p>
+          <p>Set out bedside things on a quilt to stop bad dreams from reaching the pillow before morning.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle"><a class="tile" href="games/every-crumb/dist/" style="--bg:#9d1a13;--fg:#f5e3b5">
+        <img src="icons/every-crumb.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Every Crumb</h2>
+          <p class="kind">Idle ant colony</p>
+          <p>Lead ants to food, dig out their nest and eat your way from a doorstep towards the whole world.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle"><a class="tile" href="games/clearfell/dist/" style="--bg:#a8cf6a;--fg:#143a30">
+        <img src="icons/clearfell.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Clearfell</h2>
+          <p class="kind">Idle lumberjack game</p>
+          <p>Swing an axe, hire woodcutters and fell every tree on a tiny globe.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="action"><a class="tile" href="games/crabwise/dist/" style="--bg:#f2c9a5;--fg:#14304f">
+        <img src="icons/crabwise.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Crabwise</h2>
+          <p class="kind">Crowd shooter</p>
+          <p>Walk the causeway, gather a crew and steer their fire to keep the crabs off the town.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="strategy"><a class="tile" href="games/browser-wars/dist/" style="--bg:#33261b;--fg:#f6e6c8">
+        <img src="icons/browser-wars.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Embermarch</h2>
+          <p class="kind">Real-time strategy</p>
+          <p>Gather gold, raise an army and burn the enemy out. Two campaigns, one per side, plus skirmishes.</p>
+          <div class="foot"><span class="play">Play</span><span>Needs a mouse and keyboard</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle"><a class="tile" href="games/aloft/dist/" style="--bg:#b9c6d6;--fg:#1d2a3a">
+        <img src="icons/aloft.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Aloft</h2>
+          <p class="kind">Idle city builder</p>
+          <p>Build a city on a chained island, then raise enough sails to break it free and fly.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle puzzle"><a class="tile" href="games/angle-of-repose/dist/" style="--bg:#1f6a72;--fg:#fdf3df">
+        <img src="icons/angle-of-repose.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Angle of Repose</h2>
+          <p class="kind">Idle puzzle</p>
+          <p>Drop sand grain by grain until it slips. One long slide pays far more than many short ones.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle"><a class="tile" href="games/syzygy/dist/" style="--bg:#12343b;--fg:#f3e3c3">
+        <img src="icons/syzygy.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>Syzygy</h2>
+          <p class="kind">Idle rhythm game</p>
+          <p>Tune the orbits of up to eight worlds so they line up, then strike the star on the beat.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+      <li data-group="idle"><a class="tile" href="time-clicker/" style="--bg:#26365c;--fg:#e9eefb">
+        <img src="icons/time-clicker.svg" alt="" width="200" height="200">
+        <div class="body">
+          <h2>TimeClicker</h2>
+          <p class="kind">Idle clicker</p>
+          <p>Make time, one click at a time, from a single Planck time all the way to an eon.</p>
+          <div class="foot"><span class="play">Play</span></div>
+        </div>
+      </a></li>
+
+    </ul>
+  </main>
+
+  <footer><a href="https://github.com/rniemand/RandomClaudeBrowserGames">Source code on GitHub</a></footer>
+</div>
+
+<script>
+// Extras only: the page is plain links and works without this script.
+(() => {
+  const KEY = 'games-home:last', tiles = [...document.querySelectorAll('.tile')], pick = document.getElementById('pick');
+  // A game's folder name, from its address now (games/NAME/dist/) or before the games moved there (NAME/).
+  const name = href => href?.match(/([^/]+)\/(?:dist\/)?$/)?.[1];
+  // The server shows this page for any address it does not know, so an old link to a game ends up here.
+  const lost = location.pathname.replace(/index\.html$/, '').match(/^(.*\/)([^/]+)\/?$/);
+  const wanted = lost && tiles.find(t => name(t.getAttribute('href')) === lost[2]);
+  const found = wanted && lost[1] + wanted.getAttribute('href');
+  if (found && found !== location.pathname) { location.replace(found); return; }
+  const mark = () => {
+    let last = null;
+    try { last = localStorage.getItem(KEY); } catch { /* storage blocked */ }
+    for (const t of tiles) t.classList.toggle('last', name(t.getAttribute('href')) === name(last));
+  };
+  for (const t of tiles) t.addEventListener('click', () => { try { localStorage.setItem(KEY, t.getAttribute('href')); } catch { /* storage blocked */ } });
+  const filter = document.querySelector('.filter'), choices = [...filter.querySelectorAll('button')];
+  for (const b of choices) b.addEventListener('click', () => {
+    for (const c of choices) c.setAttribute('aria-pressed', c === b);
+    for (const t of tiles) t.parentElement.hidden = b.value !== '' && !(t.parentElement.dataset.group || '').split(' ').includes(b.value);
+  });
+  filter.hidden = false;
+  pick.hidden = false;
+  pick.addEventListener('click', () => {
+    // On a touch screen, skip games whose tile says they need a mouse.
+    const touch = matchMedia('(hover: none)').matches;
+    const shown = tiles.filter(t => !t.parentElement.hidden);
+    const pool = shown.filter(t => !t.classList.contains('last') && !(touch && /needs a mouse/i.test(t.textContent)));
+    const from = pool.length ? pool : shown;
+    from[Math.floor(Math.random() * from.length)].click();
+  });
+  addEventListener('pageshow', mark); // also runs on Back, so the mark is never stale
+})();
+</script>
 </body>
 </html>

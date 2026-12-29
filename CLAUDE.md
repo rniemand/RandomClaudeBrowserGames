@@ -32,7 +32,17 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
 - Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. Run `npm install` first on a fresh clone.
-- Shared files are `index.html` and `games.js` (landing page), `tools/publish.mjs` (used by every game's build), `package.json` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
+- Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
+
+## The site
+
+This folder is served as it stands at https://games.richardn.ca, so `index.html` must stay in the root. Its tiles open `games/<slug>/dist/`, the published files, which are in git.
+
+- **After changing a game, or a file in `shared/` that it uses, publish it (`npm run publish:<slug>`) and include `dist/` in the same change.** Otherwise players keep the old version.
+- Then run `npm run check` (a few seconds). It fails if a published file is out of date, or a game lacks a tile, an icon, a row in the table above, notes or a publish script.
+- **Read `LANDING.md` before changing the landing page, a tile or an icon.**
+- Every file here can be read by anyone: never put passwords, keys or private notes in one.
+- `time-clicker/` is TimeClicker, built in a separate private repo and served from the root. Git tracks only its updater script. **Do not edit it, delete it or add the rest to git**: it holds a personal photo and this repo is public.
 
 ## Shared helpers
 
@@ -59,13 +69,13 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 ## Conventions
 
 - Each game lives in `games/<slug>/` (kebab-case) with its own `index.html`. Games never use each other's files. New games may use the helpers in `shared/`.
-- Register every new game in `games.js` so it appears on the landing page.
+- Every game has a tile on the landing page and an icon in `icons/<slug>.svg`. See `LANDING.md`.
 - Every game has its own `CLAUDE.md` covering its files, features, balance, saving, checks and status. Read it before changing the game, and update it in the same change. Write one for every new game, and add the game to the table above.
 - Default to plain HTML, CSS and JavaScript. Never commit a library: load it from jsdelivr in `index.html` with an import map pinned to an exact version, and add the same version to `devDependencies` so publishing can bundle it.
 - Use relative paths only, so games work from any base URL.
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
 - Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.
-- Every game has a `publish.mjs` that builds `dist/index.html`, one self-contained file. `dist/` is ignored by git.
+- Every game has a `publish.mjs` that builds `dist/index.html`, one self-contained file. Commit it whenever the game changes.
 - Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file.
 
 ## Running

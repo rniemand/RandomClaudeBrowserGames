@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.c{animation:c 3.2s ease-in-out infinite alternate}
+.l{transform-origin:46px 92px;animation:s 1.6s ease-in-out infinite alternate}
+.r{transform-origin:154px 92px;animation:s 1.6s ease-in-out -1.6s infinite alternate}
+@keyframes c{0%,15%{transform:translateX(-8px)}85%,100%{transform:translateX(8px)}}
+@keyframes s{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M4 158l22-18h148l22 18-22 18H26z" fill="#2f9c8c"/><path d="M4 158l22 18h148l22-18v10l-22 20H26L4 168z" fill="#1f7468"/>
+<path d="M36 138h128l18 20H18z" fill="#c9a274"/><path d="M18 158h164v14H18z" fill="#8f6c49"/>
+<path d="M74 138h30l-2 20H64zM140 138h24l18 20h-34z" fill="#b48c60"/><path d="M64 158h38v14H64zM148 158h34v14h-34z" fill="#785838"/>
+<g class="c">
+<path d="M54 116l-24 8-8 26 8-2 7-17 22-5zM62 126l-18 10-4 20 8-1 4-14 17-7zM146 116l24 8 8 26-8-2-7-17-22-5zM138 126l18 10 4 20-8-1-4-14-17-7z" fill="#a83219"/>
+<g class="l"><path d="M42 90l12-4 12 22-10 7z" fill="#b83a1d"/><path d="M46 96C22 92 14 66 28 44c2 10 6 16 12 20 2-10 8-18 18-22 10 20 6 46-12 54z" fill="#e2502c"/><path d="M46 96C22 92 14 66 28 44c-4 20 2 40 18 52z" fill="#f47a50"/></g>
+<g class="r"><path d="M158 90l-12-4-12 22 10 7z" fill="#a83219"/><path d="M154 96c24-4 32-30 18-52-2 10-6 16-12 20-2-10-8-18-18-22-10 20-6 46 12 54z" fill="#e2502c"/><path d="M154 96c24-4 32-30 18-52 4 20-2 40-18 52z" fill="#b83a1d"/></g>
+<path d="M82 70h8v26h-8zM110 70h8v26h-8z" fill="#b83a1d"/>
+<circle cx="86" cy="68" r="12" fill="#fff"/><circle cx="114" cy="68" r="12" fill="#fff"/><circle cx="89" cy="70" r="6" fill="#14304f"/><circle cx="111" cy="70" r="6" fill="#14304f"/>
+<path d="M46 112c4-18 26-28 54-28s50 10 54 28c-4 24-26 38-54 38s-50-14-54-38z" fill="#e2502c"/>
+<path d="M46 112c4 24 26 38 54 38s50-14 54-38c-10 14-30 20-54 20s-44-6-54-20z" fill="#b83a1d"/>
+<path d="M60 106c6-10 20-15 36-15-10 4-20 10-24 19z" fill="#f47a50"/>
+</g>
+</svg>

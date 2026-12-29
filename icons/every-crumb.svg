@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.a{animation:a 5s ease-in-out infinite alternate}
+.b{animation:b 6s ease-in-out infinite alternate}
+@keyframes a{0%,10%{transform:translateX(-14px)}90%,100%{transform:translateX(24px)}}
+@keyframes b{0%,10%{transform:translateX(-10px)}90%,100%{transform:translateX(26px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M100 6a46 46 0 0 1 24 7c-4 8 2 15 9 14 0 8 6 12 13 11A46 46 0 1 1 100 6z" fill="#e39a4a"/>
+<path d="M146 38A46 46 0 0 1 62 78c34 8 66-8 74-41 3 2 6 2 10 1z" fill="#b56a28"/>
+<circle cx="82" cy="28" r="6" fill="#4a2a18"/><circle cx="108" cy="34" r="7" fill="#4a2a18"/><circle cx="72" cy="52" r="7" fill="#4a2a18"/><circle cx="98" cy="60" r="6" fill="#4a2a18"/><circle cx="122" cy="56" r="6" fill="#4a2a18"/>
+<path d="M24 84h152v98H24z" fill="#d9a55c"/><path d="M24 134h152v48H24z" fill="#b87a3c"/>
+<path d="M92 84h16v24h42a15 15 0 0 1 0 30h-42v8h36a15 15 0 0 1 0 30H56a15 15 0 0 1 0-30h36v-8H50a15 15 0 0 1 0-30h42z" fill="#fbeecb"/>
+<g class="a"><g transform="translate(82 126)"><path d="M-3 0l-6 11M0 0v11M3 0l6 11M13-6l7-6M12-7l3-8" fill="none" stroke="#2a1c14" stroke-width="2.200"/><ellipse cx="-12" cy="-2" rx="10" ry="7" fill="#2a1c14"/><path d="M-21-5a10 7 0 0 1 15-2c-5-1-10 0-15 2z" fill="#6b4d33"/><ellipse cx="1" cy="-1" rx="5.500" ry="4.500" fill="#2a1c14"/><circle cx="11" cy="-4" r="6" fill="#2a1c14"/><path d="M17-6l8-3 5 6-5 7-8-2z" fill="#e39a4a"/><path d="M30-3l-5 7-8-2 7-3z" fill="#b56a28"/></g></g><g class="b"><g transform="translate(88 164)"><path d="M-3 0l-6 11M0 0v11M3 0l6 11M13-6l7-6M12-7l3-8" fill="none" stroke="#2a1c14" stroke-width="2.200"/><ellipse cx="-12" cy="-2" rx="10" ry="7" fill="#2a1c14"/><path d="M-21-5a10 7 0 0 1 15-2c-5-1-10 0-15 2z" fill="#6b4d33"/><ellipse cx="1" cy="-1" rx="5.500" ry="4.500" fill="#2a1c14"/><circle cx="11" cy="-4" r="6" fill="#2a1c14"/></g></g>
+<path d="M24 84h152v8H24z" fill="#8fc65a"/><path d="M92 84h16v8H92z" fill="#fbeecb"/>
+<path d="M12 78h14v104H12z" fill="#2aa863"/><path d="M174 78h14v104h-14z" fill="#17713f"/><path d="M6 180h188v14H6z" fill="#2aa863"/><path d="M6 187h188v7H6z" fill="#17713f"/>
+<circle cx="19" cy="77" r="9" fill="#3cc77a"/><circle cx="181" cy="77" r="9" fill="#2aa863"/>
+</svg>

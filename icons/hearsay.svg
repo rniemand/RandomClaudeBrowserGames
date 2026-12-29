@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.t{transform-origin:122px 86px;animation:t 2.6s ease-in-out infinite alternate}
+.e{animation:e 5.2s ease-in-out infinite alternate}
+@keyframes t{0%{transform:scale(1)}100%{transform:scale(.94) rotate(-2deg)}}
+@keyframes e{0%,40%{transform:translateX(3px)}60%,100%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M10 196c0-34 20-48 66-48s66 14 66 48z" fill="#2f6b4a"/><path d="M76 148c46 0 66 14 66 48H76z" fill="#214d36"/>
+<path d="M60 126h32v30H60z" fill="#b96f4c"/>
+<path d="M42 92h68v26a34 34 0 0 1-68 0z" fill="#f0b48c"/><path d="M76 92h34v26a34 34 0 0 1-34 34z" fill="#d98f68"/>
+<path d="M42 112c10 6 18 6 24 4h20c6 2 14 2 24-4v10a34 36 0 0 1-68 0z" fill="#6b3a22"/><path d="M76 116h10c6 2 14 2 24-4v10a34 36 0 0 1-34 36z" fill="#4c2716"/>
+<path d="M66 128h20v6H66z" fill="#fbf4e2"/>
+<path d="M72 100h9l3 16H69z" fill="#c97b55"/>
+<ellipse cx="60" cy="103" rx="8" ry="6" fill="#fffaf0"/><ellipse cx="93" cy="103" rx="8" ry="6" fill="#fffaf0"/>
+<g class="e" fill="#22242c"><circle cx="60" cy="103" r="4"/><circle cx="93" cy="103" r="4"/></g>
+<path d="M46 50h60v38H46z" fill="#343844"/><path d="M76 50h30v38H76z" fill="#22242c"/><path d="M46 76h60v10H46z" fill="#b23521"/><path d="M76 76h30v10H76z" fill="#842313"/>
+<path d="M26 85h100v9H26z" fill="#343844"/><path d="M76 85h50v9H76z" fill="#22242c"/>
+<path d="M46 152c18 10 42 10 60 0l4 13c-20 12-48 12-68 0z" fill="#d14a32"/><path d="M76 159c10 0 21-2 30-7l4 13c-10 6-22 9-34 9z" fill="#9c2b19"/><path d="M84 168l18-4 4 28H88z" fill="#b23521"/>
+<g class="t"><path d="M122 12h62a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10h-34l-20 22V76h-8a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="#fbf4e2"/><path d="M153 12h31a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10h-31z" fill="#eadcb8"/>
+<path d="M136 22l17 15 17-15 8 8-16 14 16 14-8 8-17-15-17 15-8-8 16-14-16-14z" fill="#c2402c"/></g>
+</svg>
