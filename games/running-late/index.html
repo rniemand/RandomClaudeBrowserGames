@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Running Late</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232a1b3d'/><circle cx='21' cy='17' r='8' fill='%23ff9a3c'/><rect y='20' width='32' height='12' fill='%231a1028'/><path d='M4 20v-7h7v3h9l3 4z' fill='%23d8573a'/><circle cx='8' cy='22' r='2.500' fill='%23f3e3c3'/><circle cx='18' cy='22' r='2.500' fill='%23f3e3c3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-label="Your train"></canvas>
+  <div id="cold" aria-hidden="true"></div>
+  <div id="badges" aria-hidden="true"></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="tip" aria-hidden="true" hidden></div>
+
+  <header id="hud">
+    <section id="evening" aria-label="The evening">
+      <div id="band"><i id="frostEdge"></i><i id="heatEdge"></i><b id="marker"></b></div>
+      <p><span class="end">Night</span><strong id="late"></strong><span class="end">Day</span></p>
+    </section>
+    <section id="stocks" aria-label="Stocks"></section>
+    <section id="way">
+      <p id="legText"></p>
+      <div id="legBar"><i></i></div>
+      <div id="points" role="group" aria-label="Points: which way next"></div>
+    </section>
+  </header>
+
+  <p id="say" role="status"></p>
+
+  <footer id="foot">
+    <div id="hint" hidden><p></p><button id="hintDone" aria-label="Close the tip">OK</button></div>
+    <div id="controls">
+      <div id="tools"><button id="buildButton">Build</button><button id="mapButton">Map</button><button id="menuButton">Menu</button></div>
+      <div id="stopBack" hidden><button class="main">Back to the stop</button></div>
+      <div id="clock" role="group" aria-label="Time"><button id="pause" aria-label="Pause"></button><button id="fast" aria-label="Speed of time"></button></div>
+      <div id="throttle" role="group" aria-label="Speed"></div>
+    </div>
+    <section id="drawer" hidden aria-label="Building"><div id="drawerHead"></div><div id="drawerBody"></div></section>
+  </footer>
+</main>
+<div id="noScene" hidden><h1>Running Late</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="title" aria-labelledby="titleName">
+  <h1 id="titleName">Running Late</h1>
+  <p class="lead">The world has nearly stopped turning. One side burns, the other freezes, and in between there is one long evening, moving west. Your train has to keep up with it.</p>
+  <div id="resume"></div>
+  <h2>Set off</h2>
+  <div id="engines" role="group" aria-label="Engine"></div>
+  <p id="engineAbout"></p>
+  <div id="delays"><button id="delayLess" aria-label="Fewer delays">−</button><p id="delayText"></p><button id="delayMore" aria-label="More delays">+</button></div>
+  <p id="sure" hidden>This ends the journey you are on.</p>
+  <div class="row"><button id="go" class="main">Set off</button><button id="bookButton">The book</button><button id="soundTitle"></button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="stop" aria-labelledby="stopTitle"><p id="stopKind"></p><h2 id="stopTitle"></h2><p id="stopText"></p><div id="stopBody"></div><div class="row" id="stopFoot"></div></dialog>
+<dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">The line</h2><button class="close main">Close</button></header><div id="mapBox"></div><p id="mapInfo"></p></dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Back to the train</button></header>
+  <div class="row"><button id="sound"></button><button id="menuBook">The book</button><button id="toTitle">Title page</button><a href="../../index.html" data-all-games>All games</a></div>
+  <h3>How it works</h3>
+  <ul>
+    <li><b>Keep up with the evening.</b> Steady is about as fast as it moves. Go brisk to get ahead of it, and spend what you gain at stops. If the bar at the top runs into the night or the day, the journey is over.</li>
+    <li><b>Early or late?</b> Early means more sun for solar panels, but water goes twice as fast and warm rooms overheat. Late means dew and frost.</li>
+    <li><b>Salvage.</b> Press the things beside the line and the arm fetches them as they pass. Drag over several to mark them all. The slower you go, the more it can reach.</li>
+    <li><b>Rocks</b> on the line, with red rings, break rooms. Mark them early, or slow down.</li>
+    <li><b>Rooms</b> stand on other rooms, up to three floors. Each room warms, cools, dampens, dries or lights the ones above, below and beside it. Roof rooms carry nothing.</li>
+    <li><b>Weight</b> and speed both cost power. Third floors do not fit under low bridges.</li>
+    <li><b>People</b> work the boilers, kitchens and workshops, one room each. They need a bed, food and water.</li>
+    <li><b>Rare plants</b> help the whole train while they grow in a garden that suits them. Bring them to Standstill.</li>
+    <li>The journey is saved by itself. You can leave at any time.</li>
+    <li class="keys"><b>Keys:</b> 1 to 5, or W and S: speed. Space: pause. F: faster time. B: build. M: map. A and D: points, or look along the train while building. E: mark the next lump. Esc: put down, or close.</li>
+  </ul>
+</dialog>
+<dialog id="book" aria-labelledby="bookTitle"><header><h2 id="bookTitle">The book</h2><button class="close main">Close</button></header><div id="bookBody"></div></dialog>
+<dialog id="end" aria-labelledby="endTitle"><p id="endKind"></p><h2 id="endTitle"></h2><p id="endText"></p><div id="endBody"></div><div class="row"><button id="again" class="main">Set off again</button><button id="endTitlePage">Title page</button></div></dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle"><h2 id="elsewhereTitle">Playing somewhere else</h2><p>This journey was opened in another tab, so it has stopped here.</p><button id="reload" class="main">Play here instead</button></dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight,
+    DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial,
+    SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight,
+    DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial,
+    SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

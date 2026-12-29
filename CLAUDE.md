@@ -37,6 +37,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Long Haul | `games/long-haul` | Trading by airship between floating towns, before winter comes | `sim.js`, `text.js` | `node games/long-haul/tools/balance.mjs` |
 | Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |
 | Nightshift | `games/nightshift` | Stealth as a cat burglar in a museum | `sim.js`, `floors.js` | `node games/nightshift/tools/balance.mjs` |
+| Running Late | `games/running-late` | Survival builder: a train that is a home keeps up with a moving evening | `sim.js`, `text.js` | `node games/running-late/tools/balance.mjs` |
 | Switchback | `games/switchback` | Weekly downhill racer in a soapbox cart | `sim.js` | `node games/switchback/tools/balance.mjs` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
 | Twofold | `games/twofold` | Classic 2048 with folded paper tiles | `sim.js` | `node games/twofold/tools/check.mjs` |
@@ -62,7 +63,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies and A Million Candles use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles and Running Late use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
