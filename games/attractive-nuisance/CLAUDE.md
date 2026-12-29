@@ -30,7 +30,7 @@ These are classic scripts sharing globals, so top-level names must not clash. `s
 - **The fridge:** pick one of three magnets (`CHARMS`, 22) after each canal. A second copy raises its level, and so does polish. Places on the door grow from 3 to 12, and some magnets strengthen their neighbours.
 - **The sea** gives one of five `GOLDS` each time. After the fifth there is a letter, and the game goes on.
 
-Keys: arrows or WASD move the magnet, Space sets off the coil, L lets go, M sound. On touch the magnet stays 44 px above the finger.
+Keys: arrows or WASD move the magnet (and take over from a mouse resting on the water), Space sets off the coil, L lets go, M sound. G, H and N open the tabs, and 1 to 8 buy the row with that number, which never changes. The rest, shed included, works with Tab and Enter: `showShed(focus)` rebuilds the page, so pass it what should have the focus afterwards. On touch the magnet stays 44 px above the finger.
 
 ## Balance
 

@@ -123,9 +123,11 @@ function follow(moved) {
   else if (!sim.dogWorks && sim.held) Object.assign(sim.target, at);
 }
 const ARROWS = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
+const TABS = { g: 'gear', h: 'hands', n: 'book' };
 const pressed = new Set();
 function steer() {
   if (!pressed.size) return;
+  pointer = null; // a mouse left lying on the water must not pull against the keys
   let x = 0;
   let y = 0;
   for (const k of pressed) {
@@ -142,10 +144,14 @@ addEventListener('keydown', e => {
   if (ARROWS[key]) {
     e.preventDefault();
     pressed.add(key);
+    document.activeElement?.blur(); // so that Space works the coil
   } else if (key === ' ' && (document.activeElement === document.body || !document.activeElement)) {
     e.preventDefault();
     coil();
   } else if (key === 'l') sim.letGo();
+  else if (sim.phase !== 'play') return;
+  else if (TABS[key]) document.querySelector(`[data-open="${TABS[key]}"]`).click();
+  else if (/^[1-9]$/.test(key)) document.querySelector(`#${tab} .buy[data-key="${key}"]:not([hidden])`)?.click();
 });
 addEventListener('keyup', e => {
   if (pressed.delete(e.key.toLowerCase()) && !pressed.size) sim.release();
@@ -171,9 +177,10 @@ $('coilIcon').append(img(GEAR_ART.coil));
 let tab = 'gear';
 let amount = '1';
 const rows = {};
-function row(kind, id, art, name) {
+function row(kind, id, art, name, key) {
   const b = element('button', { className: 'buy' });
-  const title = element('b', {}, name);
+  b.dataset.key = key;
+  const title = element('b', {}, element('kbd', {}, key), name);
   const count = element('small');
   title.append(count);
   const text = element('span');
@@ -189,7 +196,7 @@ function row(kind, id, art, name) {
 const set = (el, text) => {
   if (el.textContent !== text) el.textContent = text;
 };
-for (const k in GEAR) $('gear').append(row('gear', k, GEAR_ART[k], GEAR[k].name));
+Object.keys(GEAR).forEach((k, i) => $('gear').append(row('gear', k, GEAR_ART[k], GEAR[k].name, i + 1)));
 const gearNext = element('div', { className: 'locked' });
 $('gear').append(gearNext);
 {
@@ -205,7 +212,7 @@ $('gear').append(gearNext);
   }
   $('hands').append(element('div', { className: 'bar' }, 'Take on', seg));
 }
-for (const k in HANDS) $('hands').append(row('hand', k, HAND_ART[k], HANDS[k].name));
+Object.keys(HANDS).forEach((k, i) => $('hands').append(row('hand', k, HAND_ART[k], HANDS[k].name, i + 1)));
 const handNext = element('div', { className: 'locked' });
 $('hands').append(handNext, element('p', { className: 'note' }, `Each kind earns double for every ${HAND_STEP} of it. They work while you are away, too.`));
 
@@ -215,7 +222,7 @@ function buy(kind, id) {
   if (!ok) return;
   sound.play('buy');
   if (id === 'dog' && sim.gear.dog === 1) note('Meet Rusty', 'Let go of the line and he takes over. He is slower than you, and does not like bombs.', GEAR_ART.dog, 7);
-  if (id === 'coil' && sim.gear.coil === 1) note('The coil', 'Landing things charges it. Then click the water, or press the round button.', GEAR_ART.coil, 7);
+  if (id === 'coil' && sim.gear.coil === 1) note('The coil', 'Landing things charges it. Then click the water, press the round button or press Space.', GEAR_ART.coil, 7);
   if (id === 'dog') sound.play('woof');
   refresh();
 }
@@ -399,7 +406,7 @@ function tipText() {
   const touch = matchMedia('(pointer: coarse)').matches;
   if (fresh && !steps.landed && sim.stats.things === 0) {
     if (sim.stuck.length) return touch ? 'Lift your finger to wind it in' : 'Now bring it up out of the water';
-    return touch ? 'Drag your magnet down to the rubbish' : 'Move your magnet down to the rubbish';
+    return touch ? 'Drag your magnet down to the rubbish' : 'Move your magnet down to the rubbish, with the mouse or the arrow keys';
   }
   if (fresh && !sim.gear.lift && sim.money >= sim.gearCost('lift')) return 'Now buy a stronger magnet';
   if (sim.canPull && !sim.stuck.length && !sim.dogWorks) return 'You can pull the plug! Touch its ring and lift';
@@ -474,6 +481,7 @@ function showShed(focus) {
   const spot = (c, at) => {
     const b = element('button', { className: 'spot' });
     if (c) {
+      b.dataset.id = c.id;
       b.append(img(CHARM_ART[c.id], CHARMS[c.id].name), element('small', {}, c.level > 1 ? `${c.level}` : ''));
       b.setAttribute('aria-pressed', picked === c.id);
       if (at >= 0 && powers[c.id] > sim.powerOf(c) * 1.01) b.classList.add('boost');
@@ -485,7 +493,7 @@ function showShed(focus) {
         sound.play('magnet');
         save();
       } else picked = c && c.id !== picked ? c.id : null;
-      showShed(at >= 0 ? `[data-at="${at}"]` : null);
+      showShed(at >= 0 ? `[data-at="${at}"]` : `[data-id="${c.id}"]`);
     };
     return b;
   };
@@ -504,7 +512,7 @@ function showShed(focus) {
     const put = element('button', { className: 'plain' }, 'Put in the drawer');
     put.onclick = () => {
       sim.move(picked, -1);
-      showShed();
+      showShed(`[data-id="${picked}"]`);
       save();
     };
     drawer.append(put);
@@ -518,7 +526,7 @@ function showShed(focus) {
     b.disabled = cost > sim.polish;
     b.onclick = () => {
       if (sim.shine(own.id)) sound.play('buy');
-      showShed('#picked button');
+      showShed(sim.polishCost(own.id) <= sim.polish ? '#picked button' : `[data-id="${own.id}"]`);
       save();
     };
     about.append(element('b', {}, `${CHARMS[own.id].name}, level ${own.level}`), element('p', {}, `${CHARMS[own.id].text(p)}.${own.slot < 0 ? ' It does nothing in the drawer.' : ''} Tap a place to move it.`), b);
@@ -535,7 +543,7 @@ function showShed(focus) {
       b.onclick = () => {
         sim.takeGold(g);
         sound.play('reunion', 1);
-        showShed();
+        showShed('.card:enabled');
         save();
         if (sim.golds.length === Object.keys(GOLDS).length) open('endBox');
       };
@@ -552,7 +560,7 @@ function showShed(focus) {
         sim.takeGift(id);
         sound.play('magnet');
         picked = id;
-        showShed();
+        showShed('.card:enabled');
         save();
       };
       cards.append(b);

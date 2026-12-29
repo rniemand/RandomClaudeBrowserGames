@@ -83,6 +83,8 @@ img { display: block; }
 .buy { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 9px; width: 100%; min-height: 60px; margin-bottom: 7px; padding: 5px 9px 5px 6px; text-align: left; border: 2px solid var(--gold); border-radius: 11px; background: var(--deep); }
 .buy img { width: 44px; height: 44px; }
 .buy b { font-size: 15px; }
+.buy kbd { margin-right: 6px; font-size: 12px; color: var(--gold); }
+@media (pointer: coarse) { .buy kbd { display: none; } }
 .buy b small { color: var(--gold); font-size: 13px; margin-left: 5px; }
 .buy span { display: block; font-size: 12.5px; line-height: 1.22; color: #d9d5bd; }
 .buy .cost { min-width: 72px; text-align: right; font: bold 15px var(--serif); color: var(--cream); white-space: nowrap; }
