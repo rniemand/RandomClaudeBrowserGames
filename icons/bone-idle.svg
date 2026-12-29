@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.j{transform-origin:150px 118px;animation:j 2.6s ease-in-out infinite}
+@keyframes j{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-9deg)}80%{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ellipse cx="104" cy="186" rx="74" ry="9" fill="#c93a26"/>
+<circle cx="168" cy="140" r="15" fill="#e3cfa2"/><circle cx="160" cy="166" r="15" fill="#e3cfa2"/><circle cx="165" cy="136" r="10" fill="#fff3d6"/><circle cx="157" cy="162" r="10" fill="#fff3d6"/>
+<g class="j"><path d="M156 118L38 158q-14-2-6-18l96-32z" fill="#e3cfa2"/><path d="M42 145l5-15 8 12zM60 139l5-15 8 12zM78 133l5-15 8 12zM96 127l5-15 8 12z" fill="#fff"/></g>
+<path d="M170 116Q164 58 104 60L30 78Q10 88 20 114L116 110 164 134z" fill="#fff3d6"/><path d="M170 116Q168 92 156 78 156 108 116 110L164 134z" fill="#e3cfa2"/>
+<path d="M30 113l7 16 8-17zM48 112l7 16 8-17zM66 111l7 16 8-17zM84 110l7 16 8-17z" fill="#fff"/>
+<circle cx="112" cy="84" r="14" fill="#10242c"/><circle cx="107" cy="79" r="4" fill="#fff"/><ellipse cx="36" cy="92" rx="6" ry="5" fill="#10242c"/>
+<g transform="rotate(8 120 50)"><path d="M76 54h88v11H76z" fill="#10242c"/><path d="M90 10h60v46H90z" fill="#1c3b47"/><path d="M134 10h16v46h-16z" fill="#10242c"/><path d="M90 42h60v12H90z" fill="#ffcb3d"/></g>
+</svg>

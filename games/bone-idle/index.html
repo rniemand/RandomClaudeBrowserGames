@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bone Idle</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff5a43'/><g transform='rotate(-40 16 16)' fill='%23fff3d6'><path d='M8 14h16v4H8z'/><circle cx='7' cy='13' r='3.500'/><circle cx='7' cy='19' r='3.500'/><circle cx='25' cy='13' r='3.500'/><circle cx='25' cy='19' r='3.500'/></g></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header id="top">
+    <div id="purse"><b id="money">£0</b><small id="income"></small></div>
+    <div id="progress">
+      <div><b id="layerName"></b><span id="layerLeft"></span></div>
+      <div id="bar" role="progressbar" aria-label="Digging to the next layer" aria-valuemin="0" aria-valuemax="100"><i id="barFill"></i></div>
+    </div>
+    <div id="you"><b id="youName"></b><small id="youTown"></small></div>
+    <button id="menu" aria-label="Menu">☰</button>
+  </header>
+
+  <section id="view" aria-label="The museum">
+    <canvas id="gallery" aria-hidden="true"></canvas>
+    <p id="sign" aria-hidden="true"></p>
+    <p id="tip"></p>
+  </section>
+
+  <section id="dials" aria-label="Running the museum">
+    <div id="crowdDial" class="dial"><span class="label">Visitors</span><b id="crowdNow"></b><div class="gauge"><i id="crowdFill"></i></div><small id="crowdSays"></small></div>
+    <div id="signDial" class="dial"><span class="label">Signs</span><div class="step"><button id="tamer" aria-label="Claim less"><kbd>Z</kbd>−</button><b id="signNow"></b><button id="bolder" aria-label="Claim more">+<kbd>X</kbd></button></div><small id="signSays"></small></div>
+    <div id="callDial" class="dial"><span class="label">Inspection</span><b id="callNow"></b><div class="gauge"><i id="callFill"></i></div><small id="callSays"></small></div>
+  </section>
+
+  <section id="work" aria-label="The workbench">
+    <div id="table">
+      <canvas id="bench" aria-hidden="true"></canvas>
+      <p id="beast"><b id="beastName"></b><span id="beastNew" hidden>New species</span></p>
+      <div id="letter" role="status"></div>
+      <div id="doubt"><span id="doubtText"></span><div class="gauge"><i id="doubtFill"></i></div></div>
+    </div>
+    <div id="done">
+      <button id="toShow"><span class="act">Put on show<kbd>G</kbd></span><b id="showPay"></b><small id="showSays"></small></button>
+      <button id="toPaper"><span class="act">Publish<kbd>H</kbd></span><b id="paperPay"></b><small id="paperSays"></small></button>
+    </div>
+    <p id="craze"></p>
+    <div id="cards"></div>
+  </section>
+
+  <section id="side" aria-label="Shop">
+    <nav id="tabs" aria-label="Sections">
+      <button data-open="rooms"><kbd>Q</kbd>Rooms</button>
+      <button data-open="trust"><kbd>W</kbd>Trust</button>
+      <button data-open="digs"><kbd>E</kbd>Digs</button>
+      <button data-open="ideas"><kbd>R</kbd>Ideas</button>
+      <button data-open="town"><kbd>T</kbd>Town</button>
+    </nav>
+    <div id="amounts" role="group" aria-label="How many to buy at once"><span>Buy</span><button data-amount="1">1</button><button data-amount="10">10</button><button data-amount="Most">Most</button><span id="stock"></span></div>
+    <div id="rooms" class="pane"></div>
+    <div id="trust" class="pane"></div>
+    <div id="digs" class="pane"></div>
+    <div id="ideas" class="pane"></div>
+    <div id="town" class="pane"></div>
+  </section>
+</main>
+<ul id="notes" role="status"></ul>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>Bone Idle</h2><div class="stack">
+  <button data-close class="go">Back to the museum</button>
+  <button id="helpOpen" class="plain">How to play</button>
+  <button id="bookOpen" class="plain">Species</button>
+  <button id="lettersOpen" class="plain">Letters from the Professor</button>
+  <button id="statsOpen" class="plain">Records</button>
+  <button id="sound" class="plain"></button>
+  <button id="keepOpen" class="plain">Move or reset the save</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>You run a museum of prehistoric beasts. You have never seen one. Nobody else has either.</p>
+  <h3>Building beasts</h3>
+  <ul>
+    <li>Add bones one at a time. Each card shows the <b>wow</b> it adds, and the <b>doubt</b> there will be. That is the chance that this very bone is one too many, and the beast falls apart.</li>
+    <li>A bone from another animal, a second head, or something that is plainly a teapot all give more wow and more doubt. A head, a limb and a tail together make it half as good again. <b>Plaster</b> halves the doubt.</li>
+    <li>Stop when you like. <b>Put it on show</b> for money now and visitors from then on, if it is good enough for a plinth. Or <b>publish</b> it, which digs.</li>
+    <li>Every new species, and every objection the Professor writes to you, adds 1% to your pay for good. So falling apart is not all bad.</li>
+  </ul>
+  <h3>The museum</h3>
+  <ul>
+    <li>Beasts on show draw <b>visitors</b>, and visitors need <b>room</b>. Whichever is less counts.</li>
+    <li>Bolder <b>signs</b> make people pay more, but need far more <b>trust</b>. The more you overdo it, the sooner the Professor calls.</li>
+    <li>If he believes the signs, he leaves a donation. If not, there is a scandal and you have to close for a while. You can turn the signs down when the bell rings.</li>
+    <li><b>Diggers</b> get to the next layer. Bones from further down draw better, so refill your plinths.</li>
+  </ul>
+  <h3>Leaving town</h3>
+  <p>From layer 6 you can slip away and open a museum where nobody knows you. You get <b>letters</b> after your name, to spend on titles that last.</p>
+  <h3>Keys</h3>
+  <p><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> add a bone (<kbd>F</kbd> for the fourth), <kbd>G</kbd> put on show, <kbd>H</kbd> publish. <kbd>1</kbd> to <kbd>9</kbd> and <kbd>0</kbd> buy the row with that number, <kbd>B</kbd> changes how many. <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd> open the tabs.</p>
+  <p><kbd>Z</kbd><kbd>X</kbd> signs, <kbd>L</kbd> leave town, <kbd>M</kbd> sound, <kbd>Esc</kbd> menu. <kbd>Tab</kbd> and <kbd>Enter</kbd> reach everything else.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="bookBox" class="wide" aria-labelledby="bookTitle"><h2 id="bookTitle" tabindex="-1" autofocus>Species</h2><p id="bookText"></p><div id="book"></div><button data-close class="go">Close</button></dialog>
+<dialog id="lettersBox" class="wide" aria-labelledby="lettersTitle"><h2 id="lettersTitle" tabindex="-1" autofocus>Letters from the Professor</h2><p id="lettersText"></p><ul id="lettersList"></ul><button data-close class="go">Close</button></dialog>
+<dialog id="statsBox" aria-labelledby="statsTitle"><h2 id="statsTitle" tabindex="-1" autofocus>Records</h2><table id="statsList"></table><button data-close class="go">Close</button></dialog>
+
+<dialog id="leaveBox" aria-labelledby="leaveTitle"><h2 id="leaveTitle" tabindex="-1" autofocus>Leave town?</h2><p id="leaveText"></p>
+  <fieldset id="towns"><legend>Where to?</legend></fieldset>
+  <div class="row"><button id="leaveGo" class="go">Out of the back door</button><button data-close class="plain">Not yet</button></div></dialog>
+
+<dialog id="awayBox" aria-labelledby="awayTitle"><h2 id="awayTitle" tabindex="-1" autofocus>While you were away</h2><p id="awayText"></p><button data-close class="go">Back to the museum</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus>The Bottom</h2>
+  <p>There is a door. Behind it is a museum. It is older than anything you have ever dug up, and it smells faintly of glue.</p>
+  <p>There is one plinth, and on it is one skeleton. You know the hat.</p>
+  <svg viewBox="0 0 240 170" role="img" aria-label="Your own skeleton on a plinth, with a hat, an extra leg and a long tail"><path d="M0 0h240v170H0z" fill="#17495a"/><path d="M0 146h240v24H0z" fill="#d99a5b"/><path d="M62 128h116v24H62z" fill="#e8eef0"/><path d="M106 136h28v8h-28z" fill="#ffcb3d"/><g fill="none" stroke="#10242c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M120 52V92M120 92L98 126M120 92L122 126M120 92L144 126M120 62L92 82M120 62L150 48M120 92Q160 100 176 78T214 84"/></g><g fill="none" stroke="#fff3d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M120 52V92M120 92L98 126M120 92L122 126M120 92L144 126M120 62L92 82M120 62L150 48M120 92Q160 100 176 78T214 84M106 66Q120 74 134 66M108 76Q120 84 132 76"/></g><circle cx="120" cy="36" r="17" fill="#10242c"/><circle cx="120" cy="36" r="14" fill="#fff3d6"/><circle cx="115" cy="35" r="3.500" fill="#10242c"/><circle cx="126" cy="35" r="3.500" fill="#10242c"/><path d="M114 43h13" stroke="#10242c" stroke-width="2"/><path d="M96 24h48v-6H96zM106 20h28V2h-28z" fill="#10242c"/><path d="M106 12h28v5h-28z" fill="#ff5a43"/></svg>
+  <p>The bones are nearly all yours. They have given you a third leg, and a tail. The label says “Quite an old animal”.</p>
+  <p>A small crowd has gathered. One of them leans in. “Which end does it eat with?”</p>
+  <p class="note">You have dug all the way down. The museum stays open for as long as you like, and there may be species left to invent.</p>
+  <button data-close class="go">Straighten the label</button></dialog>
+
+<dialog id="keepBox" aria-labelledby="keepTitle"><h2 id="keepTitle" tabindex="-1" autofocus>Your save</h2><p>Copy this text to another browser, or paste one here and load it.</p><textarea id="keepText" rows="4" aria-labelledby="keepTitle" spellcheck="false"></textarea><p id="keepSays" class="note" role="status"></p>
+  <div class="row"><button id="keepLoad" class="plain">Load this text</button><button id="keepReset" class="plain">Start over</button><button data-close class="go">Close</button></div></dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle"><h2 id="otherTitle" tabindex="-1" autofocus>Open in another tab</h2><p>You are already playing in another tab, so this one has stopped.</p><button data-close class="go">Play here instead</button></dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Aloft | `games/aloft` | Incremental city builder on a floating island | `sim.js` | None yet |
 | Angle of Repose | `games/angle-of-repose` | Incremental sandpile | `game.js` | None yet |
 | Attractive Nuisance | `games/attractive-nuisance` | Incremental magnet fishing in canals | `sim.js`, `things.js` | `node games/attractive-nuisance/tools/balance.mjs` |
+| Bone Idle | `games/bone-idle` | Incremental museum of fake beasts, built bone by bone | `sim.js`, `text.js` | `node games/bone-idle/tools/balance.mjs` |
 | Branch Line | `games/branch-line` | Railway control: points and signals | `sim.js`, `valleys.js` | `node games/branch-line/tools/balance.mjs` |
 | Embermarch | `games/browser-wars` | Real-time strategy with two campaigns | `src/data.js`, `src/sim.js` | `npm test --prefix games/browser-wars` |
 | Clearfell | `games/clearfell` | Incremental tree cutting | `sim.js` | `node games/clearfell/tools/balance.mjs 4` |
@@ -52,7 +53,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold and AI Slop Incremental use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental and Bone Idle use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
