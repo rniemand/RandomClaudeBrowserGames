@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hearsay</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%23c2402c'/><path d='M5 6h22v15H16l-7 6v-6H5z' fill='%23fbf4e2'/><path d='M11 10l10 7M21 10l-10 7' stroke='%2322242c' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<main id="title">
+  <div class="cover">
+    <p class="small">The parish book of Nether Mutter</p>
+    <h1>Hearsay</h1>
+    <div id="line"></div>
+    <p>Somebody did it. Everybody has something to say about it. Work out who is lying.</p>
+    <div class="stack">
+      <button id="play" class="go"></button>
+      <button id="titleBook">Casebook</button>
+      <button id="titleHelp">How to play</button>
+      <button data-sound></button>
+    </div>
+    <a href="../../index.html" data-all-games>All games</a>
+  </div>
+</main>
+
+<div id="game" hidden>
+  <header id="top">
+    <div><h2 id="name"></h2><p id="count"></p></div>
+    <button id="menu">Menu</button>
+  </header>
+  <main id="board" aria-label="The village">
+    <div class="sides" aria-hidden="true"><b>Chapel side</b><i></i><b>Mill side</b></div>
+    <div id="cards"></div>
+  </main>
+  <section id="dock" aria-label="Your marks">
+    <p id="crime"></p>
+    <p id="note" role="status"></p>
+    <div id="tools">
+      <button id="honest" class="honest"><i>✓</i> Honest</button>
+      <button id="liar" class="liar"><i>✗</i> Liar</button>
+      <button id="suppose">Suppose</button>
+      <button id="undo">Undo</button>
+      <button id="hint" class="ink">Hint</button>
+      <button id="accuse" class="ink go">Accuse</button>
+      <button id="rub" class="lead">Rub out</button>
+      <button id="keep" class="lead">Ink it in</button>
+    </div>
+    <div id="after" hidden>
+      <button id="next" class="go">Next case</button>
+      <button id="again">What happened</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="box" aria-labelledby="boxTitle"><h2 id="boxTitle" tabindex="-1" autofocus></h2><div id="boxBody"></div><div id="boxButtons" class="stack"></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p><b>Liars always lie. Everybody else always tells the truth.</b> So a liar’s words are false, all of them, and an honest person’s words are true.</p>
+  <p>The top of the page says how many liars there are. Work out who they are, mark them, and accuse them.</p>
+  <h3>Marking</h3>
+  <ul>
+    <li><b>Tap</b> a villager to pick them out. The people they are talking about get a gold outline.</li>
+    <li>Tap <b>again</b> to mark them honest, then a liar, then neither. The two buttons do the same.</li>
+    <li><b>Suppose</b> lets you try an idea in pencil. If it leads to nonsense, rub it out: the opposite must be true. If you are sure, ink it in.</li>
+    <li><b>Accuse</b> names everyone you have marked as a liar.</li>
+  </ul>
+  <h3>Reasoning</h3>
+  <ul>
+    <li>If Agnes says Bartle is lying, then exactly one of those two is a liar.</li>
+    <li>If Agnes says Bartle is telling the truth, they are both honest or both lying.</li>
+    <li>If somebody could not be lying without their words coming true, they are honest.</li>
+  </ul>
+  <p>Every case has one answer, and you never need to guess. In the first spring, words that cannot fit your marks are underlined in red.</p>
+  <h3>The village</h3>
+  <p>The stream runs between the Chapel side and the Mill side. <b>Next door</b> means just above or just below, on the same side. Hats, spectacles and scarves are written beside each name.</p>
+  <h3>Clean verdicts</h3>
+  <p>A case solved with no hints and no wrong accusations earns a red seal. Any solved case in the casebook can be tried again with new people and new words.</p>
+  <h3 class="keys">Keys</h3>
+  <p class="keys">Arrows choose a villager, <kbd>Enter</kbd> changes the mark, <kbd>Y</kbd> honest, <kbd>N</kbd> liar, <kbd>S</kbd> suppose or rub out, <kbd>K</kbd> ink it in, <kbd>Z</kbd> undo, <kbd>H</kbd> hint, <kbd>A</kbd> accuse, <kbd>M</kbd> sound.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="bookBox" aria-labelledby="bookTitle">
+  <h2 id="bookTitle" tabindex="-1" autofocus>Casebook</h2>
+  <dl id="totals"></dl>
+  <div class="turn"><button id="yearBack" aria-label="Earlier year">←</button><h3 id="yearName"></h3><button id="yearOn" aria-label="Later year">→</button></div>
+  <div id="pages"></div>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle" tabindex="-1" autofocus>Menu</h2>
+  <p id="menuStory"></p>
+  <div class="stack">
+    <button id="resume" class="go">Back to the case</button>
+    <button id="menuHelp">How to play</button>
+    <button id="menuBook">Casebook</button>
+    <button id="wipe">Clear my marks</button>
+    <button data-sound></button>
+    <button id="toTitle">Title page</button>
+  </div>
+</dialog>
+
+<script src="sim.js"></script>
+<script src="stories.js"></script>
+<script src="faces.js"></script>
+<script src="sound.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

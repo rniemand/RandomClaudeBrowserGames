@@ -16,6 +16,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Crabwise | `games/crabwise` | Endless shooter and runner | `sim.js` | `node games/crabwise/tools/balance.mjs 10` |
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
+| Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |

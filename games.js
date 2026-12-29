@@ -43,6 +43,11 @@ const GAMES = [
     description: "Incremental: run an ant colony, from a crumb on the doorstep until the whole world is eaten.",
   },
   {
+    slug: "hearsay",
+    title: "Hearsay",
+    description: "Deduction: everyone in the village has something to say, and somebody is lying. Work out who.",
+  },
+  {
     slug: "lamplighter",
     title: "Lamplighter",
     description: "Daily puzzle: bend one ray of sunset past every lantern in a small town, without waking the cats.",

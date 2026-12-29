@@ -10,7 +10,7 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 |---|---|---|---|
 | [Undertow](games/undertow) | Roguelike dice battler in a submarine | Medium | ✅ Built |
 | [Lamplighter](games/lamplighter) | Daily light puzzle | Small | ✅ Built |
-| Hearsay | Deduction game | Small | ⬜ Not started |
+| [Hearsay](games/hearsay) | Deduction game | Small | ✅ Built |
 | Switchback | Downhill racer | Medium | ⬜ Not started |
 | Deadweight | Stacking game | Small to medium | ⬜ Not started |
 | Nightshift | Stealth game | Medium to large | ⬜ Not started |
@@ -27,12 +27,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Hearsay: a deduction game
 
-**Status:** ⬜ Not started
-
-- **Play:** a village of 8 to 12 people, one liar, and statements that contradict each other. Mark who you believe, then accuse.
-- **Why come back:** generated cases that grow harder, with new kinds of statement and later more than one liar.
-- **Main problem:** every case must have exactly one solution, reachable by reasoning and not guessing. Check each by trying every possible liar.
-- **Size:** small. Mostly interface, so it may not need three.js.
+**Status:** ✅ Built. See [its notes](games/hearsay/CLAUDE.md).
 
 ## Switchback: a downhill racer
 

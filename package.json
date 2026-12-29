@@ -3,7 +3,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "publish:all": "npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:drystone && npm run publish:every-crumb && npm run publish:lamplighter && npm run publish:syzygy && npm run publish:undertow",
+    "publish:all": "npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:drystone && npm run publish:every-crumb && npm run publish:hearsay && npm run publish:lamplighter && npm run publish:syzygy && npm run publish:undertow",
     "publish:aloft": "node games/aloft/publish.mjs",
     "publish:angle-of-repose": "node games/angle-of-repose/publish.mjs",
     "publish:browser-wars": "node games/browser-wars/publish.mjs",
@@ -12,6 +12,7 @@
     "publish:crabwise": "node games/crabwise/publish.mjs",
     "publish:drystone": "node games/drystone/publish.mjs",
     "publish:every-crumb": "node games/every-crumb/publish.mjs",
+    "publish:hearsay": "node games/hearsay/publish.mjs",
     "publish:lamplighter": "node games/lamplighter/publish.mjs",
     "publish:syzygy": "node games/syzygy/publish.mjs",
     "publish:undertow": "node games/undertow/publish.mjs"
