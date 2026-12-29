@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last One Spinning</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b3214f'/><path d='M16 30l-6-10h12z' fill='%232b2f77'/><ellipse cx='16' cy='17' rx='13' ry='7' fill='%232b2f77'/><ellipse cx='16' cy='14' rx='13' ry='7' fill='%23ffd84d'/><path d='M16 14L4 11a13 7 0 0 1 9-4zM16 14l12 3a13 7 0 0 1-9 4z' fill='%23e2483d'/><path d='M14 4h4v9h-4z' fill='%232b2f77'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header id="top">
+    <div id="purse"><b id="marbles">0</b><small id="income"></small></div>
+    <div id="rounds">
+      <button id="back" aria-label="Round before">‹</button>
+      <div id="where"><div><b id="bowlName"></b><span id="roundText"></span></div><div id="pips" aria-hidden="true"></div></div>
+      <button id="on" aria-label="Round after">›</button>
+      <button id="climb"><span>Climb</span></button>
+    </div>
+    <button id="menu" class="round" aria-label="Menu">☰</button>
+  </header>
+
+  <section id="view" aria-label="The bowl">
+    <canvas id="bowl" aria-label="The bowl, with the tops in it"></canvas>
+    <div id="card"><b id="cardOwner"></b><span id="cardWhere"></span><span id="cardText"></span></div>
+    <p id="result" role="status"></p>
+    <p id="tip"></p>
+    <button id="press"><i id="pressFill"></i><i id="pressMark"></i><span id="pressText">Launch</span></button>
+  </section>
+
+  <section id="side">
+    <nav id="tabs" aria-label="Sections">
+      <button data-open="parts">Parts</button>
+      <button data-open="shelf">Shelf</button>
+      <button data-open="heirlooms">Attic</button>
+    </nav>
+    <div id="amounts" role="group" aria-label="How many to buy at once"><span>Buy</span><button data-amount="1">1</button><button data-amount="10">10</button><button data-amount="Most">Most</button></div>
+    <div id="parts" class="pane"></div>
+    <div id="shelf" class="pane"></div>
+    <div id="heirlooms" class="pane"></div>
+  </section>
+</main>
+<ul id="notes" role="status"></ul>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>Last One Spinning</h2><div class="stack">
+  <button data-close class="go">Back to the bowl</button>
+  <button id="helpOpen" class="plain">How to play</button>
+  <button id="statsOpen" class="plain">Records</button>
+  <button id="sound" class="plain"></button>
+  <button id="keepOpen" class="plain">Move or reset the save</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Two tops go into a bowl. The last one spinning wins the marbles. It all works with <kbd>Space</kbd> alone, and your top manages without you, only not as well.</p>
+  <h3>In the bowl</h3>
+  <ul>
+    <li><b>Launch</b> when the cord is pulled right out. A perfect launch has extra spin.</li>
+    <li><b>Lunge</b> at the nearest top: it hits twice as hard and shoves. Lunge while you steer away, and you dodge.</li>
+    <li>The ring around a top is the <b>spin it has left</b>. A red ring and a <b>!</b> mean that it is about to lunge at you.</li>
+    <li>Knock a top hard enough near the edge, and it goes <b>over the rim</b>.</li>
+    <li>Roll over loose <b>marbles</b> to keep them.</li>
+  </ul>
+  <h3>After it</h3>
+  <ul>
+    <li><b>Parts</b> make your top stronger. If you lose, you go back a round, win twice, then try again.</li>
+    <li>Beat the champion in every tenth round to <b>win their top</b>. Each fights in its own way, and earns marbles on the shelf once you wind it up, also while you are away.</li>
+    <li>From round 20 you can <b>hand your tops down</b>. Marbles, parts and winding are lost. Tops stay, and the stories you tell buy heirlooms that last for good.</li>
+  </ul>
+  <h3>Controls</h3>
+  <p><kbd>Space</kbd> or click: launch and lunge. <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> steer, and so does the mouse. <b>Touch:</b> hold a finger where the top should go, and tap to lunge.</p>
+  <p><kbd>Q</kbd> parts, <kbd>E</kbd> shelf, <kbd>R</kbd> attic. <kbd>1</kbd> to <kbd>9</kbd> buy the row with that number, and <kbd>B</kbd> changes how many. <kbd>Shift</kbd> with a number sends that top into the bowl.</p>
+  <p><kbd>,</kbd> and <kbd>.</kbd> change the round, <kbd>C</kbd> climb or stay, <kbd>H</kbd> hand down, <kbd>M</kbd> sound. <kbd>Tab</kbd> and <kbd>Enter</kbd> reach everything else.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="statsBox" aria-labelledby="statsTitle"><h2 id="statsTitle" tabindex="-1" autofocus>Records</h2><table id="statsList"></table><button data-close class="go">Close</button></dialog>
+
+<dialog id="handBox" aria-labelledby="handTitle"><h2 id="handTitle" tabindex="-1" autofocus>Hand your tops down?</h2><p id="handText"></p>
+  <div class="row"><button id="handGo" class="go">Hand them down</button><button data-close class="plain">Not yet</button></div></dialog>
+
+<dialog id="awayBox" aria-labelledby="awayTitle"><h2 id="awayTitle" tabindex="-1" autofocus>While you were away</h2><p id="awayText"></p><button data-close class="go">Back to the bowl</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus>The last one spinning</h2>
+  <p>Tranquillity leans, thinks better of it, leans again, and lies down in the dust.</p>
+  <p>Up here nothing slows a top down much. Yours goes on turning after everybody has shaken hands. It goes on while you fold up the chairs. You can just see it from the ladder, a dot of colour in all that grey.</p>
+  <p>It came out of a drawer in 1958. Somebody said it would never beat Gran’s.</p>
+  <p class="note">You have won every bowl there is. The rounds go on, from the saucer again, for as long as you like.</p>
+  <button data-close class="go">One more round</button></dialog>
+
+<dialog id="keepBox" aria-labelledby="keepTitle"><h2 id="keepTitle" tabindex="-1" autofocus>Your save</h2><p>Copy this text to another browser, or paste one here and load it.</p><textarea id="keepText" rows="4" aria-labelledby="keepTitle" spellcheck="false"></textarea><p id="keepSays" class="note" role="status"></p>
+  <div class="row"><button id="keepLoad" class="plain">Load this text</button><button id="keepReset" class="plain">Start over</button><button data-close class="go">Close</button></div></dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle"><h2 id="otherTitle" tabindex="-1" autofocus>Open in another tab</h2><p>You are already playing in another tab, so this one has stopped.</p><button data-close class="go">Play here instead</button></dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

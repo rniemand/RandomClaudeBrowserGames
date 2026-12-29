@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.t{transform-origin:100px 178px;animation:t 4s ease-in-out infinite}
+.p{transform-origin:0 0;animation:p 6s linear infinite}
+@keyframes t{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes p{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ellipse cx="100" cy="178" rx="62" ry="14" fill="#7f1238"/>
+<g class="t">
+<path d="M58 124h84l-42 54z" fill="#4a51b0"/><path d="M100 124h42l-42 54z" fill="#20235a"/>
+<path d="M22 98v18a78 38 0 0 0 156 0V98z" fill="#4a51b0"/><path d="M100 98v56a78 38 0 0 0 78-38V98z" fill="#20235a"/>
+<path d="M22 104v6a78 38 0 0 0 156 0v-6z" fill="#ffd84d"/><path d="M100 142v6a78 38 0 0 0 78-38v-6a78 38 0 0 1-78 38z" fill="#e0a92e"/>
+<ellipse cx="100" cy="98" rx="78" ry="38" fill="#4a51b0"/>
+<g transform="translate(100 98) scale(1 .487)"><circle r="70" fill="#ffe08a"/><g class="p" fill="#e2483d"><path d="M0 0H70A70 70 0 0 1 49.500 49.500zM0 0V70A70 70 0 0 1-49.500 49.500zM0 0H-70A70 70 0 0 1-49.500-49.500zM0 0V-70A70 70 0 0 1 49.500-49.500z"/></g></g>
+<ellipse cx="100" cy="98" rx="20" ry="10" fill="#20235a"/>
+<path d="M90 46h20v52a10 5 0 0 1-20 0z" fill="#4a51b0"/><path d="M100 46h10v52a10 5 0 0 1-10 5z" fill="#20235a"/>
+<ellipse cx="100" cy="42" rx="18" ry="13" fill="#ffd84d"/><path d="M100 29a18 13 0 0 1 0 26z" fill="#e0a92e"/>
+</g>
+</svg>

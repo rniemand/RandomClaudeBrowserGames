@@ -22,6 +22,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
 | Hexwright | `games/hexwright` | Turn-based tactics: witches defend a village on hexes | `sim.js`, `solver.js` | `node games/hexwright/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
+| Last One Spinning | `games/last-one-spinning` | Incremental about battling spinning tops | `sim.js` | `node games/last-one-spinning/tools/balance.mjs` |
 | Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |
 | Nightshift | `games/nightshift` | Stealth as a cat burglar in a museum | `sim.js`, `floors.js` | `node games/nightshift/tools/balance.mjs` |
 | Switchback | `games/switchback` | Weekly downhill racer in a soapbox cart | `sim.js` | `node games/switchback/tools/balance.mjs` |
@@ -47,7 +48,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance and Hexwright use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright and Last One Spinning use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
