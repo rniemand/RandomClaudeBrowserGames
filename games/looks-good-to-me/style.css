@@ -174,3 +174,4 @@ textarea { width: 100%; font: .84rem var(--code); border: 2px solid var(--line);
   #fault h2 { display: block; } #faultText { font-size: .88rem; } #commits { margin: .2rem 0; } #commits button { height: 58px; padding-top: 6px; } #commits::before { top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { #paper.fresh, #eyes circle, #brief .new { animation: none; } .code > span { transition: none; } #stamp.on { animation-timing-function: steps(1); } }
+@media (pointer: coarse) { .keys { display: none; } }

@@ -554,3 +554,4 @@ textarea {
     transition: none;
   }
 }
+@media (pointer: coarse) { .keys { display: none; } }

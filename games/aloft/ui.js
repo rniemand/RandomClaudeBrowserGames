@@ -183,7 +183,7 @@
   const GOALS = [
     [
       'Place a cottage',
-      'Pick Cottage on the right, then click a meadow. Drag to turn the view, scroll to zoom.',
+      'Pick Cottage from the list, then press a meadow. Drag to turn the view, scroll or pinch to zoom.',
       S => Sim.count(S, 'cottage') > 0,
     ],
     [
@@ -418,7 +418,7 @@
     if (t.t === 'hill' && t.b === 'sail') rows.push('<li><span>On a hill</span><b>×1.5</b></li>');
     if (d.jobs && c.staff < 1) rows.push(`<li><span>Short of workers</span>${pct(c.staff - 1)}</li>`);
     const make = o.broken
-      ? 'Broken by a squall. Click the building to repair it.'
+      ? 'Broken by a squall. Press the building to repair it.'
       : [
           o.gold && fmt(o.gold) + ' gold/s',
           o.insight && fmt(o.insight) + ' insight/s',
@@ -469,7 +469,7 @@
             (p.staff < 0.995 && p.staff < c.staff ? `<span class="minus">Workers will run short</span>` : '');
         }
       } else if (t.b)
-        h = `<b>${B[t.b].n}, level ${t.lv}</b>${S.time < t.broken ? 'Broken. Click to repair.' : S.time < t.charged ? 'Charged by the squall: ×2' : ''}`;
+        h = `<b>${B[t.b].n}, level ${t.lv}</b>${S.time < t.broken ? 'Broken. Press to repair.' : S.time < t.charged ? 'Charged by the squall: ×2' : ''}`;
       else if (t.owned) h = `<b>${TERRAIN[t.t].n}</b>${TERRAIN[t.t].d}`;
     }
     tip.hidden = !h;
@@ -523,7 +523,7 @@
       $('bellNote'),
       S.combo
         ? `Gold and insight +${S.combo * 2}%, limit ${Sim.comboCap(S) * 2}%`
-        : 'Click when the ring closes (Space)',
+        : `Press when the ring closes${matchMedia('(pointer: coarse)').matches ? '' : ' (Space)'}`,
     );
     $('whale').hidden = !S.whale || launching();
     let g = '';
@@ -546,7 +546,7 @@
     if (S.time < S.frenzy) fx.push(`Whale song: gold and insight ×5 for ${left(S.frenzy)} s`);
     if (S.time < S.updraft) fx.push(`Updraft: lift ×1.5 for ${left(S.updraft)} s`);
     const broken = Sim.tilesOf(S).filter(t => S.time < t.broken).length;
-    if (broken) fx.push(`${broken} broken. Click them to repair.`);
+    if (broken) fx.push(`${broken} broken. Press them to repair.`);
     put($('effects'), fx.map(x => `<div>${x}</div>`).join(''));
     for (const [id, f, text] of STORY)
       if (!(S.said ||= {})[id] && f(S, c)) {

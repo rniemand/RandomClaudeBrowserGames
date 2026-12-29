@@ -901,12 +901,12 @@
       }
     let t = '';
     if (tool)
-      t = `Click a tile to place the ${G.MONUMENTS[tool].name.toLowerCase()}, or click one to pick it up. Esc returns to your hand.`;
-    else if (s.total < 1) t = 'Click a tile to drop a grain. Four grains make it slip.';
+      t = `Press a tile to place the ${G.MONUMENTS[tool].name.toLowerCase()}, or press one to pick it up.${matchMedia('(pointer: coarse)').matches ? '' : ' Esc returns to your hand.'}`;
+    else if (s.total < 1) t = 'Press a tile to drop a grain. Four grains make it slip.';
     else if (s.bestEver < 10)
       t = 'Red tiles are on the brink. Fill the tiles beside them, then set them all off with one grain.';
     else if (!s.tides && MON.some(id => s.own[id] > (G.spots(s)[id] || 0)))
-      t = 'You have a monument to place. Choose it below, then click a tile.';
+      t = 'You have a monument to place. Choose it below, then press a tile.';
     else if (s.size === 5 && !s.tides) t = 'One long slide pays more than many short ones.';
     if ($('hint').textContent !== t) $('hint').textContent = t;
   }

@@ -166,6 +166,13 @@ dialog kbd { background: #2b24331c; }
   .thing-card b { font-size: 14.5px; }
   #upgrades img { width: 46px; height: 46px; }
 }
+/* Tablets: the picture above the name, or the name is cut off. */
+@media (max-width: 1250px) and (min-height: 501px) {
+  #shop .thing-card { grid-template: "pic" 1fr "name" auto "cost" auto / 100%; justify-items: center; padding: 3px 4px 7px; text-align: center; gap: 0; }
+  #shop .thing-card img { grid-area: pic; width: 52px; height: 52px; }
+  #shop .thing-card b { font-size: 14px; }
+  #shop .thing-card .cost { padding: 0; }
+}
 @media (max-width: 700px) {
   body[data-screen="title"] { grid: "stage" 34dvh "title" 1fr / 100%; }
   #title { padding: 18px 16px; gap: 11px; }
@@ -190,10 +197,9 @@ dialog kbd { background: #2b24331c; }
   #info { font-size: 13px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; }
   #info > span { display: block; }
   #shop { grid-auto-columns: 1fr; gap: 6px; }
-  #shop .thing-card { grid-template: "pic" 1fr "name" auto "cost" auto / 100%; justify-items: center; padding: 3px 4px 7px; text-align: center; gap: 0; }
-  #shop .thing-card img { grid-area: pic; grid-row: auto; width: 42px; height: 42px; }
+  #shop .thing-card img { width: 42px; height: 42px; }
   #shop .thing-card b { font-size: 13px; }
-  #shop .thing-card .cost { padding: 0; font-size: 14px; }
+  #shop .thing-card .cost { font-size: 14px; }
   #thingHead { flex-direction: column; gap: 0; }
   #thingHead h2 { font-size: 15px; }
   #thingStats { font-size: 12px; max-width: 100%; }
@@ -253,3 +259,4 @@ dialog kbd { background: #2b24331c; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+@media (pointer: coarse) { .keys { display: none; } }

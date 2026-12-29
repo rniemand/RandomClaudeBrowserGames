@@ -78,7 +78,7 @@ Learned while tuning:
 - Shop rows are never rebuilt or really disabled (`aria-disabled` instead), so they keep the keyboard focus. Their number keys must stay fixed: hidden rows keep their number.
 - Time stands still while a dialog is open, so that the Professor cannot call unseen.
 - A new bone needs a drawing in `DRAW`, names in `BONES`, and an objection. `sizeOf()` guesses how much room each part takes: raise it if a drawing is cut off.
-- With the fourth bone the cards get narrow. Check names there, and at 375x812 and 740x360.
+- With the fourth bone the cards get narrow. Check names there, and at 375x812, 740x360 and 744x1133 (a tablet held upright has its own card layout).
 - Every `font` shorthand resets the figures to old-style ones in this typeface, hence the `!important` at the top of `style.css`.
 
 ## Status

@@ -120,3 +120,4 @@ textarea { width: 100%; font: inherit; }
   #tide { top: 84px; } #gauge { width: 104px; } #flash { top: 30%; font-size: 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { #flash { transition: none; } }
+@media (pointer: coarse) { .keys { display: none; } }

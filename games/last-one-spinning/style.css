@@ -182,3 +182,4 @@ td:last-child { text-align: right; font-weight: bold; }
 @media (prefers-reduced-motion: reduce) {
   *, *::after { animation: none !important; transition: none !important; }
 }
+@media (pointer: coarse) { .keys { display: none; } }

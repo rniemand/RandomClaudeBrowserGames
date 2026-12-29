@@ -113,3 +113,4 @@ dialog kbd { background: var(--wash); border-radius: 4px; padding: .05rem .4rem;
   #flash { font-size: 1.1rem; bottom: 42px; padding: .3rem .9rem; } #tip { font-size: .9rem; bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { #flash { transition: none; } .danger::after, .cheer .stop { animation: none; } }
+@media (pointer: coarse) { .keys { display: none; } }

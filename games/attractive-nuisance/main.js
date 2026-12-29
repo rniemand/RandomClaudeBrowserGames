@@ -222,7 +222,7 @@ function buy(kind, id) {
   if (!ok) return;
   sound.play('buy');
   if (id === 'dog' && sim.gear.dog === 1) note('Meet Rusty', 'Let go of the line and he takes over. He is slower than you, and does not like bombs.', GEAR_ART.dog, 7);
-  if (id === 'coil' && sim.gear.coil === 1) note('The coil', 'Landing things charges it. Then click the water, press the round button or press Space.', GEAR_ART.coil, 7);
+  if (id === 'coil' && sim.gear.coil === 1) note('The coil', `Landing things charges it. Then press the round button${matchMedia('(pointer: coarse)').matches ? '' : ', click the water or press Space'}.`, GEAR_ART.coil, 7);
   if (id === 'dog') sound.play('woof');
   refresh();
 }

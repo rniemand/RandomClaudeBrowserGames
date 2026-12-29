@@ -415,3 +415,8 @@ dialog p {
     padding: 7px 14px 9px;
   }
 }
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}

@@ -250,3 +250,4 @@ legend { margin-bottom: 7px; font-weight: 600; }
   *, *::before { animation-duration: .01s !important; transition-duration: .01s !important; }
   .float { animation: none !important; transform: translateX(-50%); }
 }
+@media (pointer: coarse) { .keys { display: none; } }

@@ -173,3 +173,4 @@ kbd { font: 600 .85em var(--text); background: var(--raise); border-radius: 4px;
 }
 @media (max-width: 340px) { .witch-tab { grid-template-columns: 1fr; } .witch-tab svg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .mark i.losing, .mark.house b { animation: none; } }
+@media (pointer: coarse) { .keys { display: none; } }

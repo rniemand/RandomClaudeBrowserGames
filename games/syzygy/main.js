@@ -809,7 +809,7 @@
     if (s.scorch) return `Flared out. Pay returns in ${s.scorch} beats.`;
     if (!n)
       return s.light < S.orbitCost(s)
-        ? 'Strike the star. Click it, or press Space.'
+        ? `Strike the star. Press it${matchMedia('(pointer: coarse)').matches ? '' : ', or Space'}.`
         : 'Open your first orbit.';
     if (s.novas) return '';
     if (n === 1)
@@ -818,7 +818,7 @@
       return 'Heat multiplies all pay. Touch the red mark and the star flares out.';
     if (n === 2)
       return 'Worlds that cross together multiply each other. Change their periods so they meet more often.';
-    if (n === 3) return 'Click a world to hold it back one beat. Use it to pull strays into line.';
+    if (n === 3) return 'Press a world to hold it back one beat. Use it to pull strays into line.';
     if (S.ashFor(s)) return 'This star is ready to die. Arm the supernova, then strike a line-up.';
     return '';
   }

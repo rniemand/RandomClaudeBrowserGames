@@ -121,3 +121,4 @@ kbd { padding: 0 6px; border-radius: 4px; background: var(--ink); color: var(--s
   h1 { font-size: 36px; }
   .go, .plain { min-height: 44px; }
 }
+@media (pointer: coarse) { .keys, .controls td:nth-child(2), .controls td:nth-child(3) { display: none; } }

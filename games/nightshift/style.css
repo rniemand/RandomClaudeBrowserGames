@@ -96,6 +96,9 @@ kbd { background: var(--wash); border-radius: 3px; padding: .05rem .4rem; font: 
 .coat[aria-pressed="true"] { border-color: var(--coral); } .coat:disabled { opacity: .5; cursor: default; }
 .swatch { width: 52px; height: 52px; border-radius: 50%; }
 
+@media (pointer: coarse) { .keys { display: none; } }
+/* Upright, the tip goes above Run and Swipe instead of under them. */
+@media (orientation: portrait) { body.touch #tip { bottom: calc(114px + env(safe-area-inset-bottom)); } }
 @media (max-width: 640px) and (orientation: portrait) {
   #panel { top: auto; right: 0; width: auto; max-height: 76%; border-right: 0; border-top: 6px solid var(--gold); padding: .9rem 1rem calc(.7rem + env(safe-area-inset-bottom)); }
   #panel > div { gap: .55rem; }

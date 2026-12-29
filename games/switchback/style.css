@@ -106,3 +106,4 @@ textarea { width: 100%; font: inherit; }
   body.touch #brake { width: 104px; height: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { #flash { transition: none; } }
+@media (pointer: coarse) { .keys { display: none; } }

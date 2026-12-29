@@ -175,3 +175,4 @@ dialog a { display: block; margin-top: 12px; color: inherit; text-align: center;
   #news { top: 48px; }
   dialog { padding: 12px 18px; font-size: 15px; }
 }
+@media (pointer: coarse) { .keys { display: none; } }

@@ -80,6 +80,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - Every game has a tile on the landing page and an icon in `icons/<slug>.svg`. See `LANDING.md`.
 - Every game has its own `CLAUDE.md` covering its files, features, balance, saving, checks and status. Read it before changing the game, and update it in the same change. Write one for every new game, and add the game to the table above.
 - Default to plain HTML, CSS and JavaScript. Never commit a library: load it from jsdelivr in `index.html` with an import map pinned to an exact version, and add the same version to `devDependencies` so publishing can bundle it.
+- Kids play these on an iPad. Hints on screen must not mention clicking or keys to a touch player: say "press", and give text about keys or the mouse the class `keys`, which `@media (pointer: coarse)` hides (`by-key` in Crabwise). Check layouts at 744x1133 as well as on a phone.
 - Use relative paths only, so games work from any base URL.
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
 - Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.

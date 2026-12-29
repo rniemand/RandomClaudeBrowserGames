@@ -290,6 +290,7 @@ ul {
 .buy {
   flex: 1;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 7px 14px;
@@ -521,5 +522,15 @@ dialog li {
       opacity: 0;
       translate: -50% -50%;
     }
+  }
+}
+/* Fingers need bigger buttons than a mouse does. */
+@media (pointer: coarse) {
+  button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .keys {
+    display: none;
   }
 }

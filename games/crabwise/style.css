@@ -499,3 +499,10 @@ dialog > * + * {
     transition: none !important;
   }
 }
+@media (pointer: coarse) {
+  .by-key,
+  .horn kbd,
+  .card kbd {
+    display: none;
+  }
+}
