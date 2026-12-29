@@ -58,6 +58,11 @@ const GAMES = [
     description: "Daily puzzle: bend one ray of sunset past every lantern in a small town, without waking the cats.",
   },
   {
+    slug: "nightshift",
+    title: "Nightshift",
+    description: "Stealth: a cat burglar who is a cat robs a museum, floor by floor, dodging torches and swiping vases.",
+  },
+  {
     slug: "switchback",
     title: "Switchback",
     description: "Downhill racer: slide a goat’s soapbox cart down a new mountain road each week, before the bread goes cold.",
