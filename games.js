@@ -13,6 +13,11 @@ const GAMES = [
     description: "Drop grains of sand, set off long slides, and turn them into glass before the tide.",
   },
   {
+    slug: "branch-line",
+    title: "Branch Line",
+    description: "Railway control: set the points and hold the signals so that every train in the valley gets home on time.",
+  },
+  {
     slug: "browser-wars",
     title: "Embermarch",
     description: "Real-time strategy: gather, build, scout and fight through two campaigns or a skirmish.",

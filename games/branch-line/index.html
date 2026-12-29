@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Branch Line</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b4a9c'/><path d='M4 25C14 25 14 8 28 8M4 25h24' fill='none' stroke='%23fff' stroke-width='4'/><circle cx='23' cy='17' r='4' fill='%23e3261b'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<main id="stage">
+  <canvas id="view" aria-label="A railway valley, seen from above"></canvas>
+  <div id="marks" aria-hidden="true"></div>
+
+  <div id="hud">
+    <div id="board">
+      <b id="count"></b>
+      <span id="prompt"></span>
+    </div>
+    <div id="cross"><span id="crossWord">Complaints</span><i></i><i></i><i></i></div>
+    <div id="corner">
+      <button id="fast" class="plain" tabindex="-1" aria-label="Twice as fast" aria-pressed="false">2×</button>
+      <button id="pause" class="plain" tabindex="-1" aria-label="Pause">❚❚</button>
+    </div>
+    <p id="flash" role="status"></p>
+    <p id="tip" role="status"></p>
+  </div>
+
+  <section id="panel">
+    <div id="title">
+      <h1>Branch Line</h1>
+      <p class="lead">Eight small valleys need somebody in the signal box. You set the points, hold the signals, and get everyone home.</p>
+      <div id="valleys" role="group" aria-label="Valleys"></div>
+      <article id="card">
+        <h2 id="valleyName"></h2>
+        <p id="valleyAbout"></p>
+        <p id="valleyBest"></p>
+      </article>
+      <button id="go" class="go">Open the line</button>
+      <button id="late" class="plain"></button>
+      <p id="ahead"></p>
+      <div class="row"><button id="engineOpen" class="plain">Engines</button><button data-help class="plain">How to play</button><button data-sound class="plain"></button></div>
+      <a href="../../index.html" data-all-games>All games</a>
+    </div>
+    <div id="done" hidden>
+      <p id="doneWhat"></p>
+      <h2 id="doneTitle"></h2>
+      <p id="doneStars"></p>
+      <p id="doneText"></p>
+      <dl id="doneList"></dl>
+      <div id="doneNew"></div>
+      <button id="next" class="go"></button>
+      <button id="again" class="plain"></button>
+      <button id="home" class="plain">All valleys</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Paused</h2>
+  <div class="stack">
+    <button id="resume" class="go" autofocus>Carry on</button>
+    <button id="restart" class="plain">Start this shift again</button>
+    <button data-help class="plain">How to play</button>
+    <button data-sound class="plain"></button>
+    <button id="quit" class="plain">All valleys</button>
+  </div>
+</dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Trains drive themselves. Get each one to the station whose sign it carries, before the ring round the sign runs out.</p>
+  <ul>
+    <li><b>Points</b> are the white circles. Press one to turn its yellow arrow to the other track. Points under a train move when it has gone.</li>
+    <li><b>Signals</b> are the posts. Press one to turn it red, and trains stop there. Press again to let them go. A train that is too close to stop carries on.</li>
+    <li><b>Trains going the same way</b> queue up and join by themselves. <b>Trains going opposite ways</b> do not, and neither do trains where tracks cross. An exclamation mark warns you.</li>
+    <li><b>Signs over a station</b> are the trains about to leave it. They wait by themselves while another is close on its way in.</li>
+    <li><b>Goods trains</b> (▬) are long and slow. <b>Expresses</b> (») are fast and impatient.</li>
+  </ul>
+  <p>A bump, a wrong station or a very late train brings a complaint. The third one closes the line for the day.</p>
+  <p><b>Stars:</b> one for keeping the line open, two for 65% on time, three for 85% on time without a complaint. Overtime goes on, busier and busier, until the line closes.</p>
+  <h3>Keys</h3>
+  <p>Each lever has its own key, shown beside it: <kbd>1</kbd> to <kbd>9</kbd> and <kbd>0</kbd>. <kbd>F</kbd> twice as fast, <kbd>R</kbd> start again, <kbd>Esc</kbd> pause, <kbd>M</kbd> sound.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="engineBox" aria-labelledby="engineTitle">
+  <h2 id="engineTitle" tabindex="-1" autofocus>Engines</h2>
+  <p id="engineText"></p>
+  <ul id="engineList"></ul>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Group,
+    HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Scene,
+    SphereGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Group,
+    HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Scene,
+    SphereGeometry, Vector3, WebGLRenderer,
+  };
+  globalThis.mergeGeometries = mergeGeometries;
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="valleys.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 | [Switchback](games/switchback) | Downhill racer | Medium | ✅ Built |
 | [Deadweight](games/deadweight) | Stacking game | Small to medium | ✅ Built |
 | [Nightshift](games/nightshift) | Stealth game | Medium to large | ✅ Built |
+| [Branch Line](games/branch-line) | Railway control | Medium | ✅ Built |
 
 The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game's status here and under its own heading, in the same change as the work. Once a game is started, link its name to its folder; its own `CLAUDE.md` then takes over from the notes here.
 
@@ -40,3 +41,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Nightshift: a stealth game
 
 **Status:** ✅ Built. See [its notes](games/nightshift/CLAUDE.md).
+
+## Branch Line: railway control
+
+**Status:** ✅ Built. See [its notes](games/branch-line/CLAUDE.md).
