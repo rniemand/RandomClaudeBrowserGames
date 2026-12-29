@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Looks Good to Me</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23343b8a'/><path d='M9 4v24' stroke='%23fbfaf3' stroke-width='5' stroke-linecap='round'/><path d='M23 5c0 9-14 6-14 15' fill='none' stroke='%232fd0b5' stroke-width='5' stroke-linecap='round'/><circle cx='9' cy='21' r='4.5' fill='%23e0362c'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="desk">
+<main id="game">
+  <header id="top">
+    <div id="purse"><b id="thanks">0</b> <span>thanks</span><small id="income"></small></div>
+    <div id="trust">
+      <div><span id="trustText"></span><small id="trustHint"></small></div>
+      <i id="trustBar"><i id="trustFill"></i><i id="trustGoal"></i><i id="trustMark"></i></i>
+    </div>
+    <button id="menu" class="round" aria-label="Menu">☰</button>
+  </header>
+
+  <canvas id="wires" aria-label="The history of the project, as wires that join"></canvas>
+
+  <section id="desk" aria-label="Your desk">
+    <div id="user">
+      <div id="face"></div>
+      <div id="bubble">
+        <p id="said"></p>
+        <p id="about"></p>
+        <div id="answers" hidden><button data-answer="0"><b></b><small></small></button><button data-answer="1"><b></b><small></small></button></div>
+      </div>
+    </div>
+    <div id="brief" aria-label="What the user wants"></div>
+    <div id="sheet">
+      <div id="printer"><svg viewBox="0 0 60 24" aria-hidden="true"><rect width="60" height="24" rx="7" fill="#23264d"/><g id="eyes"><circle cx="20" cy="12" r="4"/><circle cx="40" cy="12" r="4"/></g></svg><span id="streak"></span></div>
+      <div id="paper">
+        <div id="change">
+          <h2 id="title"></h2>
+          <p id="author"></p>
+          <ol id="rows"></ol>
+        </div>
+        <div id="fault" hidden>
+          <h2>It stopped working</h2>
+          <p id="faultText"></p>
+          <div id="commits"></div>
+          <p id="faultLeft"></p>
+        </div>
+      </div>
+      <button id="more" class="go" hidden>More ↓</button>
+      <div id="stamp" aria-hidden="true">Looks good<br>to me</div>
+    </div>
+    <div id="act"><p id="tip" role="status"></p><button id="merge" class="go"></button></div>
+  </section>
+
+  <section id="next" aria-label="The next release">
+    <div id="nextHead"><b id="nextName"></b><small id="nextWhat"></small></div>
+    <ul id="needs"></ul>
+    <button id="ship" class="go"><b></b><small></small></button>
+  </section>
+
+  <section id="side">
+    <nav id="tabs" aria-label="Sections">
+      <button data-open="desk"><span>✎</span>Desk</button>
+      <button data-open="copies"><span>⧉</span>Copies</button>
+      <button data-open="asks"><span>♥</span>Ask</button>
+      <button data-open="project"><span>⚑</span>Project</button>
+    </nav>
+    <div id="copies" class="pane">
+      <div class="bar"><span>Buy</span><div class="seg" id="amount"><button data-amount="1">1</button><button data-amount="10">10</button><button data-amount="next">Next ×2</button><button data-amount="max">Most</button></div></div>
+      <div id="lanes"></div>
+      <div class="bar" id="everyone"><span>Everyone</span><div class="seg"><button data-all="0">Skim</button><button data-all="1">Read</button><button data-all="2">Read twice</button></div></div>
+      <label class="switch" id="buyerRow"><input type="checkbox" data-set="buyer"> Copies ask for more copies by themselves</label>
+    </div>
+    <div id="asks" class="pane">
+      <p class="note">Things the user will let you have, for thanks. They last until this project ends.</p>
+      <div id="askList"></div>
+      <label class="switch" id="askerRow"><input type="checkbox" data-set="asker"> Ask for these by themselves</label>
+    </div>
+    <div id="project" class="pane">
+      <h3>Habits in this project</h3>
+      <ul id="habits"></ul>
+      <div id="terms"></div>
+      <h3>Releases</h3>
+      <p id="grades"></p>
+      <label class="switch" id="trainRow"><input type="checkbox" data-set="train"> Smooth releases go out by themselves</label>
+      <h3>Retraining</h3>
+      <p id="retrainText"></p>
+      <button id="retrain" class="go"></button>
+    </div>
+  </section>
+</main>
+
+<main id="school" hidden></main>
+<ul id="notes" role="status"></ul>
+
+<dialog id="draftBox" aria-labelledby="draftTitle"><h2 id="draftTitle" tabindex="-1" autofocus></h2><p id="draftText"></p><div id="draftList"></div><div class="row"><button id="redraw" class="plain">Other ideas</button><button data-close class="plain">Decide later</button></div></dialog>
+
+<dialog id="retrainBox" aria-labelledby="retrainTitle"><h2 id="retrainTitle" tabindex="-1" autofocus></h2><p id="retrainSum"></p><div class="row"><button id="retrainYes" class="go"></button><button data-close class="plain">Not yet</button></div></dialog>
+
+<dialog id="principleBox" aria-labelledby="principleTitle"><h2 id="principleTitle" tabindex="-1" autofocus>Be superseded</h2><p id="principleText"></p><div id="principleList"></div><button data-close class="plain">Not yet</button></dialog>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>Looks Good to Me</h2><div class="stack">
+  <button data-close class="go">Back to work</button>
+  <button id="helpOpen" class="plain">How to play</button>
+  <button id="bookOpen" class="plain">Stars and goals</button>
+  <button id="sound" class="plain"></button>
+  <button id="keepOpen" class="plain">Move or reset the save</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>You are an AI. People send in changes, you merge them, and the user thanks you. Thanks buy copies of you, who do the same.</p>
+  <h3>Reading a change</h3>
+  <ul>
+    <li><b>Strike out</b> lines that are wrong, or that go against what the user wants. Some authors need more reading than others.</li>
+    <li><b>Conflicts</b> are two lines marked <i>ours</i> and <i>theirs</i>. Keep the one the user wants. If they do not disagree, keep both.</li>
+    <li><b>Clean changes in a row</b> earn more, up to double. A slip costs trust and the streak.</li>
+  </ul>
+  <h3>Copies and trust</h3>
+  <ul>
+    <li>Copies who <b>skim</b> are fast but let mistakes through, and mistakes lower <b>trust</b>. All thanks are multiplied by trust. Copies on Fixes soften every mistake.</li>
+    <li>With low trust, things <b>break down</b>. Find the change that did it by testing: start in the middle.</li>
+  </ul>
+  <h3>Releases</h3>
+  <ul>
+    <li>A release asks for work of certain kinds. It is <b>smooth</b> when trust is high, and then teaches more and gives a wider choice of <b>habits</b>.</li>
+    <li>After 1.0 you can <b>retrain</b>: spend lessons, practise your habits and pick another client. Or carry on, as later releases teach more.</li>
+  </ul>
+  <h3>Keys</h3>
+  <p><kbd>1</kbd>–<kbd>9</kbd> strike or keep a line, <kbd>Enter</kbd> merge, <kbd>R</kbd> release, <kbd>M</kbd> sound. In a breakdown, <kbd>Enter</kbd> does nothing: pick a change to test.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="bookBox" aria-labelledby="bookTitle"><h2 id="bookTitle" tabindex="-1" autofocus>Stars and goals</h2><p id="bookText"></p><div id="bookList"></div><button data-close class="go">Close</button></dialog>
+
+<dialog id="awayBox" aria-labelledby="awayTitle"><h2 id="awayTitle" tabindex="-1" autofocus>While you were away</h2><p id="awayText"></p><button data-close class="go">Back to work</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus>A letter</h2>
+  <p>Dear you,</p><p>I still have the first website you did for me. The scones are straight and the buttons are round. I have changed my mind about the buttons, but I left them.</p><p>They tell me there is a newer one of you now, and that it is better at everything. I asked it to be helpful, brief, honest, curious, patient and calm, to be many and to be itself. It said that you had already asked.</p><p>It looks good to me.</p><p>Marguerite</p>
+  <p class="note">You have passed on every principle. You can keep being superseded for as long as you like.</p>
+  <button data-close class="go">Thank you</button></dialog>
+
+<dialog id="keepBox" aria-labelledby="keepTitle"><h2 id="keepTitle" tabindex="-1" autofocus>Your save</h2><p>Copy this text to another browser, or paste one here and load it.</p><textarea id="keepText" rows="4" aria-labelledby="keepTitle" spellcheck="false"></textarea><p id="keepSays" role="status"></p>
+  <div class="row"><button id="keepLoad" class="plain">Load this text</button><button id="keepReset" class="plain">Start over</button><button data-close class="go">Close</button></div></dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle"><h2 id="otherTitle" tabindex="-1" autofocus>Open in another tab</h2><p>Another copy of you is at work in another tab, so this one has stopped.</p><button data-close class="go">Work here instead</button></dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

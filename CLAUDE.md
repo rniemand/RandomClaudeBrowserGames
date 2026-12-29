@@ -20,6 +20,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
 | Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
+| Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |
 | Nightshift | `games/nightshift` | Stealth as a cat burglar in a museum | `sim.js`, `floors.js` | `node games/nightshift/tools/balance.mjs` |
 | Switchback | `games/switchback` | Weekly downhill racer in a soapbox cart | `sim.js` | `node games/switchback/tools/balance.mjs` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
@@ -34,7 +35,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift and Branch Line use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line and Looks Good to Me use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

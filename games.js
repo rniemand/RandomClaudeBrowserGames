@@ -63,6 +63,11 @@ const GAMES = [
     description: "Daily puzzle: bend one ray of sunset past every lantern in a small town, without waking the cats.",
   },
   {
+    slug: "looks-good-to-me",
+    title: "Looks Good to Me",
+    description: "Incremental: be the AI that merges everybody’s code. Strike out mistakes, copy yourself, ship it, get retrained.",
+  },
+  {
     slug: "nightshift",
     title: "Nightshift",
     description: "Stealth: a cat burglar who is a cat robs a museum, floor by floor, dodging torches and swiping vases.",
