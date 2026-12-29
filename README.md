@@ -38,13 +38,14 @@ This folder is the site at <https://games.richardn.ca>. Serve it as static files
 - **Everything in the folder is public.** The server should refuse hidden folders and files that only matter to developers. For nginx:
 
 ```nginx
-location ~ /\.(?!well-known) { return 404; }
-location ~ ^/(games/)?(node_modules|_ingest|tools)/ { return 404; }
-location ~ \.(md|ps1|mjs|zip)$ { return 404; }
+# Everything in dist/ is served. Elsewhere, hide what only developers need.
+location ~ ^/(?!(?:games/)?dist/)(?:.*/)?\.(?!well-known/) { return 404; }
+location ~ ^/(?:games/)?(?:node_modules|_ingest|tools)(?:/|$) { return 404; }
+location ~* ^/(?!(?:games/)?dist/).*\.(?:md|ps1|mjs|zip)$ { return 404; }
 ```
 
-- **Old addresses** such as `/undertow/` still work if the server answers unknown addresses with the landing page, which then sends the player on. For that, the last part of its `try_files` must be the landing page's address on the server, `/games/index.html`.
-- **Addresses starting with `/games/` do not reach the `games/` folder.** The repo sits in a folder called `games` on the server, which adds `/games` to any address that does not already start with it. So `/dist/aloft/` works, and `/games/aloft/` is an error. That is why published games are in `dist/`.
+- **Old addresses** such as `/undertow/` still work if the server answers unknown addresses with the landing page, which then sends the player on. For that, every `try_files` for this folder must end in `/index.html`.
+- **Addresses starting with `/games/` do not reach the `games/` folder.** On the server, `/games/` is a second address for the root of this repo, kept for old links. So `/dist/aloft/` works, and `/games/aloft/` looks for a folder `aloft` in the root. That is why published games are in `dist/`.
 
 ## Layout
 

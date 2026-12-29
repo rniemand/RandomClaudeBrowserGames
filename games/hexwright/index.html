@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexwright</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f08a24'/><path d='M10 22L18 4l5 5-3 1 3 12z' fill='%232b1f45'/><ellipse cx='16' cy='23' rx='12' ry='3.4' fill='%232b1f45'/><path d='M10 18h12l.6 3H9z' fill='%23fff1b8'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<main id="stage">
+  <canvas id="view" aria-label="A village on a small board of hexes, seen from above"></canvas>
+  <div id="marks" aria-hidden="true"></div>
+  <div id="hud">
+    <div id="left">
+      <b id="night"></b>
+      <span id="candles" role="img"></span>
+    </div>
+    <div id="right">
+      <button id="menu" class="plain" aria-label="Menu">☰</button>
+      <span id="dawn"></span>
+    </div>
+    <p id="wish"></p>
+  </div>
+  <p id="flash" role="status"></p>
+</main>
+
+<section id="dock">
+  <div id="title">
+    <h1>Hexwright</h1>
+    <p class="lead">Three witches, seven nights, one small village. The wood always shows its next move, and every turn can be saved. Find out how.</p>
+    <div id="trio" role="group" aria-label="Choose three witches"></div>
+    <p id="trioText"></p>
+    <div id="moons"><button id="moonLess" class="plain" aria-label="Easier moon">‹</button><p><b id="moonName"></b><span id="moonText"></span></p><button id="moonMore" class="plain" aria-label="Harder moon">›</button></div>
+    <button id="resume" class="go"></button>
+    <button id="begin" class="go"></button>
+    <p id="record"></p>
+    <div class="row"><button data-help class="plain">How to play</button><button data-sound class="plain"></button><a href="../../index.html" data-all-games>All games</a></div>
+  </div>
+
+  <div id="fight" hidden>
+    <p id="hint" role="status"></p>
+    <div id="coven" role="group" aria-label="Witches"></div>
+    <div id="spells" role="group" aria-label="Spells"></div>
+    <div id="acts">
+      <button id="undo" class="plain">Take back</button>
+      <button id="crow" class="plain">Ask the crow</button>
+      <button id="end" class="go"><span>End turn</span><small id="risk"></small></button>
+    </div>
+  </div>
+
+  <div id="pick" hidden>
+    <h2 id="pickTitle"></h2>
+    <p id="pickText"></p>
+    <div id="cards"></div>
+  </div>
+
+  <div id="over" hidden>
+    <h2 id="overTitle"></h2>
+    <p id="overText"></p>
+    <dl id="overList"></dl>
+    <div id="overNew"></div>
+    <button id="again" class="go">Back to the village</button>
+  </div>
+</section>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Paused</h2>
+  <div class="stack">
+    <button id="carryOn" class="go" autofocus>Carry on</button>
+    <button data-help class="plain">How to play</button>
+    <button data-sound class="plain"></button>
+    <button id="quit" class="plain">Title screen</button>
+  </div>
+  <p>Your run is saved after every step.</p>
+</dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Hold out until dawn, seven nights in a row. Every house that falls puts out a candle. When the last candle goes out, the village is lost.</p>
+  <h3>Your turn</h3>
+  <ul>
+    <li><b>Each witch flies once, then casts one spell.</b> Choose her, press a white hex, choose a spell, press a yellow hex. Casting ends her turn.</li>
+    <li><b>Take back</b> as much as you like, right up to the end of the turn. Nothing here is left to chance.</li>
+    <li><b>Red shows what is coming.</b> The creatures strike in the order of their numbers when you end the turn. A house marked <b>!</b> will fall. Flashing life will be lost.</li>
+    <li><b>Every turn can be saved</b> without losing a house or a witch. Once a night the crow will show you one way.</li>
+  </ul>
+  <h3>Shoving</h3>
+  <ul>
+    <li><b>Creatures keep their aim when they are moved.</b> Shove one aside and it hits something else, perhaps another creature.</li>
+    <li><b>Wells</b> swallow whatever is shoved in, unless it flies. <b>Hedges</b> do 2 harm. <b>Bumping</b> into anyone or a house does 1 harm to both.</li>
+    <li><b>Burrows</b> open at the end of the turn. Stand something on one to keep it shut, for 1 harm.</li>
+  </ul>
+  <p>Press a creature, a burrow or a house to read about it. A witch who runs out of life is gone until morning.</p>
+  <h3>Keys</h3>
+  <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> witches, <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> spells, arrows and <kbd>Space</kbd> to choose a hex, <kbd>Z</kbd> take back, <kbd>C</kbd> crow, <kbd>Enter</kbd> end turn, <kbd>M</kbd> sound, <kbd>Esc</kbd> menu.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BoxGeometry, BufferAttribute, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Fog, Group,
+    HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Plane,
+    Raycaster, RingGeometry, Scene, SphereGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    BoxGeometry, BufferAttribute, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Fog, Group,
+    HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Plane,
+    Raycaster, RingGeometry, Scene, SphereGeometry, Vector3, WebGLRenderer,
+  };
+  globalThis.mergeGeometries = mergeGeometries;
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="solver.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

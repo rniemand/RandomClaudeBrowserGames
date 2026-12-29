@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me and Attractive Nuisance were asked for later.
 
-The first seven are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven and Hexwright are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -19,7 +19,7 @@ The first seven are built. The second batch, from Hexwright on, fills what was s
 | [Branch Line](games/branch-line) | Railway control | Medium | ✅ Built |
 | [Looks Good to Me](games/looks-good-to-me) | Incremental about an AI that merges code | Medium | ✅ Built |
 | [Attractive Nuisance](games/attractive-nuisance) | Incremental magnet fishing | Medium | ✅ Built |
-| Hexwright | Turn-based tactics | Medium | ⬜ Not started |
+| [Hexwright](games/hexwright) | Turn-based tactics | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | Long Haul | Trading and travel | Medium | ⬜ Not started |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -74,12 +74,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Hexwright: turn-based tactics
 
-**Status:** ⬜ Not started
-
-- **Play:** three witches defend a village on a tiny hex board. Enemies show their moves before they make them, so you win by shoving them into wells, hedges and each other.
-- **Why come back:** runs of about 20 minutes with new spells to choose between fights, different trios of witches, and harder nights.
-- **Main problem:** every board must be winnable but not obvious. Have a solver play generated boards, and drop any it cannot save or that one plain move solves.
-- **Size:** medium.
+**Status:** ✅ Built. See [its notes](games/hexwright/CLAUDE.md).
 
 ## Marginalia: a word game
 
