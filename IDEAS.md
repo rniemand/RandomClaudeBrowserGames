@@ -4,6 +4,8 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so nothing here is an incremental.
 
+The first seven are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+
 ## Status
 
 | Game | What it is | Size | Status |
@@ -15,6 +17,20 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 | [Deadweight](games/deadweight) | Stacking game | Small to medium | ✅ Built |
 | [Nightshift](games/nightshift) | Stealth game | Medium to large | ✅ Built |
 | [Branch Line](games/branch-line) | Railway control | Medium | ✅ Built |
+| Hexwright | Turn-based tactics | Medium | ⬜ Not started |
+| Marginalia | Word game | Medium | ⬜ Not started |
+| Long Haul | Trading and travel | Medium | ⬜ Not started |
+| Murmuration | Music and flow | Small | ⬜ Not started |
+| Undergrowth | Exploration | Large | ⬜ Not started |
+| Kettle's On | Time management | Medium | ⬜ Not started |
+| Conkers | Two players, one screen | Small | ⬜ Not started |
+| Small Gods | Card game | Medium | ⬜ Not started |
+| Clockwork | Machine-building puzzle | Medium | ⬜ Not started |
+| Eighteen Roofs | Mini golf | Medium | ⬜ Not started |
+| Tidepool | Creature breeding | Medium | ⬜ Not started |
+| Dead Letters | Sorting and story | Medium | ⬜ Not started |
+| Slipstream | One-button arcade | Small | ⬜ Not started |
+| Last Orders | Bluffing dice | Small | ⬜ Not started |
 
 The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game's status here and under its own heading, in the same change as the work. Once a game is started, link its name to its folder; its own `CLAUDE.md` then takes over from the notes here.
 
@@ -45,3 +61,129 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Branch Line: railway control
 
 **Status:** ✅ Built. See [its notes](games/branch-line/CLAUDE.md).
+
+## Hexwright: turn-based tactics
+
+**Status:** ⬜ Not started
+
+- **Play:** three witches defend a village on a tiny hex board. Enemies show their moves before they make them, so you win by shoving them into wells, hedges and each other.
+- **Why come back:** runs of about 20 minutes with new spells to choose between fights, different trios of witches, and harder nights.
+- **Main problem:** every board must be winnable but not obvious. Have a solver play generated boards, and drop any it cannot save or that one plain move solves.
+- **Size:** medium.
+
+## Marginalia: a word game
+
+**Status:** ⬜ Not started
+
+- **Play:** you are a monk with a tray of letter tiles. The words you spell come alive in the margin of a manuscript: FOX eats HEN, RAIN puts out FIRE. Each page asks for something to happen.
+- **Why come back:** one page a day, the same for everyone, plus an endless book and a bestiary of every word found.
+- **Main problem:** the word list. A few hundred words need effects worth finding, and a real word that does nothing must still feel fair. Give words kinds (animal, weather, tool) so that most effects come from rules, not one by one.
+- **Size:** medium. Mostly writing and drawing, so it may not need three.js.
+
+## Long Haul: trading and travel
+
+**Status:** ⬜ Not started
+
+- **Play:** fly an old airship between floating markets, buying low and selling high. Weather, rumours and odd passengers change every route. Pay off the ship before winter.
+- **Why come back:** a new map and new prices each run, several ships, and passengers whose stories carry on between runs.
+- **Main problem:** prices that reward planning without one best route. Simulate traders who repeat a single route and make sure they fall behind.
+- **Size:** medium.
+
+## Murmuration: music and flow
+
+**Status:** ⬜ Not started
+
+- **Play:** steer a flock of starlings through a dusk sky. Each roost you pass adds an instrument, so the flight becomes the song. There is no way to lose.
+- **Why come back:** a different sky and tune each evening, and flocks and instruments to collect.
+- **Main problem:** it must sound good however it is flown. Keep everything in one key and on the beat, and get the sound right with a plain test page before making the sky.
+- **Size:** small. A visit is about five minutes.
+
+## Undergrowth: exploration
+
+**Status:** ⬜ Not started
+
+- **Play:** you are a beetle in a garden after a storm. New abilities (climb, glide, dig) open up more of one connected, hand-made map.
+- **Why come back:** mostly a game to finish once, with hidden corners and a tally of what is left to find.
+- **Main problem:** it needs a lot of hand-made map, and movement that feels good on touch. Build one flower bed with all three abilities first, and stop there if it is not fun.
+- **Size:** large, the biggest of these.
+
+## Kettle's On: time management
+
+**Status:** ⬜ Not started
+
+- **Play:** run a tiny tea room for ghosts, each with a particular order and an unfinished story. Serve them well and they move on.
+- **Why come back:** new regulars, blends and rooms over a run of evenings, with ratings for each evening.
+- **Main problem:** busy without being stressful. Orders must be readable at a glance on a phone, and a mistake should cost time, not the evening.
+- **Size:** medium.
+
+## Conkers: two players on one screen
+
+**Status:** ⬜ Not started
+
+- **Play:** quick best-of-five playground duels: swing, time your hit and do not shatter. You can play the computer too.
+- **Why come back:** rematches, a shelf of champion conkers with their tallies, and a ladder against the computer.
+- **Main problem:** both players need fair controls on one phone or one keyboard, and the swing must feel weighty. Try the swing on its own first.
+- **Size:** small. A match is about two minutes.
+
+## Small Gods: a card game
+
+**Status:** ⬜ Not started
+
+- **Play:** you are the god of something minor, like doorknobs. Play miracles from a deck to win followers from rival gods, and build the deck as you go.
+- **Why come back:** runs with a different god, each with its own starting deck and way to win, and rivals who change from run to run.
+- **Main problem:** cards that combine in surprising ways without one deck always winning. Have simulated players draft and play thousands of runs, and look for cards nobody should take or skip.
+- **Size:** medium. The title is also that of a well-known novel, so choose another before starting.
+
+## Clockwork: a machine-building puzzle
+
+**Status:** ⬜ Not started
+
+- **Play:** lay out gears, cams and levers to make a toy do what is on the card: ring twice, then wave. Any machine that works counts.
+- **Why come back:** cards that grow harder, ratings for fewest parts and smallest machine, and a free bench to build on.
+- **Main problem:** the machine must run the same way every time and show plainly why it failed. Work out motion by exact rules on a grid, not with physics.
+- **Size:** medium.
+
+## Eighteen Roofs: mini golf
+
+**Status:** ⬜ Not started
+
+- **Play:** putt across the rooftops of a sleepy town, off awnings and down gutters.
+- **Why come back:** a new nine holes every week, the same for everyone, with a ghost of your best round.
+- **Main problem:** generated holes must be fair and worth playing. Have a solver putt each one many times to set its par and drop dull or impossible ones.
+- **Size:** medium. A round is about five minutes.
+
+## Tidepool: creature breeding
+
+**Status:** ⬜ Not started
+
+- **Play:** raise odd sea slugs, breed them for colour and pattern, and work out the hidden rules of inheritance.
+- **Why come back:** a catalogue to fill, requests from collectors, and rules of inheritance that differ in each pool.
+- **Main problem:** the rules must be possible to work out from what the player sees, and the slugs must look clearly different. It must not turn into another incremental where waiting does the work.
+- **Size:** medium.
+
+## Dead Letters: sorting and story
+
+**Status:** ⬜ Not started
+
+- **Play:** you sort undeliverable post. Work out from smudged clues where each letter belongs, and a town's secrets come together.
+- **Why come back:** mostly a story to finish once, over a few weeks of post, with endings that depend on what was delivered and to whom.
+- **Main problem:** the writing carries it. Every letter must be solvable from clues already seen, so map which clue leads where before writing any of them.
+- **Size:** medium. Mostly interface, so it may not need three.js.
+
+## Slipstream: a one-button arcade game
+
+**Status:** ⬜ Not started
+
+- **Play:** a paper plane threads through an office at night. Hold to climb, let go to dive, and ride the fans.
+- **Why come back:** 60-second runs, one more try, a daily office, and new folds that fly differently.
+- **Main problem:** how the plane feels to fly. Get one room right with plain boxes before adding anything else.
+- **Size:** small.
+
+## Last Orders: bluffing dice
+
+**Status:** ⬜ Not started
+
+- **Play:** play liar's dice in a harbour pub against regulars who each have a tell to learn.
+- **Why come back:** a ladder of regulars, tells that take several games to spot, and a tab to pay off.
+- **Main problem:** opponents must bluff believably. Tells should help without giving the game away, and a player who ignores them should win about their fair share.
+- **Size:** small.
