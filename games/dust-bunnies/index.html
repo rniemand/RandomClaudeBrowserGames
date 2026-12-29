@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dust Bunnies</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232c2170'/><path d='M11 15Q8 3 12 3t3 12zM21 15Q24 3 20 3t-3 12z' fill='%23fff'/><circle cx='16' cy='20' r='9' fill='%23fff'/><circle cx='13' cy='19' r='1.600' fill='%232a2350'/><circle cx='19' cy='19' r='1.600' fill='%232a2350'/><circle cx='16' cy='22' r='1.300' fill='%23ff9ecb'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <section id="pads">
+    <div class="pad" data-player="0"></div>
+    <div class="pad" data-player="1" hidden></div>
+  </section>
+  <header id="hud">
+    <p id="coins" aria-label="Coins"><i aria-hidden="true"></i><b id="coinText">0</b></p>
+    <div id="progress"><span id="moonText"></span><div id="bar" role="progressbar" aria-label="Moon swept" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+    <button id="shopButton"><img alt="" width="40" height="40"><span>Shop</span><b id="ready" hidden></b></button>
+    <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
+  </header>
+  <div id="toast" role="status"><img alt="" width="72" height="72"><p></p></div>
+</main>
+<div id="noScene" hidden><h1>Dust Bunnies</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Dust Bunnies</h1>
+  <p>Somebody has to dust the moon. It is you! Sweep it clean and find out what is hiding underneath.</p>
+  <div id="count" role="group" aria-label="How many bunnies"><button data-count="1">One bunny</button><button data-count="2">Two bunnies, one screen</button></div>
+  <h2>Pick a game</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><p class="purse"><i aria-hidden="true"></i><b></b></p><button class="close main">Back to the moon</button></header>
+  <div id="cards"></div>
+</dialog>
+<dialog id="wardrobe" aria-labelledby="wardrobeTitle">
+  <header><h2 id="wardrobeTitle">Dress up</h2><button class="close main">Done</button></header>
+  <div id="who" role="group" aria-label="Which bunny"><button data-who="0">Bunny 1</button><button data-who="1">Bunny 2</button></div>
+  <div id="dress"><img id="mirror" alt="Your bunny" width="192" height="192"><div><h3>Fur</h3><div id="furs"></div><h3 id="hatsTitle"></h3><div id="hats"></div></div></div>
+</dialog>
+<dialog id="done" aria-labelledby="doneTitle">
+  <p id="doneIntro"></p>
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <button id="fly" class="main">Fly to the next moon</button>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Back to the moon</button></header>
+  <div class="row"><button id="toWardrobe">Dress up</button><button id="sound"></button><button id="toStart">Change player</button></div>
+  <h3>Moons</h3>
+  <ol id="moons"></ol>
+  <h3>How to play</h3>
+  <ul>
+    <li>Put a finger anywhere and drag. Your bunny runs that way and sweeps by itself.</li>
+    <li>Tap, or press Hop, to jump. Landing stomps the dust away around you.</li>
+    <li>Bag full? Follow the yellow arrow and it empties by itself, for coins.</li>
+    <li>Catch a fallen star for the zoomies. Then you are fast, and the bag does not fill.</li>
+    <li>Bump into fluffballs to pop them. They run, but you run faster.</li>
+    <li>Two presents with hats are buried on each of the first seven moons.</li>
+    <li class="keys">Keys: arrows or WASD to run, Space to hop. With two bunnies: WASD and Space, and arrows and Enter.</li>
+  </ul>
+  <div class="row"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+  <p id="sure" hidden>This throws away the moons, coins and hats of this game. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    Box3, BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, CircleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DynamicDrawUsage, ExtrudeGeometry, Group, HemisphereLight,
+    IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
+    PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial, Shape, Sphere, SphereGeometry, TorusGeometry,
+    Vector3, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    Box3, BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, CircleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DynamicDrawUsage, ExtrudeGeometry, Group, HemisphereLight,
+    IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
+    PerspectiveCamera, Points, PointsMaterial, Scene, ShaderMaterial, Shape, Sphere, SphereGeometry, TorusGeometry,
+    Vector3, WebGLRenderer,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
