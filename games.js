@@ -33,6 +33,11 @@ const GAMES = [
     description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",
   },
   {
+    slug: "drystone",
+    title: "Drystone",
+    description: "Block building: walk a small island of moor and birch, dig it up, and build what you like.",
+  },
+  {
     slug: "every-crumb",
     title: "Every Crumb",
     description: "Incremental: run an ant colony, from a crumb on the doorstep until the whole world is eaten.",
