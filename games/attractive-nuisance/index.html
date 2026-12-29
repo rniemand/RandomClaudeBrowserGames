@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Attractive Nuisance</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317463b'/><path d='M6 26V14a10 10 0 0 1 20 0v12h-6V14a4 4 0 0 0-8 0v12z' fill='%23c8372d'/><path d='M6 20h6v6H6zM20 20h6v6h-6z' fill='%23f6ecd2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header id="top">
+    <div id="purse"><b id="money">£0</b><small id="income"></small></div>
+    <div id="goal">
+      <div><span id="goalText"></span><small id="goalHint"></small></div>
+      <i id="goalBar"><i id="goalFill"></i></i>
+    </div>
+    <button id="menu" class="round" aria-label="Menu">☰</button>
+  </header>
+
+  <section id="notice" aria-label="Notice board">
+    <p id="noticeText"></p>
+    <span id="noticeNeeds"></span>
+    <span id="noticeReward"></span>
+    <button id="noticeSkip" aria-label="Take this notice down">✕</button>
+  </section>
+
+  <section id="view" aria-label="The canal">
+    <canvas id="canal" aria-label="The canal, with your magnet on its line"></canvas>
+    <p id="tip" role="status"></p>
+    <button id="letGo">Let go</button>
+    <div id="clump">
+      <div id="match"></div>
+      <div id="loadRow"><i id="loadBar"><i id="loadFill"></i><i id="loadMark"></i></i><b id="loadText"></b></div>
+    </div>
+    <button id="coil" aria-label="Set off the coil"><i id="coilFill"></i><span id="coilIcon"></span></button>
+  </section>
+
+  <section id="side">
+    <nav id="tabs" aria-label="Sections">
+      <button data-open="gear">Gear</button>
+      <button data-open="hands">Helpers</button>
+      <button data-open="book">Notebook</button>
+    </nav>
+    <div id="gear" class="pane"></div>
+    <div id="hands" class="pane"></div>
+    <div id="book" class="pane"></div>
+  </section>
+</main>
+
+<main id="shed" hidden></main>
+<ul id="notes" role="status"></ul>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>Attractive Nuisance</h2><div class="stack">
+  <button data-close class="go">Back to the water</button>
+  <button id="helpOpen" class="plain">How to play</button>
+  <button id="statsOpen" class="plain">Fridge and records</button>
+  <button id="sound" class="plain"></button>
+  <button id="keepOpen" class="plain">Move or reset the save</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>You fish in canals with a magnet. Iron sticks to it, and more iron sticks to that.</p>
+  <h3>Hauling</h3>
+  <ul>
+    <li><b>Mouse:</b> the magnet follows the pointer. Move off the water to wind it in. <b>Touch:</b> drag down, and lift your finger to wind it in. <b>Keys:</b> hold the arrow keys.</li>
+    <li>The more things in one haul, the more each is worth.</li>
+    <li>A line can hold <b>half as much again</b> as it lifts, but not for long. If it snaps back, the last things fall off.</li>
+    <li>Gold, rubber and glass are <b>not magnetic</b>. Bring a bucket, or anything else that holds things.</li>
+    <li>Some things <b>belong together</b>. Land them in one haul for a reunion, which pays more now and a little more for ever.</li>
+  </ul>
+  <h3>The plug</h3>
+  <ul>
+    <li>Every canal has one. Once your magnet is strong enough, touch the ring with it and pull up.</li>
+    <li>The water drains away, and you have a few seconds to sweep the mud with no limit on the line.</li>
+    <li>Money, gear and helpers stay behind. Fridge magnets, polish, finds and reunions are yours for good.</li>
+    <li>A plug works loose with time, even while you are away.</li>
+  </ul>
+  <h3>Keys</h3>
+  <p><kbd>Space</kbd> or click: coil. <kbd>L</kbd> or right click: let go of everything. <kbd>M</kbd> sound.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="statsBox" aria-labelledby="statsTitle"><h2 id="statsTitle" tabindex="-1" autofocus>Fridge and records</h2><div id="statsList"></div><button data-close class="go">Close</button></dialog>
+
+<dialog id="awayBox" aria-labelledby="awayTitle"><h2 id="awayTitle" tabindex="-1" autofocus>While you were away</h2><p id="awayText"></p><button data-close class="go">Back to the water</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus>From the Canal and Rivers Office</h2>
+  <p>Dear Sir or Madam,</p>
+  <p>It has come to our attention that you have drained a great many canals, very likely a moat and, on five occasions, the sea.</p>
+  <p>We wish to thank you. The canals have never been so clean. The heron has written to say so. We found our own office stapler, which we had blamed on Colin.</p>
+  <p>Please find enclosed a medal. It is not magnetic. You will need a bucket.</p>
+  <p class="note">Your gold shelf is full. The water always comes back, and you can go on pulling plugs for as long as you like.</p>
+  <button data-close class="go">You are welcome</button></dialog>
+
+<dialog id="keepBox" aria-labelledby="keepTitle"><h2 id="keepTitle" tabindex="-1" autofocus>Your save</h2><p>Copy this text to another browser, or paste one here and load it.</p><textarea id="keepText" rows="4" aria-labelledby="keepTitle" spellcheck="false"></textarea><p id="keepSays" class="note" role="status"></p>
+  <div class="row"><button id="keepLoad" class="plain">Load this text</button><button id="keepReset" class="plain">Start over</button><button data-close class="go">Close</button></div></dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle"><h2 id="otherTitle" tabindex="-1" autofocus>Open in another tab</h2><p>You are already fishing in another tab, so this one has stopped.</p><button data-close class="go">Fish here instead</button></dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="things.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

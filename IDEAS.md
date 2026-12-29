@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me was asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me and Attractive Nuisance were asked for later.
 
 The first seven are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -18,6 +18,7 @@ The first seven are built. The second batch, from Hexwright on, fills what was s
 | [Nightshift](games/nightshift) | Stealth game | Medium to large | ✅ Built |
 | [Branch Line](games/branch-line) | Railway control | Medium | ✅ Built |
 | [Looks Good to Me](games/looks-good-to-me) | Incremental about an AI that merges code | Medium | ✅ Built |
+| [Attractive Nuisance](games/attractive-nuisance) | Incremental magnet fishing | Medium | ✅ Built |
 | Hexwright | Turn-based tactics | Medium | ⬜ Not started |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | Long Haul | Trading and travel | Medium | ⬜ Not started |
@@ -66,6 +67,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Looks Good to Me: an incremental about merging code
 
 **Status:** ✅ Built. See [its notes](games/looks-good-to-me/CLAUDE.md).
+
+## Attractive Nuisance: incremental magnet fishing
+
+**Status:** ✅ Built. See [its notes](games/attractive-nuisance/CLAUDE.md).
 
 ## Hexwright: turn-based tactics
 

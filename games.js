@@ -13,6 +13,11 @@ const GAMES = [
     description: "Drop grains of sand, set off long slides, and turn them into glass before the tide.",
   },
   {
+    slug: "attractive-nuisance",
+    title: "Attractive Nuisance",
+    description: "Incremental: fish a canal with a magnet, haul up clumps of junk, then pull the plug and move on to the next.",
+  },
+  {
     slug: "branch-line",
     title: "Branch Line",
     description: "Railway control: set the points and hold the signals so that every train in the valley gets home on time.",
