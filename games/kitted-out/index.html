@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitted Out</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 26L2 8l8 6 6-10 6 10 8-6-2 18z' fill='%23ffc928' stroke='%236d3600' stroke-width='2' stroke-linejoin='round'/><circle cx='16' cy='19' r='3' fill='%23cf2f4d'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage" tabindex="0" role="button" aria-label="Bop the piñata. Press or hold.">
+  <div id="far"></div>
+  <div id="near"></div>
+  <div id="target"><div id="pinata"></div><div id="hp"><i></i></div></div>
+  <div id="me"></div>
+  <div id="sparks" aria-hidden="true"></div>
+  <p id="shout" aria-hidden="true"></p>
+  <p id="hint">Press and hold to bop!</p>
+  <div id="meters">
+    <div class="meter" id="parcelMeter"><i></i><span id="parcelText"></span></div>
+    <div class="meter" id="partyMeter"><i></i><span id="partyText"></span></div>
+  </div>
+</section>
+<header id="hud">
+  <p id="coins"></p>
+  <p id="goal"></p>
+  <button id="menuButton">Menu</button>
+</header>
+<ul id="toasts" aria-hidden="true"></ul>
+
+<main id="panel">
+  <nav id="tabs">
+    <button data-tab="wardrobe">Wardrobe</button>
+    <button data-tab="shop">Shop</button>
+    <button data-tab="worlds">Worlds</button>
+  </nav>
+  <section id="wardrobe">
+    <div id="job"></div>
+    <button id="upgrade" class="main" hidden></button>
+    <div id="grid"></div>
+    <div id="detail"></div>
+  </section>
+  <section id="shop"></section>
+  <section id="worlds"></section>
+</main>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Kitted Out</h1>
+  <p>Bop piñatas, collect skins, and dress from top to toe in legendary. Who is playing?</p>
+  <div id="players"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="mirror" aria-labelledby="mirrorTitle">
+  <h2 id="mirrorTitle">This is you</h2>
+  <div class="split"><div id="mirrorMe"></div><div id="choices"></div></div>
+  <button class="main close">Done</button>
+</dialog>
+<dialog id="reveal" aria-labelledby="revealTitle">
+  <div id="revealArt"></div>
+  <h2 id="revealTitle"></h2>
+  <p id="revealText"></p>
+  <button class="main close" id="revealGo">Nice!</button>
+</dialog>
+<dialog id="offer" aria-labelledby="offerTitle">
+  <h2 id="offerTitle"></h2>
+  <div id="polaroid"></div>
+  <p>Pick one parcel to keep.</p>
+  <div id="offers"></div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close">Close</button></header>
+  <div class="row"><button id="toMirror">Change how I look</button><button id="toPlayers">Change player</button><button id="sound"></button></div>
+  <h3>How it works</h3>
+  <ul>
+    <li>Your avatar bops piñatas all by itself. Press or hold to go much faster, and to fill the party bar.</li>
+    <li>Parcels hold patches for a skin. Enough patches make it better, all the way to Legendary.</li>
+    <li>Every skin you own makes you stronger, even in the wardrobe. So wear whatever you like!</li>
+    <li>Wish for a skin, and its patches come more often.</li>
+    <li>Dress up for photo jobs to win a parcel you can choose.</li>
+    <li>While you are away, up to 20 parcels wait for you.</li>
+  </ul>
+  <h3>What is in a parcel?</h3>
+  <p id="odds"></p>
+  <div class="row"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start again</button></div>
+  <p id="sure" hidden>This throws away all your skins and coins. Are you sure? <button id="yes">Yes, start again</button> <button id="no">No, keep them</button></p>
+</dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

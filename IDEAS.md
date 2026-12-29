@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry and Fussy Eaters were asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters and Kitted Out were asked for later.
 
 The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -27,6 +27,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [Bone Idle](games/bone-idle) | Incremental museum of fake beasts | Medium | ✅ Built |
 | [High and Dry](games/high-and-dry) | 3D incremental about a drowned city | Medium to large | ✅ Built |
 | [Fussy Eaters](games/fussy-eaters) | Number game for ages 8 to 11 | Medium | ✅ Built |
+| [Kitted Out](games/kitted-out) | Incremental about collecting skins, for ages 8 to 12 | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -110,6 +111,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Fussy Eaters: a number game for ages 8 to 11
 
 **Status:** ✅ Built. See [its notes](games/fussy-eaters/CLAUDE.md).
+
+## Kitted Out: collecting skins, for ages 8 to 12
+
+**Status:** ✅ Built. See [its notes](games/kitted-out/CLAUDE.md).
 
 ## Marginalia: a word game
 
