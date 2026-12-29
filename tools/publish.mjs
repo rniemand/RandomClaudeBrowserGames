@@ -88,7 +88,9 @@ export async function build(dir) {
     script(dir, attrs, code),
   );
   // A published game stands alone, so links to the landing page would lead nowhere.
-  return html.replace('</head>', () => '<style>[data-all-games]{display:none!important}</style>\n</head>');
+  html = html.replace('</head>', () => '<style>[data-all-games]{display:none!important}</style>\n</head>');
+  // Git may check a game out with Windows line endings. The published file should be the same either way.
+  return html.replaceAll('\r\n', '\n');
 }
 
 export async function publish(gameUrl) {

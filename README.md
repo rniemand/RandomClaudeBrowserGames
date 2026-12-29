@@ -26,6 +26,8 @@ npm run publish:all               (every game)
 
 The result is `games/<slug>/dist/index.html`. It can be opened from disk or uploaded to any web host. **Commit it with the change that made it**: the site serves these files, so a game that is not published again stays as it was.
 
+To build every game and check the site in one go, run `.\build.ps1`. It installs the npm packages too.
+
 `npm run check` finds games that were changed but not published, and games missing from the landing page.
 
 ## Hosting

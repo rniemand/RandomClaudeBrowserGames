@@ -31,7 +31,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
-- Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. Run `npm install` first on a fresh clone.
+- Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. `build.ps1` installs packages, builds all and runs the site check. Run `npm install` first on a fresh clone.
 - Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
 
 ## The site
