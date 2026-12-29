@@ -11,7 +11,7 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 | [Undertow](games/undertow) | Roguelike dice battler in a submarine | Medium | ✅ Built |
 | [Lamplighter](games/lamplighter) | Daily light puzzle | Small | ✅ Built |
 | [Hearsay](games/hearsay) | Deduction game | Small | ✅ Built |
-| Switchback | Downhill racer | Medium | ⬜ Not started |
+| [Switchback](games/switchback) | Downhill racer | Medium | ✅ Built |
 | Deadweight | Stacking game | Small to medium | ⬜ Not started |
 | Nightshift | Stealth game | Medium to large | ⬜ Not started |
 
@@ -31,12 +31,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Switchback: a downhill racer
 
-**Status:** ⬜ Not started
-
-- **Play:** drift a runaway soapbox cart down a generated mountain road. There is no engine, so speed comes only from the slope and clean cornering.
-- **Why come back:** race your own ghost. Everyone gets the same track each week (seeded by week). Medals for time.
-- **Main problem:** how the drifting feels, on touch as well as keys. Make one road fun before adding anything else.
-- **Size:** medium. A run is one to two minutes.
+**Status:** ✅ Built. See [its notes](games/switchback/CLAUDE.md).
 
 ## Deadweight: a stacking game
 

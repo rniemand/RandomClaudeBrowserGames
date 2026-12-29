@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Switchback</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8322e'/><path d='M9 27c0-6 14-5 14-10S9 13 9 5' fill='none' stroke='%23fff6e3' stroke-width='5' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<main id="stage">
+  <canvas id="view" aria-label="The road ahead"></canvas>
+
+  <div id="hud">
+    <div id="clock"><b id="time">0:00.00</b><span id="target"></span></div>
+    <svg id="map" aria-hidden="true"><path id="mapRoad"/><path id="mapDone"/><circle id="mapGhost" r="3.5"/><circle id="mapCart" r="4.5"/></svg>
+    <button id="pause" class="plain" aria-label="Pause">❚❚</button>
+    <p id="flash" role="status"></p>
+    <p id="tip" role="status"></p>
+    <div id="dash"><span id="speed">0</span><small>km/h</small><i id="spring"><i></i></i></div>
+    <div id="stick"><i></i></div>
+    <button id="brake" tabindex="-1">Brake</button>
+  </div>
+  <p id="count"></p>
+
+  <section id="panel">
+    <div id="title">
+      <h1>Switchback</h1>
+      <p class="lead">One goat, one soapbox cart, no engine. Get the bread to the village before it goes cold.</p>
+      <article id="card">
+        <p id="cardWhen"></p>
+        <h2 id="cardName"></h2>
+        <p id="cardAbout"></p>
+        <ol id="cardMedals" class="medals"></ol>
+        <p id="cardBest"></p>
+      </article>
+      <button id="go" class="go"></button>
+      <button id="other" class="plain wide"></button>
+      <div class="row"><button id="roadsOpen" class="plain">All roads</button><button id="paintOpen" class="plain">Paint</button><button data-help class="plain">How to drive</button><button data-sound class="plain"></button></div>
+      <a href="../../index.html" data-all-games>All games</a>
+    </div>
+    <div id="done" hidden>
+      <p id="doneRoad"></p>
+      <h2 id="doneTime"></h2>
+      <p id="doneMedal"></p>
+      <p id="doneNext"></p>
+      <ol id="doneSplits"></ol>
+      <button id="again" class="go">Go again</button>
+      <div class="row"><button id="copy" class="plain">Copy result</button><button id="doneRival" class="plain" data-rival></button><button id="home" class="plain">Title screen</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Paused</h2>
+  <div class="stack">
+    <button id="resume" class="go" autofocus>Carry on</button>
+    <button id="restart" class="plain">Start again</button>
+    <button data-rival class="plain"></button>
+    <button data-help class="plain">How to drive</button>
+    <button data-sound class="plain"></button>
+    <button id="quit" class="plain">Title screen</button>
+  </div>
+</dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">How to drive</h2>
+  <p>The cart has no engine. The slope pulls it along, and every knock, skid and needless touch of the brake is speed you must wait to get back.</p>
+  <ul>
+    <li><b>Gentle bends</b> need only steering.</li>
+    <li><b>Tight bends</b>: hold the brake <i>and</i> steer. The tail swings out and the cart turns far more sharply.</li>
+    <li><b>The spring</b> winds while you slide neatly. Let go of the brake as the cart points down the road, and it kicks you forward: a little once it is yellow, a lot once it is red.</li>
+    <li><b>Too much slide</b> only scrubs off speed. So does the grass, and the walls are worse.</li>
+    <li><b>Wet leaves</b> are slippery. Go round them.</li>
+  </ul>
+  <h3>Keys</h3>
+  <p><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> steer. <kbd>Space</kbd>, <kbd>Shift</kbd> or <kbd>↓</kbd> brake. <kbd>R</kbd> start again, <kbd>Esc</kbd> pause, <kbd>M</kbd> sound.</p>
+  <h3>Touch</h3>
+  <p>Drag left and right with one thumb to steer. Hold the brake button, or put a second finger anywhere, to brake.</p>
+  <button data-swap class="plain wide"></button>
+  <h3>The roads</h3>
+  <p>A new road opens every Monday, the same for everyone, and older ones stay open. You race the ghost of your own best run, or the baker’s run until you have one. Medals are for time, and they earn new paint.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="roadsBox" aria-labelledby="roadsTitle">
+  <h2 id="roadsTitle">All roads</h2>
+  <div id="roadList"></div>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<dialog id="paintBox" aria-labelledby="paintTitle">
+  <h2 id="paintTitle">Paint</h2>
+  <p id="paintPoints"></p>
+  <div id="paintList"></div>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<dialog id="copyBox" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">Your result</h2>
+  <p>This browser would not copy it, so copy it from here.</p>
+  <textarea id="copyText" rows="3" readonly aria-labelledby="copyTitle"></textarea>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Scene, SphereGeometry,
+    SRGBColorSpace, Vector3, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Scene, SphereGeometry,
+    SRGBColorSpace, Vector3, WebGLRenderer,
+  };
+</script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

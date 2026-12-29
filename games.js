@@ -53,6 +53,11 @@ const GAMES = [
     description: "Daily puzzle: bend one ray of sunset past every lantern in a small town, without waking the cats.",
   },
   {
+    slug: "switchback",
+    title: "Switchback",
+    description: "Downhill racer: slide a goat’s soapbox cart down a new mountain road each week, before the bread goes cold.",
+  },
+  {
     slug: "syzygy",
     title: "Syzygy",
     description: "Tune worlds to line up around a star, strike on the beat, then go supernova.",
