@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goat Boat</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 19h26q-2 9-8 9H11q-6 0-8-9z' fill='%23ff5d73'/><path d='M10 5q8-3 9 5 1 6-2 9H9q-4-3-3-7z' fill='%23fff' stroke='%232a2140'/><path d='M11 6q2-5 8-3M14 6q4-3 8 0' fill='none' stroke='%23b08d57' stroke-width='2'/><circle cx='12' cy='10' r='1.400' fill='%232a2140'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <header>
+    <div><h1>Goat Boat</h1><p id="intro"></p></div>
+    <div id="players" role="group" aria-label="Who is playing"></div>
+  </header>
+  <div id="chapters"></div>
+  <footer>
+    <button id="toBook" class="main"></button><button class="soundButton"></button><button class="voiceButton"></button><button id="reset">Start again</button><a href="../../index.html" data-all-games>All games</a>
+  </footer>
+</section>
+
+<section id="work" hidden>
+  <header><button id="back">‹ Back</button><h2 id="title"></h2><button class="voiceButton"></button><button class="soundButton"></button></header>
+  <div id="talk"><div id="who"></div><p id="say" role="status"></p><button id="read" aria-label="Read it to me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8q3 4 0 8M19 5q6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg></button></div>
+  <button id="thing"><span id="art"></span><span id="sparks" aria-hidden="true"></span><span id="clue"></span></button>
+  <ol id="trail" aria-label="Words so far. Press one to go back to it."></ol>
+  <div id="tools" role="group" aria-label="Spells"></div>
+  <div id="word" role="group" aria-label="The word"></div>
+  <p id="how"></p>
+  <div id="keys" role="group" aria-label="Letters"></div>
+  <div id="acts"><button id="help">Help me</button><button id="give" class="main"></button></div>
+</section>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <div id="doneArt"></div>
+  <h2 id="doneTitle"></h2>
+  <p id="stars"></p>
+  <p id="doneText"></p>
+  <div class="row"><button id="toHome">All jobs</button><button id="again">Try again</button><button id="next" class="main">Next job</button></div>
+</dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+  <header><h2 id="bookTitle"></h2><button class="close">Close</button></header>
+  <p>Press a word to take it out and play with it. Words you have not made yet show a clue.</p>
+  <div id="cards" tabindex="0" role="group" aria-label="All words"></div>
+</dialog>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Start again?</h2>
+  <p>This player’s stars and words will be gone.</p>
+  <div class="row"><button id="yes">Yes, start again</button><button class="close main">No, keep them</button></div>
+</dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="words.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

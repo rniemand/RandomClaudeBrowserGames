@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.r{transform-origin:100px 170px;animation:r 3s infinite alternate ease-in-out}
+@keyframes r{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="r">
+<path d="M132 34h7v90h-7z" fill="#a8703f"/><path d="M142 38q42 26 44 78h-44z" fill="#fff"/><path d="M164 58q20 26 22 58h-22z" fill="#dfe6f0"/>
+<path d="M66 40q2-34 44-28-26 6-26 32zM82 42q8-30 42-20-24 4-26 28z" fill="#b08d57"/>
+<path d="M92 56l36-4-24 24z" fill="#e8b9a8"/>
+<path d="M54 44q26-14 46 4 10 24 4 46l22 30H70l-8-18H42q-18-6-12-26z" fill="#fffaf0"/><path d="M100 48q10 24 4 46l22 30H92q-6-40 8-76z" fill="#e6dac4"/>
+<path d="M40 104h24q2 26-14 32-12-12-10-32z" fill="#e6dac4"/>
+<ellipse cx="66" cy="66" rx="6" ry="8" fill="#2a2140"/><ellipse cx="38" cy="90" rx="3.500" ry="4.500" fill="#2a2140"/>
+<path d="M12 122h178q-10 50-44 50H56q-34 0-44-50z" fill="#ff5d73"/><path d="M118 122h72q-10 50-44 50h-40q14-20 12-50z" fill="#d63f58"/><path d="M17 136h168l-4 11H21z" fill="#fff"/>
+</g>
+<path d="M4 168q16-14 32 0t32 0 32 0 32 0 32 0 32 0v22H4z" fill="#3d9fe0"/>
+</svg>

@@ -4,7 +4,7 @@
   "type": "commonjs",
   "scripts": {
     "check": "node tools/check-site.mjs",
-    "publish:all": "npm run publish:ai-slop-incremental && npm run publish:all-ships && npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:attractive-nuisance && npm run publish:bone-idle && npm run publish:branch-line && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:deadweight && npm run publish:drystone && npm run publish:every-crumb && npm run publish:fright-switch && npm run publish:fussy-eaters && npm run publish:hearsay && npm run publish:hexwright && npm run publish:high-and-dry && npm run publish:kitted-out && npm run publish:lamplighter && npm run publish:last-one-spinning && npm run publish:long-haul && npm run publish:looks-good-to-me && npm run publish:nightshift && npm run publish:switchback && npm run publish:syzygy && npm run publish:twofold && npm run publish:undertow",
+    "publish:all": "npm run publish:ai-slop-incremental && npm run publish:all-ships && npm run publish:aloft && npm run publish:angle-of-repose && npm run publish:attractive-nuisance && npm run publish:bone-idle && npm run publish:branch-line && npm run publish:browser-wars && npm run publish:clearfell && npm run publish:counterpane && npm run publish:crabwise && npm run publish:deadweight && npm run publish:drystone && npm run publish:every-crumb && npm run publish:fright-switch && npm run publish:fussy-eaters && npm run publish:goat-boat && npm run publish:hearsay && npm run publish:hexwright && npm run publish:high-and-dry && npm run publish:kitted-out && npm run publish:lamplighter && npm run publish:last-one-spinning && npm run publish:long-haul && npm run publish:looks-good-to-me && npm run publish:nightshift && npm run publish:switchback && npm run publish:syzygy && npm run publish:twofold && npm run publish:undertow",
     "publish:ai-slop-incremental": "node games/ai-slop-incremental/publish.mjs",
     "publish:all-ships": "node games/all-ships/publish.mjs",
     "publish:aloft": "node games/aloft/publish.mjs",
@@ -21,6 +21,7 @@
     "publish:every-crumb": "node games/every-crumb/publish.mjs",
     "publish:fright-switch": "node games/fright-switch/publish.mjs",
     "publish:fussy-eaters": "node games/fussy-eaters/publish.mjs",
+    "publish:goat-boat": "node games/goat-boat/publish.mjs",
     "publish:hearsay": "node games/hearsay/publish.mjs",
     "publish:hexwright": "node games/hexwright/publish.mjs",
     "publish:high-and-dry": "node games/high-and-dry/publish.mjs",
