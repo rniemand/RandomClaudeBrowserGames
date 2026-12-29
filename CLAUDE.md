@@ -36,7 +36,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 
 ## The site
 
-This folder is served as it stands at https://games.richardn.ca, so `index.html` must stay in the root. Its tiles open `games/<slug>/dist/`, the published files, which are in git.
+This folder is served as it stands at https://games.richardn.ca, so `index.html` must stay in the root. Its tiles open `dist/<slug>/`, the published files, which are in git. **Never link to an address starting with `games/`**: the server does not find those (see Hosting in `README.md`).
 
 - **After changing a game, or a file in `shared/` that it uses, publish it (`npm run publish:<slug>`) and include `dist/` in the same change.** Otherwise players keep the old version.
 - Then run `npm run check` (a few seconds). It fails if a published file is out of date, or a game lacks a tile, an icon, a row in the table above, notes or a publish script.
@@ -75,7 +75,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - Use relative paths only, so games work from any base URL.
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
 - Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.
-- Every game has a `publish.mjs` that builds `dist/index.html`, one self-contained file. Commit it whenever the game changes.
+- Every game has a `publish.mjs` that builds `dist/<slug>/index.html` in the root, one self-contained file. Commit it whenever the game changes.
 - Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file.
 
 ## Running

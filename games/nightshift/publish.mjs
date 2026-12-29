@@ -1,4 +1,4 @@
-// Builds dist/index.html, a single file that runs anywhere. Usage: node games/nightshift/publish.mjs
+// Builds dist/nightshift/index.html in the repo root, a single file that runs anywhere. Usage: node games/nightshift/publish.mjs
 import { publish } from '../../tools/publish.mjs';
 
 await publish(import.meta.url);

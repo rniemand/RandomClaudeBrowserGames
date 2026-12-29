@@ -1,4 +1,4 @@
-// Turns a game's index.html into one self-contained file, dist/index.html, in the game's folder.
+// Turns a game's index.html into one self-contained file, dist/<slug>/index.html in the repo root.
 // Local styles and scripts are minified and inlined. Imports from npm packages, such as three, are bundled in.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -96,7 +96,7 @@ export async function build(dir) {
 export async function publish(gameUrl) {
   const dir = path.dirname(fileURLToPath(gameUrl));
   const html = await build(dir);
-  const out = path.join(dir, 'dist', 'index.html');
+  const out = path.join(repo, 'dist', path.basename(dir), 'index.html');
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, html);
   console.log(`${path.relative(process.cwd(), out)}  ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB`);

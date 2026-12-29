@@ -24,7 +24,7 @@ node games/aloft/publish.mjs      (one game)
 npm run publish:all               (every game)
 ```
 
-The result is `games/<slug>/dist/index.html`. It can be opened from disk or uploaded to any web host. **Commit it with the change that made it**: the site serves these files, so a game that is not published again stays as it was.
+The result is `dist/<slug>/index.html`. It can be opened from disk or uploaded to any web host. **Commit it with the change that made it**: the site serves these files, so a game that is not published again stays as it was.
 
 To build every game and check the site in one go, run `.\build.ps1`. It installs the npm packages too.
 
@@ -39,18 +39,20 @@ This folder is the site at <https://games.richardn.ca>. Serve it as static files
 
 ```nginx
 location ~ /\.(?!well-known) { return 404; }
-location ~ ^/(node_modules|_ingest|tools)/ { return 404; }
-location ~ \.(md|ps1|mjs)$ { return 404; }
+location ~ ^/(games/)?(node_modules|_ingest|tools)/ { return 404; }
+location ~ \.(md|ps1|mjs|zip)$ { return 404; }
 ```
 
-- **Old addresses** such as `/undertow/` still work if the server answers unknown addresses with the landing page (`try_files $uri $uri/ /index.html`), which then sends the player on.
+- **Old addresses** such as `/undertow/` still work if the server answers unknown addresses with the landing page, which then sends the player on. For that, the last part of its `try_files` must be the landing page's address on the server, `/games/index.html`.
+- **Addresses starting with `/games/` do not reach the `games/` folder.** The repo sits in a folder called `games` on the server, which adds `/games` to any address that does not already start with it. So `/dist/aloft/` works, and `/games/aloft/` is an error. That is why published games are in `dist/`.
 
 ## Layout
 
 ```
 index.html        Landing page, with a tile for every game
 icons/<slug>.svg  The picture on each tile
-games/<slug>/     One folder per game: entry point index.html, build script publish.mjs, published file in dist/
+games/<slug>/     One folder per game: entry point index.html, build script publish.mjs
+dist/<slug>/      The published game, which the site serves
 time-clicker/     TimeClicker, built in another repo. Only its updater script is in git
 tools/            The build shared by every publish script, and the check of the site
 shared/           Helpers for new games: chance, saving, sound, page, 3D shapes, check scripts

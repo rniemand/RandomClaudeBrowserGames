@@ -1,4 +1,4 @@
-# Builds every game into games/<slug>/dist/, then checks the site. Usage: .\build.ps1
+# Builds every game into dist/<slug>/, then checks the site. Usage: .\build.ps1
 # Needs Node.js. Works from any folder.
 $ErrorActionPreference = 'Stop'
 

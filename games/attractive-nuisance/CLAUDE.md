@@ -75,7 +75,7 @@ When testing in a browser, remove only this game's two keys. All games at the sa
 ## Checks
 
 - After changing the rules: `node games/attractive-nuisance/tools/balance.mjs` from the root (15 to 40 seconds). It tries about 3,000 damaged saves first. A number sets the hours of play, `VERBOSE=1` lists every canal.
-- `npm run publish:attractive-nuisance` builds `dist/index.html`.
+- `npm run publish:attractive-nuisance` builds `dist/attractive-nuisance/index.html` in the repo root.
 - Then play it at 1280×800, 375×812 and 740×360, through a plug and the shed, and look for console errors.
 
 ## Status

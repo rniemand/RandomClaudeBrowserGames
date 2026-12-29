@@ -13,7 +13,7 @@
 5. **Add one `<li>` at the top of `<ul class="games">`.** The list is newest first.
 
 ```html
-      <li data-group="idle"><a class="tile" href="games/SLUG/dist/" style="--bg:#12343b;--fg:#f3e3c3">
+      <li data-group="idle"><a class="tile" href="dist/SLUG/" style="--bg:#12343b;--fg:#f3e3c3">
         <img src="icons/SLUG.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Game title</h2>
@@ -24,7 +24,7 @@
       </a></li>
 ```
 
-- `href` is relative, points to the published file's folder and ends in `/`.
+- `href` is relative, points to the published file's folder and ends in `/`. It must not start with `games/`, which the server cannot find.
 - `--bg` is a main colour from the game itself. `--fg` is the text colour, with a contrast of at least 4.5:1 against `--bg`. Make `--bg` clearly different from the neighbouring tiles.
 - `data-group` decides which filter buttons show the game: `idle`, `puzzle`, `action` or `strategy` (which includes building games). Use two, separated by a space, if both fit.
 - `.kind` is the genre in two to four words.
@@ -51,7 +51,7 @@ When a game is removed, remove its tile and icon too.
 - Tiles must stay plain links in the HTML, so the page works without JavaScript.
 - Do not link to `.md` or `.ps1` files: the server answers 404 for them.
 - All games share one origin, and so one `localStorage`. The landing page uses only the key `games-home:last`. Never clear storage: it holds players' saves.
-- **Old addresses must keep working.** Games used to be at `/<slug>/`. The server shows the landing page for an address it does not know, and the page's script sends such a visitor on. So do not rename a game's folder, and do not put a new folder in the root with a game's name.
+- **Old addresses must keep working.** Games used to be at `/<slug>/`. The page's script sends such a visitor on, when the server shows the landing page for an address it does not know (see Hosting in `README.md`). So do not rename a game's folder, and do not put a new folder in the root with a game's name.
 
 ## TimeClicker
 
