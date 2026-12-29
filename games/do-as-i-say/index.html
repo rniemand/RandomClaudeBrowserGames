@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Do As I Say</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='21' rx='8' fill='%23ff9145'/><circle cx='11' cy='11' r='6.500' fill='%23fff' stroke='%231d2440' stroke-width='2'/><circle cx='21' cy='11' r='6.500' fill='%23fff' stroke='%231d2440' stroke-width='2'/><circle cx='11' cy='10' r='2.500' fill='%231d2440'/><circle cx='21' cy='10' r='2.500' fill='%231d2440'/><path d='M10 23h12' stroke='%231d2440' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <header>
+    <div id="face" aria-hidden="true"></div>
+    <div><h1>Do As I Say</h1><p id="intro"></p></div>
+    <div id="players" role="group" aria-label="Who is playing"></div>
+  </header>
+  <div id="chapters"></div>
+  <footer>
+    <button id="toHats" class="main">Hats</button><button class="soundButton"></button><button id="reset">Start again</button><a href="../../index.html" data-all-games>All games</a>
+  </footer>
+</section>
+
+<section id="work" hidden>
+  <header><button id="back">‹ Back</button><h2 id="title"></h2><button class="soundButton"></button></header>
+  <p id="say" role="status"></p>
+  <div id="place"><div id="rooms" role="group" aria-label="Rooms"></div><svg id="board" role="img"></svg></div>
+  <main>
+    <div id="program"></div>
+    <div id="blocks" role="group" aria-label="Blocks to add"></div>
+    <div id="acts"><button id="help">Help me</button><button id="fast"></button><button id="go" class="main"></button></div>
+  </main>
+</section>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <div id="doneArt"></div>
+  <h2 id="doneTitle"></h2>
+  <p id="stars"></p>
+  <p id="doneText"></p>
+  <div class="row"><button id="toHome">All jobs</button><button id="again">Make it shorter</button><button id="next" class="main">Next job</button></div>
+</dialog>
+<dialog id="hats" aria-labelledby="hatsTitle">
+  <header><h2 id="hatsTitle">Hats for Rusty</h2><button class="close">Close</button></header>
+  <p id="hatsText"></p>
+  <div id="hatList" role="group" aria-label="Hats"></div>
+</dialog>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Start again?</h2>
+  <p>This player’s stars, hats and programs will be gone.</p>
+  <div class="row"><button id="yes">Yes, start again</button><button class="close main">No, keep them</button></div>
+</dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="levels.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

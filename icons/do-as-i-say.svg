@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.e{animation:e 4s infinite}
+@keyframes e{0%,40%,100%{transform:none}50%,65%{transform:translateX(-8px)}75%,90%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M14 100h26v70H26q-12 0-12-12zM160 100h26v58q0 12-12 12h-14z" fill="#3b4263"/><path d="M14 112h26v8H14zM14 130h26v8H14zM14 148h26v8H14zM160 112h26v8h-26zM160 130h26v8h-26zM160 148h26v8h-26z" fill="#59628a"/>
+<rect x="34" y="72" width="132" height="112" rx="34" fill="#ff9145"/><path d="M100 72h32q34 0 34 34v44q0 34-34 34h-32z" fill="#ea7427"/>
+<circle cx="68" cy="72" r="33" fill="#fff"/><circle cx="132" cy="72" r="33" fill="#fff"/><path d="M132 39a33 33 0 0 1 0 66z" fill="#dfe6f0"/>
+<g class="e"><circle cx="68" cy="70" r="13" fill="#1d2440"/><circle cx="132" cy="70" r="13" fill="#1d2440"/></g>
+<path d="M100 144l-34-16v32zM100 144l34-16v32z" fill="#d92b52"/><path d="M100 144l34-16v32z" fill="#b01f41"/><circle cx="100" cy="144" r="9" fill="#ff6f8b"/>
+<path d="M66 28q0-10 34-10t34 10v6H66z" fill="#1d2440"/><path d="M76 2h48v26H76z" fill="#2c3558"/><path d="M100 2h24v26h-24z" fill="#1d2440"/><path d="M76 17h48v9H76z" fill="#d92b52"/>
+</svg>
