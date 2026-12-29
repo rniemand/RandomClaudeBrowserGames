@@ -33,6 +33,11 @@ const GAMES = [
     description: "Endless shooter: lead a crew along a causeway, pick your gates and hold back the crabs.",
   },
   {
+    slug: "deadweight",
+    title: "Deadweight",
+    description: "Stacking: swing a sinking island’s odd belongings onto a rocking ship, then ride out the storm.",
+  },
+  {
     slug: "drystone",
     title: "Drystone",
     description: "Block building: walk a small island of moor and birch, dig it up, and build what you like.",

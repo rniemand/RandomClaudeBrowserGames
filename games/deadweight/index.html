@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deadweight</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d2b3a'/><path d='M4 20h24l-3 7H7z' fill='%23cf2f62'/><path d='M9 12h8v8H9zM17 15h6v5h-6zM11 6h5v6h-5z' fill='%23f4f6f3'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<main id="stage">
+  <div id="gale"></div>
+  <canvas id="view" aria-label="A ship at the quay, under a crane"></canvas>
+
+  <div id="hud">
+    <div id="tally">
+      <b id="score">0</b>
+      <span id="sum"></span>
+      <span id="mark"></span>
+    </div>
+    <div id="gauge">
+      <svg id="dial" viewBox="0 0 120 52" aria-hidden="true"><path d="M8 12A64 64 0 0 0 112 12" /><path id="danger" d="M8 12A64 64 0 0 0 20 24M112 12A64 64 0 0 1 100 24"/><line id="needle" x1="60" y1="-20" x2="60" y2="42"/></svg>
+      <span id="tender"></span>
+    </div>
+    <button id="pause" class="plain" tabindex="-1" aria-label="Pause">❚❚</button>
+    <div id="tide"><span id="tideText"></span><i><i id="tideBar"></i></i></div>
+    <p id="flash" role="status"></p>
+    <p id="tip" role="status"></p>
+    <div id="tools">
+      <button id="swap" tabindex="-1"><span id="nextIcon"></span><small>Swap</small></button>
+      <button id="turn" tabindex="-1"><span>↻</span><small>Turn</small></button>
+      <button id="drop" tabindex="-1"><span>⤓</span><small>Drop</small></button>
+      <button id="sail" tabindex="-1"><span>⚑</span><small id="sailText">Cast off</small></button>
+    </div>
+    <div id="lean">
+      <button id="leanLeft" tabindex="-1" aria-label="Lean left">◀</button>
+      <div><small>Ballast</small><i><i id="ballast"></i></i></div>
+      <button id="leanRight" tabindex="-1" aria-label="Lean right">▶</button>
+    </div>
+  </div>
+
+  <section id="panel">
+    <div id="title">
+      <h1>Deadweight</h1>
+      <p class="lead">The island of Nether Sallow is sinking, slowly and politely. Everybody’s things must go to Upper Sallow by sea.</p>
+      <article id="card">
+        <div class="pick"><button id="prev" class="plain" aria-label="Previous ship">‹</button><div><h2 id="shipName"></h2><p id="shipAbout"></p></div><button id="following" class="plain" aria-label="Next ship">›</button></div>
+        <ol id="shipMarks" class="marks"></ol>
+        <p id="shipBest"></p>
+      </article>
+      <button id="go" class="go"></button>
+      <button id="today" class="plain wide"></button>
+      <p id="ahead"></p>
+      <div class="row"><button id="bookOpen" class="plain">Cargo</button><button data-help class="plain">How to play</button><button data-sound class="plain"></button></div>
+      <a href="../../index.html" data-all-games>All games</a>
+    </div>
+    <div id="done" hidden>
+      <p id="doneWhat"></p>
+      <h2 id="doneScore"></h2>
+      <p id="doneSum"></p>
+      <ol id="doneMarks" class="marks"></ol>
+      <p id="doneBest"></p>
+      <div id="doneNew"></div>
+      <button id="again" class="go">Load another</button>
+      <div class="row"><button id="copy" class="plain">Copy result</button><button id="home" class="plain">Title screen</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Paused</h2>
+  <div class="stack">
+    <button id="resume" class="go" autofocus>Carry on</button>
+    <button id="restart" class="plain">Start again</button>
+    <button data-help class="plain">How to play</button>
+    <button data-sound class="plain"></button>
+    <button id="quit" class="plain">Title screen</button>
+  </div>
+</dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Swing the cargo aboard, stack it high, and cast off when you dare. Then keep her upright through the storm. Only what is still aboard at the end counts.</p>
+  <ul>
+    <li><b>Score</b> is what the cargo is worth, times a bonus for height: twice as much at 5 metres, three times at 10.</li>
+    <li><b>Let it hang still</b> before you drop. The outline shows where it would land.</li>
+    <li><b>Balance.</b> She leans towards the heavy side, and high cargo makes her tender. The dial says how much: <i>steady</i>, <i>tender</i>, then <i>crank</i>, which is a sailor’s word for “about to fall over”.</li>
+    <li><b>Turn</b> odd things until they lie flat, or <b>swap</b> what hangs with what comes next.</li>
+    <li><b>In the storm</b>, lean into each wave: left for a wave from the left.</li>
+    <li><b>If she capsizes</b>, you score nothing. A tenth washes up, and still counts towards new cargo and ships.</li>
+  </ul>
+  <h3>Mouse</h3>
+  <p>Move to aim, click to drop, right-click to turn. In the storm, hold the button on the side to lean to.</p>
+  <h3>Touch</h3>
+  <p>Drag anywhere to move the crane. Tap, or press Drop, to let go. In the storm, hold the left or right of the screen.</p>
+  <h3>Keys</h3>
+  <p><kbd>←</kbd> <kbd>→</kbd> move or lean, <kbd>Space</kbd> drop, <kbd>↑</kbd> turn, <kbd>S</kbd> swap, <kbd>C</kbd> twice to cast off, <kbd>Esc</kbd> pause, <kbd>M</kbd> sound.</p>
+  <form method="dialog"><button class="go">Got it</button></form>
+</dialog>
+
+<dialog id="bookBox" aria-labelledby="bookTitle">
+  <h2 id="bookTitle" tabindex="-1" autofocus>Cargo</h2>
+  <p id="bookText"></p>
+  <ul id="bookList"></ul>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<dialog id="copyBox" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">Your result</h2>
+  <p>This browser would not copy it, so copy it from here.</p>
+  <textarea id="copyText" rows="3" readonly aria-labelledby="copyTitle"></textarea>
+  <form method="dialog"><button class="go">Close</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, ExtrudeGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial,
+    LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera,
+    PlaneGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, ExtrudeGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LineBasicMaterial,
+    LineSegments, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap, PerspectiveCamera,
+    PlaneGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="physics.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

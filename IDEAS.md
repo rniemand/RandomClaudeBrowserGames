@@ -12,7 +12,7 @@ They were picked to fill gaps. In December 2026 four of the eight games were inc
 | [Lamplighter](games/lamplighter) | Daily light puzzle | Small | ✅ Built |
 | [Hearsay](games/hearsay) | Deduction game | Small | ✅ Built |
 | [Switchback](games/switchback) | Downhill racer | Medium | ✅ Built |
-| Deadweight | Stacking game | Small to medium | ⬜ Not started |
+| [Deadweight](games/deadweight) | Stacking game | Small to medium | ✅ Built |
 | Nightshift | Stealth game | Medium to large | ⬜ Not started |
 
 The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game's status here and under its own heading, in the same change as the work. Once a game is started, link its name to its folder; its own `CLAUDE.md` then takes over from the notes here.
@@ -35,12 +35,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Deadweight: a stacking game
 
-**Status:** ⬜ Not started
-
-- **Play:** a crane swings odd cargo onto a rocking ship. Stack it high without capsizing, then ride out a storm to bank the score.
-- **Why come back:** score chasing, new cargo, ships with different decks.
-- **Main problem:** stable physics. It probably needs a physics library, which makes the published file bigger. Try a plain stack of 20 boxes on a tilting deck first, and drop the idea if it jitters.
-- **Size:** small to medium.
+**Status:** ✅ Built. See [its notes](games/deadweight/CLAUDE.md).
 
 ## Nightshift: a stealth game
 

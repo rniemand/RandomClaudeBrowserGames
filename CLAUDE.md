@@ -14,6 +14,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Clearfell | `games/clearfell` | Incremental tree cutting | `sim.js` | `node games/clearfell/tools/balance.mjs 4` |
 | Counterpane | `games/counterpane` | Tower defense on a patchwork quilt | `sim.js` | `node games/counterpane/tools/balance.mjs` |
 | Crabwise | `games/crabwise` | Endless shooter and runner | `sim.js` | `node games/crabwise/tools/balance.mjs 10` |
+| Deadweight | `games/deadweight` | Physics stacking on a rocking ship | `sim.js`, `physics.js` | `node games/deadweight/tools/balance.mjs` |
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
 | Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
@@ -31,7 +32,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. The 13 games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight uses it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
