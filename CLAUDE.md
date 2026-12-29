@@ -1,6 +1,6 @@
 # RandomClaudeBrowserGames
 
-A collection of small, independent browser games. The source runs as static files with no build step. npm packages are only needed for publishing.
+A collection of small browser games. The source runs as static files with no build step. npm packages are only needed for publishing.
 
 ## Games
 
@@ -27,11 +27,33 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
 - Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. Run `npm install` first on a fresh clone.
-- Shared files are `index.html` and `games.js` (landing page), `tools/publish.mjs` (used by every game's build) and `package.json`. After changing `tools/publish.mjs`, build every game.
+- Shared files are `index.html` and `games.js` (landing page), `tools/publish.mjs` (used by every game's build), `package.json` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
+
+## Shared helpers
+
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. The 13 games above came first and keep their own copies.
+
+| File | What it offers |
+|---|---|
+| `shared/random.js` | `hash()` and `dice()`: seeded chance that is the same in every browser |
+| `shared/save.js` | `SaveSlot`: reads and writes a save, keeps a copy of a damaged one, merges with other tabs, copes with blocked storage |
+| `shared/sound.js` | `Synth`: synthesised tones and noise, started by the first press. A game's `Sound` extends it |
+| `shared/page.js` | `$`, `write()`, `element()`, `plural()`, `dialogOpen()`, `runLoop()` |
+| `shared/scene.js` | three.js: `paint()`, `put()`, `part()`, `fitView()` and basic shapes |
+| `shared/tools/rules.mjs` | For a game's check script in Node: `loadRules()`, `check()`, `spread()` over threads |
+
+- Load only the files a game needs, before its own scripts: `<script defer src="../../shared/random.js"></script>`. Publishing puts them in the single file.
+- They share globals with the game. Their names are declared with `const` or `class`, so a game that declares one of them again fails at once with a console error.
+- `scene.js` lists the three.js classes it uses. Name them in both lists in the game's `index.html`.
+- A game's notes should list the shared files it uses.
+- **Changing a helper means checking every game that uses it.** Find them with `git grep "shared/" -- games`. Run `node shared/tools/check.mjs` (under a second, needs `npm install`), then each game's own check, then play each one.
+- **Changing `random.js` changes the generated puzzles and levels of every game that uses it, past ones included.** The check pins its results.
+- Add to `shared/` only what several games need in nearly the same form. If it would need many options to suit them, leave it in the games.
+- Do not convert an older game without being asked. Players have long-running saves, and daily puzzles depend on each game's own code.
 
 ## Conventions
 
-- Each game lives in `games/<slug>/` (kebab-case) with its own `index.html`, and shares no code with other games.
+- Each game lives in `games/<slug>/` (kebab-case) with its own `index.html`. Games never use each other's files. New games may use the helpers in `shared/`.
 - Register every new game in `games.js` so it appears on the landing page.
 - Every game has its own `CLAUDE.md` covering its files, features, balance, saving, checks and status. Read it before changing the game, and update it in the same change. Write one for every new game, and add the game to the table above.
 - Default to plain HTML, CSS and JavaScript. Never commit a library: load it from jsdelivr in `index.html` with an import map pinned to an exact version, and add the same version to `devDependencies` so publishing can bundle it.
