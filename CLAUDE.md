@@ -8,6 +8,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 
 | Title | Folder | What it is | Rules and balance | Check after changing the rules (from the root) |
 |---|---|---|---|---|
+| A Million Candles | `games/a-million-candles` | 3D incremental for children: pull a million candles off a dragon's birthday cakes, for one or two on one screen | `sim.js` | `node games/a-million-candles/tools/balance.mjs` |
 | AI Slop Incremental | `games/ai-slop-incremental` | Incremental data centre that fills feeds with AI pictures | `sim.js`, `text.js` | `node games/ai-slop-incremental/tools/balance.mjs` |
 | All Ships | `games/all-ships` | Pinball table around a lighthouse | `sim.js` | `node games/all-ships/tools/balance.mjs` |
 | Aloft | `games/aloft` | Incremental city builder on a floating island | `sim.js` | None yet |
@@ -61,7 +62,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say and Dust Bunnies use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies and A Million Candles use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

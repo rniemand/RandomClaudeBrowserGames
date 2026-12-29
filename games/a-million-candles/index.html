@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Million Candles</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23173f45'/><path d='M3 21h26v8H3z' fill='%23e9b45c'/><path d='M3 18h26v6q-3 3-6 0-3 3-7 0-3 3-7 0-3 3-6 0z' fill='%23ff8fb8'/><path d='M7 10h4v9H7zM14 8h4v11h-4zM21 10h4v9h-4z' fill='%23fff'/><path d='M9 3q3 4 0 6-3-2 0-6zM16 1q3 4 0 6-3-2 0-6zM23 3q3 4 0 6-3-2 0-6z' fill='%23ffc13a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <section id="pads">
+    <div class="pad" data-player="0"></div>
+    <div class="pad" data-player="1" hidden></div>
+  </section>
+  <header id="hud">
+    <p id="coins" aria-label="Coins"><i aria-hidden="true"></i><b id="coinText">0</b></p>
+    <div id="progress"><div id="bar" role="progressbar" aria-label="Candles pulled" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="leftText"></span></div>
+    <button id="shopButton"><img alt="" width="44" height="44"><span>Shop</span><b id="ready" hidden></b></button>
+    <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
+  </header>
+  <div id="toast" role="status"><img alt="" width="76" height="76"><p></p></div>
+  <p id="shout" aria-hidden="true"></p>
+</main>
+<div id="noScene" hidden><h1>A Million Candles</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">A Million Candles</h1>
+  <p>Gramps the dragon is a million years old today. There is one candle for every year, and he cannot eat his cake until they are all off. Can you help?</p>
+  <div id="count" role="group" aria-label="How many players"><button data-count="1">One player</button><button data-count="2">Two players, one screen</button></div>
+  <h2>Pick a game</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><p class="purse"><i aria-hidden="true"></i><b></b></p><button class="close main">Back to the cake</button></header>
+  <div id="cards"></div>
+</dialog>
+<dialog id="guests" aria-labelledby="guestsTitle">
+  <header><h2 id="guestsTitle"></h2><button class="close main">Done</button></header>
+  <div id="who" role="group" aria-label="Which player"><button data-who="0">Player 1</button><button data-who="1">Player 2</button></div>
+  <p id="line"></p>
+  <div id="faces"></div>
+</dialog>
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <div id="million"><p><b id="millionText"></b> <span id="millionOf">of 1,000,000 candles</span></p><div><i></i></div></div>
+  <h3 id="giftTitle">Pick a present from Gramps. It works for ever!</h3>
+  <div id="gifts"></div>
+  <button id="go" class="main">Next cake!</button>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Back to the cake</button></header>
+  <div class="row"><button id="toGuests">Who are you?</button><button id="sound"></button><button id="toStart">Change player</button></div>
+  <h3 id="cakesTitle"></h3>
+  <ol id="cakes"></ol>
+  <h3 id="mineTitle">Your presents</h3>
+  <ul id="mine"></ul>
+  <h3>How to play</h3>
+  <ul>
+    <li>Put a finger anywhere and drag. You run that way and pull out candles by yourself.</li>
+    <li>Train full? Follow the yellow arrow to a cart. It pays coins for candles.</li>
+    <li>Spend the coins in the shop, on sillier and sillier tools.</li>
+    <li>With custard pies, tap or press Pie! to throw one.</li>
+    <li>Red candles with a gold top are rockets. They blow out the candles around them.</li>
+    <li>Gold candles pay the most. Big number candles are worth a walk.</li>
+    <li>Two guests are lost on each of the first ten cakes. Find one, and you can play as them.</li>
+    <li class="keys">Keys: arrows or WASD to run, Space for a pie. With two players: WASD and Space, and arrows and Enter.</li>
+  </ul>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+  <p id="sure" hidden>This throws away the cakes, coins and guests of this game. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color,
+    ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight,
+    InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, ShaderMaterial, Sphere,
+    SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry, Color,
+    ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight,
+    InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, ShaderMaterial, Sphere,
+    SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
