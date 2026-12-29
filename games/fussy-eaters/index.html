@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fussy Eaters</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 31C1 14 7 4 16 4s15 10 13 27z' fill='%237b4fd0'/><circle cx='16' cy='13' r='6' fill='%23fff'/><circle cx='16.500' cy='14' r='3' fill='%2325143a'/><ellipse cx='16' cy='24' rx='6' ry='4' fill='%2325143a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <button id="leave" aria-label="Back to the front of the café">‹ Café</button>
+  <p id="where"></p>
+  <p id="coins"></p>
+</header>
+
+<section id="stage" aria-label="The café">
+  <div id="place"></div>
+  <div id="cafe"></div>
+  <div id="inside">
+    <p id="say"></p>
+    <div id="guest"></div>
+    <div id="counter" aria-hidden="true"></div>
+  </div>
+  <p id="burp" aria-hidden="true"></p>
+</section>
+
+<main id="panel">
+  <div id="front">
+    <h1>Fussy Eaters</h1>
+    <div id="news"></div>
+    <div id="starts"></div>
+    <button id="open" class="main"></button>
+    <nav id="doors">
+      <button id="toAlbum">Guest book</button>
+      <button id="toShop">Shop</button>
+      <button id="toSettings">Settings</button>
+      <a href="../../index.html" data-all-games>All games</a>
+    </nav>
+  </div>
+  <div id="work">
+    <p id="task"></p>
+    <div id="tool"></div>
+    <p id="tip" role="status"></p>
+    <div id="acts"><button id="help">Help me</button><button id="serve" class="main">Serve</button></div>
+    <p id="keys" class="keys"></p>
+  </div>
+</main>
+
+<dialog id="album" aria-labelledby="albumTitle">
+  <header><h2 id="albumTitle">Guest book</h2><button class="close">Close</button></header>
+  <ul id="albumList" tabindex="0" aria-label="Guests"></ul>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><button class="close">Close</button></header>
+  <p id="shopCoins" role="status"></p>
+  <ul id="shopList"></ul>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <header><h2 id="settingsTitle">Settings</h2><button class="close">Close</button></header>
+  <p>The café picks harder or easier orders as you go. You can also choose for yourself. 1 is the easiest and 8 is the hardest.</p>
+  <div id="kinds"></div>
+  <p id="practise"></p>
+  <div class="row"><button id="sound"></button><button id="reset">Start again</button></div>
+  <p id="sure" hidden>This loses your coins, guests and shop things on this device. Are you sure? <button id="yes">Yes, start again</button> <button id="no">No, keep them</button></p>
+</dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

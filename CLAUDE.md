@@ -22,6 +22,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Deadweight | `games/deadweight` | Physics stacking on a rocking ship | `sim.js`, `physics.js` | `node games/deadweight/tools/balance.mjs` |
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
+| Fussy Eaters | `games/fussy-eaters` | Number game for ages 8 to 11: feed monsters exactly enough | `sim.js`, `text.js` | `node games/fussy-eaters/tools/check.mjs` |
 | Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
 | Hexwright | `games/hexwright` | Turn-based tactics: witches defend a village on hexes | `sim.js`, `solver.js` | `node games/hexwright/tools/balance.mjs` |
 | High and Dry | `games/high-and-dry` | 3D incremental about raising a drowned city out of the sea | `sim.js`, `text.js` | `node games/high-and-dry/tools/balance.mjs` |
@@ -54,7 +55,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle and High and Dry use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry and Fussy Eaters use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
