@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fright Switch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='18' rx='14' ry='12' fill='%23ff8f1f'/><path d='M15 7q0-5 5-5v4q-2 0-2 2z' fill='%234f8a3c'/><path d='M7 17l4-6 4 6zM17 17l4-6 4 6zM7 21q9 4 18 0-3 7-9 7t-9-7z' fill='%23fff27a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <header>
+    <div><h1>Fright Switch</h1><p id="intro">Great-Aunt Ohm’s haunted house has stopped haunting. Mend the wires, light it up, and scare the visitors silly.</p></div>
+    <div id="players" role="group" aria-label="Who is playing"></div>
+  </header>
+  <div id="house"><div id="roof" aria-hidden="true"></div><div id="floors"></div></div>
+  <footer>
+    <button id="toBench">Workshop</button><button id="toBook">Visitors’ book</button><button class="soundButton"></button><button id="reset">Start again</button><a href="../../index.html" data-all-games>All games</a>
+    <p>These are small batteries. Never put anything into a socket in the wall: that electricity can kill.</p>
+  </footer>
+</section>
+
+<section id="work" hidden>
+  <header><button id="back">‹ House</button><h2 id="roomName"></h2><button class="soundButton"></button></header>
+  <div id="wall"><svg id="board"></svg></div>
+  <main id="side">
+    <div id="talk"><div id="ohm"></div><p id="say" role="status"></p></div>
+    <div id="stock" role="group" aria-label="Parts"></div>
+    <p id="how"></p>
+    <ul id="goals" aria-label="What must happen"></ul>
+    <div id="acts"><button id="help">Help me</button><button id="clear">Clear</button><button id="go" class="main">Let them in!</button></div>
+  </main>
+</section>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <div id="doneArt"></div>
+  <h2 id="doneTitle"></h2>
+  <p id="stars"></p>
+  <div id="learn"><b>What you found out</b><p id="learnText"></p></div>
+  <div class="row"><button id="toHouse">House</button><button id="next" class="main">Next room</button></div>
+</dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+  <header><h2 id="bookTitle">Visitors’ book</h2><button class="close">Close</button></header>
+  <ul id="quotes" tabindex="0" aria-label="What visitors wrote"></ul>
+</dialog>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Start again?</h2>
+  <p>This player’s stars and workshop will be gone.</p>
+  <div class="row"><button id="yes">Yes, start again</button><button class="close main">No, keep them</button></div>
+</dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="rooms.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+// The 25 rooms, from the hall up to the attic. No rules. Room ids are stored in saves, so never rename them.
+//
+// map: `+` is a nail. Between two nails is a place for a part (or `x`, closed). A space is a gap the player can fill.
+//   - |  fixed wire       *  wire the player can take away        letters: see PARTS in sim.js
+//   B  battery, plus side to the right or up. b is the other way round.
+// stock: what the player gets. answer: the same map solved, for "Show me" and the check.
+// tests: what happens to the switches (press) and what must work then (want). 2 is full power, 1 is anything but off.
+// A room with `guess` has nothing to build: the player says what will work.
+
+const FLOORS = [
+  { name: 'Hall', about: 'Round and round' },
+  { name: 'Kitchen', about: 'What lets electricity through?' },
+  { name: 'Library', about: 'Sharing the push' },
+  { name: 'Bedroom', about: 'Clever switches' },
+  { name: 'Attic', about: 'Everything at once' },
+];
+
+const ROOMS = [
+  // ---- the hall: electricity needs a way out and a way back
+  { id: 'loop', name: 'Wake the pumpkin', say: 'The battery is full and the pumpkin is fine. So why is it dark?', hint: 'Follow the wire with your finger. Where does it stop?',
+    learn: 'Electricity only flows when it can go all the way round, from the battery and back again. That ring is called a circuit.',
+    quote: 'I only came to deliver a pizza!',
+    map: ['+-+P+', '| x |', '+B+ +'], stock: { '*': 1 }, tests: [{ want: { P: 2 } }], answer: ['+-+P+', '| x |', '+B+*+'] },
+  { id: 'gaps', name: 'Moths in the wires', say: 'Moths ate the wires. Three bites, by the look of it.', hint: 'One gap is enough to stop everything. Fill them all.',
+    learn: 'One gap anywhere stops the electricity everywhere in the ring. It does not run on and wait at the gap.',
+    quote: 'Is that pumpkin looking at me?',
+    map: ['+-+P+-+', '  x x |', '+x+x+x+', 'B x x  ', '+-+ +-+'], stock: { '*': 3 }, tests: [{ want: { P: 2 } }], answer: ['+-+P+-+', '* x x |', '+x+x+x+', 'B x x *', '+-+*+-+'] },
+  { id: 'way', name: 'Bat across the hall', say: 'The bat wants to fly. Draw it a wire there, and a wire back.', hint: 'Each end of the bat needs its own wire to its own end of the battery.',
+    learn: 'A battery has two ends, and so has everything that runs on it. Both ends must be joined up.',
+    quote: 'It went right through my hair!',
+    map: ['+B+ + +', '       ', '+ +x+ +', '       ', '+ + +T+'], stock: { '*': 8 }, tests: [{ want: { T: 2 } }], answer: ['+B+*+*+', '*     *', '+ +x+ +', '*     *', '+*+*+T+'] },
+  { id: 'guess1', name: 'Which one wakes?', say: 'Two rings, two batteries. Press everything that will work.', hint: 'Go round each ring with your finger. Can you get all the way back?', guess: true,
+    learn: 'You can tell if a circuit works just by looking. Trace it with a finger.',
+    quote: 'Lovely house. I am never coming back.',
+    map: ['+-+P+x+T+-+', '| x | | x  ', '+-+B+x+B+-+'] },
+  { id: 'mat', name: 'Mind the mat', say: 'It is no fun if the pumpkin glows all day. Make it wait until somebody treads on the mat.', hint: 'The mat joins the wire only while somebody stands on it. Put it in the ring.',
+    learn: 'A switch is a gap that you can close. Closed, the electricity flows. Open, it stops.',
+    quote: 'The mat said WELCOME. It lied.',
+    map: ['+-+P+-+', '| x x |', '+x+x+x+', '| x x |', '+ +B+ +'], stock: { '*': 1, m: 1 }, tests: [{ want: {} }, { press: ['m'], want: { P: 2 } }], answer: ['+-+P+-+', '| x x |', '+x+x+x+', '| x x |', '+m+B+*+'] },
+
+  // ---- the kitchen: conductors and insulators
+  { id: 'spoon', name: 'Out of wire', say: 'No wire left! Something from the kitchen drawer might do.', hint: 'Electricity goes through metal. Which of these is metal?',
+    learn: 'Metals let electricity through. They are called conductors. Wood and rubber do not.',
+    quote: 'Who wired this? A dinner lady?',
+    map: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+-+B+ +'], stock: { S: 1, W: 1, U: 1 }, tests: [{ want: { E: 2 } }], answer: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+-+B+S+'] },
+  { id: 'guess2', name: 'Three odd rings', say: 'Cousin Fuse mended these with whatever he found. Press everything that will work.', hint: 'A key and a horseshoe are metal. What is a balloon made of?', guess: true,
+    learn: 'Things that stop electricity are called insulators. Rubber, plastic, glass and dry wood are insulators.',
+    quote: 'The horseshoe did not bring me luck.',
+    map: ['+P+x+T+x+O+', '| K | R | H', '+B+x+B+x+B+'] },
+  { id: 'drawer', name: 'The messy drawer', say: 'Three gaps, one bit of wire and a drawer full of junk.', hint: 'Kitchen foil is a metal too, only very thin.',
+    learn: 'That is why wires are metal inside and plastic outside: the metal carries the electricity and the plastic keeps it in.',
+    quote: 'I would like my deposit back.',
+    map: ['+ +O+-+', '| x x |', '+x+x+x+', '  x x |', '+-+B+ +'], stock: { '*': 1, K: 1, F: 1, R: 1, G: 1, W: 1 }, tests: [{ want: { O: 2 } }], answer: ['+K+O+-+', '| x x |', '+x+x+x+', '* x x |', '+-+B+F+'] },
+  { id: 'chain', name: 'Do not pull', say: 'Everybody pulls a chain that says DO NOT PULL. Then the organ should play.', hint: 'You need two wires up to the organ. The chain can be anywhere in the ring.',
+    learn: 'It does not matter where in the ring the switch is. A gap anywhere stops it all.',
+    quote: 'It said do not pull. So I pulled.',
+    map: ['+ +O+ +', '       ', '+ + + +', '       ', '+ +B+ +'], stock: { '*': 2, S: 1, c: 1, U: 1 }, tests: [{ want: {} }, { press: ['c'], want: { O: 2 } }], answer: ['+ +O+ +', '  c *  ', '+ + + +', '  S *  ', '+ +B+ +'] },
+  { id: 'lid', name: 'Peckish', say: 'The painting must stare at the cake tin, and shut its eyes as soon as somebody lifts the lid.', hint: 'The mat joins the wire when it is pressed. The lid does the opposite.',
+    learn: 'Some switches are closed until you use them. A fridge does the opposite: its lamp comes on when the door opens.',
+    quote: 'It blinked. The painting BLINKED.',
+    map: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+-+B+ +'], stock: { m: 1, d: 1 }, tests: [{ want: { E: 2 } }, { press: ['d'], want: {} }], answer: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+-+B+d+'] },
+
+  // ---- the library: series, parallel and more batteries
+  { id: 'series', name: 'One ring for two', say: 'Put the pumpkin and the bat in one ring. Watch how strong they are.', hint: 'Just close the ring.',
+    learn: 'In one ring, the pumpkin and the bat share the push of the battery. Each gets half, so both are weak. This is called in series.',
+    quote: 'A tired bat. How sweet.',
+    map: ['+P+ +T+', '| x x |', '+x+x+x+', '| x x |', '+ +B+-+'], stock: { '*': 2 }, tests: [{ want: { P: 1, T: 1 } }], answer: ['+P+*+T+', '| x x |', '+x+x+x+', '| x x |', '+*+B+-+'] },
+  { id: 'parallel', name: 'A ring each', say: 'Half a fright is no fright at all. I want both at full power, from one battery.', hint: 'Give the pumpkin a ring of its own with the battery. Then give the bat its own ring too.',
+    learn: 'With a ring each, both get the full push. This is called in parallel. The lamps in your home are joined up like this.',
+    quote: 'NOW the bat is awake!',
+    map: ['+ +T+ +', '       ', '+ +P+ +', '       ', '+ +B+ +'], stock: { '*': 10 }, tests: [{ want: { P: 2, T: 2 } }], answer: ['+*+T+*+', '*     *', '+*+P+*+', '*     *', '+*+B+*+'] },
+  { id: 'push', name: 'More push', say: 'There is only room for one ring here. But I found another battery.', hint: 'Two batteries push twice as hard, if they push the same way. Press a battery to turn it round.',
+    learn: 'Batteries in one ring add up, plus to minus. Put one the wrong way round and they push against each other.',
+    quote: 'I wish to speak to the manager.',
+    map: ['+P+-+T+', '| x x |', '+x+x+x+', '| x x |', '+B+ +-+'], stock: { '*': 1, B: 1 }, tests: [{ want: { P: 2, T: 2 } }], answer: ['+P+-+T+', '| x x |', '+x+x+x+', '| x x |', '+B+B+-+'] },
+  { id: 'pop', name: 'Too much push', say: 'Two batteries and one small pumpkin. Careful, the last one went pop.', hint: 'Two batteries are too much for one. Who could share the push?',
+    learn: 'Too much push breaks things. That is why every gadget says which batteries it needs.',
+    quote: 'Has anyone seen my eyebrows?',
+    map: ['+-+P+-+', '| x x |', '+x+x+x+', '| x x |', '+B+B+ +'], stock: { '*': 1, O: 1 }, tests: [{ want: { P: 2, O: 2 } }], answer: ['+-+P+-+', '| x x |', '+x+x+x+', '| x x |', '+B+B+O+'] },
+  { id: 'guess3', name: 'One gap, three gadgets', say: 'There is a gap in here. Press everything that will still work.', hint: 'Which gadgets share a ring with the gap? Which has a ring without it?', guess: true,
+    learn: 'In series, one gap stops them all. In parallel, the others carry on. So one broken lamp does not darken a whole house.',
+    quote: 'Two out of three were broken. I still cried.',
+    map: ['+-+P+-+', '| x x |', '+T+O+ +', '| x x |', '+-+B+-+'] },
+
+  // ---- the bedroom: switches that think, and short circuits
+  { id: 'and', name: 'Scared twice', say: 'Only the bravest see this one. The eyes open if somebody treads on the mat AND pulls the chain.', hint: 'If both switches are in the same ring, both have to be closed.',
+    learn: 'Two switches in one ring mean AND: this one and that one. Computers think with switches like these.',
+    quote: 'I did both. Why did I do both?',
+    map: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+ +B+ +'], stock: { '*': 1, m: 1, c: 1 }, tests: [{ want: {} }, { press: ['m'], want: {} }, { press: ['c'], want: {} }, { press: ['m', 'c'], want: { E: 2 } }], answer: ['+-+E+-+', '| x x |', '+x+x+x+', '| x x |', '+m+B+c+'] },
+  { id: 'or', name: 'No escape', say: 'Some tread on the mat, some pull the chain. The organ must catch them all.', hint: 'Make two ways to the organ, side by side. Put one switch in each.',
+    learn: 'Two switches side by side mean OR: this one or that one. The electricity takes whichever way is open.',
+    quote: 'I went round the mat. It got me anyway.',
+    map: ['+ +-+O+', '    x |', '+ +x+x+', '| x x |', '+-+B+-+'], stock: { '*': 2, m: 1, c: 1 }, tests: [{ want: {} }, { press: ['m'], want: { O: 2 } }, { press: ['c'], want: { O: 2 } }, { press: ['m', 'c'], want: { O: 2 } }], answer: ['+m+-+O+', '* * x |', '+c+x+x+', '| x x |', '+-+B+-+'] },
+  { id: 'short', name: 'Smell of smoke', say: 'Cousin Fuse was here. The battery is smoking and there is no wire left. What has he done?', hint: 'One wire goes from battery to battery with nothing on the way. Press it to take it off, then use it better.',
+    learn: 'A way round with nothing in it is a short circuit. Far too much electricity rushes through and the battery gets hot. A fuse stops that in a real house.',
+    quote: 'Something is burning. Is it me?',
+    map: ['+ +P+-+', '| x x |', '+-+*+-+', '| x x |', '+-+B+-+'], stock: { '*': 1 }, tests: [{ want: { P: 2 } }], answer: ['+*+P+-+', '| x x |', '+-+ +-+', '| x x |', '+-+B+-+'] },
+  { id: 'own', name: 'A switch each', say: 'The mat is for the pumpkin. The chain is for the bat. No mixing!', hint: 'Give each gadget its own way to the battery, with its own switch in it.',
+    learn: 'In parallel, every ring can have its own switch. That is how you turn on one lamp and not the whole street.',
+    quote: 'One at a time, PLEASE!',
+    map: ['+ +P+ +', '       ', '+ +T+ +', '       ', '+-+B+-+'], stock: { '*': 6, m: 1, c: 1 }, tests: [{ want: {} }, { press: ['m'], want: { P: 2 } }, { press: ['c'], want: { T: 2 } }, { press: ['m', 'c'], want: { P: 2, T: 2 } }], answer: ['+m+P+*+', '*     *', '+c+T+*+', '*     *', '+-+B+-+'] },
+  { id: 'master', name: 'Lights out', say: 'The bat always flies. The mat wakes the pumpkin. But lift the coffin lid, and everything stops dead.', hint: 'Which wire does all the electricity go through? Put the lid there.',
+    learn: 'A switch right beside the battery stops everything. A main switch in a real house does that too.',
+    quote: 'The silence was worse.',
+    map: ['+ +P+-+', '| x x |', '+ +T+-+', '| x x |', '+ +B+-+'], stock: { '*': 1, m: 1, d: 1 }, tests: [{ want: { T: 2 } }, { press: ['m'], want: { P: 2, T: 2 } }, { press: ['d'], want: {} }, { press: ['m', 'd'], want: {} }], answer: ['+m+P+-+', '| x x |', '+*+T+-+', '| x x |', '+d+B+-+'] },
+
+  // ---- the attic: all of it together
+  { id: 'guess4', name: 'The lazy way', say: 'A sneaky one. Press everything that will work.', hint: 'Look for a way past a gadget that has nothing in it.', guess: true,
+    learn: 'With an empty way round it, the pumpkin gets next to nothing. Nearly all the electricity goes through the bare wire.',
+    quote: 'The pumpkin was the only one who was kind to me.',
+    map: ['+T+-+P+', '| x | |', '+x+x+-+', '| x x |', '+-+B+-+'] },
+  { id: 'junk', name: 'Attic junk', say: 'Pumpkin and eyes, both at full power. The wire is nearly gone, but the attic is full of junk.', hint: 'Find the metal things first. The two rings are already there, if you fill the gaps.',
+    learn: 'You sorted conductors from insulators and built a parallel circuit at once. That is what electricians do all day.',
+    quote: 'I have seen things. Mostly junk.',
+    map: ['+ +P+-+', '| x x |', '+-+E+ +', '| x x  ', '+-+B+-+'], stock: { '*': 1, K: 1, H: 1, R: 1, G: 1, U: 1 }, tests: [{ want: { P: 2, E: 2 } }], answer: ['+K+P+-+', '| x x |', '+-+E+H+', '| x x *', '+-+B+-+'] },
+  { id: 'four', name: 'The whole band', say: 'Four gadgets, two batteries. Everybody at full power. No wire at all!', hint: 'Two batteries are enough for two gadgets in one ring. And you can have two rings.',
+    learn: 'Two in series share the push of two batteries. Two such rings in parallel each get all of it.',
+    quote: 'Best concert I ever fainted at.',
+    map: ['+ +-+ +', '| x x |', '+ +-+ +', '| x x |', '+B+-+B+'], stock: { P: 1, T: 1, O: 1, E: 1 }, tests: [{ want: { P: 2, T: 2, O: 2, E: 2 } }], answer: ['+P+-+T+', '| x x |', '+O+-+E+', '| x x |', '+B+-+B+'] },
+  { id: 'swap', name: 'Bat snatcher', say: 'First both are weak. Then somebody treads on the mat: the pumpkin goes dark and the bat goes wild!', hint: 'Remember the lazy way past the pumpkin? The mat can open and close it.',
+    learn: 'You used a short way round on purpose. The mat lets the electricity skip the pumpkin, so the bat gets the full push.',
+    quote: 'It ate the light. IT ATE THE LIGHT.',
+    map: ['+T+-+P+', '| x   |', '+x+x+ +', '| x x |', '+-+B+-+'], stock: { '*': 1, m: 1 }, tests: [{ want: { P: 1, T: 1 } }, { press: ['m'], want: { T: 2 } }], answer: ['+T+-+P+', '| x * |', '+x+x+m+', '| x x |', '+-+B+-+'] },
+  { id: 'grand', name: 'The grand haunting', say: 'The mayor is coming! The organ always plays, the mat wakes the pumpkin, the chain wakes the bat, and the lid stops it all.', hint: 'Three rings on one battery. Which switch belongs to which ring, and which one belongs to all of them?',
+    learn: 'Three rings, three switches and a main switch. This is how a real house is wired. You are a proper haunted electrician!',
+    quote: 'As mayor, I declare this house… AAAAAAH!',
+    map: ['+ +P+-+', '| x x |', '+ +T+-+', '| x x |', '+ +O+-+', '| x x |', '+ +B+ +'], stock: { '*': 2, m: 1, c: 1, d: 1 }, tests: [{ want: { O: 2 } }, { press: ['m'], want: { O: 2, P: 2 } }, { press: ['c'], want: { O: 2, T: 2 } }, { press: ['m', 'c'], want: { O: 2, P: 2, T: 2 } }, { press: ['m', 'c', 'd'], want: {} }], answer: ['+m+P+-+', '| x x |', '+c+T+-+', '| x x |', '+*+O+-+', '| x x |', '+d+B+*+'] },
+];
+// A place to try anything.
+const BENCH = { id: 'bench', name: 'Workshop', say: 'Build whatever you like. Nothing here can break.', map: ['+ + + + + +', ...Array(4).fill(['           ', '+ + + + + +']).flat()], stock: Object.fromEntries([...'*BPTOEmcdSKFHWURG'].map(k => [k, Infinity])) };

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.l{animation:l 5s infinite}
+@keyframes l{0%,50%,54%,58%,100%{fill:#fff27a}52%,56%{fill:#7a4a1a}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M22 110v66h50v-10H32v-56zM178 110v66h-44v-10h34v-56z" fill="#e8485b"/>
+<path d="M66 154h64v34H66z" fill="#2f8f74"/><path d="M66 171h64v17H66z" fill="#257560"/><path d="M112 154h22v34h-22z" fill="#ffd257"/><path d="M134 163h8v16h-8z" fill="#dfe6ea"/>
+<path d="M94 38q-4-26 18-32l8 14q-12 4-10 18z" fill="#6aa84f"/>
+<ellipse cx="56" cy="88" rx="42" ry="50" fill="#ff8f1f"/><ellipse cx="144" cy="88" rx="42" ry="50" fill="#d9701a"/><ellipse cx="100" cy="88" rx="44" ry="56" fill="#ff9f3a"/><path d="M100 32c24 0 44 25 44 56s-20 56-44 56c14-20 18-90 0-112z" fill="#f0851f"/>
+<g class="l" fill="#fff27a"><path d="M42 82l22-28 22 28zM158 82l-22-28-22 28zM40 100q60 22 120 0-10 36-38 36l-8-14-14 16-14-16-10 14q-26 0-36-36z"/></g>
+</svg>
