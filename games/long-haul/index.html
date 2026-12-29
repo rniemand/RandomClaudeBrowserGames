@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Long Haul</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2389bcc2'/><ellipse cx='16' cy='13' rx='13' ry='7.5' fill='%23c8402c'/><path d='M16 5.500a5 7.500 0 0 1 0 15a5 7.500 0 0 1 0-15z' fill='%23f4ead2'/><path d='M10 23h12l-2 5h-8z' fill='%2322304a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header id="top">
+    <div class="stat"><small>Crowns</small><b id="money">0</b></div>
+    <div class="stat wide"><small id="owedText"></small><div class="bar"><i id="owedBar"></i></div></div>
+    <div class="stat wide"><small id="dayText"></small><div class="bar season"><i id="dayBar"></i></div></div>
+    <button id="menu" aria-label="Menu">☰</button>
+  </header>
+
+  <section id="view" aria-label="The map">
+    <canvas id="map" aria-label="Map of the floating towns. Choose one with the arrow keys."></canvas>
+    <p id="wind"></p>
+    <p id="tip"></p>
+  </section>
+
+  <section id="trip" aria-label="Where to next">
+    <div id="tripText" aria-live="polite"><b id="tripName"></b><span id="tripDays"></span><span id="tripGoods"></span><span id="tripRumours"></span></div>
+    <button id="go" class="go"><span>Cast off</span><kbd>Space</kbd></button>
+  </section>
+
+  <section id="side" aria-label="In town">
+    <nav id="tabs">
+      <button data-open="market">Market <kbd>Q</kbd></button>
+      <button data-open="people">People <i id="peopleCount"></i> <kbd>E</kbd></button>
+      <button data-open="notes">Rumours <i id="notesCount"></i> <kbd>R</kbd></button>
+    </nav>
+    <div id="status"><span id="hold"></span><span id="hull"></span>
+      <div id="amounts" role="group" aria-label="How many crates at once"><button data-amount="1">1</button><button data-amount="5">5</button><button data-amount="Most">Most</button></div></div>
+    <div id="market" class="pane"></div>
+    <div id="people" class="pane"></div>
+    <div id="notes" class="pane"></div>
+    <div id="acts">
+      <button id="patch"><span id="patchText">Patch</span><kbd>F</kbd></button>
+      <button id="wait"><span>Wait a day</span><kbd>T</kbd></button>
+      <button id="pay"><span id="payText">Pay off the ship</span><kbd>P</kbd></button>
+    </div>
+  </section>
+</main>
+<ul id="news" role="status"></ul>
+
+<dialog id="yardBox" aria-labelledby="yardTitle"><h2 id="yardTitle" tabindex="-1" autofocus>Long Haul</h2>
+  <p>The bank will let you have an airship on credit. Pay it off before winter, which comes after day 90, and it is yours.</p>
+  <div id="ships"></div>
+  <a href="../../index.html" data-all-games>All games</a></dialog>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>Long Haul</h2><div class="stack">
+  <button data-close class="go">Back to the ship</button>
+  <button id="helpOpen">How to play</button>
+  <button id="bookOpen">Passengers you remember</button>
+  <button id="sound"></button>
+  <button id="quit">Give the ship back</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>Buy where things are cheap, fly, and sell where they are dear. <b>Pay off the ship before winter</b>, which comes after day 90.</p>
+  <ul>
+    <li>Choose a town to see what it <b class="down">▼ makes</b> (cheap) and <b class="up">▲ wants</b> (dear), and what it paid when you were last there.</li>
+    <li>Every crate you buy or sell <b>moves the price</b>, and it takes weeks to recover. Mix your cargo, and change your route.</li>
+    <li><b>Wind</b> behind you saves days. A day in a <b>storm</b> costs a point of hull. With none left, a quarter of the cargo goes overboard.</li>
+    <li><b>Rumours</b> tell of shortages and gluts. The harbour master is always right. The bar is right about half the time.</li>
+    <li><b>Passengers</b> pay when you get them there, and half if you are late. The map shows ⚑ where yours are going, and ★ where somebody waits whose story goes on from one ship to the next.</li>
+    <li>Every day costs 4 crowns. If you have none, they are added to what you owe.</li>
+  </ul>
+  <h3>Keys</h3>
+  <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> choose a town, <kbd>Space</kbd> casts off. <kbd>1</kbd> to <kbd>8</kbd> buy, <kbd>Shift</kbd> with the number sells, <kbd>B</kbd> changes how many.</p>
+  <p><kbd>Q</kbd> market, <kbd>E</kbd> people, where the numbers take passengers, <kbd>R</kbd> rumours. <kbd>F</kbd> patch, <kbd>T</kbd> wait, <kbd>P</kbd> pay off, <kbd>M</kbd> sound.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="bookBox" aria-labelledby="bookTitle"><h2 id="bookTitle" tabindex="-1" autofocus>Passengers you remember</h2><div id="book"></div><button data-close class="go">Close</button></dialog>
+
+<dialog id="storyBox" aria-labelledby="storyTitle"><h2 id="storyTitle" tabindex="-1" autofocus></h2><p id="storyText"></p><p id="storyGift"></p><button data-close class="go">Goodbye</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus></h2><p id="endText"></p><p id="endMore"></p><button data-close class="go">To the yard</button></dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.s{animation:s 6s ease-in-out infinite}
+.c{animation:c 6s ease-in-out infinite}
+@keyframes s{0%,100%{transform:translateY(5px)}50%{transform:translateY(-5px)}}
+@keyframes c{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="s">
+<path d="M34 78L8 48v60z" fill="#22304a"/><path d="M34 78H8v30z" fill="#141d33"/>
+<path d="M22 78a84 44 0 0 1 168 0 84 44 0 0 1-168 0z" fill="#c8402c"/>
+<clipPath id="e"><path d="M22 78a84 44 0 0 1 168 0 84 44 0 0 1-168 0z"/></clipPath><path clip-path="url(#e)" d="M54 30h18v96H54zM97 30h18v96H97zM140 30h18v96h-18z" fill="#fff6df"/>
+<path d="M22 78h168a84 44 0 0 1-168 0z" fill="#22304a" opacity=".24"/>
+<path d="M66 117h6l8 28h-6zM140 117h6l-8 28h-6z" fill="#22304a"/>
+<path d="M62 142h90l-12 30H74z" fill="#8a4b2a"/><path d="M107 142h45l-12 30h-33z" fill="#643219"/>
+<circle cx="84" cy="155" r="6" fill="#ffd34d"/><circle cx="107" cy="155" r="6" fill="#ffd34d"/><circle cx="130" cy="155" r="6" fill="#ffd34d"/>
+</g>
+<g class="c"><path d="M14 190a16 16 0 0 1 20-20 21 21 0 0 1 38 4 14 14 0 0 1 18 16z" fill="#fffdf5"/><path d="M126 192a12 12 0 0 1 15-14 18 18 0 0 1 31 2 11 11 0 0 1 15 12z" fill="#dcebee"/></g>
+</svg>

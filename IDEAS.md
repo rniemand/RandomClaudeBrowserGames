@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning and All Ships were asked for later.
 
-The first seven and Hexwright are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -23,7 +23,7 @@ The first seven and Hexwright are built. The second batch, from Hexwright on, fi
 | [Last One Spinning](games/last-one-spinning) | Incremental about battling spinning tops | Medium | ✅ Built |
 | [All Ships](games/all-ships) | Pinball | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
-| Long Haul | Trading and travel | Medium | ⬜ Not started |
+| [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
 | Undergrowth | Exploration | Large | ⬜ Not started |
 | Kettle's On | Time management | Medium | ⬜ Not started |
@@ -97,12 +97,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Long Haul: trading and travel
 
-**Status:** ⬜ Not started
-
-- **Play:** fly an old airship between floating markets, buying low and selling high. Weather, rumours and odd passengers change every route. Pay off the ship before winter.
-- **Why come back:** a new map and new prices each run, several ships, and passengers whose stories carry on between runs.
-- **Main problem:** prices that reward planning without one best route. Simulate traders who repeat a single route and make sure they fall behind.
-- **Size:** medium.
+**Status:** ✅ Built. See [its notes](games/long-haul/CLAUDE.md).
 
 ## Murmuration: music and flow
 
