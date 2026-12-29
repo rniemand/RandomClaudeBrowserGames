@@ -26,11 +26,13 @@
 
 - `href` is relative, points to the published file's folder and ends in `/`. It must not start with `games/`, which the server cannot find.
 - `--bg` is a main colour from the game itself. `--fg` is the text colour, with a contrast of at least 4.5:1 against `--bg`. Make `--bg` clearly different from the neighbouring tiles.
-- `data-group` decides which filter buttons show the game: `idle`, `puzzle`, `action` or `strategy` (which includes building games). Use two, separated by a space, if both fit.
+- `data-group` decides which filter buttons show the game: `idle`, `puzzle`, `action` or `strategy` (which includes building games). Use two, separated by a space, if both fit. Put `kids` in front for a game made for children, as in `kids puzzle`: only for games built for them, not every game a child could play.
 - `.kind` is the genre in two to four words.
 - The description is one or two short sentences, about 100 characters at most. Say what the player does, in plain words. Only claim what you have seen in the game.
 - If the game cannot be played by touch, add this after the Play span: `<span>Needs a mouse and keyboard</span>`. Keep the words "Needs a mouse": the "Pick one for me" button uses them to skip the game on touch screens.
 - Leave `alt=""` on the icon. The title beside it already names the game.
+
+The search box looks in the title, the genre, the description and the groups of each tile, so a new tile needs nothing more. It works together with the filter button that is pressed.
 
 The layout adapts to any number of tiles, so no CSS changes are needed. Keep the filter to a few broad groups: only add a button when several games fit none of the existing ones.
 

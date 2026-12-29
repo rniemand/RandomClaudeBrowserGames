@@ -23,8 +23,13 @@ h1 { margin: 0; font-size: clamp(44px, 8vw, 76px); line-height: 1; font-weight: 
 header p { margin: 8px 0 0; color: var(--soft); max-width: 46ch; }
 #pick { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; }
 #pick:hover { border-color: var(--ink); }
+#pick:disabled { opacity: .5; cursor: default; }
 
 .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+#search { flex: 1 1 220px; max-width: 360px; min-width: 0; margin-left: auto; font: inherit; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; }
+#search::placeholder { color: var(--soft); opacity: 1; }
+#none { margin: 0; color: var(--soft); }
+#none:empty { display: none; }
 .filter button { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; cursor: pointer; }
 .filter button:hover { border-color: var(--ink); }
 .filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
@@ -62,6 +67,7 @@ footer a:hover { color: var(--ink); }
   .wrap { padding-top: 28px; }
   header { margin-bottom: 20px; }
   .filter button { padding: 0 9px; }
+  #search { flex-basis: 100%; max-width: none; }
   .games { gap: 12px; }
   .games li { flex-basis: 100%; }
   .tile { flex-direction: row; align-items: center; gap: 16px; padding: 16px; }
@@ -86,18 +92,21 @@ footer a:hover { color: var(--ink); }
 
   <main>
     <!-- Shown by the script. Each value matches a word in the data-group of the <li>s below. -->
-    <div class="filter" role="group" aria-label="Show games by type" hidden>
+    <div class="filter" role="group" aria-label="Find a game" hidden>
       <button type="button" value="" aria-pressed="true">All</button>
+      <button type="button" value="kids" aria-pressed="false">Kids</button>
       <button type="button" value="idle" aria-pressed="false">Idle</button>
       <button type="button" value="puzzle" aria-pressed="false">Puzzle</button>
       <button type="button" value="action" aria-pressed="false">Action</button>
       <button type="button" value="strategy" aria-pressed="false">Strategy</button>
+      <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
     </div>
+    <p id="none" role="status"></p>
 
     <!-- One <li> per game, newest first. See LANDING.md for how to add one. -->
     <ul class="games">
 
-      <li data-group="puzzle"><a class="tile" href="dist/do-as-i-say/" style="--bg:#7fe0c4;--fg:#1d2440">
+      <li data-group="kids puzzle"><a class="tile" href="dist/do-as-i-say/" style="--bg:#7fe0c4;--fg:#1d2440">
         <img src="icons/do-as-i-say.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Do As I Say</h2>
@@ -107,7 +116,7 @@ footer a:hover { color: var(--ink); }
         </div>
       </a></li>
 
-      <li data-group="puzzle"><a class="tile" href="dist/goat-boat/" style="--bg:#ffb3c7;--fg:#2a2140">
+      <li data-group="kids puzzle"><a class="tile" href="dist/goat-boat/" style="--bg:#ffb3c7;--fg:#2a2140">
         <img src="icons/goat-boat.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Goat Boat</h2>
@@ -117,7 +126,7 @@ footer a:hover { color: var(--ink); }
         </div>
       </a></li>
 
-      <li data-group="puzzle"><a class="tile" href="dist/fright-switch/" style="--bg:#10323a;--fg:#eef5ee">
+      <li data-group="kids puzzle"><a class="tile" href="dist/fright-switch/" style="--bg:#10323a;--fg:#eef5ee">
         <img src="icons/fright-switch.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Fright Switch</h2>
@@ -126,7 +135,7 @@ footer a:hover { color: var(--ink); }
           <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
-      <li data-group="idle"><a class="tile" href="dist/kitted-out/" style="--bg:#ffd23f;--fg:#1b2c3f">
+      <li data-group="kids idle"><a class="tile" href="dist/kitted-out/" style="--bg:#ffd23f;--fg:#1b2c3f">
         <img src="icons/kitted-out.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Kitted Out</h2>
@@ -135,7 +144,7 @@ footer a:hover { color: var(--ink); }
           <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
-      <li data-group="puzzle"><a class="tile" href="dist/fussy-eaters/" style="--bg:#6a3fc4;--fg:#ffffff">
+      <li data-group="kids puzzle"><a class="tile" href="dist/fussy-eaters/" style="--bg:#6a3fc4;--fg:#ffffff">
         <img src="icons/fussy-eaters.svg" alt="" width="200" height="200">
         <div class="body">
           <h2>Fussy Eaters</h2>
@@ -437,10 +446,26 @@ footer a:hover { color: var(--ink); }
   };
   for (const t of tiles) t.addEventListener('click', () => { try { localStorage.setItem(KEY, t.getAttribute('href')); } catch { /* storage blocked */ } });
   const filter = document.querySelector('.filter'), choices = [...filter.querySelectorAll('button')];
+  const search = document.getElementById('search');
+  // Small letters without accents, so that "pinata" finds "piñata".
+  const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  // Everything on a tile can be searched, and its groups too.
+  const texts = new Map(tiles.map(t => [t, plain([t.parentElement.dataset.group, ...[...t.querySelectorAll('h2, p')].map(e => e.textContent)].join(' '))]));
+  let group = '';
+  const show = () => {
+    const words = plain(search.value).split(/\s+/).filter(Boolean);
+    for (const t of tiles) t.parentElement.hidden = (group !== '' && !(t.parentElement.dataset.group || '').split(' ').includes(group)) || !words.every(w => texts.get(t).includes(w));
+    const none = tiles.every(t => t.parentElement.hidden);
+    pick.disabled = none;
+    document.getElementById('none').textContent = !none ? '' : group ? 'No games found here. Press All to search every game.' : 'No games found. Try another word.';
+  };
   for (const b of choices) b.addEventListener('click', () => {
     for (const c of choices) c.setAttribute('aria-pressed', c === b);
-    for (const t of tiles) t.parentElement.hidden = b.value !== '' && !(t.parentElement.dataset.group || '').split(' ').includes(b.value);
+    group = b.value;
+    show();
   });
+  search.addEventListener('input', show);
+  search.addEventListener('keydown', e => { if (e.key === 'Enter') search.blur(); }); // Puts the keyboard of a tablet away.
   filter.hidden = false;
   pick.hidden = false;
   pick.addEventListener('click', () => {
