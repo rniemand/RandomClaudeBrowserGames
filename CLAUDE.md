@@ -29,6 +29,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Nightshift | `games/nightshift` | Stealth as a cat burglar in a museum | `sim.js`, `floors.js` | `node games/nightshift/tools/balance.mjs` |
 | Switchback | `games/switchback` | Weekly downhill racer in a soapbox cart | `sim.js` | `node games/switchback/tools/balance.mjs` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
+| Twofold | `games/twofold` | Classic 2048 with folded paper tiles | `sim.js` | `node games/twofold/tools/check.mjs` |
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
 
 Games still to build are described in `IDEAS.md`, with a status for each. Update the status when a game is started and when it is built.
@@ -50,7 +51,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships and Long Haul use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul and Twofold use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

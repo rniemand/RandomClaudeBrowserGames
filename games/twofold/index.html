@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twofold</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d5b4d'/><path d='M4 4h17v17H4z' fill='%23f0567a'/><path d='M4 4h17L4 21z' fill='%23f7889f'/><path d='M12 12h16v16H12z' fill='%23f2c93f'/><path d='M12 12h16L12 28z' fill='%23ffe27a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="panel" aria-label="Score">
+    <h1>Twofold</h1>
+    <p id="how">Slide the paper with the arrow keys, <kbd>WASD</kbd>, a swipe or a drag. Two alike fold into one. Make 2048.</p>
+    <dl><div><dt>Score</dt><dd id="score">0</dd></div><div><dt>Best</dt><dd id="best">0</dd></div></dl>
+    <div id="acts"><button id="again">New game <kbd>N</kbd></button><a href="../../index.html" data-all-games>All games</a></div>
+  </section>
+  <div id="board" role="img"></div>
+</main>
+<p id="news" role="status"></p>
+
+<dialog id="box" aria-labelledby="boxTitle" aria-describedby="boxText">
+  <h2 id="boxTitle"></h2>
+  <p id="boxText"></p>
+  <button id="boxMain" autofocus></button>
+  <button id="boxOther"></button>
+</dialog>
+
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

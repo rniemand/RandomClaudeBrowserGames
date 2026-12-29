@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.a{animation:a 5s ease-in-out infinite}
+@keyframes a{0%,55%,100%{transform:none}75%,85%{transform:translateX(-22px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M14 14h80v80H14z" fill="#e2482f"/><path d="M14 14h80L14 94z" fill="#ff8a5c"/>
+<path d="M106 14h80v80h-80z" fill="#3640a8"/><path d="M106 14h80l-80 80z" fill="#6a74d8"/>
+<path d="M14 106h80v80H14z" fill="#f2bd2c"/><path d="M14 106h80l-80 80z" fill="#ffe27a"/>
+<g class="a"><path d="M106 106h80v80h-80z" fill="#f2bd2c"/><path d="M106 106h80l-80 80z" fill="#ffe27a"/></g>
+</svg>
