@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>High and Dry</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230e3f55'/><path d='M13 9h6v13h-6z' fill='%23f3e6d0'/><path d='M12 9l4-7 4 7z' fill='%23f5b93d'/><path d='M7 17h18v6H7z' fill='%23e2cdaa'/><path d='M2 22q3.500-3 7 0t7 0 7 0 7 0v8H2z' fill='%233fd0c6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="view" aria-label="The city">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="flood" aria-hidden="true"></div>
+    <header id="top">
+      <div id="purse"><b id="gold">0</b><small id="income"></small><small id="people"></small></div>
+      <div id="progress">
+        <div><b id="levelName"></b><span id="levelLeft"></span></div>
+        <div id="bar" role="progressbar" aria-label="Lift to the next level" aria-valuemin="0" aria-valuemax="100"><i id="barFill"></i></div>
+      </div>
+    </header>
+    <div id="banner" role="status"><small id="bannerSmall"></small><b id="bannerBig"></b><span id="bannerText"></span></div>
+    <button id="mantaCall" hidden>A manta! Call it<kbd>C</kbd></button>
+    <div id="bottom">
+      <p id="tip"></p>
+      <div id="offer" hidden><p id="offerText"></p><div id="cards"></div></div>
+      <div id="swell"><span id="swellText"></span><i id="pips" aria-hidden="true"></i></div>
+      <button id="heave"><i id="heaveMark"></i><i id="heaveFill"></i><span id="heaveText">Hold to heave</span><kbd>Space</kbd></button>
+    </div>
+  </section>
+
+  <section id="side" aria-label="Shop">
+    <nav id="tabs" aria-label="Sections">
+      <button data-open="city"><kbd>Q</kbd>City</button>
+      <button data-open="deep"><kbd>W</kbd>The deep</button>
+      <button id="menu" aria-label="Menu">☰</button>
+    </nav>
+    <div id="amounts" role="group" aria-label="How many to buy at once"><span>Buy</span><button data-amount="1">1</button><button data-amount="10">10</button><button data-amount="Most">Most</button></div>
+    <div id="city" class="pane"></div>
+    <div id="deep" class="pane"></div>
+  </section>
+</main>
+<ul id="notes" role="status"></ul>
+<div id="noScene" hidden><h1>High and Dry</h1><p>This game draws in 3D, and this browser could not start WebGL. Turning on hardware acceleration in its settings, or trying another browser, usually helps. Your save is safe.</p></div>
+
+<dialog id="menuBox" aria-labelledby="menuTitle"><h2 id="menuTitle" tabindex="-1" autofocus>High and Dry</h2><div class="stack">
+  <button data-close class="go">Back to the city</button>
+  <button id="helpOpen" class="plain">How to play</button>
+  <button id="wondersOpen" class="plain">Wonders and carvings</button>
+  <button id="statsOpen" class="plain">Records</button>
+  <button id="council" class="plain" hidden></button>
+  <button id="sound" class="plain"></button>
+  <button id="keepOpen" class="plain">Move or reset the save</button>
+  <a href="../../index.html" data-all-games>All games</a></div></dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <p>A city sank a thousand years ago. Bring it up again, one street at a time.</p>
+  <h3>Heaving</h3>
+  <ul>
+    <li>Hold <kbd>Space</kbd>, the bar or the sea. A ring of light spreads on the water. <b>Let go while it is inside the gold ring.</b> If holding is hard, tap to start and tap again to let go.</li>
+    <li>A heave pays a few seconds of gold and lift. Every perfect one adds to the <b>swell</b>, which makes everything 5% faster. Ten make a <b>great wave</b>: everything doubles for 20 seconds.</li>
+  </ul>
+  <h3>The city</h3>
+  <ul>
+    <li><b>Lift</b> raises the city. Each level brings up one plot, and you choose what is built there.</li>
+    <li>Quarters count half as much again for each <b>neighbour they like</b>: beside them, and up and down the hill. The cards count all that in.</li>
+    <li>Plots further down are larger and count for more. <b>Grand</b> quarters count double.</li>
+    <li>Spend gold on the kinds you have. <b>Every 20 levels a kind doubles</b>, and looks it.</li>
+    <li>A finished terrace brings a <b>wonder</b>. When a <b>manta</b> comes by, click it.</li>
+  </ul>
+  <h3>Diving</h3>
+  <p>From level 20 you can let the city sink again. It comes up in another sea, with <b>pearls</b> to spend on gifts that last. The city makes half as much while you are away, for up to 8 hours.</p>
+  <h3>Keys</h3>
+  <p><kbd>Space</kbd> heave, <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> choose a card, <kbd>1</kbd> to <kbd>9</kbd> and <kbd>0</kbd> buy the row with that number, <kbd>B</kbd> how many, <kbd>C</kbd> call the manta, <kbd>Q</kbd><kbd>W</kbd> tabs, <kbd>X</kbd> dive, <kbd>M</kbd> sound, <kbd>Esc</kbd> menu.</p>
+  <p>Arrow keys, or dragging, turn the view and bring it closer. <kbd>Tab</kbd> and <kbd>Enter</kbd> reach every button.</p>
+  <button data-close class="go">Got it</button></dialog>
+
+<dialog id="wondersBox" class="wide" aria-labelledby="wondersTitle"><h2 id="wondersTitle" tabindex="-1" autofocus>Wonders and carvings</h2><ul id="wondersList"></ul><h3>Carved on the walls</h3><ul id="carvings"></ul><button data-close class="go">Close</button></dialog>
+<dialog id="statsBox" aria-labelledby="statsTitle"><h2 id="statsTitle" tabindex="-1" autofocus>Records</h2><table id="statsList"></table><button data-close class="go">Close</button></dialog>
+
+<dialog id="diveBox" aria-labelledby="diveTitle"><h2 id="diveTitle" tabindex="-1" autofocus>Let it dive?</h2><p id="diveText"></p>
+  <fieldset id="seas"><legend>Where should it come up?</legend></fieldset>
+  <div class="row"><button id="diveGo" class="go">Dive</button><button data-close class="plain">Not yet</button></div></dialog>
+
+<dialog id="awayBox" aria-labelledby="awayTitle"><h2 id="awayTitle" tabindex="-1" autofocus>While you were away</h2><p id="awayText"></p><button data-close class="go">Back to the city</button></dialog>
+
+<dialog id="endBox" aria-labelledby="endTitle"><h2 id="endTitle" tabindex="-1" autofocus>High and dry</h2>
+  <p>The last street comes up, and the hill keeps rising. Under the hill there is a shell. In front of the shell, an eye opens.</p>
+  <p>The city never sank. It lives on somebody’s back, and somebody was tired, and took a nap for a thousand years.</p>
+  <p>It looks round at the towers and the gardens, and at you. It seems pleased. Then it starts to swim.</p>
+  <p class="note">You have raised the whole city. It stays up for as long as you like, and it can still dive to seas that you have not seen.</p>
+  <button data-close class="go">Enjoy the ride</button></dialog>
+
+<dialog id="keepBox" aria-labelledby="keepTitle"><h2 id="keepTitle" tabindex="-1" autofocus>Your save</h2><p>Copy this text to another browser, or paste one here and load it.</p><textarea id="keepText" rows="4" aria-labelledby="keepTitle" spellcheck="false"></textarea><p id="keepSays" class="note" role="status"></p>
+  <div class="row"><button id="keepLoad" class="plain">Load this text</button><button id="keepReset" class="plain">Start over</button><button data-close class="go">Close</button></div></dialog>
+
+<dialog id="otherBox" aria-labelledby="otherTitle"><h2 id="otherTitle" tabindex="-1" autofocus>Open in another tab</h2><p>You are already playing in another tab, so this one has stopped.</p><button data-close class="go">Play here instead</button></dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect a global THREE. They are deferred, so they run after this.
+  import * as THREE from 'three';
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+  import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+  import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = { ...THREE, EffectComposer, OutputPass, RenderPass, UnrealBloomPass, mergeGeometries };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="text.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
