@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.b{transform-origin:100px 58px;animation:b 5s ease-in-out infinite alternate}
+.s{animation:s 5s ease-in-out infinite alternate}
+@keyframes b{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes s{from{transform:translate(-4px,0)}to{transform:translate(5px,1px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="b" fill="#ffd23e"><path d="M100 58L14 32v52z"/><path d="M100 58l86-26v52z"/></g>
+<path d="M82 72h36l12 92H70z" fill="#f6f4ea"/><path d="M104 72h14l12 92h-26z" fill="#c3cfd0"/>
+<path d="M79.700 90h40.600l3 23H76.700zM73.700 136h52.600l3.700 28H70z" fill="#d8392b"/><path d="M104 90h16.300l3 23H104zM104 136h22.300l3.700 28h-26z" fill="#9c2320"/>
+<path d="M76 68h48v8H76z" fill="#0f2233"/><circle cx="100" cy="56" r="20" fill="#0f2233"/><circle cx="100" cy="56" r="13" fill="#ffd23e"/>
+<path d="M50 176l18-20h22l10-6 14 6h20l18 20z" fill="#8b9aa3"/><path d="M100 176v-26l14 6h20l18 20z" fill="#61767f"/>
+<path d="M8 176q11.500-13 23 0t23 0 23 0 23 0 23 0 23 0 23 0 23 0v18H8z" fill="#2f7f8f"/>
+<g class="s"><circle cx="152" cy="146" r="17" fill="#d5dfe2"/><path d="M152 129a17 17 0 0 1 0 34 24 24 0 0 0 0-34z" fill="#7d94a0"/><circle cx="146" cy="139" r="4.500" fill="#fff"/></g>
+</svg>

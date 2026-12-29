@@ -8,6 +8,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 
 | Title | Folder | What it is | Rules and balance | Check after changing the rules (from the root) |
 |---|---|---|---|---|
+| All Ships | `games/all-ships` | Pinball table around a lighthouse | `sim.js` | `node games/all-ships/tools/balance.mjs` |
 | Aloft | `games/aloft` | Incremental city builder on a floating island | `sim.js` | None yet |
 | Angle of Repose | `games/angle-of-repose` | Incremental sandpile | `game.js` | None yet |
 | Attractive Nuisance | `games/attractive-nuisance` | Incremental magnet fishing in canals | `sim.js`, `things.js` | `node games/attractive-nuisance/tools/balance.mjs` |
@@ -48,7 +49,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright and Last One Spinning use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning and All Ships use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

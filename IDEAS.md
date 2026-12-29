@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance and Last One Spinning were asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning and All Ships were asked for later.
 
 The first seven and Hexwright are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -21,6 +21,7 @@ The first seven and Hexwright are built. The second batch, from Hexwright on, fi
 | [Attractive Nuisance](games/attractive-nuisance) | Incremental magnet fishing | Medium | ✅ Built |
 | [Hexwright](games/hexwright) | Turn-based tactics | Medium | ✅ Built |
 | [Last One Spinning](games/last-one-spinning) | Incremental about battling spinning tops | Medium | ✅ Built |
+| [All Ships](games/all-ships) | Pinball | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | Long Haul | Trading and travel | Medium | ⬜ Not started |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -80,6 +81,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Last One Spinning: battling spinning tops
 
 **Status:** ✅ Built. See [its notes](games/last-one-spinning/CLAUDE.md).
+
+## All Ships: pinball
+
+**Status:** ✅ Built. See [its notes](games/all-ships/CLAUDE.md).
 
 ## Marginalia: a word game
 

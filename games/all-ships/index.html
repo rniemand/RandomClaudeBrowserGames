@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All Ships</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2324405a'/><path d='M16 9L0 2v12zM16 9l16-7v12z' fill='%23ffd23e'/><path d='M12 12h8l3 20H9z' fill='%23f6f4ea'/><path d='M11.500 16h9l.8 5h-10.600zM10 26h12l.9 6H9z' fill='%23d8392b'/><circle cx='16' cy='9' r='5' fill='%23ffd23e' stroke='%2312263a' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <section id="board" aria-label="Score">
+    <div id="scoreBox"><b id="score">0</b><span id="ballText"></span><span id="extraText"></span></div>
+    <div id="task">
+      <span id="taskWho"></span>
+      <b id="taskAsk"></b>
+      <div id="taskBar"><i id="taskFill"></i></div>
+      <span id="taskLeft"></span>
+    </div>
+    <p id="radio" role="status"></p>
+    <button id="menu" aria-label="Menu">☰</button>
+  </section>
+  <section id="view"><canvas id="table" aria-label="The pinball table"></canvas><p id="tip"></p></section>
+  <section id="log" aria-labelledby="logTitle">
+    <h2 id="logTitle">Ships home</h2>
+    <ul id="ships"></ul>
+    <p id="bestText"></p>
+  </section>
+</main>
+
+<dialog id="startBox" aria-labelledby="startTitle">
+  <h1 id="startTitle">All Ships</h1>
+  <p>A pinball table in a gale. You keep the light. Eight ships are out there, and each needs something from you before it can come home.</p>
+  <button id="startGo" data-close class="go" autofocus>Play</button>
+  <div class="row"><button data-help class="plain">How to play</button><button data-sound class="plain"></button></div>
+  <ol id="startScores" class="scores"></ol>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+
+<dialog id="menuBox" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Paused</h2>
+  <div class="stack">
+    <button data-close class="go" autofocus>Carry on</button>
+    <button data-help class="plain">How to play</button>
+    <button data-sound class="plain"></button>
+    <button id="again" class="plain">Start a new game</button>
+    <a href="../../index.html" data-all-games>All games</a>
+  </div>
+</dialog>
+
+<dialog id="helpBox" aria-labelledby="helpTitle">
+  <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+  <h3>Controls</h3>
+  <table>
+    <tr><td></td><td>Keys</td><td>Mouse</td><td>Touch</td></tr>
+    <tr><td>Flippers</td><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></td><td>Left and right button</td><td>Left and right side</td></tr>
+    <tr><td>Launch</td><td>Hold <kbd>Space</kbd></td><td>Hold a button</td><td>Hold anywhere</td></tr>
+    <tr><td>Nudge</td><td><kbd>Space</kbd> or <kbd>↑</kbd></td><td>Wheel</td><td>Tap the top of the table</td></tr>
+  </table>
+  <p><kbd>Esc</kbd> or <kbd>P</kbd> pauses, <kbd>M</kbd> turns the sound on or off. Nudge too often and the table tilts.</p>
+  <h3>Bringing ships home</h3>
+  <ul>
+    <li><b>Yellow means go.</b> Whatever is lit yellow is what the ship needs. Do it before its time runs out.</li>
+    <li>When no ship is calling, shoot the <b>door</b> of the lighthouse to call the next one.</li>
+    <li>Clear all three <b>rocks</b>, then shoot the door to send out the <b>lifeboat</b>: two balls at once, and the wire rails pay jackpots.</li>
+    <li>Bring four ships home and the door starts <b>All Ships</b>: three balls, and every long shot pays.</li>
+  </ul>
+  <h3>Worth knowing</h3>
+  <ul>
+    <li>A longer launch goes further round. Drop the ball in the <b>flashing letter</b> for a skill shot.</li>
+    <li>Light <b>LAMP</b> to raise the bonus. Flippers move the lit letters along.</li>
+    <li>Hit all of <b>HORN</b> to light both breakwaters. Each throws one ball back out of the outer lane.</li>
+    <li>One long shot soon after another is a <b>combo</b>, worth up to five times as much.</li>
+    <li>The third ship home brings an <b>extra ball</b>.</li>
+  </ul>
+  <button data-close class="go">Got it</button>
+</dialog>
+
+<dialog id="overBox" aria-labelledby="overTitle">
+  <h2 id="overTitle">The night is over</h2>
+  <p id="overScore"></p>
+  <p id="overText"></p>
+  <ol id="overScores" class="scores"></ol>
+  <button data-close class="go" autofocus>Play again</button>
+</dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
