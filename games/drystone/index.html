@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drystone</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23463a41'/><g fill='%23b3a99b'><rect x='4' y='5' width='14' height='6' rx='2'/><rect x='20' y='5' width='8' height='6' rx='2'/><rect x='4' y='13' width='8' height='6' rx='2'/><rect x='14' y='13' width='14' height='6' rx='2'/><rect x='4' y='21' width='16' height='6' rx='2'/><rect x='22' y='21' width='6' height='6' rx='2'/></g></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="-1" role="application" aria-label="The island, seen through your own eyes"></canvas>
+
+<div id="hud">
+  <div id="cross"></div>
+  <button id="pause">Menu</button>
+  <div id="stick" class="pad"><div id="knob"></div></div>
+  <button id="dig" class="pad">Dig</button>
+  <button id="build" class="pad">Build</button>
+  <button id="jump" class="pad">Jump</button>
+  <div id="bar">
+    <p id="note" role="status"></p>
+    <div id="hotbar" role="group" aria-label="Blocks to build with"></div>
+  </div>
+</div>
+
+<main id="menu">
+  <h1>Drystone</h1>
+  <p>A small island of moor and birch, with an endless supply of stone. Dig, build, and come back to it later.</p>
+  <p id="warning" role="status"></p>
+  <div class="stack">
+    <button id="play" class="go">Start building</button>
+    <button id="fresh" class="plain" hidden>New island</button>
+  </div>
+  <dl class="by-mouse">
+    <dt>Look</dt><dd>Mouse, or arrow keys</dd>
+    <dt>Walk</dt><dd>W A S D</dd>
+    <dt>Jump, swim up</dt><dd>Space</dd>
+    <dt>Dig</dt><dd>Left button, or Q</dd>
+    <dt>Build</dt><dd>Right button, or E</dd>
+    <dt>Choose a block</dt><dd>Wheel, or 1 to 9</dd>
+    <dt>This menu</dt><dd>Esc</dd>
+  </dl>
+  <dl class="by-touch">
+    <dt>Look</dt><dd>Drag anywhere on the view</dd>
+    <dt>Walk</dt><dd>The round pad. You climb single blocks by yourself</dd>
+    <dt>Dig, build</dt><dd>Aim the cross, then press. Hold to keep going</dd>
+    <dt>Jump</dt><dd>Hold it in water to swim up</dd>
+  </dl>
+  <a href="../../index.html" data-all-games>All games</a>
+</main>
+
+<dialog id="freshBox" aria-labelledby="freshTitle">
+  <h2 id="freshTitle">Leave this island?</h2>
+  <p>A new island replaces this one. Everything you have built here will be gone for good.</p>
+  <form method="dialog"><button class="plain" value="no" autofocus>Keep this one</button><button class="go" value="yes">New island</button></form>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataArrayTexture, DoubleSide, EdgesGeometry,
+    LinearFilter, LinearMipmapLinearFilter, LineBasicMaterial, LineSegments, Mesh, PerspectiveCamera, RepeatWrapping,
+    Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector2, WebGLRenderer,
+  } from 'three';
+  globalThis.THREE = {
+    BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DataArrayTexture, DoubleSide, EdgesGeometry,
+    LinearFilter, LinearMipmapLinearFilter, LineBasicMaterial, LineSegments, Mesh, PerspectiveCamera, RepeatWrapping,
+    Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector2, WebGLRenderer,
+  };
+</script>
+<script defer src="sim.js"></script>
+<script defer src="pictures.js"></script>
+<script defer src="view.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
