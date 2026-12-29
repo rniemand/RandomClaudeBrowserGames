@@ -42,7 +42,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
 - Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. `build.ps1` installs packages, builds all and runs the site check. Run `npm install` first on a fresh clone.
-- Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
+- Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json`, `manifest.json`, `sw.js`, `app/` (home screen icons) and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
 
 ## The site
 
@@ -50,6 +50,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 - **After changing a game, or a file in `shared/` that it uses, publish it (`npm run publish:<slug>`) and include `dist/` in the same change.** Otherwise players keep the old version.
 - Then run `npm run check` (a few seconds). It fails if a published file is out of date, or a game lacks a tile, an icon, a row in the table above, notes or a publish script.
+- The site can be installed on an iPad and played offline: `manifest.json`, `sw.js`, `app/` and the end of `index.html`. A new game is saved offline by itself through its tile. **A published game must not need any other file.** See Offline in `LANDING.md`.
 - **Read `LANDING.md` before changing the landing page, a tile or an icon.**
 - Every file here can be read by anyone: never put passwords, keys or private notes in one.
 - `time-clicker/` is TimeClicker, built in a separate private repo and served from the root. Git tracks only its updater script. **Do not edit it, delete it or add the rest to git**: it holds a personal photo and this repo is public.
@@ -87,7 +88,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
 - Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.
 - Every game has a `publish.mjs` that builds `dist/<slug>/index.html` in the root, one self-contained file. Commit it whenever the game changes.
-- Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file.
+- Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file unless the site is installed on a home screen. There it is the only way out of a game, so every game needs it.
 
 ## Running
 

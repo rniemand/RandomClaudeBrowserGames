@@ -87,8 +87,9 @@ export async function build(dir) {
   html = await replaceAsync(html, /<script\b([^>]*)>([\s\S]*?)<\/script>\r?\n?/g, (_, attrs, code) =>
     script(dir, attrs, code),
   );
-  // A published game stands alone, so links to the landing page would lead nowhere.
-  html = html.replace('</head>', () => '<style>[data-all-games]{display:none!important}</style>\n</head>');
+  // A published game may stand alone, where links to the landing page lead nowhere. Installed on a home screen
+  // there is no Back button, so there the links are the way out. This form of the query suits old browsers too.
+  html = html.replace('</head>', () => '<style>@media not all and (display-mode:standalone){[data-all-games]{display:none!important}}</style>\n</head>');
   // Git may check a game out with Windows line endings. The published file should be the same either way.
   return html.replaceAll('\r\n', '\n');
 }

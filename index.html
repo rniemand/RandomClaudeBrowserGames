@@ -8,12 +8,15 @@
 <meta name="theme-color" content="#f1f3f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151a19" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/syzygy.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Games">
 <style>
 :root { color-scheme: light dark; --page: #f1f3f1; --ink: #17211f; --soft: #52605c; --line: #c3ccc8; }
 @media (prefers-color-scheme: dark) { :root { --page: #151a19; --ink: #eef2ef; --soft: #a3b0ab; --line: #3b4643; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 40px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
 
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
 h1 { margin: 0; font-size: clamp(44px, 8vw, 76px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
@@ -76,6 +79,7 @@ footer a:hover { color: var(--ink); }
     <div>
       <h1>Games</h1>
       <p>Play in your browser, with nothing to install. Your progress is saved on this device.</p>
+      <p id="offline" role="status" hidden></p>
     </div>
     <button id="pick" type="button" hidden>Pick one for me</button>
   </header>
@@ -419,6 +423,57 @@ footer a:hover { color: var(--ink); }
     from[Math.floor(Math.random() * from.length)].click();
   });
   addEventListener('pageshow', mark); // also runs on Back, so the mark is never stale
+
+  // Installed on a home screen, every game is saved for playing offline. See "Offline" in LANDING.md.
+  const note = document.getElementById('offline');
+  const say = text => { note.textContent = text; note.hidden = false; };
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!installed) {
+    // Only Safari on an iPad or iPhone has navigator.standalone.
+    if (navigator.standalone === false) say('To play offline, press Share, then Add to Home Screen.');
+    return;
+  }
+  const games = tiles.map(t => t.getAttribute('href')).filter(href => href.startsWith('dist/'));
+  const files = ['./', 'manifest.json', 'app/icon-180.png', ...tiles.map(t => t.querySelector('img').getAttribute('src')), ...games];
+  let busy = false;
+  const saveAll = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      navigator.storage?.persist?.().catch(() => {});
+      const cache = await caches.open('games-offline'); // Also in sw.js.
+      const count = async () => (await Promise.all(games.map(g => cache.match(g)))).filter(Boolean).length;
+      const show = async () => {
+        const n = await count();
+        say(n === games.length ? `All ${n} games are ready to play offline.` : navigator.onLine ? `Saving games to play offline: ${n} of ${games.length}. Keep this page open.` : `${n} of ${games.length} games are ready to play offline. Go online to save the rest.`);
+        return n;
+      };
+      await show();
+      const left = [...files];
+      const lane = async () => {
+        while (left.length) {
+          const file = left.shift();
+          try {
+            // 'no-cache' asks the server whether the file changed, and only then loads it again.
+            const answer = await fetch(file, { cache: 'no-cache' });
+            if (answer.status === 200 && !answer.redirected) await cache.put(file, answer);
+          } catch { /* offline, or no room: keep the copy there is */ }
+          await show();
+        }
+      };
+      await Promise.all([lane(), lane(), lane(), lane()]);
+      const n = await show();
+      if (n < games.length && navigator.onLine) say(`${n} of ${games.length} games are ready to play offline. Open this page again to save the rest.`);
+    } catch {
+      say('This device does not let the games be saved for playing offline.');
+    } finally {
+      busy = false;
+    }
+  };
+  saveAll();
+  addEventListener('online', saveAll);
 })();
 </script>
 </body>

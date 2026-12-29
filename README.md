@@ -14,6 +14,8 @@ Then go to <http://localhost:8080>. The landing page opens the published games.
 
 To play a game from its source, open <http://localhost:8080/games/aloft/> (or another folder). Most load three.js from a CDN, so that needs an internet connection.
 
+To install the site on an iPad, open it in Safari, press Share, then Add to Home Screen. Open it once from there while online and wait until it says that all games are ready to play offline.
+
 ## Publishing
 
 Each game has a script that builds it into one self-contained, minified file, with three.js included:
@@ -54,6 +56,7 @@ index.html        Landing page, with a tile for every game
 icons/<slug>.svg  The picture on each tile
 games/<slug>/     One folder per game: entry point index.html, build script publish.mjs
 dist/<slug>/      The published game, which the site serves
+manifest.json, sw.js, app/   What makes the site installable and playable offline
 time-clicker/     TimeClicker, built in another repo. Only its updater script is in git
 tools/            The build shared by every publish script, and the check of the site
 shared/           Helpers for new games: chance, saving, sound, page, 3D shapes, check scripts

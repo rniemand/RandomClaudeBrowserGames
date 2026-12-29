@@ -53,6 +53,17 @@ When a game is removed, remove its tile and icon too.
 - All games share one origin, and so one `localStorage`. The landing page uses only the key `games-home:last`. Never clear storage: it holds players' saves.
 - **Old addresses must keep working.** Games used to be at `/<slug>/`. The page's script sends such a visitor on, when the server shows the landing page for an address it does not know (see Hosting in `README.md`). So do not rename a game's folder, and do not put a new folder in the root with a game's name.
 
+## Offline
+
+The site can be put on a home screen (on an iPad: Share, then Add to Home Screen) and played without a connection.
+
+- `manifest.json` and `app/icon-*.png` make it an app. An iPad needs a PNG icon without transparency.
+- **Installed, the landing page saves every tile that opens `dist/`**, about 13 MB, and says how far it is. Each time it opens online it asks the server which files changed. In an ordinary browser tab only the pages that are opened get saved.
+- `sw.js` answers with the newest file when online, and with the saved one when offline or after four seconds of waiting. It handles only the landing page, `dist/`, `icons/`, `app/` and `manifest.json`. TimeClicker looks after itself.
+- The cache is called `games-offline`, in both `sw.js` and `index.html`. Never delete other caches: TimeClicker shares the address.
+- Never rename or move `sw.js` or `manifest.json`. Installed copies look for them there.
+- An iPad keeps the installed app's saves apart from Safari's, so progress made in Safari does not move across.
+
 ## TimeClicker
 
 `time-clicker/` is built in a separate private repo. It stays in the root because its installed app and offline copy belong to that address. Git tracks only its updater script; `README.md` says how to install the rest.
