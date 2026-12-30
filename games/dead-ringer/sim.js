@@ -107,6 +107,7 @@ class Sim {
     for (const foe of this.here?.foes ?? []) if (foe.boss) { foe.life = foe.max; foe.awake = false; foe.act = null; foe.angry = false; foe.x = foe.home.x; foe.y = foe.home.y; }
     if (!this.floors[f]) this.floors[f] = this.furnish(f);
     this.here = this.floors[f];
+    this.streak = null;
     this.here.shots = [];
     this.here.zones = [];
     this.calm();
@@ -531,7 +532,13 @@ class Sim {
     const worth = foe.child ? 0.15 : foe.boss ? 14 : foe.def.life * 0.6 + 0.4;
     // Foes far below the hero teach little.
     const over = Math.max(0, hero.lvl - foe.level - 1);
-    this.learnFrom(foeXp(foe.level) * worth * [1, 2, 4][foe.rank] * 0.72 ** over);
+    const xp = foeXp(foe.level) * worth * [1, 2, 4][foe.rank] * 0.72 ** over;
+    this.learnFrom(xp);
+    // One kill soon after another makes a streak.
+    const st = (this.streak ??= { n: 0, xp: 0, left: 0 });
+    st.n++;
+    st.xp += foe.boss ? 0 : xp;
+    st.left = STREAK.gap;
     this.happen('slain', { foe, x: foe.x, y: foe.y });
     if (s.killHeal) this.heal((s.maxLife * s.killHeal) / 100);
     if (s.legends.gone) me.waits[3] = 0;
@@ -555,6 +562,15 @@ class Sim {
       }
       this.happen('beaten', { foe, floor: f });
     }
+  }
+  // A long enough streak is paid for when it ends.
+  endStreak() {
+    const st = this.streak;
+    this.streak = null;
+    if (!st || st.n < STREAK.least) return;
+    const more = this.hero.lvl < LEVEL_MAX ? Math.max(1, Math.round(st.xp * Math.min(STREAK.most, st.n * STREAK.each))) : 0;
+    this.learnFrom(more);
+    this.happen('streak', { n: st.n, xp: more });
   }
   learnFrom(n) {
     const { hero } = this;
@@ -845,6 +861,7 @@ class Sim {
     for (let i = 0; i < 6; i++) me.waits[i] = Math.max(0, me.waits[i] - dt);
     for (const k of ['hue', 'sharp', 'safe', 'slow', 'rush', 'sip', 'hurt']) me[k] = Math.max(0, (me[k] ?? 0) - dt);
     if ((me.shrineLeft -= dt) <= 0) me.shrine = null;
+    if (this.streak && (this.streak.left -= dt) <= 0) this.endStreak();
     this.gainFuel(this.cls.regen * dt);
     if (!this.cls.regen && !this.here.foes.some(f => f.awake && !f.dead)) me.fuel = Math.max(0, me.fuel - 3 * dt);
     this.heal((s.regen + s.maxLife * 0.004) * dt);

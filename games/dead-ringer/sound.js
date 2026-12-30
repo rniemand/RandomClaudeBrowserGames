@@ -1,7 +1,80 @@
 // Dead Ringer: the sounds, on top of shared/sound.js, and a low hum under each floor.
 
 const HUMS = { [-1]: [98, 147, 196], 0: [55, 82.4, 110], 1: [61.7, 92.5, 138.6], 2: [51.9, 77.8, 123.5], 3: [49, 73.4, 103.8], 4: [43.7, 65.4, 87.3] };
+// The music makes itself up: a short phrase of steps along a scale, played a few times with small changes, then a new one.
+// step: seconds. rest: how much of it is silence.
+const TUNES = {
+  [-1]: { root: 196, scale: [0, 2, 4, 7, 9, 12, 14], step: 0.42, rest: 0.45, shape: 'triangle' },
+  0: { root: 220, scale: [0, 2, 3, 7, 8, 12], step: 0.62, rest: 0.55, shape: 'sine' },
+  1: { root: 246.9, scale: [0, 3, 5, 7, 10, 12], step: 0.55, rest: 0.55, shape: 'sine' },
+  2: { root: 207.7, scale: [0, 1, 5, 7, 8, 12], step: 0.7, rest: 0.5, shape: 'triangle' },
+  3: { root: 196, scale: [0, 1, 3, 7, 8, 11], step: 0.5, rest: 0.5, shape: 'triangle' },
+  4: { root: 174.6, scale: [0, 2, 3, 6, 7, 11, 12], step: 0.58, rest: 0.45, shape: 'sine' },
+};
 class Sound extends Synth {
+  // ---- music ----
+  // Call it every frame. mood: 0 at peace, 1 a boss is awake, 2 it is angry.
+  music(mood) {
+    if (!this.ctx || !this.on || !this.tunes || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    if (!this.tune) this.tuneUp();
+    if ((mood > 0) !== (this.mood > 0)) this.next = Math.max(now, Math.min(this.next, now + 0.1));
+    this.mood = mood;
+    // After a pause it goes on from now, and does not make up for what was missed.
+    if (this.next < now - 0.5) this.next = now + 0.1;
+    while (this.next < now + 0.2) this.next += this.beat(this.next, mood);
+  }
+  tuneUp() {
+    // Everything goes through a soft echo.
+    this.tune = this.ctx.createGain();
+    this.tune.gain.value = 0.45;
+    const echo = this.ctx.createDelay(1), back = this.ctx.createGain();
+    echo.delayTime.value = 0.38;
+    back.gain.value = 0.38;
+    this.tune.connect(this.out);
+    this.tune.connect(echo);
+    echo.connect(back).connect(echo);
+    back.connect(this.out);
+    this.next = this.ctx.currentTime + 1.5;
+    this.count = 0;
+  }
+  // Plays one step at the time t, and says how long it is.
+  beat(t, mood) {
+    const tune = TUNES[this.floor ?? -1], { scale, root } = tune, i = this.count++ % 8, pitch = k => root * 2 ** (scale[Math.max(0, Math.min(scale.length - 1, k))] / 12);
+    if (mood) {
+      // Under a boss: a low figure that keeps running.
+      const step = mood > 1 ? 0.18 : 0.24, k = [0, 0, 2, 0, 0, 1, 0, 3][i];
+      this.note(t, pitch(k) / 2, { length: step * 1.5, volume: 0.075, shape: 'triangle' });
+      if (i % 4 === 0) this.note(t, pitch(k) / 4, { length: step * 3.5, volume: 0.1, shape: 'sine' });
+      if (mood > 1 && i % 2) this.note(t, pitch(4 - (i >> 1)), { length: 0.3, volume: 0.03, shape: 'triangle' });
+      this.phrase = null;
+      return step;
+    }
+    // A boss may fall in the middle of a phrase.
+    if (!i || !this.phrase) {
+      this.turns = (this.turns ?? 0) + 1;
+      if (!this.phrase || this.turns % 4 === 0) {
+        let k = Math.floor(Math.random() * scale.length);
+        this.phrase = Array.from({ length: 8 }, (_, j) => { k = Math.max(0, Math.min(scale.length - 1, k + Math.floor(Math.random() * 5) - 2)); return j && Math.random() < tune.rest ? null : k; });
+      } else this.phrase[1 + Math.floor(Math.random() * 7)] = Math.random() < tune.rest ? null : Math.floor(Math.random() * scale.length);
+      if (this.turns % 2) this.note(t, root / 2, { length: tune.step * 7, volume: 0.05, shape: 'sine', rise: 0.5 });
+    }
+    // Every fourth time it draws breath.
+    const k = this.turns % 4 === 3 && i > 3 ? null : this.phrase[i];
+    if (k !== null) this.note(t + Math.random() * 0.02, pitch(k), { length: 1.5, volume: 0.036 + Math.random() * 0.014, shape: tune.shape });
+    return tune.step;
+  }
+  note(t, freq, { length, volume, shape, rise = 0.012 }) {
+    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.type = shape;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + rise);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(this.tune);
+    osc.start(t);
+    osc.stop(t + length + 0.02);
+  }
   start() {
     super.start();
     if (this.ctx && !this.hum) {
@@ -68,6 +141,7 @@ class Sound extends Synth {
     else if (name === 'heart') { if (this.ready(name, 0.4)) for (const at of [0, 0.17]) this.tone(52, { to: 36, length: 0.13, volume: 0.2, at, shape: 'sine' }); }
     else if (name === 'robber') { if (this.ready(name)) this.chord([784, 988, 784, 1175], 0.07, { length: 0.09, volume: 0.09, shape: 'square' }); }
     else if (name === 'fled') { if (this.ready(name)) this.chord([523, 440, 330], 0.1, { length: 0.16, volume: 0.1 }); }
+    else if (name === 'streak') { if (this.ready(name)) this.chord([392, 523, 659, 784], 0.06, { length: 0.18, volume: 0.1 }); }
     else if (name === 'better') { if (this.ready(name)) this.chord([523, 784], 0.07, { length: 0.16, volume: 0.1 }); }
     else if (name === 'press') { if (this.ready(name, 0.03)) this.tone(420, { length: 0.04, volume: 0.05 }); }
     else if (name === 'died') { if (this.ready(name)) { this.chord([220, 185, 147, 110], 0.22, { length: 0.7, volume: 0.17, shape: 'sawtooth' }); } }

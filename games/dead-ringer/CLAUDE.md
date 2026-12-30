@@ -30,6 +30,7 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - **Small bell:** one on every floor (`gong`). Ringing it brings three waves out of the ground (`keepVigil()`, `VIGIL`), then a rare item, another find and gold. It is a choice: nothing else needs it.
 - **The Ringer** fights with the hero's own class in every third move or so (`mirror()`): Thump and Reap, snares and arrows, or brambles and fire.
 - **Sold by mistake:** the last seven items can be bought back for what they fetched, until the game is closed (`sim.sold`, not saved).
+- **Streaks:** eight kills or more with less than 3.5 seconds between them give extra experience when the streak ends (`STREAK`, `endStreak()`).
 - **Village:** Hobb sharpens items (up to +5) and swaps single lines. Nell sells and has parcels of unknown content. The stash is shared by all heroes. Selling works at both.
 - **Falling** costs a tenth of the gold. Each fall on a floor gives 8% (up to 50%) more damage and less harm there until its boss is beaten (`mercy`).
 - **Tolls:** after the last boss, Sister Maud offers the next of nine tolls: 15 levels higher, with better finds. Levels go up to 60.
@@ -42,7 +43,11 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - Each boss's hall has a relic (`RELICS`): angel, sluice wheel, stump, furnace, bell. It fills 3 by 3 cells of rock. The village's well and cart are `props`, also on rock.
 - `world.portrait(hero, w, h)` takes a picture of a hero as dressed, for the title page, the class choice and the bag. It has a scene and lights of its own and borrows a corner of the big canvas.
 - The big map shows as much as has been seen, with names (`spread()`, `nameMap()`). Pointing at a skill with the mouse shows what it does (`showHint()`). The line under the floor's name says what to do.
-- Menu can turn off the shaking view (off from the start for those who ask their system for less movement) and the names of plain items that are no better.
+- An arrow points a new hero to the way down, and everyone to the stairs once a boss has fallen (`world.goal`, `drawGoal()`).
+- `say(text, seconds, head, dread)`: floors, bosses, levels and legendary finds have a title above the words.
+- Pressing an item twice wears it, or moves it to or from the stash. It never buys or sells.
+- Music makes itself up from a scale for each floor (`TUNES`, `beat()`), and turns to a low running figure while a boss is awake. It was set by measured loudness, not by ear.
+- Menu can turn off the music, the shaking view (off from the start for those who ask their system for less movement) and the names of plain items that are no better.
 - `drawAir()` adds a little dust, drips, spores or embers.
 - Menu has Legendary finds, from `hero.found`.
 
@@ -63,7 +68,7 @@ The simulated players need 10 to 16 minutes for five floors (careless 18 to 23).
 
 ## Saving
 
-- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, shaking, plain names, stash, tips already shown and the last slot.
+- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, music, shaking, plain names, stash, tips already shown and the last slot.
 - Floors are not saved. A game that is opened again starts in the village with new floors, and waystones up to the deepest floor reached (`deep`).
 - Skills, traits, item lines, slots and legendaries are stored by id. Never rename one, and never reorder a class's skills: `+1 to a skill` lines store its number.
 - A new field needs a default in `newHero()` and a check in `reviveHero()` that accepts older saves without it.
@@ -73,7 +78,7 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Checks
 
-- `node games/dead-ringer/tools/balance.mjs` from the root (about 15 seconds): 750 floors, 4,500 items, every skill with each change and each legendary, saves and damaged saves, then simulated games.
+- `node games/dead-ringer/tools/balance.mjs` from the root (about 15 seconds): 750 floors, 4,500 items, every skill with each change and each legendary, the music, saves and damaged saves, then simulated games.
 - `... balance.mjs trace reeve usual 3 2` prints one game floor by floor (class, player, seed, tolls).
 - `npm run publish:dead-ringer`, then play at 1280x800, 1024x768, 744x1133 and 375x812.
 - In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()` and `run(2)`. It writes to the third hero slot.

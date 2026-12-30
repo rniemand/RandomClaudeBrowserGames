@@ -6,6 +6,7 @@ import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mj
 import { PLAYERS, playToll } from './player.mjs';
 
 const R = loadRules(import.meta.url, '../../../shared/random.js', '../data.js', '../maps.js', '../items.js', '../sim.js');
+const { Sound } = loadRules(import.meta.url, '../../../shared/sound.js', '../sound.js');
 const { Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
 
 if (worker) worker(job => playToll(R, job));
@@ -25,6 +26,17 @@ else {
   }
   const v = makeVillage(), walk = v.grid.steps(v.start.x, v.start.y);
   for (const t of v.things) if (t.type !== 'fire') check(walk[Math.floor(t.y) * v.grid.w + Math.floor(t.x)] >= 0, `Nobody can reach ${t.id ?? t.type} in the village`);
+  // The music never stumbles, however the floor and the mood change.
+  const band = new Sound();
+  let sour = 0;
+  band.count = 0;
+  band.note = (t, freq, o) => { if (!(freq > 20 && freq < 4000 && o.volume > 0 && o.length > 0)) sour++; };
+  for (let k = 0, mood = 0; k < 20000; k++) {
+    if (k % 7 === 0) { band.floor = (k / 7) % 6 - 1; mood = Math.floor(Math.random() * 3); }
+    const step = band.beat(0, mood);
+    if (!(step > 0.1 && step < 1)) sour++;
+  }
+  check(!sour, `${sour} wrong notes`);
   // Every move of every boss does what it is named for: so many shots, marks or helpers at the least.
   const least = { slam: [0, 1, 0], charge: [0, 0, 0], call: [0, 0, 2], fan: [7, 0, 0], ring: [15, 0, 0], rain: [0, 6, 0], lines: [0, 8, 0], pools: [0, 4, 0], mirror: { reeve: [0, 5, 0], poacher: [10, 4, 0], witch: [3, 1, 0] } };
   FLOORS.forEach((d, f) => {

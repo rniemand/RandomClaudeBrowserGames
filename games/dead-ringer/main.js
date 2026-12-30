@@ -1,11 +1,12 @@
 // Dead Ringer: the page. Fingers, mouse, keys, dialogs, saving and the loop.
 
 const LIVES = [1, 2, 3], heroSlot = n => new SaveSlot(`dead-ringer-${n}`), metaSlot = new SaveSlot('dead-ringer');
-const meta = { version: 1, sound: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [] };
+const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [] };
 {
   const d = metaSlot.read();
   if (d) {
     meta.sound = d.sound !== false;
+    meta.music = d.music !== false;
     if (typeof d.shake === 'boolean') meta.shake = d.shake;
     meta.plain = d.plain !== false;
     if (Array.isArray(d.stash)) meta.stash = d.stash.map(i => reviveItem(i)).filter(Boolean).slice(0, STASH);
@@ -31,6 +32,7 @@ function store() {
 
 const sound = new Sound();
 sound.on = meta.sound;
+sound.tunes = meta.music;
 sound.listen();
 try { world = new World($('scene'), $('over')); } catch (error) {
   console.warn(error);
@@ -41,8 +43,10 @@ try { world = new World($('scene'), $('over')); } catch (error) {
 // ---- words on the screen ----
 let sayLeft = 0;
 const queue = [];
-function say(text, seconds = 3) {
-  $('say').textContent = text;
+// head stands above the words, in larger letters.
+function say(text, seconds = 3, head = '', dread = false) {
+  $('say').replaceChildren(...(head ? [element('b', {}, head)] : []), text);
+  $('say').classList.toggle('dread', dread);
   $('say').classList.add('on');
   sayLeft = seconds;
 }
@@ -79,6 +83,7 @@ function happen(e) {
   else if (e.what === 'rung') sound.play('toll', { volume: 0.16 });
   else if (e.what === 'vigil') { say(VIGIL.say[e.wave], 2.5); sound.play('growl'); }
   else if (e.what === 'kept') { say(VIGIL.done, 4); sound.play('shrine'); }
+  else if (e.what === 'streak') { say(e.xp ? `${e.xp.toLocaleString()} more experience` : '', 2.5, `${e.n} in a row`); sound.play('streak'); }
   else if (e.what === 'robber') { sound.play('robber'); say('A grave robber! Catch it before it gets away.', 3); }
   else if (e.what === 'fled') { if (sim.litAt(e)) say('The grave robber got away.', 2.5); sound.play('fled'); }
   else if (e.what === 'ouch') { sound.play('ouch'); red = Math.min(1, red + (e.n / sim.s.maxLife) * 2.2); world.number(sim.me.x, sim.me.y, `−${Math.max(1, Math.round(e.n)).toLocaleString()}`, '#ff8d7a'); if (sim.me.life < sim.s.maxLife * 0.45) tip('flask', 'Press Q to drink from your flask.', 'Press the flask to drink from it.'); }
@@ -90,24 +95,24 @@ function happen(e) {
   else if (e.what === 'level') {
     sound.play('level');
     const skill = e.skill > 0 ? sim.cls.skills[e.skill] : null;
-    say(skill ? `Level ${e.lvl}. New skill: ${skill.name}` : `Level ${e.lvl}`, 3.5);
+    say(skill ? `New skill: ${skill.name}` : '', 3.5, `Level ${e.lvl}`);
     if (skill) tip(`skill${e.skill}`, `${skill.name} is on key ${e.skill}, or on the right mouse button if you choose so in Skills.`, `${skill.name}: ${skill.about}`);
     tip('points', 'You have a skill point. Press K to spend it.', 'You have a skill point. Press Skills to spend it.');
     store();
   } else if (e.what === 'drop') {
     sound.play('drop', { rarity: e.drop.item.rarity });
     tip('loot', 'Something fell. Press its name, or E, to pick it up. I opens your bag.', 'Something fell. Press its name to pick it up. Bag shows what you carry.');
-  } else if (e.what === 'taken') { const good = better(sim.hero, e.item); sound.play(good ? 'better' : 'take'); if (e.item.legend) say(e.item.name, 3); if (good) { bagBetter = true; tip('better', '▲ marks what is better than what you wear. Press I to put it on.', '▲ marks what is better than what you wear. Press Bag to put it on.'); } }
+  } else if (e.what === 'taken') { const good = better(sim.hero, e.item); sound.play(good ? 'better' : 'take'); if (e.item.legend) say(LEGENDS[e.item.legend].power, 5, e.item.name); if (good) { bagBetter = true; tip('better', '▲ marks what is better than what you wear. Press I to put it on.', '▲ marks what is better than what you wear. Press Bag to put it on.'); } }
   else if (e.what === 'full') { say('Your bag is full.'); sound.play('no'); }
-  else if (e.what === 'boss') { lastFoe = e.foe; say(e.foe.def.say, 5); sound.play('toll'); }
+  else if (e.what === 'boss') { lastFoe = e.foe; say(e.foe.def.say, 5, e.foe.name, true); sound.play('toll'); }
   else if (e.what === 'angry') { sound.play('toll', { volume: 0.16 }); const words = e.foe.def.angry?.[sim.hero.cls]; if (words) say(words, 4); }
   else if (e.what === 'toll') sound.play('toll');
-  else if (e.what === 'shrine') { const s = SHRINES[e.shrine]; say(`${s.name}. ${s.about} for 40 seconds.`, 4); }
+  else if (e.what === 'shrine') { const s = SHRINES[e.shrine]; say(`${s.about} for 40 seconds.`, 4, s.name); }
   else if (e.what === 'flask') tip('refill', 'Killing fills your flask again.');
   else if (e.what === 'beaten') {
     store();
     where();
-    if (e.floor === 4) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4);
+    if (e.floor === 4) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
   } else if (e.what === 'died') { sound.play('died'); diedIn = 1.8; killer = e.by; store(); }
   else if (e.what === 'portal') travel(() => sim.back());
   else if (e.what === 'way') showWay();
@@ -125,7 +130,9 @@ function travel(go) { going = go; sayLeft = 0; $('say').classList.remove('on'); 
 function where() {
   const f = sim.here.map.floor, { hero } = sim;
   write('floorName', f < 0 ? 'Low Tolling' : FLOORS[f].name);
-  write('floorInfo', f < 0 ? 'The village' : `Floor ${f + 1} of 5${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < 4 ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}`);
+  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of 5${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < 4 ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}`);
+  // The arrow shows a new hero the way down, and everyone the stairs a boss has left.
+  world.goal = (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < 4) ? sim.here.map.things.find(t => t.type === 'down') : null;
 }
 function arrive(f) {
   world.begin(sim);
@@ -136,7 +143,7 @@ function arrive(f) {
   const { hero } = sim;
   where();
   if (playing) {
-    if (f >= 0) { say(FLOORS[f].say, 5); sound.play('toll', { volume: 0.1 }); } else if (hero.deep === 0 && !hero.kills) tip('start', 'Press the ground to walk. The way down is the hole in the old chapel.', 'Drag a finger to walk. The way down is the hole in the old chapel.');
+    if (f >= 0) { say(FLOORS[f].say, 5, FLOORS[f].name); sound.play('toll', { volume: 0.1 }); } else if (hero.deep === 0 && !hero.kills) tip('start', 'Press the ground to walk. The way down is the hole in the old chapel.', 'Drag a finger to walk. The way down is the hole in the old chapel.');
     if (f === 0) tip('fight', 'Press a foe to fight it. Hold to go on fighting.', 'Hold the big button to fight.');
     if (f === 0) tip('home', 'Press T to go home and sell things. The way back stays open.', 'Press Home to go and sell things. The way back stays open.');
     store();
@@ -544,6 +551,7 @@ const HEX = { fury: '#ff9a6a', haste: '#ffe06a', mercy: '#8fe0a0' };
 let buffsNow = '';
 function buffs() {
   const { me, cls } = sim, list = [], skill = id => cls.skills.find(s => s.id === id).name;
+  if (sim.streak?.n >= 4) list.push([`${sim.streak.n} in a row`, 0, '#ff9a3d']);
   if (me.shrine) list.push([SHRINES[me.shrine].name.replace('Shrine of ', ''), me.shrineLeft, HEX[me.shrine]]);
   if (me.hue > 0) list.push([skill('hue'), me.hue, '#ffe06a']);
   if (me.sharp > 0) list.push(['Sharp Eyes', me.sharp, '#c8f08a']);
@@ -583,6 +591,7 @@ function showBag(who = null) {
 }
 // `at` says where an item is: gear and its slot, or bag, stash or stock and its place.
 const itemAt = at => !at ? null : at.in === 'gear' ? sim.hero.gear[at.i] : (at.in === 'stash' ? meta.stash : at.in === 'stock' ? sim.hero.stock : at.in === 'sold' ? sim.sold : sim.hero.bag)[at.i];
+let twice = {};
 function cell(item, at, small) {
   const b = element('button', { className: `cell${item ? '' : ' none'}${picked && picked.in === at.in && picked.i === at.i ? ' picked' : ''}` });
   if (item) {
@@ -593,8 +602,14 @@ function cell(item, at, small) {
     if (at.in !== 'gear' && better(sim.hero, item)) b.append(element('i', { className: 'up' }, '▲'));
     b.title = item.name;
     b.setAttribute('aria-label', `${item.name}, ${RARITY[item.rarity].name}`);
-    b.onclick = () => { picked = at; drawBag(); };
-    b.ondblclick = () => { if (at.in === 'bag' && !shop) wear(at.i); };
+    b.onclick = () => {
+      // Pressing twice does the first thing the item is for, where that costs nothing. The bag is drawn afresh in between, so the browser's own double click is no help.
+      const now = performance.now(), again = twice.in === at.in && twice.i === at.i && twice.item === item && now - twice.at < 450;
+      twice = { ...at, item, at: again ? 0 : now };
+      picked = at;
+      drawBag();
+      if (again && (shop === 'stash' || !shop) && at.in !== 'gear') $('detail').querySelector('button.main:enabled')?.click();
+    };
   } else { if (small) b.append(icon(at.i === 'weapon' ? sim.cls.weapon : at.i)); b.disabled = !small; b.tabIndex = -1; b.setAttribute('aria-label', small ?? 'Empty'); }
   if (small) b.append(element('small', {}, small));
   return b;
@@ -641,7 +656,7 @@ function drawBag() {
 function drawDetail() {
   const { hero, cls } = sim, item = itemAt(picked), out = [], redo = () => { drawBag(); store(); storeMeta(); };
   const act = (text, go, { off = false, main = false } = {}) => { const b = element('button', { disabled: off, className: main ? 'main' : '' }, text); b.onclick = go; return b; };
-  if (!item) { $('detail').replaceChildren(element('p', { className: 'base' }, shop === 'hobb' ? 'Press something you wear or carry. Hobb can sharpen it, or change one of its lines for another.' : 'Press an item to look at it.')); return; }
+  if (!item) { $('detail').replaceChildren(element('p', { className: 'base' }, shop === 'hobb' ? 'Press something you wear or carry. Hobb can sharpen it, or change one of its lines for another.' : shop === 'stash' ? 'Press an item to look at it. Press it twice to move it.' : shop ? 'Press an item to look at it.' : 'Press an item to look at it. Press it twice to wear it.')); return; }
   const legend = item.legend && LEGENDS[item.legend], mine2 = item.slot !== 'weapon' || item.kind === cls.weapon;
   $('detail').style.setProperty('--c', RARITY[item.rarity].color);
   out.push(element('h3', {}, item.name + (item.up ? ` +${item.up}` : '')), element('p', { className: 'base' }, `${RARITY[item.rarity].name} ${item.base}, level ${item.level}`));
@@ -737,8 +752,8 @@ $('findsButton').onclick = () => {
 const soundText = () => { for (const id of ['sound', 'soundTitle']) write(id, meta.sound ? 'Sound: on' : 'Sound: off'); };
 for (const id of ['sound', 'soundTitle']) $(id).onclick = () => { meta.sound = !meta.sound; sound.setOn(meta.sound); soundText(); storeMeta(); };
 soundText();
-const wishes = () => { write('shake', meta.shake ? 'Shaking view: on' : 'Shaking view: off'); write('plain', meta.plain ? 'Names of plain items: on' : 'Names of plain items: off'); if (world) world.still = !meta.shake; };
-for (const id of ['shake', 'plain']) $(id).onclick = () => { meta[id] = !meta[id]; wishes(); storeMeta(); };
+const wishes = () => { sound.tunes = meta.music; write('music', meta.music ? 'Music: on' : 'Music: off'); write('shake', meta.shake ? 'Shaking view: on' : 'Shaking view: off'); write('plain', meta.plain ? 'Names of plain items: on' : 'Names of plain items: off'); if (world) world.still = !meta.shake; };
+for (const id of ['music', 'shake', 'plain']) $(id).onclick = () => { meta[id] = !meta[id]; wishes(); storeMeta(); };
 wishes();
 $('toTitle').onclick = () => { store(); $('menu').close(); showTitle(); };
 $('rise').onclick = () => {
@@ -792,6 +807,8 @@ function tick(dt) {
     const boss = lastFoe?.boss && lastFoe.awake && !lastFoe.dead, low = sim.me.life < sim.s.maxLife * 0.3;
     if ((boss || low) && (beatIn -= dt) <= 0) { beatIn = boss && lastFoe.angry ? 0.5 : 0.72; beats++; if (boss) sound.play('drum', { angry: lastFoe.angry, off: beats % 4 === 0 }); if (low && beats % 2) sound.play('heart'); }
   }
+  const foe = lastFoe?.boss && lastFoe.awake && !lastFoe.dead && !sim.me.dead && playing ? lastFoe : null;
+  sound.music(foe ? (foe.angry ? 2 : 1) : 0);
   world.draw(sim, live || !playing ? dt * (live && lull > 0 ? 0.4 : 1) : 0);
   red = Math.max(0, red - dt * 1.6);
   const low = playing && !sim.me.dead && sim.me.life < sim.s.maxLife * 0.3 ? 0.35 + Math.sin(world.time * 5) * 0.12 : 0;

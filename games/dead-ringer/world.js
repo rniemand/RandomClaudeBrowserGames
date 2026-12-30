@@ -700,6 +700,33 @@ class World {
     }
     return best?.f ?? null;
   }
+  // An arrow over the place to go to next, or at the edge of the view on the side where it lies.
+  drawGoal(sim) {
+    const o = this.goal, { pen } = this, { w, h } = this.size;
+    if (!o || between(o, sim.me) < 2.2) return;
+    const p = this.toScreen(o.x, o.y, o.high ?? 1.1), box = { l: 60, r: w - 60, t: Math.min(h * 0.34, 210), b: h - Math.min(h * 0.3, 190) }, bob = Math.sin(this.time * 4) * 4;
+    let { x, y } = p, a = Math.PI / 2;
+    if (p.off || x < box.l || x > box.r || y < box.t || y > box.b) {
+      // Behind the camera the picture is turned round, so the way there is worked out on the ground.
+      const dx = o.x - sim.me.x, dy = o.y - sim.me.y, c = { x: w / 2, y: h / 2 };
+      a = Math.atan2((dx + dy) * 0.75, dx - dy);
+      const k = Math.min(Math.abs(((Math.cos(a) > 0 ? box.r : box.l) - c.x) / (Math.cos(a) || 1e-6)), Math.abs(((Math.sin(a) > 0 ? box.b : box.t) - c.y) / (Math.sin(a) || 1e-6)));
+      x = c.x + Math.cos(a) * k;
+      y = c.y + Math.sin(a) * k;
+    }
+    pen.save();
+    pen.translate(x + Math.cos(a) * bob, y + Math.sin(a) * bob);
+    pen.rotate(a);
+    pen.beginPath();
+    pen.moveTo(13, 0); pen.lineTo(-8, -11); pen.lineTo(-3, 0); pen.lineTo(-8, 11);
+    pen.closePath();
+    pen.lineWidth = 4;
+    pen.strokeStyle = '#000b';
+    pen.stroke();
+    pen.fillStyle = '#ffd24a';
+    pen.fill();
+    pen.restore();
+  }
   drawOver(sim, dt) {
     const { pen } = this, { w, h } = this.size;
     pen.clearRect(0, 0, w, h);
@@ -716,6 +743,7 @@ class World {
       pen.fillRect(p.x - wide / 2, p.y, wide * Math.max(0, f.life / f.max), f.rank ? 5 : 3);
       if (f.rank === 2) { pen.font = '700 13px Georgia, serif'; pen.lineWidth = 3; pen.strokeStyle = '#000b'; pen.strokeText(f.name, p.x, p.y - 6); pen.fillText(f.name, p.x, p.y - 6); }
     }
+    this.drawGoal(sim);
     for (const n of this.numbers) {
       n.t += dt;
       const p = this.toScreen(n.x, n.y, n.h + n.t * 1.1);

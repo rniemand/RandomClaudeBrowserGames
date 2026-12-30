@@ -173,6 +173,9 @@ const LEGENDS = {
 // Ringing a small bell calls what is near it, in this many waves. Whoever is left standing gets what was buried under it.
 const VIGIL = { waves: [4, 5, 6], say: ['Something heard that.', 'More are coming.', 'One last ring.'], done: 'The bell cracks. There was something under it.' };
 
+// Kills with less than `gap` seconds between them. From `least` on they give more experience: `each` more for every kill, up to `most`.
+const STREAK = { gap: 3.5, least: 8, each: 0.02, most: 0.5 };
+
 const SHRINES = {
   fury: { name: 'Shrine of Fury', about: 'You deal half as much damage again', stat: 'power', color: 0xff7a4d },
   haste: { name: 'Shrine of Haste', about: 'You move and strike faster', stat: 'haste', color: 0xffe06a },
