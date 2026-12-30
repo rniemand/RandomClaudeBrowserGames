@@ -20,6 +20,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Clearfell | `games/clearfell` | Incremental tree cutting | `sim.js` | `node games/clearfell/tools/balance.mjs 4` |
 | Counterpane | `games/counterpane` | Tower defense on a patchwork quilt | `sim.js` | `node games/counterpane/tools/balance.mjs` |
 | Crabwise | `games/crabwise` | Endless shooter and runner | `sim.js` | `node games/crabwise/tools/balance.mjs 10` |
+| Dead Ringer | `games/dead-ringer` | Action role-playing game: three classes, five random floors, bosses and loot | `sim.js`, `items.js`, `data.js`, `maps.js` | `node games/dead-ringer/tools/balance.mjs` |
 | Deadweight | `games/deadweight` | Physics stacking on a rocking ship | `sim.js`, `physics.js` | `node games/deadweight/tools/balance.mjs` |
 | Do As I Say | `games/do-as-i-say` | Coding puzzles for ages 8 to 12: program a robot butler with blocks | `sim.js`, `levels.js` | `node games/do-as-i-say/tools/check.mjs` |
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |
@@ -64,7 +65,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late and Well Preserved use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved and Dead Ringer use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

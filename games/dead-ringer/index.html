@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dead Ringer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1524'/><path d='M8 23c2-2 2-5 2-9a6 6 0 0 1 12 0c0 4 0 7 2 9z' fill='%23d9a441'/><path d='M17 9l-2 5 3 3-2 6' stroke='%231b1524' stroke-width='1.600' fill='none'/><circle cx='16' cy='25' r='2.500' fill='%23a8752a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-label="The dungeon"></canvas>
+  <canvas id="over" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+  <div id="red" aria-hidden="true"></div>
+  <canvas id="map" aria-hidden="true"></canvas>
+  <section id="top">
+    <div id="where"><strong id="floorName"></strong><span id="floorInfo"></span></div>
+    <div id="foe" hidden><strong id="foeName"></strong><div class="bar"><b id="foeGhost"></b><i id="foeLife"></i></div><span id="foeInfo"></span></div>
+    <nav id="tools"><button id="bagButton">Bag<b id="bagBetter" class="badge" hidden>▲</b></button><button id="skillsButton">Skills<b id="pointsLeft" class="badge" hidden></b></button><button id="mapButton">Map</button><button id="homeButton">Home</button><button id="menuButton">Menu</button></nav>
+  </section>
+  <p id="say" role="status"></p>
+  <button id="use" hidden></button>
+  <footer id="foot">
+    <div class="globe" id="life"><i></i><span></span></div>
+    <div id="middle"><div id="hint" hidden></div><div id="buffs"></div><div id="bar" role="group" aria-label="Skills"></div><div id="xp"><i></i><span></span></div></div>
+    <div class="globe" id="fuel"><i></i><span></span></div>
+  </footer>
+  <div id="stick" aria-hidden="true" hidden><i></i></div>
+  <div id="fade" aria-hidden="true"></div>
+</main>
+<div id="noScene" hidden><h1>Dead Ringer</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your heroes are safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="title" aria-labelledby="titleName">
+  <h1 id="titleName">Dead Ringer</h1>
+  <p class="lead">Sixty years ago the chapel bell of Low Tolling sank into the earth. Last week it began to ring again, and everyone buried within earshot got up.</p>
+  <div id="slots"></div>
+  <div class="row"><button id="soundTitle"></button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="choose" aria-labelledby="chooseTitle"><header><h2 id="chooseTitle">Who goes down?</h2><button class="close">Back</button></header><div id="classes"></div></dialog>
+<dialog id="bag" aria-labelledby="bagTitle"><header><h2 id="bagTitle"></h2><strong id="purse"></strong><button class="close">Close</button></header><p id="bagSay"></p><div id="bagBody"><div id="doll"></div><div id="holds"></div><div id="detail"></div></div></dialog>
+<dialog id="skills" aria-labelledby="skillsTitle"><header><h2 id="skillsTitle">Skills</h2><strong id="skillPoints"></strong><button class="close">Close</button></header><div id="skillsBody"></div></dialog>
+<dialog id="way" aria-labelledby="wayTitle"><header><h2 id="wayTitle">Waystone</h2><button class="close">Close</button></header><p>The stones remember where you have been.</p><div id="wayBody"></div></dialog>
+<dialog id="maud" aria-labelledby="maudTitle"><header><h2 id="maudTitle">Sister Maud</h2><button class="close">Close</button></header><p id="maudSay" class="lead"></p><div id="maudBody"></div></dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close">Back to the game</button></header>
+  <div class="row"><button id="sound"></button><button id="shake"></button><button id="plain"></button><button id="findsButton">Legendary finds</button><button id="toTitle">Title page</button><a href="../../index.html" data-all-games>All games</a></div>
+  <h3>How it works</h3>
+  <ul>
+    <li>Go down five floors. Each has a boss, and the stairs open when it falls. Floors are different every time you open the game.</li>
+    <li class="keys"><b>Mouse:</b> press the ground to walk, a foe to fight it, and keep holding to go on. The right button uses the skill you choose in Skills. Hold Shift to strike without walking.</li>
+    <li class="keys"><b>Keys:</b> 1 to 5 skills, Q flask, E use or pick up, T home, I bag, K skills, M map. W, A, S, D walk as well, and Space strikes.</li>
+    <li class="fingers"><b>Walk:</b> drag a finger anywhere. Tap things, foes and people to go to them.</li>
+    <li class="fingers"><b>Fight:</b> hold the big button. Skills aim at the nearest foe.</li>
+    <li><b>Marks on the ground</b> show where a blow will land. Step out.</li>
+    <li><b>Your flask</b> heals half your life. It holds three draughts, and killing fills it again.</li>
+    <li><b>Skill points:</b> one a level. At rank 3 a skill can be changed in one of two ways, and you can switch whenever you like.</li>
+    <li><b>Rings under foes:</b> blue for champions, gold for leaders. They are harder, and carry better things.</li>
+    <li><b>▲</b> marks what is better than what you wear.</li>
+    <li><b>Small bells</b> hang on every floor. Ring one and the dead come, three waves of them. Beat them all for a good find.</li>
+    <li><b>Grave robbers</b> carry a sack of treasure and run away with it. Catch them.</li>
+    <li><b>Fallen?</b> You wake in the village and a tenth of your gold is gone. The floor stays as you left it, and each fall makes you a little stronger there until its boss is beaten.</li>
+    <li>Your hero is saved by itself.</li>
+  </ul>
+</dialog>
+<dialog id="finds" aria-labelledby="findsTitle"><header><h2 id="findsTitle">Legendary finds</h2><strong id="findsCount"></strong><button class="close">Close</button></header><div id="findsBody"></div></dialog>
+<dialog id="fallen" aria-labelledby="fallenTitle"><h2 id="fallenTitle">You have fallen</h2><p id="fallenText"></p><button id="rise" class="main">Wake in the village</button></dialog>
+<dialog id="won" aria-labelledby="wonTitle"><h2 id="wonTitle">The bell has stopped</h2><p id="wonText"></p><div id="wonBody"></div><button class="close main">Pick up what it dropped</button></dialog>
+<dialog id="sure" aria-labelledby="sureText"><p id="sureText"></p><div class="row"><button id="sureYes" class="danger"></button><button class="close main">Keep</button></div></dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle"><h2 id="elsewhereTitle">Playing somewhere else</h2><p>This hero was opened in another tab, so the game has stopped here.</p><button id="reload" class="main">Play here instead</button></dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
+    Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap,
+    PerspectiveCamera, PointLight, RedFormat, RingGeometry, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
+    Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PCFShadowMap,
+    PerspectiveCamera, PointLight, RedFormat, RingGeometry, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="data.js"></script>
+<script defer src="maps.js"></script>
+<script defer src="items.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="icons.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+// Dead Ringer: all content and writing. Classes, skills, foes, floors, items, people. No rules.
+
+const FLOORS = [
+  { id: 'undercroft', name: 'The Undercroft', plan: 'rooms', level: 1, foes: ['shambler', 'boneling', 'candleman'], boss: 'sexton',
+    say: 'The dead were laid here in good order. They have not stayed in it.' },
+  { id: 'cisterns', name: 'The Cisterns', plan: 'pools', level: 4, foes: ['drowned', 'spitter', 'eelhound', 'boneling'], boss: 'brackish',
+    say: 'Low Tolling drank from these for three hundred years.' },
+  { id: 'roots', name: 'The Root Cellars', plan: 'cave', level: 7, foes: ['sporeling', 'briar', 'rootwife', 'drowned'], boss: 'gardener',
+    say: 'Something down here has been tending the roots from the wrong side.' },
+  { id: 'foundry', name: 'The Foundry', plan: 'pools', level: 10, foes: ['imp', 'slag', 'ashhound', 'candleman'], boss: 'founder',
+    say: 'The bell was cast here. The fires were never put out.' },
+  { id: 'belfry', name: 'The Belfry Below', plan: 'ring', level: 13, foes: ['monk', 'wraith', 'tollkeeper', 'boneling'], boss: 'ringer',
+    say: 'A bell tower, built downwards. Somebody at the bottom is pulling the rope.' },
+];
+
+// ai: walk, charge (runs you down), shoot, slam (marks the ground first), burst (blows itself up), summon, blink (shoots, and will not stay put), flee (carries loot and runs).
+// life and hurt multiply the figures for the level. wait: seconds between attacks. r: radius.
+const FOES = {
+  shambler: { name: 'Shambler', ai: 'walk', life: 1, hurt: 1, speed: 1.7, wait: 1.5, r: 0.36 },
+  boneling: { name: 'Boneling', ai: 'walk', life: 0.4, hurt: 0.5, speed: 3.3, wait: 1, r: 0.26, pack: 1.7 },
+  candleman: { name: 'Candleman', ai: 'shoot', life: 0.75, hurt: 0.85, speed: 1.6, wait: 2.3, r: 0.33, type: 'fire', far: 6.5, shot: 5 },
+  drowned: { name: 'Drowned', ai: 'walk', life: 1.5, hurt: 1.15, speed: 1.55, wait: 1.7, r: 0.4 },
+  spitter: { name: 'Spitter', ai: 'lob', life: 0.8, hurt: 0.8, speed: 1.9, wait: 2.7, r: 0.38, type: 'poison', far: 7 },
+  eelhound: { name: 'Eelhound', ai: 'charge', life: 0.7, hurt: 1, speed: 2.8, wait: 2.6, r: 0.36 },
+  sporeling: { name: 'Sporeling', ai: 'burst', life: 0.45, hurt: 1.9, speed: 2.7, wait: 1, r: 0.3, type: 'poison', pack: 1.4 },
+  briar: { name: 'Briar', ai: 'slam', life: 2.4, hurt: 1.9, speed: 1.4, wait: 2.6, r: 0.55, pack: 0.5 },
+  rootwife: { name: 'Rootwife', ai: 'summon', life: 1.1, hurt: 0.7, speed: 1.5, wait: 4.5, r: 0.36, type: 'poison', far: 7, calls: 'sporeling', pack: 0.4 },
+  imp: { name: 'Cinder Imp', ai: 'shoot', life: 0.5, hurt: 0.75, speed: 2.8, wait: 2, r: 0.27, type: 'fire', far: 6, shot: 6.5, pack: 1.2 },
+  slag: { name: 'Slag Hulk', ai: 'slam', life: 2.6, hurt: 2, speed: 1.4, wait: 2.6, r: 0.55, type: 'fire', pack: 0.5 },
+  ashhound: { name: 'Ash Hound', ai: 'charge', life: 0.8, hurt: 1.05, speed: 3, wait: 2.4, r: 0.36, type: 'fire' },
+  monk: { name: 'Hollow Monk', ai: 'walk', life: 1.2, hurt: 1.1, speed: 2.4, wait: 1.3, r: 0.36 },
+  wraith: { name: 'Bell Wraith', ai: 'blink', life: 0.8, hurt: 0.9, speed: 2.2, wait: 2.4, r: 0.33, type: 'storm', far: 6.5, shot: 6, pack: 0.8 },
+  tollkeeper: { name: 'Tollkeeper', ai: 'slam', life: 2.8, hurt: 2.1, speed: 1.6, wait: 2.4, r: 0.55, pack: 0.5 },
+
+  robber: { name: 'Grave Robber', ai: 'flee', life: 3.2, hurt: 0, speed: 3.7, wait: 9, r: 0.34 },
+
+  sexton: { name: 'The Sexton', boss: true, life: 24, hurt: 1.4, speed: 2, wait: 2, r: 0.6, calls: 'boneling', moves: ['slam', 'slam', 'call', 'charge'],
+    say: 'You were not on the list. I will make room.' },
+  brackish: { name: 'Old Brackish', boss: true, life: 46, hurt: 1.5, speed: 1.6, wait: 1.9, r: 0.8, type: 'poison', calls: 'eelhound', moves: ['rain', 'fan', 'slam', 'rain', 'call'],
+    say: 'Something very large turns over in the dark water.' },
+  gardener: { name: 'The Gardener', boss: true, life: 33, hurt: 1.3, speed: 1.8, wait: 1.8, r: 0.6, type: 'poison', calls: 'sporeling', moves: ['lines', 'call', 'fan', 'lines', 'pools'],
+    say: 'Mind the beds. You will be in one shortly.' },
+  founder: { name: 'The Founder', boss: true, life: 34, hurt: 1.3, speed: 1.9, wait: 1.7, r: 0.75, type: 'fire', calls: 'imp', moves: ['slam', 'lines', 'ring', 'pools', 'charge'],
+    say: 'It cracked the first time. This time I have better metal. I have you.' },
+  ringer: { name: 'The Ringer', boss: true, life: 46, hurt: 1.5, speed: 2.7, wait: 1.45, r: 0.42, type: 'storm', calls: 'monk', moves: ['fan', 'charge', 'ring', 'mirror', 'rain', 'mirror', 'ring'],
+    say: 'The Ringer turns round. It is wearing your face.',
+    angry: { reeve: 'It lifts the axe the way you do.', poacher: 'It nocks an arrow the way you do.', witch: 'It says your own words back to you.' } },
+};
+
+// What makes an elite. One for champions, two for leaders.
+const TRAITS = {
+  swift: { name: 'Swift', about: 'moves and strikes faster' },
+  burning: { name: 'Burning', about: 'leaves fire behind it' },
+  thirsty: { name: 'Thirsty', about: 'heals by hurting you' },
+  frosted: { name: 'Frosted', about: 'chills you' },
+  stout: { name: 'Stout', about: 'has far more life' },
+  blinking: { name: 'Blinking', about: 'appears beside you' },
+  stormy: { name: 'Stormy', about: 'throws sparks when hit' },
+};
+const LEADERS = [['Old', 'Grim', 'Wet', 'Hollow', 'Black', 'Poor', 'Long', 'Crooked', 'Quiet', 'Late'], ['Marrow', 'Tam', 'Agnes', 'Wick', 'Harrow', 'Pock', 'Latch', 'Ambrose', 'Nettle', 'Cobb']];
+
+// Skills. mult is damage as a share of a hit. Each rank above the first adds RANK_UP. A skill starts at rank 1, so
+// RANK_MAX and TWIST_AT count the points put in: two points make rank 3, where a change can be chosen. cost in the class's own resource, wait in seconds.
+const RANK_UP = 0.16, RANK_MAX = 5, TWIST_AT = 2;
+const UNLOCK = [1, 2, 4, 7, 10, 13];
+const CLASSES = {
+  reeve: {
+    name: 'Reeve', weapon: 'axe', fuel: 'Grit', about: 'Keeps the peace with an axe. Fights up close, takes a beating and builds up Grit by hitting things.',
+    life: 1.3, armour: 1.35, reach: 1.75, regen: 0, gain: 11,
+    skills: [
+      { id: 'hew', name: 'Hew', about: 'A wide swing at everything in front of you. Builds Grit.', mult: 1, twists: [['Follow Through', 'Every third swing hits twice as hard.'], ['Elbow Room', 'Reaches further and pushes foes back.']] },
+      { id: 'reap', name: 'Reap', about: 'Spin round and cut everything near you.', mult: 1.9, cost: 28, wait: 0.5, r: 2.3, twists: [['Gather In', 'Pulls foes in from further away first.'], ['Deep Cuts', 'Foes go on bleeding for half as much again.']] },
+      { id: 'thump', name: 'Thump', about: 'Strike the ground. A shock runs forward and stuns what it meets.', mult: 2, cost: 22, wait: 6, twists: [['Aftershock', 'The shock runs a second time.'], ['Broad Thump', 'Three shocks side by side.']] },
+      { id: 'barge', name: 'Barge', about: 'Run straight through a crowd and knock it aside.', mult: 1.6, wait: 7, dash: 5.5, twists: [['Glad of the Exercise', 'Gain 12 Grit for each foe you hit.'], ['Hot Heels', 'Leaves a burning trail.']] },
+      { id: 'hue', name: 'Hue and Cry', about: 'Shout. For 8 seconds you deal 35% more damage and take 30% less.', wait: 18, twists: [['Take Heart', 'Also heals a third of your life.'], ['Order! Order!', 'Also stuns everything that can hear you.']] },
+      { id: 'longarm', name: 'The Long Arm', about: 'A ghostly axe circles you for 8 seconds and cuts whatever it passes.', mult: 0.95, wait: 24, twists: [['Both Arms', 'Two axes.'], ['Longer Arm', 'Lasts half as long again, in a wider circle.']] },
+    ],
+    traits: [{ id: 'hide', name: 'Thick Hide', about: '% more armour and life', stat: ['armourPct', 'lifePct'], v: 4 }, { id: 'wind', name: 'Second Wind', about: '% of your life back for each kill', stat: ['killHeal'], v: 0.8 }, { id: 'heavy', name: 'Heavy Hand', about: '% more critical damage', stat: ['critDmg'], v: 12 }],
+  },
+  poacher: {
+    name: 'Poacher', weapon: 'bow', fuel: 'Nerve', about: 'Not supposed to be here. Fights from a distance with a bow, traps and two badly behaved dogs.',
+    life: 1, armour: 1, reach: 8, regen: 6, gain: 5, shot: 13,
+    skills: [
+      { id: 'loose', name: 'Loose', about: 'One arrow. Steadies your Nerve.', mult: 1, twists: [['Skewer', 'Goes through the first foe.'], ['Two for One', 'One time in three, looses a second arrow.']] },
+      { id: 'fan', name: 'Fan', about: 'Five arrows at once, spread wide.', mult: 0.95, cost: 26, wait: 0.35, twists: [['Hungry Arrows', 'The arrows turn towards foes.'], ['Bodkins', 'The arrows go through everything.']] },
+      { id: 'snare', name: 'Snare', about: 'Lay a trap. It snaps shut on the first foe near it, hurting and holding everything around.', mult: 2.4, cost: 15, wait: 5, r: 1.8, twists: [['Three Snares', 'Lays three, each a little weaker.'], ['Foul Bait', 'Leaves a poison cloud.']] },
+      { id: 'tumble', name: 'Tumble', about: 'Roll out of trouble. Nothing can hurt you while you roll.', wait: 5, dash: 4.5, twists: [['Sharp Eyes', 'Every hit is critical for 2 seconds after.'], ['Dropped Something', 'Leaves a snare where you were.']] },
+      { id: 'hounds', name: 'Hounds', about: 'Whistle for two dogs. They bite whatever is nearest for 16 seconds.', mult: 0.55, wait: 20, twists: [['The Big One Too', 'Three dogs.'], ['Hold!', 'Bitten foes are slowed.']] },
+      { id: 'volley', name: 'Volley', about: 'Arrows rain on one spot for 4 seconds.', mult: 0.75, cost: 40, wait: 11, r: 2.4, twists: [['Hard Frost', 'Chills everything under it.'], ['Weather Eye', 'The rain follows the foes.']] },
+    ],
+    traits: [{ id: 'eye', name: 'Sure Eye', about: '% more critical chance', stat: ['crit'], v: 3 }, { id: 'feet', name: 'Light Feet', about: '% faster, and as much chance to dodge', stat: ['move', 'dodge'], v: 3 }, { id: 'skinner', name: 'Skinner', about: '% more damage to foes that are held or slowed', stat: ['cruel'], v: 8 }],
+  },
+  witch: {
+    name: 'Hedge Witch', weapon: 'staff', fuel: 'Sap', about: 'Knows what the hedge knows. Fire, frost and brambles from a distance, and not much standing in front of her.',
+    life: 0.95, armour: 0.85, reach: 8, regen: 9, gain: 3, shot: 10,
+    skills: [
+      { id: 'spark', name: 'Spark', about: 'A small bolt that jumps to one foe close by.', mult: 1, type: 'storm', twists: [['Lively', 'Jumps to two more.'], ['Static', 'One hit in eight stuns.']] },
+      { id: 'brand', name: 'Brand', about: 'Throw a ball of fire that bursts.', mult: 2.1, cost: 24, wait: 0.4, type: 'fire', r: 1.7, twists: [['Scorched Earth', 'The ground goes on burning.'], ['Three Brands', 'Throws three smaller ones.']] },
+      { id: 'hoar', name: 'Hoarfrost', about: 'Freeze everything around you.', mult: 1.3, cost: 15, wait: 8, type: 'cold', r: 3.2, twists: [['Brittle', 'Frozen foes take 40% more damage.'], ['Long Winter', 'Reaches further and holds for longer.']] },
+      { id: 'aside', name: 'Step Aside', about: 'Be somewhere else.', wait: 6, dash: 6, twists: [['Rude Exit', 'Where you stood blows up.'], ['Fresh Air', 'Heals a sixth of your life.']] },
+      { id: 'bramble', name: 'Bramble', about: 'Brambles grow on one spot for 6 seconds. They hurt and slow.', mult: 0.6, cost: 28, wait: 9, type: 'poison', r: 2.4, twists: [['Leeches', 'You heal while foes are caught in it.'], ['Overgrown', 'Covers far more ground.']] },
+      { id: 'thunder', name: 'Thunderhead', about: 'A small storm follows you for 9 seconds and strikes whoever is near.', mult: 1.5, wait: 24, type: 'storm', twists: [['Downpour', 'Strikes half as often again.'], ['Ill Wind', 'Each strike bursts.']] },
+    ],
+    traits: [{ id: 'sapwood', name: 'Sapwood', about: '% more Sap over time', stat: ['fuel'], v: 8 }, { id: 'kindling', name: 'Kindling', about: '% of each hit again as burning', stat: ['burn'], v: 5 }, { id: 'charm', name: 'Lucky Charm', about: '% ward and life', stat: ['ward', 'lifePct'], v: 4 }],
+  },
+};
+
+const SLOTS = { weapon: 'Weapon', head: 'Head', chest: 'Chest', hands: 'Hands', feet: 'Feet', neck: 'Neck', ring: 'Ring' };
+const RARITY = [
+  { name: 'Plain', color: '#d8d2c4' }, { name: 'Magic', color: '#8db4ff' }, { name: 'Rare', color: '#ffe06a' }, { name: 'Legendary', color: '#ff9a3d' },
+];
+// Names of the base items, from poor to fine.
+const BASES = {
+  axe: ['Hatchet', 'Felling Axe', 'Bearded Axe', 'Halberd', 'Headsman\'s Axe'],
+  bow: ['Hazel Bow', 'Hunting Bow', 'Yew Bow', 'Longbow', 'Horn Bow'],
+  staff: ['Broom Handle', 'Ash Staff', 'Thorn Staff', 'Rowan Staff', 'Moon Staff'],
+  head: ['Hood', 'Leather Cap', 'Iron Pot', 'Barbute', 'Great Helm'],
+  chest: ['Smock', 'Jerkin', 'Ring Mail', 'Brigandine', 'Plate Coat'],
+  hands: ['Mittens', 'Work Gloves', 'Bracers', 'Mail Gloves', 'Gauntlets'],
+  feet: ['Clogs', 'Boots', 'Hobnail Boots', 'Greaves', 'Sabatons'],
+  neck: ['Cord', 'Locket', 'Amulet', 'Talisman', 'Reliquary'],
+  ring: ['Copper Ring', 'Iron Ring', 'Silver Ring', 'Signet', 'Gold Ring'],
+};
+// grow: the figure rises with the item's level. pre and post name magic items. cap: the most that counts.
+const MODS = {
+  power: { text: '+# % damage', low: 6, high: 14, on: 'weapon head hands neck ring', pre: 'Cruel', post: 'of Slaughter' },
+  life: { text: '+# life', low: 9, high: 16, grow: true, on: 'head chest hands feet neck ring', pre: 'Hearty', post: 'of the Ox' },
+  armour: { text: '+# armour', low: 5, high: 10, grow: true, on: 'head chest hands feet', pre: 'Sturdy', post: 'of Oak' },
+  ward: { text: '+# % ward', low: 4, high: 9, on: 'head chest feet neck ring', pre: 'Blessed', post: 'of Salt' },
+  crit: { text: '+# % critical chance', low: 3, high: 6, on: 'weapon hands neck ring', pre: 'Keen', post: 'of Malice' },
+  critDmg: { text: '+# % critical damage', low: 12, high: 28, on: 'weapon hands neck ring', pre: 'Savage', post: 'of Spite' },
+  haste: { text: '+# % attack speed', low: 5, high: 10, on: 'weapon hands ring', pre: 'Quick', post: 'of Haste' },
+  wait: { text: '−# % waiting for skills', low: 4, high: 8, on: 'head neck ring', pre: 'Clever', post: 'of Hours' },
+  move: { text: '+# % faster on foot', low: 6, high: 13, on: 'feet', pre: 'Fleet', post: 'of the Hare' },
+  leech: { text: '+# life for each hit', low: 1, high: 2, grow: true, on: 'weapon hands neck ring', pre: 'Thirsty', post: 'of the Leech' },
+  regen: { text: '+# life a second', low: 1, high: 2, grow: true, on: 'head chest feet', pre: 'Mending', post: 'of Rest' },
+  fuel: { text: '+# % @ gained', low: 9, high: 20, on: 'weapon head neck', pre: 'Brimming', post: 'of Plenty' },
+  thorns: { text: '# damage back to attackers', low: 5, high: 10, grow: true, on: 'chest hands feet', pre: 'Barbed', post: 'of Thorns' },
+  gold: { text: '+# % gold', low: 12, high: 30, on: 'feet neck ring', pre: 'Greedy', post: 'of the Magpie' },
+  burn: { text: 'Hits burn for # % more', low: 8, high: 18, on: 'weapon hands', pre: 'Smouldering', post: 'of Embers' },
+  chill: { text: '# % chance to chill', low: 8, high: 20, on: 'weapon ring', pre: 'Cold', post: 'of Winter' },
+  skill: { text: '+# to @', low: 1, high: 2, on: 'weapon head hands neck', pre: 'Gifted', post: 'of Craft' },
+};
+const RARE_NAMES = [['Grave', 'Crow', 'Bone', 'Rook', 'Dusk', 'Marrow', 'Widow', 'Raven', 'Gallows', 'Briar', 'Ash', 'Hollow', 'Owl', 'Thorn', 'Bitter'], {
+  weapon: ['Bite', 'Song', 'Reach', 'Temper', 'Verdict', 'Kiss'], head: ['Brow', 'Crown', 'Watch', 'Cowl'], chest: ['Coat', 'Hide', 'Shroud', 'Cage'], hands: ['Grip', 'Fist', 'Touch', 'Claw'],
+  feet: ['Tread', 'Track', 'Stride', 'Dance'], neck: ['Knot', 'Tear', 'Heart', 'Noose'], ring: ['Band', 'Loop', 'Coil', 'Vow'],
+}];
+
+// Legendary items. Each changes a rule, by its id, in sim.js. `for` is the class, if only one can use it.
+const LEGENDS = {
+  wick: { name: 'Widow\'s Wick', slot: 'head', power: 'Foes near you catch fire.', about: 'She left it burning in the window. It is still looking for him.' },
+  hotfoot: { name: 'Hobb\'s Mistake', slot: 'feet', power: 'You leave fire where you walk.', about: 'The smith says they were like that when he found them.' },
+  due: { name: 'Gravedigger\'s Due', slot: 'neck', power: 'Foes you kill burst and hurt those around them.', about: 'Two pennies, for the eyes.' },
+  borrowed: { name: 'Borrowed Time', slot: 'ring', power: 'What should kill you leaves you with half your life instead. Works every 90 seconds.', about: 'It will want it back.' },
+  thumb: { name: 'The Tinker\'s Thumb', slot: 'hands', power: 'Every fifth hit throws lightning at three foes.', about: 'There is a thumb in it. Leave the thumb in it.' },
+  ribs: { name: 'Saint Ossa\'s Ribs', slot: 'chest', power: 'Every 7 seconds, takes one blow for you.', about: 'She had twenty-four, and gave away all but these.' },
+  magpie: { name: 'Magpie\'s Promise', slot: 'ring', power: 'Picking up gold makes you deal 30% more damage for 6 seconds.', about: 'One for sorrow. The rest for selling.' },
+  frostbell: { name: 'The Clapper', slot: 'neck', power: 'Every 10 seconds, a toll of the bell freezes all foes near you.', about: 'The bell has been looking for this.' },
+  harvest: { name: 'Second Harvest', slot: 'weapon', for: 'reeve', power: 'Reap cuts a second time.', about: 'Everything grows back. That is what it is for.' },
+  gavel: { name: 'The Gavel', slot: 'hands', for: 'reeve', power: 'Thump needs no waiting, but costs a third more Grit.', about: 'Order was had.' },
+  bailiff: { name: 'Bailiff\'s Boots', slot: 'feet', for: 'reeve', power: 'Each foe that Barge hits takes 1 second off its waiting time.', about: 'No door has ever stopped them.' },
+  gallowglass: { name: 'Hangman\'s Hood', slot: 'head', for: 'reeve', power: 'The Long Arm never leaves you, once called.', about: 'It has two eyeholes, and neither is for you.' },
+  compass: { name: 'All Points', slot: 'weapon', for: 'poacher', power: 'Fan looses arrows in every direction.', about: 'Bought from a man who was sure of nothing.' },
+  kennel: { name: 'Kennelmaster\'s Cap', slot: 'head', for: 'poacher', power: 'Your hounds stay with you, and bite half as hard again.', about: 'It smells of dog. Dogs think it smells of you.' },
+  fingers: { name: 'Light Fingers', slot: 'hands', for: 'poacher', power: 'Snares spring twice.', about: 'What the squire does not see, the squire does not miss.' },
+  gone: { name: 'Gone by Morning', slot: 'feet', for: 'poacher', power: 'A kill lets you Tumble again at once.', about: 'No tracks. No witnesses. No rabbit.' },
+  ember: { name: 'Beltane', slot: 'weapon', for: 'witch', power: 'Brand bursts a second time.', about: 'Cut from the middle of the bonfire, after.' },
+  rime: { name: 'First Frost', slot: 'head', for: 'witch', power: 'Being hit sets off Hoarfrost by itself, if it is ready.', about: 'It melts every spring. It is always back by October.' },
+  hedge: { name: 'The Walking Hedge', slot: 'chest', for: 'witch', power: 'Bramble grows round you and comes with you.', about: 'Prune twice a year. Do not turn your back on it.' },
+  elsewhere: { name: 'Elsewhere', slot: 'feet', for: 'witch', power: 'Step Aside needs half the waiting.', about: 'One is always slightly ahead of the other.' },
+};
+
+// Ringing a small bell calls what is near it, in this many waves. Whoever is left standing gets what was buried under it.
+const VIGIL = { waves: [4, 5, 6], say: ['Something heard that.', 'More are coming.', 'One last ring.'], done: 'The bell cracks. There was something under it.' };
+
+const SHRINES = {
+  fury: { name: 'Shrine of Fury', about: 'You deal half as much damage again', stat: 'power', color: 0xff7a4d },
+  haste: { name: 'Shrine of Haste', about: 'You move and strike faster', stat: 'haste', color: 0xffe06a },
+  mercy: { name: 'Shrine of Mercy', about: 'You take a third of the damage', stat: 'guard', color: 0x8fe0a0 },
+};
+
+// The people of Low Tolling. `lines` go by how deep you have been: 0 to 4 floors, then after the bell has stopped.
+const PEOPLE = {
+  hobb: { name: 'Hobb, the smith', lines: ['Bring me what you find down there. I pay for iron, and I do not ask whose it was.', 'The Sexton is gone? He owed me for a spade.', 'You are dripping on my floor.', 'Those are not good roots. My grandfather burned roots like that.', 'My grandfather\'s grandfather worked that foundry. He never came up at the end of his shift.', 'So quiet. I had forgotten what my own hammer sounds like.'] },
+  nell: { name: 'Nell, the pedlar', lines: ['I buy nothing that is still moving. That is the only rule.', 'Selling well, is it, hero work?', 'I sold a woman a boat once. Down there she could have used it.', 'I do not know what is in the parcel. That is why it is cheap. Cheapish.', 'If you do not come back, can I have your boots?', 'No bell, no customers. I give it a week.'] },
+  maud: { name: 'Sister Maud', lines: ['The chapel bell sank in my mother\'s time, tower and all. Last week it began to ring. Go down through the crypt and make it stop.', 'One floor quiet. The ringing is no softer. It must come from much deeper.', 'We used to lower a bucket on a hundred fathoms of rope. It never came up empty. It never came up with water, either.', 'The bell was a gift from the founder. Nobody could tell me what it was a gift for.', 'A bell does not ring itself. Whoever is down there, do not let them talk to you. I am told they sound familiar.', 'It has stopped. Come and sit down. And yet... at night, if I hold my breath, I can hear someone climbing.'] },
+};
+const TOLL_NAMES = ['First Toll', 'Second Toll', 'Third Toll', 'Fourth Toll', 'Fifth Toll', 'Sixth Toll', 'Seventh Toll', 'Eighth Toll', 'Ninth Toll'];
