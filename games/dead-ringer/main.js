@@ -1,7 +1,7 @@
 // Dead Ringer: the page. Fingers, mouse, keys, dialogs, saving and the loop.
 
 const LIVES = [1, 2, 3], heroSlot = n => new SaveSlot(`dead-ringer-${n}`), metaSlot = new SaveSlot('dead-ringer');
-const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [], nights: {} };
+const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [], nights: {}, day: null };
 {
   const d = metaSlot.read();
   if (d) {
@@ -12,6 +12,7 @@ const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefer
     if (Array.isArray(d.stash)) meta.stash = d.stash.map(i => reviveItem(i)).filter(Boolean).slice(0, STASH);
     if (LIVES.includes(d.last)) meta.last = d.last;
     for (const id of Object.keys(CLASSES)) if (Number.isInteger(d.nights?.[id]) && d.nights[id] > 0) meta.nights[id] = d.nights[id];
+    if (d.day && typeof d.day.d === 'string') meta.day = { d: d.day.d, best: Object.fromEntries(Object.keys(CLASSES).filter(id => Number.isInteger(d.day.best?.[id]) && d.day.best[id] > 0).map(id => [id, d.day.best[id]])) };
     if (Array.isArray(d.tips)) meta.tips = d.tips.filter(t => typeof t === 'string').slice(0, 30);
   }
 }
@@ -75,7 +76,7 @@ function happen(e) {
   if (e.what === 'enter') { arrive(e.floor); return; }
   if (e.what === 'go') { travel(() => (e.floor === 'next' ? sim.next() : sim.enter(e.floor))); return; }
   world.happen(e);
-  if (e.what === 'hit') {
+  if (e.what === 'hit' && e.mate) { if (sim.litAt(e)) world.number(e.x, e.y, Math.max(1, Math.round(e.n)).toLocaleString(), '#a8d8b0', false); } else if (e.what === 'hit') {
     sound.play('hit', e);
     if (sim.litAt(e)) world.number(e.x, e.y, Math.max(1, Math.round(e.n)).toLocaleString(), e.crit ? '#ffd24a' : '#fff4e0', e.crit);
     if (!lastFoe || lastFoe.dead || !lastFoe.boss) { lastFoe = e.foe; lastFoeFor = 3; }
@@ -88,6 +89,10 @@ function happen(e) {
   else if (e.what === 'ambush') { say('Something has noticed.', 2); sound.play('growl'); }
   else if (e.what === 'lamp') { say(e.left ? `${plural(e.left, 'lamp')} to go.` : 'That is all of them. Tell Cuthbert.', 3); sound.play('shrine'); where(); }
   else if (e.what === 'saved') { say(`${LOST[e.id].free} ${LOST[e.id].gift}`, 7, `${PEOPLE[e.id].name.split(',')[0]} is safe`); sound.play('win'); where(); store(); }
+  else if (e.what === 'matedown') { say(`${COMPANIONS[e.id].name} is knocked down.`, 2.5); sound.play('fled'); }
+  else if (e.what === 'mateup') { say(`${COMPANIONS[e.id].name} is up again.`, 2); sound.play('shrine'); }
+  else if (e.what === 'mend') sound.play('orb');
+  else if (e.what === 'fireside') showFire();
   else if (e.what === 'busy') say('One thing at a time.', 2);
   else if (e.what === 'dry') { say('The flask is dry tonight.', 2); sound.play('no'); }
   else if (e.what === 'job') { say(jobText(e.job), 4, 'Ida will pay for that'); sound.play('streak'); }
@@ -121,9 +126,14 @@ function happen(e) {
     store();
     where();
     if (e.night) {
-      if (e.night > (meta.nights[sim.hero.cls] ?? 0)) { meta.nights[sim.hero.cls] = e.night; storeMeta(); }
+      if (e.day) {
+        if (meta.day?.d !== e.day) meta.day = { d: e.day, best: {} };
+        meta.day.best[sim.hero.cls] = Math.max(e.night, meta.day.best[sim.hero.cls] ?? 0);
+        storeMeta();
+      } else if (e.night > (meta.nights[sim.hero.cls] ?? 0)) { meta.nights[sim.hero.cls] = e.night; storeMeta(); }
       say(`The way down to depth ${e.night + 1} is open.`, 4, `${e.foe.name} has fallen`);
     } else if (e.floor === LAST) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
+    if (!e.night && e.floor === 0) tip('fire', 'Hobb would come along now. Talk to those who sit by the fire in the village.');
   } else if (e.what === 'died') { sound.play('died'); diedIn = 1.8; killer = e.by; store(); }
   else if (e.what === 'portal') travel(() => sim.back());
   else if (e.what === 'way') showWay();
@@ -146,7 +156,7 @@ function writeWhere() {
   const { hero, here } = sim, f = here.map.floor, { night, lost } = here;
   const boss = () => `Find ${FOES[night?.boss ?? FLOORS[f].boss].name.replace(/^The/, 'the')}`, down = here.map.things.find(t => t.type === 'down');
   if (night) {
-    write('floorName', 'The Night Round');
+    write('floorName', night.day ? 'Today\'s Round' : 'The Night Round');
     write('floorInfo', `Depth ${night.depth}\n${night.twists.map(t => TWISTS[t].name).join(', ')}\n${here.beaten ? 'The stairs are open' : boss()}`);
     world.goal = here.beaten ? down : null;
     return;
@@ -294,7 +304,7 @@ const spotOf = e => { const box = $('scene').getBoundingClientRect(); return { x
 function thingAt(px, py) {
   let best = null;
   for (const t of sim.here.map.things) {
-    if (t.used || t.type === 'fire' || !sim.here.seen[Math.floor(t.y) * sim.here.map.grid.w + Math.floor(t.x)]) continue;
+    if (t.used || !sim.here.seen[Math.floor(t.y) * sim.here.map.grid.w + Math.floor(t.x)]) continue;
     const p = world.toScreen(t.x, t.y, 0.4), one = world.toScreen(t.x, t.y, 1.4), d = Math.hypot(p.x - px, p.y - py) / Math.max(22, Math.abs(one.y - p.y) * 0.75);
     if (d < 1 && (!best || d < best.d)) best = { t, d };
   }
@@ -362,7 +372,7 @@ window.addEventListener('blur', letGo);
 const usable = () => {
   const { me } = sim;
   let best = null;
-  for (const o of [...sim.here.drops.filter(d => d.item), ...sim.here.map.things.filter(t => !t.used && !['fire', 'urn'].includes(t.type))]) { const d = between(o, me) - (o.item ? 0.4 : 0); if (d < 2 && (!best || d < best.d)) best = { o, d }; }
+  for (const o of [...sim.here.drops.filter(d => d.item), ...sim.here.map.things.filter(t => !t.used && t.type !== 'urn')]) { const d = between(o, me) - (o.item ? 0.4 : 0); if (d < 2 && (!best || d < best.d)) best = { o, d }; }
   return best?.o ?? null;
 };
 const KEYS = {
@@ -448,7 +458,7 @@ function drawLabels() {
   const now = new Set();
   const { here, me } = sim, spots = [];
   for (const d of here.drops) if (d.item && (meta.plain || d.item.rarity || better(sim.hero, d.item)) && d.t > 0.35 && here.seen[Math.floor(d.y) * here.map.grid.w + Math.floor(d.x)] && between(d, me) < 13) spots.push({ o: d, p: world.toScreen(d.x, d.y, 0.45), text: d.item.name, r: d.item.rarity });
-  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong', 'lost', 'lamp'].includes(t.type) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' || t.type === 'lost' ? 1.75 : 1.1), text: t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name : { lamp: 'A reading lamp', gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
+  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong', 'lost', 'lamp', 'fire'].includes(t.type) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' || t.type === 'lost' ? 1.75 : 1.1), text: t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name : { fire: 'The fire', lamp: 'A reading lamp', gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
   spots.sort((a, b) => a.p.y - b.p.y);
   const placed = [];
   for (const s of spots) {
@@ -483,7 +493,7 @@ function spread(seen, w, size) {
   middle.y = (v0 + v1 - u0 - u1) / 4;
   return size / (Math.max(u1 - u0, v1 - v0, 22) * Math.SQRT1_2 + 5);
 }
-const MAP_NAMES = { lamp: 'Lamp', way: 'Waystone', down: 'Way down', up: 'Way up', chest: 'Chest', shrine: 'Shrine', gong: 'Small bell', portal: 'Way back', stash: 'Stash' };
+const MAP_NAMES = { lamp: 'Lamp', way: 'Waystone', down: 'Way down', up: 'Way up', chest: 'Chest', shrine: 'Shrine', gong: 'Small bell', portal: 'Way back', stash: 'Stash', fire: 'Fire' };
 function nameMap(pen, things, size, k, dots) {
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.font = `700 ${13 * dots}px Georgia, serif`;
@@ -583,6 +593,7 @@ function buffs() {
   if (me.axes && Number.isFinite(me.axes.left)) list.push([skill('longarm'), me.axes.left, '#9fd8ff']);
   if (me.storm) list.push([skill('thunder'), me.storm.left, '#b9a8ff']);
   if (sim.mercy) list.push([`Second wind +${Math.round(sim.mercy * 100)}%`, 0, '#efe4cb']);
+  if (sim.mate?.down > 0) list.push([`${sim.mate.def.name} is down`, sim.mate.down, '#8a8596']);
   if (me.quick > 0) list.push(['Quick brew', me.quick, '#ffd24a']);
   if (me.slow > 0) list.push(['Slowed', me.slow, '#9fc4ff']);
   const rows = list.map(([name, left, c]) => [left ? `${name} ${Math.ceil(left)}` : name, c]), key = JSON.stringify(rows);
@@ -598,7 +609,7 @@ function refresh() {
   write('pointsLeft', String(n));
   const o = playing && !sim.me.dead ? usable() : null;
   $('use').hidden = !o || (!touching() && !!o.item);
-  if (o) write('use', o.item ? `Take ${o.item.name}` : { person: 'Talk', lost: 'Help', lamp: 'Light the lamp', chest: 'Open', gong: 'Ring the bell', shrine: 'Touch the shrine', way: 'Use the waystone', down: 'Go down', up: 'Go up to the village', portal: 'Go back down', stash: 'Open the stash' }[o.type] ?? 'Use');
+  if (o) write('use', o.item ? `Take ${o.item.name}` : { fire: 'Sit by the fire', person: 'Talk', lost: 'Help', lamp: 'Light the lamp', chest: 'Open', gong: 'Ring the bell', shrine: 'Touch the shrine', way: 'Use the waystone', down: 'Go down', up: 'Go up to the village', portal: 'Go back down', stash: 'Open the stash' }[o.type] ?? 'Use');
 }
 $('use').onclick = () => { const o = usable(); if (o) sim.want = { kind: 'use', thing: o }; };
 
@@ -617,7 +628,7 @@ function showBag(who = null) {
   open('bag');
 }
 // `at` says where an item is: gear and its slot, or bag, stash or stock and its place.
-const itemAt = at => !at ? null : at.in === 'gear' ? sim.hero.gear[at.i] : (at.in === 'stash' ? meta.stash : at.in === 'stock' ? sim.hero.stock : at.in === 'sold' ? sim.sold : sim.hero.bag)[at.i];
+const itemAt = at => !at ? null : at.in === 'mate' ? sim.hero.mates[sim.hero.mate]?.[at.i] : at.in === 'gear' ? sim.hero.gear[at.i] : (at.in === 'stash' ? meta.stash : at.in === 'stock' ? sim.hero.stock : at.in === 'sold' ? sim.sold : sim.hero.bag)[at.i];
 let twice = {};
 function cell(item, at, small) {
   const b = element('button', { className: `cell${item ? '' : ' none'}${picked && picked.in === at.in && picked.i === at.i ? ' picked' : ''}` });
@@ -626,7 +637,7 @@ function cell(item, at, small) {
     b.style.setProperty('--c', colorOf(item));
     if (item.up) b.append(element('em', {}, `+${item.up}`));
     if (!wields(sim.hero.cls, item)) b.classList.add('not');
-    if (at.in !== 'gear' && better(sim.hero, item)) b.append(element('i', { className: 'up' }, '▲'));
+    if (at.in !== 'gear' && at.in !== 'mate' && better(sim.hero, item)) b.append(element('i', { className: 'up' }, '▲'));
     b.title = item.name;
     b.setAttribute('aria-label', `${item.name}, ${RARITY[item.rarity].name}`);
     b.onclick = () => {
@@ -635,7 +646,7 @@ function cell(item, at, small) {
       twice = { ...at, item, at: again ? 0 : now };
       picked = at.in === 'scales' ? { in: 'bag', i: sim.hero.bag.indexOf(item) } : at;
       drawBag();
-      if (again && (shop === 'stash' || !shop) && at.in !== 'gear') $('detail').querySelector('button.main:enabled')?.click();
+      if (again && (shop === 'stash' || !shop) && at.in !== 'gear' && at.in !== 'mate') $('detail').querySelector('button.main:enabled')?.click();
     };
   } else { if (small) b.append(icon(at.i === 'weapon' ? sim.cls.weapon : at.i)); b.disabled = !small; b.tabIndex = -1; b.setAttribute('aria-label', small ?? 'Empty'); }
   if (small) b.append(element('small', {}, small));
@@ -679,6 +690,11 @@ function drawBag() {
     b.onclick = () => { const item = sim.swap(...scales); if (!item) return; scales = []; picked = { in: 'bag', i: hero.bag.length - 1 }; sound.play('drop', item); say(setOf(item) ? `Part of a set: ${setOf(item).name}` : LEGENDS[item.legend].power, 5, item.name); drawBag(); store(); };
     parts.push(element('h3', {}, 'On the scales'), element('div', { className: 'scales' }, ...[0, 1].map(i => cell(scales[i], { in: 'scales', i })), b));
   }
+  if (hero.mate && !shop) {
+    // Whoever comes along, with what they were given.
+    const { name, kit } = COMPANIONS[hero.mate], now = addUpMate(hero, hero.mate);
+    parts.push(element('h3', {}, `${name} comes along`), element('div', { className: 'scales mate' }, ...kit.map(id => cell(hero.mates[hero.mate]?.[id], { in: 'mate', i: id }, SLOTS[id])), element('p', { className: 'base' }, `${now.life.toLocaleString()} life, ${Math.round(now.hit).toLocaleString()} damage a hit`)));
+  }
   if (shop === 'stash') parts.push(element('h3', {}, 'Stash'), grid(meta.stash, 'stash', STASH));
   const tidy = element('button', { disabled: hero.bag.length < 2 }, 'Sort');
   tidy.onclick = () => { sim.sortBag(); picked = null; drawBag(); store(); };
@@ -719,16 +735,24 @@ function drawDetail() {
     const all = Object.keys(set.pieces), worn = all.filter(slot => hero.gear[slot]?.legend === `${legend.set}_${slot}`), of = (n, text) => element('p', { className: worn.length >= n ? 'good' : 'base' }, `${n} pieces: ${text}`);
     out.push(element('p', { className: 'power' }, `${set.name}, ${worn.length} of ${all.length} worn`), of(2, set.two.text), of(all.length, set.all.text), element('p', { className: 'base' }, all.map(slot => `${worn.includes(slot) ? '✓ ' : ''}${set.pieces[slot]}`).join(', ')), element('p', { className: 'about' }, legend.about));
   } else if (legend) out.push(element('p', { className: 'power' }, legend.power), element('p', { className: 'about' }, legend.about));
+  const kit = hero.mate && !shop && COMPANIONS[hero.mate].kit.includes(item.slot) ? COMPANIONS[hero.mate] : null;
   if (!mine2) out.push(element('p', { className: 'bad' }, `Not for a ${cls.name}.`));
-  else if (picked.in !== 'gear') {
+  else if (picked.in !== 'gear' && picked.in !== 'mate') {
     const c = compare(hero, item), line = (name, v) => element('p', { className: v > 0.05 ? 'good' : v < -0.05 ? 'bad' : '' }, Math.abs(v) < 0.05 ? `${name}: no change` : `${name} ${pct(v)}`);
     const box = element('div', { className: 'versus' }, element('p', { className: 'base' }, hero.gear[item.slot] ? `Instead of ${hero.gear[item.slot].name}` : 'You wear nothing there'), line('Damage', c.damage), line('Toughness', c.tough));
     if (hero.gear[item.slot] && setOf(hero.gear[item.slot])) box.append(element('p', { className: 'bad' }, 'You would take off a piece of a set.'));
     else if (hero.gear[item.slot]?.legend && !hero.lit.includes(hero.gear[item.slot].legend)) box.append(element('p', { className: 'bad' }, 'You would lose a legendary power.'));
     out.push(box);
   }
+  if (kit && picked.in !== 'gear') {
+    // What a companion makes of it, against what they have.
+    const own = hero.mates[hero.mate]?.[item.slot], help = mateHelp(item, hero.lvl) * 100, more = help - (own ? mateHelp(own, hero.lvl) * 100 : 0);
+    out.push(element('p', { className: picked.in === 'mate' ? '' : more > 0.5 ? 'good' : 'base' }, `For ${kit.name}: +${Math.round(help)}% damage and life${own && own !== item ? `, now +${Math.round(mateHelp(own, hero.lvl) * 100)}%` : ''}`));
+  }
   const row = element('div', { className: 'row' });
-  if (picked.in === 'bag') {
+  if (picked.in === 'mate') row.append(act('Take back', () => { if (sim.takeBack(picked.i)) { sound.play('wear'); picked = null; redo(); } }, { off: hero.bag.length >= BAG }));
+  else if (picked.in === 'bag') {
+    if (kit) row.append(act(`Give to ${kit.name.replace(/^The/, 'the')}`, () => { if (sim.give(picked.i)) { sound.play('wear'); picked = { in: 'mate', i: item.slot }; redo(); } }));
     if (shop === 'agnes' && item.legend) { const on = scales.includes(item); row.append(act(on ? 'Take off the scales' : 'Put on the scales', () => { scales = on ? scales.filter(i => i !== item) : [...scales, item]; drawBag(); }, { off: !on && scales.length > 1, main: true })); }
     if (shop === 'hobb' && meltable(hero, item)) row.append(act(`Melt it down and keep the power for ${meltCost(item).toLocaleString()}`, () => { if (sim.melt(picked.i)) { sound.play('smith'); picked = null; redo(); showPot(); } }, { off: hero.gold < meltCost(item) }));
     if (mine2) row.append(act('Wear', () => { wear(picked.i); store(); }, { main: !shop }));
@@ -793,6 +817,19 @@ function showWat() {
   const { hero } = sim;
   offer('wat', Object.entries(BREWS).map(([id, b]) => choice(`${b.name}${hero.brew === id ? ' ✓' : ''}`, b.about, () => { hero.brew = id; sound.play('drink'); store(); showWat(); }, { className: hero.brew === id ? 'main' : '' })));
 }
+// Who comes along.
+function showFire() {
+  const { hero } = sim;
+  write('maudTitle', 'By the fire');
+  write('maudSay', 'Who comes with you? You can give them things from your bag.');
+  const pick = id => () => { sim.setMate(id); sound.play(id ? 'take' : 'press'); store(); showFire(); };
+  $('maudBody').replaceChildren(...Object.entries(COMPANIONS).map(([id, c]) => {
+    const can = canCome(hero, id), on = hero.mate === id;
+    return choice(`${can ? c.name : 'Somebody else'}${on ? ' ✓' : ''}`, can ? c.about : `${c.hint}.`, pick(id), { disabled: !can, className: on ? 'main' : '' });
+  }), choice(`Nobody${hero.mate ? '' : ' ✓'}`, 'You go alone', pick(null), { className: hero.mate ? '' : 'main' }));
+  open('maud');
+}
+const today = () => { const d = new Date(); return [d.getFullYear(), ...[d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0'))].join('-'); };
 const jobText = j => JOBS[j.k].text.replace('#', j.n).replace('@', j.foe ? FOES[j.foe].name : '');
 function showIda() {
   const { hero } = sim;
@@ -812,7 +849,7 @@ function showIda() {
 // ---- waystone, Sister Maud ----
 function showWay() {
   const { hero, here } = sim, rows = [{ f: -1, name: 'Low Tolling', info: 'The village' }, ...FLOORS.slice(0, hero.deep + 1).map((d, f) => ({ f, name: d.name, info: `Floor ${f + 1}${sim.floors[f]?.beaten ? ', boss beaten' : ''}${Object.keys(LOST).some(id => LOST[id].floor === f && !hero.saved.includes(id)) ? '. Somebody is lost here' : ''}` }))];
-  if (sim.floors.night) rows.push({ f: 'night', name: 'The Night Round', info: `Depth ${sim.floors.night.night.depth}` });
+  if (sim.floors.night) rows.push({ f: 'night', name: sim.floors.night.night.day ? 'Today\'s Round' : 'The Night Round', info: `Depth ${sim.floors.night.night.depth}` });
   $('wayBody').replaceChildren(...rows.map(r => { const b = element('button', { disabled: r.f === here.key }, r.name, element('small', {}, r.f === here.key ? 'You are here' : r.info)); b.onclick = () => { $('way').close(); travel(() => sim.enter(r.f, r.f < 0 ? undefined : 'way')); }; return b; }));
   open('way');
 }
@@ -821,10 +858,15 @@ function showMaud() {
   const rows = [];
   const add = (...a) => rows.push(choice(...a));
   if (Object.keys(hero.ranks).length) add('Forget what you learned', 'Take back all skill points, for free', () => { sim.unlearn(); $('maud').close(); showSkills(); refresh(); store(); });
+  const best = o => Object.entries(o).map(([id, n]) => `${CLASSES[id].name} ${n}`).join(', '), { night } = sim.floors.night ?? {};
+  if (hero.lvl >= DAY.level) {
+    const d = today(), done = meta.day?.d === d ? best(meta.day.best) : '', paid = hero.day?.d === d && hero.day.paid;
+    add('Walk today\'s round', `The same floors for everyone, today only. The foes are about your own level at first.${paid ? '' : ` Beat depth ${DAY.prize} for a legendary item.`}${done ? ` Deepest today: ${done}` : ''}`, () => { $('maud').close(); travel(() => sim.startNight(1, d)); });
+  }
+  if (night) add(`Go back to ${night.day ? 'today\'s round' : 'the Night Round'}, depth ${night.depth}`, 'As you left it', () => { $('maud').close(); travel(() => sim.enter('night')); });
   if (hero.beaten) {
-    const round = d => { $('maud').close(); travel(() => sim.startNight(d)); }, from = Math.floor(hero.night / 5) * 5 + 1, best = Object.entries(meta.nights).map(([id, n]) => `${CLASSES[id].name} ${n}`).join(', ');
-    if (sim.floors.night) add(`Go back to the Night Round, depth ${sim.floors.night.night.depth}`, 'As you left it', () => { $('maud').close(); travel(() => sim.enter('night')); });
-    add('Begin the Night Round', `Floors without end, each with a twist. It is over when you fall.${best ? ` Deepest so far: ${best}` : ''}`, () => round(1));
+    const round = d => { $('maud').close(); travel(() => sim.startNight(d)); }, from = Math.floor(hero.night / 5) * 5 + 1, far = best(meta.nights);
+    add('Begin the Night Round', `Floors without end, each with a twist. It is over when you fall.${far ? ` Deepest so far: ${far}` : ''}`, () => round(1));
     if (from > 1) add(`Begin the Night Round at depth ${from}`, 'You have been further than this', () => round(from));
   }
   const toll = n => { $('maud').close(); travel(() => sim.setToll(n)); };
@@ -860,7 +902,7 @@ $('rise').onclick = () => {
 function showFallen() {
   const { night } = sim.here;
   if (night) {
-    write('fallenText', `${killer ? `${killer} got you` : 'The night got you'} at depth ${night.depth}. That is the end of this round. ${sim.hero.night ? `The deepest floor you have beaten is ${sim.hero.night}.` : ''} A tenth of your gold stays below.`);
+    write('fallenText', `${killer ? `${killer} got you` : 'The night got you'} at depth ${night.depth}. That is the end of this round. ${night.day ? 'You can try today\'s again.' : sim.hero.night ? `The deepest floor you have beaten is ${sim.hero.night}.` : ''} A tenth of your gold stays below.`);
     open('fallen');
     return;
   }

@@ -254,6 +254,19 @@ const TWISTS = {
   gifted: { name: 'Fresh Graves', about: 'Everybody carries better things', kind: true },
 };
 
+// A round that is the same for everyone on one day. Its foes go by the level of whoever plays, `below` it at first.
+const DAY = { level: 8, below: 3, prize: 3 };
+
+// Those who can come along, one at a time. `need` is a number of bosses beaten, or somebody saved.
+// kit: what they can be given. draw: how much rather foes go for them. far: how far off they stand, for those who throw.
+const COMPANIONS = {
+  hobb: { name: 'Hobb', need: 1, kit: ['weapon', 'chest'], life: 1.7, hit: 0.72, wait: 1.4, pace: 4, draw: 1.8, look: 'hobb', about: 'Swings his hammer, and keeps the dead busy. Every fourth blow stuns all around him.', hint: 'He comes along once the first boss is beaten' },
+  cat: { name: 'The cat', need: 'ida', kit: ['neck', 'ring'], life: 0.8, hit: 0.38, wait: 0.6, pace: 6.4, draw: 0.7, dodge: 0.5, look: 'cat', about: 'Quick, and hard to hit. Brings you gold from across the room.', hint: 'Somebody on the third floor is looking for it' },
+  wat: { name: 'Wat', need: 'wat', kit: ['waist', 'hands'], life: 1.1, hit: 0.75, wait: 2, pace: 3.9, draw: 0.9, far: 5.5, look: 'wat', about: 'Throws bottles that burst into flame.', hint: 'He is lost on the second floor' },
+  maud: { name: 'Sister Maud', need: 4, kit: ['head', 'feet'], life: 1, hit: 0.5, wait: 1.3, pace: 3.9, draw: 0.8, far: 6, look: 'maud', about: 'Throws light, and heals you when you need it.', hint: 'She comes along once four bosses are beaten' },
+};
+const MATE_DOWN = 12; // Seconds until somebody who was knocked down gets up again.
+
 // People lost on the floors. Each waits on one floor until saved, once for each hero, and then lives in the village.
 // task: cage (its guards must fall), walk (lead them to the way up), thaw (keep the dead off for three waves), lamps (light three).
 const LOST = {

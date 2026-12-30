@@ -76,6 +76,7 @@ const CREATURES = {
   }),
   eelhound: () => beast({ hide: 0x3f7f86, dark: 0x234c55, long: 1.15, eye: 0xb8fff0 }),
   ashhound: () => beast({ hide: 0x4a4040, dark: 0x2a2224, long: 1.15, eye: 0xff8a2d }),
+  cat: () => big(beast({ hide: 0xe0903c, dark: 0xf6d9a8, long: 0.85, eye: 0x9be04a }), m => { m.size = 0.66; }),
   hound: () => beast({ hide: 0xa06c3e, dark: 0x5c3b22, long: 1 }),
   sporeling: () => ({
     body: [part(ROD, 0xe5d9bd, [0, 0.24, 0], [0.11, 0.28, 0.11]), part(DOME, 0xb1457a, [0, 0.36, 0], [0.3, 0.26, 0.3])], head: [], armL: [], armR: [],

@@ -58,6 +58,13 @@ const modText = (item, mod, cls) => {
 };
 const worthOf = item => Math.round((3 + 2 * item.mods.length) * [1, 1.6, 2.6, 7][item.rarity] * 1.085 ** (item.level - 1) * (1 + 0.3 * item.up));
 const UP_MAX = 5;
+// Companions. An item makes one stronger by how good it is, whatever its lines say.
+const mateHelp = (item, lvl) => (0.12 + 0.08 * item.rarity) * Math.min(1.25, 1.085 ** (item.level - lvl)) * (1 + 0.07 * item.up);
+const canCome = (hero, id) => { const { need } = COMPANIONS[id]; return typeof need === 'number' ? hero.beaten > 0 || hero.top > 1 || hero.downed >= need : hero.saved.includes(need); };
+function addUpMate(hero, id) {
+  const def = COMPANIONS[id], more = 1 + def.kit.reduce((n, slot) => n + (hero.mates[id]?.[slot] ? mateHelp(hero.mates[id][slot], hero.lvl) : 0), 0);
+  return { more, life: Math.round(72 * 1.075 ** (hero.lvl - 1) * def.life * more), hit: 8 * grow(hero.lvl) * (1 + 0.03 * (hero.lvl - 1)) * def.hit * more };
+}
 // Stones: a line of a kind the buyer chooses. Never quite as good as the best that can be found.
 const gemMod = item => { const k = GEMS[item.gem].mod, m = MODS[k], span = m.low + (m.high - m.low) * 0.6; return { k, v: Math.max(1, Math.round(m.grow ? span * grow(item.level) : span * (0.75 + 0.25 * Math.min(1, item.level / 15)))) }; };
 const gemCost = item => reforgeCost(item) * 4;

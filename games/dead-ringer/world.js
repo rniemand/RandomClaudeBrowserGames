@@ -2,7 +2,7 @@
 // Only what the hero can see is lit: `veil` is a small picture with one dot per cell that all materials of the floor look up.
 
 const LAMPS = 5, SLANT = Math.SQRT1_2;
-const LOOKS = { fire: 0xff8a2d, poison: 0x9be04a, gas: 0x9be04a, storm: 0xb9a8ff, spark: 0xc8b8ff, frost: 0x9fe0ff, cold: 0x9fe0ff, ink: 0x9a6aff, bramble: 0x6fae3a, volley: 0xf1ead8, quake: 0xe8c890, slam: 0xff5a3d, bone: 0xf1ead8, shout: 0xffe06a, arrow: 0xf1ead8, foe: 0xff5a3d };
+const LOOKS = { fire: 0xff8a2d, poison: 0x9be04a, gas: 0x9be04a, storm: 0xb9a8ff, spark: 0xc8b8ff, frost: 0x9fe0ff, cold: 0x9fe0ff, ink: 0x9a6aff, bramble: 0x6fae3a, volley: 0xf1ead8, quake: 0xe8c890, slam: 0xff5a3d, bone: 0xf1ead8, shout: 0xffe06a, arrow: 0xf1ead8, light: 0xffe9a0, foe: 0xff5a3d };
 const LIBRARY = FLOORS.findIndex(f => f.id === 'library'); // Its walls are full of books.
 const FURNACE = FLOORS.findIndex(f => f.id === 'foundry'); // Its pools glow.
 const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
@@ -183,6 +183,7 @@ class World {
     this.drops = new Map();
     this.pets = new Map();
     this.guests = new Map();
+    this.mates = new Map();
     this.traps = new Map();
     this.peek = this.hover = null;
     this.fading = [];
@@ -318,6 +319,7 @@ class World {
     else if (e.what === 'snap') { this.flashOf(this.rim, 0xffffff, { x: e.x, y: e.y, from: 0.2, to: e.r, life: 0.25, opacity: 1 }); this.burst(e.x, 0.2, e.y, 0xc3cedd, 10); }
     else if (e.what === 'spent') { if (seen) this.burst(e.x, 0.6, e.y, c, 3, { speed: 1.4, life: 0.25 }); }
     else if (e.what === 'rise') this.burst(e.x, 0.2, e.y, 0x7a6a55, 10, { speed: 1.6 });
+    else if (e.what === 'mend') this.burst(e.x, 0.8, e.y, 0x8fe0a0, 18, { speed: 1.4, up: 2.2, life: 0.7 });
     else if (e.what === 'saved') { this.burst(e.x, 0.6, e.y, 0xffe9a0, 30, { speed: 2.4, up: 4, life: 0.9 }); this.flashOf(this.rim, 0xffe9a0, { x: e.x, y: e.y, h: 0.2, from: 0.3, to: 3, life: 0.7, opacity: 1 }); }
     else if (e.what === 'lamp') { this.burst(e.x, 1, e.y, 0xffe9a0, 16, { speed: 1.6 }); this.light(e.x, e.y, 0xffe9a0); }
     else if (e.what === 'toll') { this.flashOf(this.rim, 0xffe9a0, { x: e.x, y: e.y, h: 0.4, from: 0.5, to: 11, life: 1.2, opacity: 0.8 }); this.shake = 0.2; }
@@ -503,6 +505,16 @@ class World {
     if (me.hue > 0 && Math.random() < dt * 12) this.burst(me.x, 0.3, me.y, 0xffe06a, 1, { speed: 1, up: 2, fall: 0 });
     this.keep(this.pets, sim.pets, () => makeRig('hound', CREATURES.hound));
     for (const [p, dog] of this.pets) { dog.root.position.set(p.x, 0, p.y); this.aim(dog, p.face, dt); this.stance(dog, { moved: p.moved ?? 0, t, act: 1 - (p.bite ?? 0) / 0.2, kind: p.bite > 0 ? 'run' : undefined, dt }); }
+    // Whoever came along. Knocked down, they lie on their back.
+    this.keep(this.mates, sim.mate ? [sim.mate] : [], m => makeRig(`mate ${m.id}`, m.id === 'cat' ? CREATURES.cat : PERSONS[m.def.look]));
+    for (const [m, rig] of this.mates) {
+      const { act } = m;
+      rig.root.position.set(m.x, 0, m.y);
+      this.aim(rig, m.face, dt);
+      this.stance(rig, { moved: m.moved, t, act: act ? Math.min(1, act.t / act.dur) : 0, kind: act?.kind, dt });
+      if (m.down > 0) { rig.hull.rotation.x = -1.5; rig.hull.position.y = 0.16; }
+      for (const s of rig.skins) s.material = m.flash > 0 ? MATTER.struck : MATTER.plain;
+    }
     // Somebody who is being led to the stairs.
     this.keep(this.guests, sim.here.guest ? [sim.here.guest] : [], g => makeRig(`person ${g.id}`, PERSONS[g.id]));
     for (const [g, rig] of this.guests) { rig.root.position.set(g.x, 0, g.y); this.aim(rig, g.face, dt); this.stance(rig, { moved: g.moved, t, act: 0, dt }); }
@@ -761,6 +773,15 @@ class World {
       pen.fillStyle = f.rank === 2 ? '#ffd24a' : f.rank ? '#7fb0ff' : '#e0523f';
       pen.fillRect(p.x - wide / 2, p.y, wide * Math.max(0, f.life / f.max), f.rank ? 5 : 3);
       if (f.rank === 2) { pen.font = '700 13px Georgia, serif'; pen.lineWidth = 3; pen.strokeStyle = '#000b'; pen.strokeText(f.name, p.x, p.y - 6); pen.fillText(f.name, p.x, p.y - 6); }
+    }
+    if (sim.mate) {
+      const m = sim.mate, p = this.toScreen(m.x, m.y, m.id === 'cat' ? 0.8 : 1.45);
+      if (!p.off) {
+        pen.fillStyle = '#000a';
+        pen.fillRect(p.x - 19, p.y - 1, 38, 6);
+        pen.fillStyle = m.down > 0 ? '#8a8596' : '#6fdc8c';
+        pen.fillRect(p.x - 18, p.y, 36 * (m.down > 0 ? 1 - m.down / MATE_DOWN : m.life / m.max), 4);
+      }
     }
     this.drawGoal(sim);
     for (const n of this.numbers) {

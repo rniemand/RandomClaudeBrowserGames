@@ -17,7 +17,7 @@ function newHero(cls, chance = Math.random) {
   const hero = {
     v: 2, cls, lvl: 1, xp: 0, gold: 0, ranks: {}, twist: {}, gear: {}, bag: [], right: 1, toll: 1, top: 1, deep: 0, downed: 0, beaten: 0,
     kills: 0, deaths: 0, time: 0, luck: 0, found: [], stock: null,
-    melted: [], lit: [], night: 0, saved: [], brew: 'strong', jobs: [],
+    melted: [], lit: [], night: 0, saved: [], brew: 'strong', jobs: [], mate: null, mates: {}, day: null,
   };
   for (const slot of SLOT_IDS) hero.gear[slot] = null;
   hero.gear.weapon = makeItem({ level: 1, cls, chance, slot: 'weapon' });
@@ -75,6 +75,9 @@ function reviveHero(d) {
   hero.night = wholeIn(d.night, 0, 999, 0);
   if (typeof d.brew === 'string' && Object.hasOwn(BREWS, d.brew)) hero.brew = d.brew;
   if (Array.isArray(d.jobs)) hero.jobs = d.jobs.filter(j => j && Object.hasOwn(JOBS, j.k) && wholeIn(j.n, 1, 99, 0) && (j.k !== 'kill' || (Object.hasOwn(FOES, j.foe) && !FOES[j.foe].boss))).slice(0, 3).map(j => ({ k: j.k, n: j.n, got: wholeIn(j.got, 0, j.n, 0), ...(j.k === 'kill' ? { foe: j.foe } : {}) }));
+  for (const [id, { kit }] of Object.entries(COMPANIONS)) for (const slot of kit) { const item = reviveItem(d.mates?.[id]?.[slot]); if (item?.slot === slot) (hero.mates[id] ??= {})[slot] = item; }
+  if (typeof d.mate === 'string' && Object.hasOwn(COMPANIONS, d.mate) && canCome(hero, d.mate)) hero.mate = d.mate;
+  if (d.day && /^\d{4}-\d\d-\d\d$/.test(d.day.d)) hero.day = { d: d.day.d, best: wholeIn(d.day.best, 0, 999, 0), paid: d.day.paid === true };
   return hero;
 }
 
@@ -110,6 +113,7 @@ class Sim {
     const part = this.s ? this.me.life / this.s.maxLife : 1;
     this.s = addUp(this.hero);
     this.me.life = Math.max(this.me.dead ? 0 : 1, Math.min(this.s.maxLife, part * this.s.maxLife));
+    this.fitMate();
   }
   get flasks() { return FLASKS + (this.s.legends.spare ? 2 : 0) + (this.hero.saved.includes('wat') ? 1 : 0); }
   // Whether a twist of the Night Round is on here.
@@ -138,6 +142,7 @@ class Sim {
     this.me.x = to.x;
     this.me.y = to.y;
     this.me.path = null;
+    this.bringMate();
     if (f < 0) {
       this.me.life = this.s.maxLife;
       this.me.flask = this.flasks;
@@ -151,22 +156,24 @@ class Sim {
     this.happen('enter', { floor: map.floor });
   }
   // The Night Round. There is one round at a time, and it ends with a fall.
-  startNight(depth) { this.nightAt = depth; delete this.floors.night; this.portal = null; this.enter('night'); }
+  // With a `day`, such as '2026-12-31', it is that day's round: the same for everyone, but for the level of the foes.
+  startNight(depth, day = null, base = this.hero.lvl - DAY.below) { this.nightAt = { depth, day, base }; delete this.floors.night; this.portal = null; this.enter('night'); }
   // What the floor at this depth is like: whose hall, who lives there, and with what twist.
-  planNight(depth) {
-    const c = dice(hash(`night ${this.seed} ${depth}`)), all = [...new Set(FLOORS.flatMap(f => f.foes))];
-    const themes = FLOORS.map((_, i) => i).filter(i => i !== this.lastHall), floor = this.lastHall = c.pick(themes);
+  planNight({ depth, day, base }) {
+    const of = day ? `day ${day}` : `night ${this.seed}`, c = dice(hash(`${of} ${depth}`)), all = [...new Set(FLOORS.flatMap(f => f.foes))];
+    // The halls take turns, in an order of this round's own.
+    const floor = dice(hash(of)).shuffle(FLOORS.map((_, i) => i))[(depth - 1) % FLOORS.length];
     const first = c.pick(all.filter(id => (FOES[id].pack ?? 1) >= 1)), foes = [first, ...c.shuffle(all.filter(id => id !== first)).slice(0, 3)];
     const twists = c.shuffle(Object.keys(TWISTS)).slice(0, 1 + NIGHT.more.filter(n => depth >= n).length);
     // Every tenth floor belongs to the Ringer.
-    return { depth, floor, foes, twists, boss: depth % 10 ? FLOORS[c.upTo(LAST)].boss : FLOORS[LAST].boss };
+    return { day, base, seed: day ? hash(of) % 1e6 : this.seed, level: Math.max(1, Math.min(190, (day ? base : NIGHT.level) + NIGHT.step * depth)), depth, floor, foes, twists, boss: depth % 10 ? FLOORS[c.upTo(LAST)].boss : FLOORS[LAST].boss };
   }
   furnish(f) {
     const night = f === 'night' ? this.planNight(this.nightAt) : null, key = f;
     if (night) f = night.floor;
-    const map = f < 0 ? makeVillage(this.hero.saved) : makeFloor(f, this.seed + (night ? 7001 + night.depth * 37 : this.hero.toll * 101));
+    const map = f < 0 ? makeVillage(this.hero.saved) : makeFloor(f, night ? night.seed + 7001 + night.depth * 37 : this.seed + this.hero.toll * 101);
     const here = { map, foes: [], drops: [], shots: [], zones: [], seen: new Uint8Array(map.grid.cells.length), lit: new Uint8Array(map.grid.cells.length), beaten: false, falls: 0 };
-    Object.assign(here, { key, night, level: f < 0 ? 1 : night ? Math.min(190, NIGHT.level + NIGHT.step * night.depth) : this.levelOf(f), kinds: night?.foes ?? FLOORS[f]?.foes });
+    Object.assign(here, { key, night, level: f < 0 ? 1 : night ? night.level : this.levelOf(f), kinds: night?.foes ?? FLOORS[f]?.foes });
     if (f < 0) return here;
     this.here = here;
     const { rooms } = map, c = map.chance, { kinds } = here, more = this.has('crowned') ? 2 : 1;
@@ -225,6 +232,127 @@ class Sim {
       here.lost.guards = [lead, ...[0, 1, 2, 3].map(() => this.addFoe(kinds[0], near(), { pack: -4 }))];
     } else if (task === 'lamps') for (let i = 0; i < 3; i++) { const p = place(7, 7) ?? place(4, 3); if (p) { map.things.push({ type: 'lamp', x: p.x, y: p.y }); here.lost.lamps = (here.lost.lamps ?? 0) + 1; } }
   }
+  // One more floor of today's round is done. The third brings a prize, once a day.
+  keepDay(foe) {
+    const { hero } = this, { day, depth } = this.here.night;
+    if (hero.day?.d !== day) hero.day = { d: day, best: 0, paid: false };
+    hero.day.best = Math.max(hero.day.best, depth);
+    if (hero.day.paid || depth < DAY.prize) return;
+    hero.day.paid = true;
+    this.dropItem(foe, foe.level, 1, 3);
+  }
+
+  // ---- the companion ----
+  bringMate() {
+    const { hero, me } = this, id = hero.mate;
+    this.mate = null;
+    if (this.village || !id) return;
+    const at = this.nearFloor(me.x + 0.9, me.y + 0.5);
+    this.mate = { id, def: COMPANIONS[id], x: at.x, y: at.y, r: 0.3, face: me.face, life: 1, max: 1, cool: 0.5, act: null, down: 0, blows: 0, mend: 4, moved: 0, flash: 0 };
+    this.fitMate();
+  }
+  fitMate() {
+    const m = this.mate;
+    if (!m) return;
+    const s = addUpMate(this.hero, m.id), part = m.life / m.max;
+    m.max = s.life; m.life = part * s.life; m.hit = s.hit;
+  }
+  setMate(id) {
+    if (id && !canCome(this.hero, id)) return false;
+    this.hero.mate = id;
+    this.bringMate();
+    return true;
+  }
+  // Something from the bag for whoever comes along, and back again.
+  give(i) {
+    const { hero } = this, item = hero.bag[i];
+    if (!item || !hero.mate || !COMPANIONS[hero.mate].kit.includes(item.slot)) return false;
+    const kit = hero.mates[hero.mate] ??= {}, old = kit[item.slot];
+    kit[item.slot] = item;
+    if (old) hero.bag[i] = old; else hero.bag.splice(i, 1);
+    this.fitMate();
+    return true;
+  }
+  takeBack(slot) {
+    const { hero } = this, item = hero.mates[hero.mate]?.[slot];
+    if (!item || hero.bag.length >= BAG) return false;
+    hero.bag.push(item);
+    delete hero.mates[hero.mate][slot];
+    this.fitMate();
+    return true;
+  }
+  get mateUp() { return this.mate && !(this.mate.down > 0) ? this.mate : null; }
+  hurtMate(n, type) {
+    const m = this.mateUp;
+    if (!m || (m.def.dodge && this.chance() < m.def.dodge)) return;
+    m.life -= n * (type ? 1.1 : 1) * (1 - this.mercy);
+    m.flash = 0.12;
+    if (m.life > 0) return;
+    Object.assign(m, { life: 0, down: MATE_DOWN, act: null, moved: 0 });
+    this.happen('matedown', { x: m.x, y: m.y, id: m.id });
+  }
+  // A blow that is not the hero's own: none of their lines or powers count.
+  nick(foe, n, type) {
+    if (foe.dead || foe.life <= 0) return;
+    n *= 0.88 + this.chance() * 0.24;
+    foe.life -= n;
+    foe.flash = 0.12;
+    if (!foe.awake) this.wake(foe);
+    this.happen('hit', { x: foe.x, y: foe.y, n, type, foe, mate: true });
+    if (foe.life <= 0) this.slay(foe);
+  }
+  moveMate(dt) {
+    const m = this.mate, { me } = this;
+    if (!m) return;
+    const { def } = m, x = m.x, y = m.y, home = () => { const at = this.nearFloor(me.x + 0.6, me.y + 0.4); m.x = at.x; m.y = at.y; m.freed = null; };
+    m.flash = Math.max(0, m.flash - dt);
+    if (m.down > 0) {
+      if ((m.down -= dt) > 0) return;
+      m.life = m.max / 2;
+      if (between(m, me) > 6) home();
+      this.happen('mateup', { x: m.x, y: m.y, id: m.id });
+    }
+    m.cool -= dt;
+    m.mend -= dt;
+    const busy = this.here.foes.some(f => f.awake && !f.dead);
+    m.life = Math.min(m.max, m.life + m.max * (busy ? 0.006 : 0.08) * dt);
+    if (between(m, me) > 12) home();
+    if (m.id === 'maud' && m.mend <= 0 && me.life < this.s.maxLife * 0.65 && between(m, me) < 9) { m.mend = 9; this.heal(this.s.maxLife * 0.12); this.happen('mend', { x: me.x, y: me.y }); }
+    if (m.act) {
+      m.act.t += dt;
+      if (m.act.t >= m.act.at && !m.act.done) { m.act.done = true; m.act.go(); }
+      if (m.act.t >= m.act.dur) m.act = null;
+      m.moved = 0;
+      return;
+    }
+    const f = this.nearest(m, 8, e => e.awake && between(me, e) < 9.5), far = def.pace * dt * (between(m, me) > 5 ? 1.35 : 1);
+    const reach = f && (def.far ? between(m, f) < def.far && this.clear(m, f) : between(m, f) < f.r + 0.75);
+    if (reach) {
+      m.face = angleTo(m, f);
+      if (m.cool <= 0) { m.cool = def.wait; const quick = m.id === 'cat'; m.act = { t: 0, at: quick ? 0.08 : 0.25, dur: quick ? 0.2 : 0.55, kind: quick ? 'run' : def.far ? 'cast' : 'swing', go: () => this.mateBlow(m, f) }; }
+    } else if (f && this.walkable(m, f, 0.25)) { m.face = angleTo(m, f); this.shift(m, Math.cos(m.face) * far, Math.sin(m.face) * far); }
+    else if (between(m, me) > (f ? 2.5 : 1.6)) this.follow(m, this.flow, me, far);
+    m.moved = Math.hypot(m.x - x, m.y - y) / dt;
+  }
+  mateBlow(m, f) {
+    if (m.def.far) {
+      const a = angleTo(m, f), from = { x: m.x + Math.cos(a) * 0.4, y: m.y + Math.sin(a) * 0.4 };
+      this.here.shots.push({ ...from, a, speed: 9, r: 0.16, left: 0.95, own: m.hit, past: [], ...(m.id === 'wat' ? { blast: 1.4, type: 'fire', look: 'fire' } : { look: 'spark', seek: 2 }) });
+      this.happen(m.id === 'wat' ? 'loose' : 'spark', { x: m.x, y: m.y });
+    } else if (m.id === 'hobb') {
+      const big = ++m.blows % 4 === 0;
+      this.around(big ? m : f, big ? 2.2 : 0.8, e => { this.nick(e, m.hit * (big || e === f ? 1 : 0.5)); if (big && !e.dead) this.hold(e, 1.2); });
+      if (big) this.happen('blast', { x: m.x, y: m.y, r: 2.2, look: 'quake' });
+    } else if (between(m, f) < f.r + 1.1) this.nick(f, m.hit);
+  }
+  // Whom a foe goes for: the hero, or whoever came along and stands closer.
+  preyOf(f) {
+    const m = this.mateUp, { me } = this;
+    if (!m || f.boss || f.def.ai === 'flee') return me;
+    const d = between(f, m);
+    return d < 6 && d / m.def.draw < between(f, me) && this.clear(f, m) ? m : me;
+  }
+  strikeAt(o, n, type, foe) { if (o === this.me) this.harm(n, type, foe); else this.hurtMate(n, type); }
   // Pressing somebody who is lost.
   help(t) {
     const { lost } = this.here, say = words => this.happen('lost', { id: lost.id, say: words });
@@ -699,7 +827,8 @@ class Sim {
     if (foe.boss) {
       here.beaten = true;
       const f = here.map.floor;
-      if (here.night) hero.night = Math.max(hero.night, here.night.depth);
+      if (here.night?.day) this.keepDay(foe);
+      else if (here.night) hero.night = Math.max(hero.night, here.night.depth);
       else { hero.downed = Math.max(hero.downed, f + 1); hero.deep = Math.max(hero.deep, Math.min(LAST, f + 1)); }
       for (const o of here.foes) if (o.pack === -1 && o !== foe) this.slay(o);
       here.shots = here.shots.filter(b => !b.foe);
@@ -710,7 +839,7 @@ class Sim {
         hero.top = Math.max(hero.top, Math.min(TOLL_MAX, hero.toll + 1));
         here.map.things.push({ type: 'up', x: here.map.end.x, y: here.map.end.y });
       }
-      this.happen('beaten', { foe, floor: f, night: here.night?.depth });
+      this.happen('beaten', { foe, floor: f, night: here.night?.depth, day: here.night?.day });
     }
   }
   // A long enough streak is paid for when it ends.
@@ -885,7 +1014,8 @@ class Sim {
     } else if (t.type === 'lamp') {
       t.used = true;
       this.happen('lamp', { x: t.x, y: t.y, left: this.here.map.things.filter(o => o.type === 'lamp' && !o.used).length });
-    } else if (t.type === 'lost') this.help(t);
+    } else if (t.type === 'fire') this.happen('fireside');
+    else if (t.type === 'lost') this.help(t);
     else if (t.type === 'down') this.happen('go', { floor: this.here.night ? 'next' : f < 0 ? 0 : f + 1 });
     else if (t.type === 'up') this.happen('go', { floor: -1 });
     else if (t.type === 'portal') this.happen('portal');
@@ -893,7 +1023,7 @@ class Sim {
     else if (t.type === 'person') this.happen('talk', { id: t.id });
     else if (t.type === 'stash') this.happen('stash');
   }
-  next() { this.startNight(this.here.night.depth + 1); }
+  next() { const { depth, day, base } = this.here.night; this.startNight(depth + 1, day, base); }
   back() {
     const p = this.portal;
     if (!p) return;
@@ -1110,6 +1240,7 @@ class Sim {
       this.look();
     }
     this.powers(dt);
+    this.moveMate(dt);
     this.moveFoes(dt);
     this.keepVigil(dt);
     this.leadOn(dt);
@@ -1295,10 +1426,10 @@ class Sim {
       if (d < gap && d > 0.01 && !me.act?.dash) this.shift(a, ((a.x - me.x) / d) * (gap - d) * 0.5, ((a.y - me.y) / d) * (gap - d) * 0.5);
     }
   }
-  near(f) { return between(f, this.me) < f.r + this.me.r + 0.42; }
-  walk(f, dt) { return this.follow(f, this.flow, this.me, f.pace * dt); }
+  near(f, o = this.me) { return between(f, o) < f.r + o.r + 0.42; }
+  walk(f, dt, to = this.me) { return this.follow(f, this.flow, to, f.pace * dt); }
   think(f, dt) {
-    const { me } = this, { def } = f, d = between(f, me);
+    const me = this.preyOf(f), { def } = f, d = between(f, me);
     f.cool -= dt;
     f.tick -= dt;
     if (f.traits.length && !f.act) {
@@ -1312,24 +1443,24 @@ class Sim {
     const melee = () => { if (f.cool <= 0) { face(); f.act = { kind: 'bite', t: 0, at: 0.32, dur: 0.6 }; f.cool = def.wait; } };
     // Nobody chases for ever.
     if (d > 26 && !f.rank) { f.awake = false; return; }
-    if (def.ai === 'walk') { if (this.near(f)) { face(); melee(); } else this.walk(f, dt); return; }
+    if (def.ai === 'walk') { if (this.near(f, me)) { face(); melee(); } else this.walk(f, dt, me); return; }
     if (def.ai === 'charge') {
-      if (this.near(f)) { face(); melee(); }
+      if (this.near(f, me)) { face(); melee(); }
       else if (f.cool <= 0 && sees && d > 2.2 && d < 6.5 && this.walkable(f, me, 0.25)) { face(); f.act = { kind: 'run', t: 0, at: 0.55, dur: 0.55 + Math.min(1, (d + 1.6) / 9), a: f.face }; f.cool = def.wait; this.happen('growl', { x: f.x, y: f.y }); }
-      else this.walk(f, dt);
+      else this.walk(f, dt, me);
       return;
     }
     if (def.ai === 'slam') {
       if (d < f.r + 1.6 && f.cool <= 0 && sees) { face(); f.cool = def.wait; f.act = { kind: 'slam', t: 0, at: 0.85, dur: 1.3 }; this.mark(f, f.x + Math.cos(f.face) * 1.1, f.y + Math.sin(f.face) * 1.1, 1.6 * (f.rank ? 1.2 : 1), 0.85); }
-      else if (!this.near(f)) this.walk(f, dt); else face();
+      else if (!this.near(f, me)) this.walk(f, dt, me); else face();
       return;
     }
     if (def.ai === 'burst') {
-      if (d < 1.25) { f.act = { kind: 'burst', t: 0, at: 0.6, dur: 0.6 }; this.mark(f, f.x, f.y, 1.7, 0.6, { stays: true }); } else this.walk(f, dt);
+      if (d < 1.25) { f.act = { kind: 'burst', t: 0, at: 0.6, dur: 0.6 }; this.mark(f, f.x, f.y, 1.7, 0.6, { stays: true }); } else this.walk(f, dt, me);
       return;
     }
     // The rest keep their distance.
-    if (!sees || d > def.far) { this.walk(f, dt); return; }
+    if (!sees || d > def.far) { this.walk(f, dt, me); return; }
     if (def.ai === 'blink' && f.tick <= 0 && d < 3.5) { f.tick = 5; this.hop(f, me, 5.5); return; }
     if (d < 2.6 && def.ai !== 'blink') { const a = angleTo(me, f); this.shift(f, Math.cos(a) * f.pace * 0.7 * dt, Math.sin(a) * f.pace * 0.7 * dt); }
     face();
@@ -1375,14 +1506,14 @@ class Sim {
     }
   }
   carryOn(f, dt) {
-    const { me } = this, { act } = f;
+    const me = this.preyOf(f), { act } = f;
     act.t += dt;
     if (act.t >= act.at && !act.done) {
       act.done = act.kind !== 'run';
       const a = angleTo(f, me);
       // A boss brings its own deed along. The pose is only for show.
       if (act.go) act.go();
-      else if (act.kind === 'bite') { if (between(f, me) < f.r + me.r + 0.75) this.harm(f.hurt, f.def.type === 'fire' ? 'fire' : undefined, f); this.happen('bite', { x: f.x, y: f.y }); }
+      else if (act.kind === 'bite') { if (between(f, me) < f.r + me.r + 0.75) this.strikeAt(me, f.hurt, f.def.type === 'fire' ? 'fire' : undefined, f); this.happen('bite', { x: f.x, y: f.y }); }
       else if (act.kind === 'shoot') { f.face = a; const n = f.def.spread ?? 1, salvo = n > 1 ? `${f.id} ${this.clock}` : undefined; for (let i = 0; i < n; i++) this.foeShot(f, a + (i - (n - 1) / 2) * 0.24, { speed: f.def.shot, salvo }); if (f.rank) for (const b of [-0.3, 0.3]) this.foeShot(f, a + b, { speed: f.def.shot }); this.happen('foeshot', { x: f.x, y: f.y, type: f.def.type }); }
       else if (act.kind === 'lob') { this.mark(f, me.x, me.y, 1.25, 1, { left: 2.5, every: 0.5, after: 0.25, lob: { x: f.x, y: f.y } }); this.happen('foeshot', { x: f.x, y: f.y, type: 'poison' }); }
       else if (act.kind === 'call') { this.callUp(f, f.def.calls, 2); this.mark(f, me.x, me.y, 1.1, 1, { lob: { x: f.x, y: f.y } }); }
@@ -1391,7 +1522,7 @@ class Sim {
     if (act.kind === 'run' && act.t >= act.at) {
       const v = 9 * dt;
       const gone = this.shift(f, Math.cos(act.a) * v, Math.sin(act.a) * v);
-      if (!act.hit && between(f, me) < f.r + me.r + 0.15) { act.hit = true; this.harm(f.hurt * 1.3, undefined, f); }
+      if (!act.hit && between(f, me) < f.r + me.r + 0.15) { act.hit = true; this.strikeAt(me, f.hurt * 1.3, undefined, f); }
       if (!gone) act.t = act.dur;
     }
     if (act.t >= act.dur) f.act = null;
@@ -1520,6 +1651,7 @@ class Sim {
       if (g.at(b.x, b.y) === ROCK) { b.left = 0; if (b.blast) this.burst(b); this.happen('spent', { x: b.x, y: b.y, look: b.look }); continue; }
       if (b.foe) {
         if (!me.dead && between(b, me) < b.r + me.r && !(me.safe > 0)) { b.left = 0; if (!b.salvo || b.salvo !== me.salvo) this.harm(b.hurt, b.type, b.foe); me.salvo = b.salvo; this.happen('spent', { x: b.x, y: b.y, look: b.look }); }
+        else if (this.mateUp && between(b, this.mate) < b.r + this.mate.r) { b.left = 0; if (!b.salvo || b.salvo !== this.mate.salvo) this.hurtMate(b.hurt, b.type); this.mate.salvo = b.salvo; this.happen('spent', { x: b.x, y: b.y, look: b.look }); }
         continue;
       }
       this.smash(b, 0.2);
@@ -1527,6 +1659,7 @@ class Sim {
         if (f.dead || b.past.includes(f) || between(b, f) > b.r + f.r + 0.08) continue;
         b.past.push(f);
         if (b.blast) { b.left = 0; this.burst(b); break; }
+        if (b.own) { this.nick(f, b.own, b.type); b.left = 0; break; }
         this.strike(f, b.mult, { type: b.type, push: 1.2, from: { x: b.x - Math.cos(b.a), y: b.y - Math.sin(b.a) }, stun: b.stun && this.chance() < b.stun ? 1 : 0 });
         if (b.jump) this.jump(f, b);
         if (!b.pierce) { b.left = 0; break; }
@@ -1551,7 +1684,7 @@ class Sim {
   burst(b) {
     b.burst = true;
     const at = { x: b.x, y: b.y };
-    const go = part => { this.around(at, b.blast, f => this.strike(f, b.mult * part, { type: b.type, push: 2, from: at })); this.happen('blast', { ...at, r: b.blast, look: b.look }); };
+    const go = part => { this.around(at, b.blast, f => (b.own ? this.nick(f, b.own * part, b.type) : this.strike(f, b.mult * part, { type: b.type, push: 2, from: at }))); this.happen('blast', { ...at, r: b.blast, look: b.look }); };
     go(1);
     if (b.ground) this.zone(at.x, at.y, b.blast * 0.9, { left: 3, every: 0.5, mult: b.mult * 0.17, type: 'fire', look: 'fire' });
     if (b.again) this.later(0.45, () => go(0.7));
@@ -1563,7 +1696,12 @@ class Sim {
       if (z.follow) { z.x = z.follow.x; z.y = z.follow.y; }
       if (z.drift) { const f = this.nearest(z, 6); if (f && between(z, f) > 0.2) { const a = angleTo(z, f); z.x += Math.cos(a) * z.drift * dt; z.y += Math.sin(a) * z.drift * dt; } }
       const hit = part => {
-        if (z.foe) { if (!me.dead && between(z, me) < z.r + me.r * 0.5 && !(z.salvo && z.salvo === me.salvo)) { if (z.salvo && !(me.safe > 0)) me.salvo = z.salvo; this.harm(z.hurt * part, z.type, z.foe, z.fuse <= 0 && z.t > z.warn + 0.05); } return; }
+        if (z.foe) {
+          // Those who come along do not step aside, so what is marked hurts them less.
+          if (this.mateUp && between(z, this.mate) < z.r && !(z.salvo && z.salvo === this.mate.salvo)) { this.mate.salvo = z.salvo; this.hurtMate(z.hurt * part * 0.55, z.type); }
+          if (!me.dead && between(z, me) < z.r + me.r * 0.5 && !(z.salvo && z.salvo === me.salvo)) { if (z.salvo && !(me.safe > 0)) me.salvo = z.salvo; this.harm(z.hurt * part, z.type, z.foe, z.fuse <= 0 && z.t > z.warn + 0.05); }
+          return;
+        }
         this.around(z, z.r, f => {
           if (z.group) { if (f.group === z.group) return; f.group = z.group; }
           this.strike(f, z.mult * part, { type: z.type, stun: z.stun, slow: z.slow, plain: !!z.left });
@@ -1593,7 +1731,8 @@ class Sim {
       if (d.item || d.t < 0.4) continue;
       const far = between(d, me);
       if (d.orb && me.life >= this.s.maxLife * 0.98) continue;
-      if (far < PULL) { const a = angleTo(d, me); d.x += Math.cos(a) * 9 * dt; d.y += Math.sin(a) * 9 * dt; }
+      const pull = this.mateUp?.id === 'cat' && far > PULL && far < 8 && this.sight(d, me) ? 8 : PULL;
+      if (far < pull) { const a = angleTo(d, me); d.x += Math.cos(a) * 9 * dt; d.y += Math.sin(a) * 9 * dt; }
       if (far > 0.45) continue;
       d.gone = true;
       if (d.gold) { this.hero.gold += d.gold; if (this.s.legends.magpie) me.rush = 6; this.happen('gold', { n: d.gold }); }

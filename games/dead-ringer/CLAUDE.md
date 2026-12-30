@@ -54,7 +54,17 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - Sister Maud offers it once the Ringer has fallen. `startNight(depth)` makes one floor at a time, kept as `sim.floors.night` and planned by `planNight()`: the hall of any floor, four foes and a boss from anywhere, and one to three `TWISTS`. The Ringer has every tenth floor.
 - Foes are of level 15 + 2 for each depth. A fall ends the round. A new round can start at every fifth floor below the deepest one beaten (`hero.night`). `meta.nights` holds the best of each class.
 - **`map.floor` is only the look of a night floor.** Use `here.night`, `here.level` and `here.kinds` for rules, and `here.key` for the place itself.
+- **Today's round** is a night round with a `day` (`startNight(1, '2026-12-31')`, from level 8). Everything about its floors comes from `dice(hash('day …'))`, so it is the same for everyone. Never use `sim.chance` or the hero for its layout, foes or twists. Only the level of the foes goes by the hero (`base`). The date is that of the player's own clock.
+- Beating depth 3 (`DAY.prize`) drops a legendary item, once a day for each hero (`hero.day`). `meta.day` holds the day's best of each class. It does not count towards `hero.night`.
 - A twist is a line in `TWISTS` and a `this.has('<id>')` where it matters.
+
+### Companions
+
+- Pressing the fire in the village opens the choice (`showFire()`). `COMPANIONS`: Hobb from the first boss on, the cat once Ida is saved, Wat once he is saved, Sister Maud from the fourth boss on. One at a time (`hero.mate`), and only below; in the village they are at their usual places.
+- `moveMate()` moves `sim.mate`, `mateBlow()` strikes. Their blows go through `nick()`, not `strike()`: none of the hero's lines or legendary powers count.
+- `preyOf(foe)` decides whom a foe goes for. Bosses and grave robbers mind only the hero. In `think()` and `carryOn()` the name `me` is therefore the prey, which may be the companion. Harm goes through `strikeAt()`.
+- Knocked down, they get up after 12 seconds with half their life. They do not step out of marks, so marks hurt them about half.
+- Each has two places for items (`kit`, `hero.mates`). `mateHelp()` counts how good an item is, not its lines, so spare things of any class are of use. This is done in the bag.
 
 ## Feel
 
@@ -85,6 +95,8 @@ The simulated players need 19 to 22 minutes for eight floors (careless 25 to 29)
 
 Simulated heroes who go round at night straight after the First Toll mostly fall at depth 5 to 20, at about two minutes a floor. They stop at 20. With the Ringer on every fifth floor, a third of them fell at depth 5.
 
+With a companion from the second floor on, usual players fall about 0.8 times in a First Toll and beat bosses in 25 to 31 seconds, against 30 to 36 alone. The companion goes down about once a floor.
+
 ## Controls
 
 - **Mouse:** press or hold to walk and fight, right button for one chosen skill, Shift to stand still, wheel to zoom.
@@ -93,23 +105,23 @@ Simulated heroes who go round at night straight after the First Toll mostly fall
 
 ## Saving
 
-- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, music, shaking, plain names, stash, tips already shown, the last slot and the deepest night of each class (`nights`).
+- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, music, shaking, plain names, stash, tips already shown, the last slot the deepest night of each class (`nights`) and today's best (`day`).
 - Floors are not saved. A game that is opened again starts in the village with new floors, and waystones up to the deepest floor reached (`deep`).
 - Skills, traits, item lines, slots and legendaries are stored by id. Never rename one, and never reorder a class's skills: `+1 to a skill` lines store its number.
 - A new field needs a default in `newHero()` and a check in `reviveHero()` that accepts older saves without it.
 - **Floors are stored by number.** `v: 2` marks heroes from when there were eight. Older ones had five, and `reviveHero()` translates `deep` and `downed`: a hero keeps every floor reached and gains the new ones above it. Adding another floor needs a version 3 and the same care, for both older kinds.
 - The current round of the Night Round is not saved, like all floors. The depth reached is.
-- Ids of `LOST`, `BREWS`, `GEMS` and `JOBS` are stored too.
+- Ids of `COMPANIONS`, `LOST`, `BREWS`, `GEMS` and `JOBS` are stored too.
 - A damaged save is copied to `<key>-damaged`. If another tab saves the same hero, this one stops.
 
 When testing in a browser, remove only this game's keys. All games at the same address share localStorage.
 
 ## Checks
 
-- `node games/dead-ringer/tools/balance.mjs` from the root (about 40 seconds): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, every rescue on 40 floors, 60 night floors with every twist, the pot, stones, swaps and jobs, saves, damaged saves and saves from the five-floor game, then simulated games and nights.
+- `node games/dead-ringer/tools/balance.mjs` from the root (under a minute): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, every rescue on 40 floors, 60 night floors with every twist, one day's round for two different heroes, every companion, the pot, stones, swaps and jobs, saves, damaged saves and saves from the five-floor game, then simulated games, nights and games with a companion.
 - `... balance.mjs trace reeve usual 3 2` prints one game floor by floor (class, player, seed, tolls).
 - `npm run publish:dead-ringer`, then play at 1280x800, 1024x768, 744x1133 and 375x812.
-- In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()`, `night(7)`, `lost(2)`, `village()` and `run(2)`. It writes to the third hero slot.
+- In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()`, `night(7)`, `lost(2)`, `village()`, `along('hobb')` and `run(2)`. It writes to the third hero slot.
 
 ## Watch out for
 

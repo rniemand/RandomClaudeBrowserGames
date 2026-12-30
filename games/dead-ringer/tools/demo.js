@@ -5,6 +5,7 @@
 //   night(7)              the Night Round at depth 7, after demo()
 //   lost(2)               next to whoever is lost on floor 2, after demo()
 //   village()             everybody saved, some legendary items in the bag, the bell stopped
+//   along('hobb')         a companion, after village(): hobb, cat, wat or maud
 //   run(2)                 two seconds of play, at once
 window.run = s => { for (let t = 0; t < s; t += 1 / 60) tick(1 / 60); };
 window.demo = (cls, lvl, floor, toll = 1) => {
@@ -24,6 +25,7 @@ window.crowd = n => {
   const kinds = FLOORS[sim.here.map.floor].foes;
   for (let i = 0; i < n; i++) { const a = (i / n) * TAU, p = sim.nearFloor(sim.me.x + Math.cos(a) * 3, sim.me.y + Math.sin(a) * 3); sim.addFoe(kinds[i % kinds.length], p, { awake: true, ...(i ? {} : { rank: 2, traits: ['burning', 'swift'], name: 'Old Cobb' }) }); }
 };
+window.along = id => { sim.setMate(id); drawBag(); };
 window.night = d => { sim.startNight(d); drain(); document.getElementById('fade').classList.remove('on'); };
 window.lost = f => { sim.hero.saved = []; delete sim.floors[f]; sim.enter(f); drain(); document.getElementById('fade').classList.remove('on'); const { lost } = sim.here, p = sim.nearFloor(lost.x + 1.6, lost.y + 1.6); sim.me.x = p.x; sim.me.y = p.y; world.snap = true; };
 window.village = () => {

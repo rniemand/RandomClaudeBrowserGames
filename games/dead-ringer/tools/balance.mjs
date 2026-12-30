@@ -7,7 +7,7 @@ import { PLAYERS, playToll } from './player.mjs';
 
 const R = loadRules(import.meta.url, '../../../shared/random.js', '../data.js', '../maps.js', '../items.js', '../sim.js');
 const { Sound } = loadRules(import.meta.url, '../../../shared/sound.js', '../sound.js');
-const { LOST, TWISTS, GEMS, NIGHT, meltable, gemMod, hash, reviveItem, between, Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
+const { COMPANIONS, canCome, addUpMate, DAY, LOST, TWISTS, GEMS, NIGHT, meltable, gemMod, hash, reviveItem, between, Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
 
 if (worker) worker(job => playToll(R, job));
 else if (process.argv[2] === 'trace') playToll(R, { cls: process.argv[3] ?? 'reeve', kind: process.argv[4] ?? 'usual', seed: Number(process.argv[5] ?? 1), tolls: Number(process.argv[6] ?? 1), trace: true });
@@ -164,6 +164,44 @@ else {
     check(s.sets[id] === Object.keys(set.pieces).length && Object.values(s).every(v => typeof v !== 'number' || Number.isFinite(v)), `${set.name} does not add up`);
     check(set.all.more ? s.more.some(v => v > 0) : s.knell, `${set.name} gives nothing for all pieces`);
   }
+  // One day's round is the same for everyone, and another on another day.
+  const dayOf = (cls, lvl, seed, day) => { const h = newHero(cls); h.lvl = lvl; const s = new Sim(h, seed), out = []; for (let d = 1; d <= 12; d++) { s.startNight(d, day); const { map, foes, night } = s.here; out.push([night.floor, night.twists, map.grid.cells.join(''), foes.map(f => [f.id, f.x, f.y, f.rank, f.traits]), map.things.map(t => [t.type, t.x, t.y])]); check(s.here.level === lvl - DAY.below + NIGHT.step * d, `Level of day ${d}`); } return JSON.stringify(out); };
+  const one = dayOf('reeve', 9, 1, '2026-12-31');
+  check(one === dayOf('witch', 44, 777, '2026-12-31'), 'A day is not the same for everyone');
+  check(one !== dayOf('reeve', 9, 1, '2027-01-01'), 'Two days are the same');
+  {
+    const h = newHero('poacher', chance), s = new Sim(h, 5);
+    h.lvl = 10;
+    s.startNight(1, '2026-12-31');
+    for (let d = 1; d <= 4; d++) { s.slay(s.here.foes.find(f => f.boss)); check(h.day.best === d && h.day.paid === d >= DAY.prize && !h.night, `Day after depth ${d}`); check((s.here.drops.some(o => o.item?.rarity === 3) || d !== DAY.prize), 'No prize'); s.next(); check(s.here.night.day === '2026-12-31' && s.here.level === 7 + (d + 1) * 2, 'The day does not go on'); }
+    check(isDeepStrictEqual(reviveHero(JSON.parse(JSON.stringify(h))).day, h.day), 'Saving changes the day');
+  }
+  // Companions: when they come, that they fight, fall, get up, and keep what they are given.
+  for (const id of Object.keys(COMPANIONS)) {
+    const h = newHero('witch', chance), s = new Sim(h, 11), { kit } = COMPANIONS[id];
+    check(!canCome(h, id) && !s.setMate(id), `${id} comes at once`);
+    Object.assign(h, { downed: 4, lvl: 9, saved: ['wat', 'ida'] });
+    check(s.setMate(id) && !s.mate, `${id} does not come`);
+    const alone = addUpMate(h, id);
+    h.bag = kit.flatMap(slot => [1, 2].map(rarity => makeItem({ level: 9, cls: 'reeve', chance, rarity, slot })));
+    for (const slot of kit) { check(s.give(h.bag.findIndex(i => i.slot === slot && i.rarity === 1)) && s.give(h.bag.findIndex(i => i.slot === slot && i.rarity === 2)), `${id} takes nothing`); }
+    check(h.bag.length === kit.length && addUpMate(h, id).hit > alone.hit * 1.3 && s.takeBack(kit[0]) && h.bag.length === kit.length + 1, `${id} and their things`);
+    const again = reviveHero(JSON.parse(JSON.stringify(h)));
+    check(again.mate === id && isDeepStrictEqual(again.mates, h.mates), `Saving changes ${id}`);
+    s.enter(1);
+    const { me } = s, m = s.mate;
+    let dealt = 0, downs = 0, ups = 0;
+    for (let t = 0; t < 2400; t++) {
+      me.life = s.s.maxLife * 0.5; me.safe = 1;
+      if (t % 300 === 0) for (let i = 0; i < 4; i++) s.addFoe(s.here.kinds[0], s.nearFloor(me.x + 3 * Math.cos(i), me.y + 3 * Math.sin(i)), { awake: true });
+      if (t === 1200) for (let i = 0; i < 60; i++) s.hurtMate(1e9);
+      s.step(1 / 30);
+      for (const e of s.events.splice(0)) { if (e.mate) dealt += e.n; if (e.what === 'matedown') downs++; if (e.what === 'mateup') ups++; }
+      check(s.here.map.grid.at(m.x, m.y) === FLOOR && Number.isFinite(m.life) && m.life <= m.max, `${id} is nowhere`);
+    }
+    check(dealt > 0 && downs && ups, `${id}: ${dealt} dealt, ${downs} downs, ${ups} ups`);
+  }
+  check(!reviveHero({ cls: 'witch', mate: 'hobb' }).mate && !Object.keys(reviveHero({ cls: 'witch', mate: 'toString', mates: { hobb: { weapon: makeItem({ level: 2, cls: 'witch', chance, slot: 'neck' }) } }, day: { d: 'x' } }).mates).length, 'A damaged companion gets through');
   // The pot, stones, the scales and the board, and saving them.
   for (const cls of Object.keys(CLASSES)) for (const id of Object.keys(LEGENDS)) {
     const h = newHero(cls, chance), s = new Sim(h, 3), l = LEGENDS[id], item = makeItem({ level: 12, cls, chance, legend: id });
@@ -195,6 +233,9 @@ else {
   // Some go round at night after the First Toll.
   const byNight = jobs.length;
   for (const cls of Object.keys(CLASSES)) for (const kind of ['usual', 'careful']) for (let seed = 1; seed <= n; seed++) jobs.push({ cls, kind, seed: seed + 50, tolls: 1, nights: 20 });
+  // And some take somebody along.
+  const together = jobs.length;
+  for (const mate of Object.keys(COMPANIONS)) for (const cls of Object.keys(CLASSES)) for (let seed = 1; seed <= Math.ceil(n / 2); seed++) jobs.push({ cls, kind: 'usual', seed, tolls: 1, nights: 20, mate });
   const results = await spread(import.meta.url, jobs);
   const mean = list => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
   console.log('class     player    toll  minutes  deaths by floor                          level  boss s  legends  stuck');
@@ -209,9 +250,15 @@ else {
   }
   console.log('\nThe Night Round after the First Toll: how deep each one fell');
   for (const cls of Object.keys(CLASSES)) for (const kind of ['usual', 'careful']) {
-    const runs = results.filter((_, i) => i >= byNight && jobs[i].cls === cls && jobs[i].kind === kind).map(g => g.filter(r => typeof r.f === 'string')), deep = runs.map(r => r.length);
+    const runs = results.filter((_, i) => i >= byNight && i < together && jobs[i].cls === cls && jobs[i].kind === kind).map(g => g.filter(r => typeof r.f === 'string')), deep = runs.map(r => r.length);
     console.log(cls.padEnd(10) + kind.padEnd(10) + deep.join(' ').padEnd(30) + `${(mean(runs.map(r => mean(r.map(o => o.time)))) / 60).toFixed(1)} minutes a floor`);
     check(!runs.flat().some(r => r.stuck), `${cls}, ${kind}: stuck at night`);
+  }
+  console.log('\nUsual players with a companion, First Toll and then the night');
+  for (const mate of Object.keys(COMPANIONS)) {
+    const all = results.filter((_, i) => jobs[i].mate === mate), days = all.map(g => g.filter(r => typeof r.f === 'number')), flat = days.flat();
+    console.log(mate.padEnd(10) + `${mean(days.map(g => g.reduce((a, r) => a + r.deaths, 0))).toFixed(1)} deaths, ${(mean(days.map(g => g.reduce((a, r) => a + r.time, 0))) / 60).toFixed(1)} minutes, boss ${mean(flat.map(r => r.boss)).toFixed(0)} s, down ${mean(flat.filter(r => r.f).map(r => r.downs)).toFixed(1)} times a floor, nights ${all.map(g => g.filter(r => typeof r.f === 'string').length).join(' ')}`);
+    check(!all.flat().some(r => r.stuck), `Stuck with ${mate}`);
   }
   const total = key => table[key].deaths.reduce((a, b) => a + b, 0);
   for (const cls of Object.keys(CLASSES)) {
