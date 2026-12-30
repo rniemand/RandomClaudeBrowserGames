@@ -162,8 +162,10 @@ function writeWhere() {
     return;
   }
   write('floorName', f < 0 ? 'Low Tolling' : FLOORS[f].name);
+  // Who in the village has something to tell.
+  const news = f < 0 ? here.map.things.filter(t => sim.waiting(t)).map(t => PEOPLE[t.id]?.name.split(',')[0] ?? MAP_NAMES[t.type].toLowerCase().replace(/^/, 'the ')) : [];
   const lead = lost?.state === 'walks', someone = !lost || lost.state === 'saved' ? '' : lead ? '\nLead Ida to the way up' : lost.task === 'lamps' && lost.heard ? `\n${plural(here.map.things.filter(t => t.type === 'lamp' && !t.used).length, 'lamp')} to light for Cuthbert` : '\nSomebody is lost here';
-  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of ${FLOORS.length}${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < LAST ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}${someone}`);
+  write('floorInfo', f < 0 ? `The village\n${news.length ? `New: ${news.length > 3 ? `${news.slice(0, 2).join(', ')} and ${news.length - 2} more` : news.join(', ')}` : sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of ${FLOORS.length}${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < LAST ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}${someone}`);
   // The arrow shows a new hero the way down, and everyone the stairs a boss has left.
   world.goal = lead ? here.map.things.find(t => t.type === 'up') : (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < LAST) ? down : null;
 }
@@ -196,7 +198,7 @@ function showTitle() {
   const heroes = LIVES.map(readHero);
   $('slots').replaceChildren(...LIVES.map((n, i) => {
     const hero = heroes[i], row = element('div', { className: 'slot' });
-    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= FLOORS.length ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${hero.night ? `Night Round: depth ${hero.night}` : plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
+    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${hero.mode === 'normal' ? '' : `${MODES[hero.mode].name}. `}${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= FLOORS.length ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${hero.night ? `Night Round: depth ${hero.night}` : plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
     if (hero) { b.replaceChildren(world.portrait(hero, 88, 100), element('span', {}, ...b.childNodes)); }
     b.onclick = () => { if (hero) start(n, hero); else { slot = n; showChoose(); } };
     row.append(b);
@@ -219,10 +221,25 @@ function dressed(cls) {
 function showChoose() {
   $('classes').replaceChildren(...CLASS_IDS.map(id => {
     const b = element('button', {}, world.portrait(dressed(id), 220, 200), element('span', {}, element('b', {}, CLASSES[id].name), element('small', {}, CLASSES[id].about)));
-    b.onclick = () => { $('choose').close(); start(slot, newHero(id)); };
+    b.onclick = () => { $('choose').close(); start(slot, Object.assign(newHero(id), { mode: chosen })); };
     return b;
   }));
+  chosen = 'normal';
+  const pick = id => { chosen = id; drawModes('chooseMode', id, pick); };
+  pick(chosen);
   open('choose');
+}
+// Three buttons for how hard it is, with a line about the one that is on.
+let chosen = 'normal';
+function drawModes(at, now, pick) {
+  $(at).replaceChildren(element('div', { className: 'row' }, ...Object.entries(MODES).map(([id, m]) => { const b = element('button', { className: id === now ? 'main' : '' }, m.name); b.setAttribute('aria-pressed', id === now); b.onclick = () => pick(id); return b; })), element('p', {}, MODES[now].about));
+}
+function setMode(id) { sim.hero.mode = id; store(); drawModes('menuMode', id, setMode); }
+// What somebody has to tell for the first time.
+function tell(at, who) {
+  const lines = who ? sim.hear(who) : [];
+  $(at).replaceChildren(...lines.map(text => element('p', { className: 'news' }, text)));
+  if (lines.length) { where(); store(); }
 }
 let sureDo = null;
 function askDelete(n, hero) {
@@ -237,7 +254,7 @@ function start(n, hero) {
   meta.last = n;
   storeMeta();
   $('title').close();
-  sim = new Sim(hero);
+  sim = new Sim(hero, undefined, { stash: meta.stash.length > 0 });
   playing = true;
   // Nothing that was about to be shown for the last hero is meant for this one.
   wonIn = diedIn = lull = sayLeft = 0;
@@ -304,7 +321,7 @@ const spotOf = e => { const box = $('scene').getBoundingClientRect(); return { x
 function thingAt(px, py) {
   let best = null;
   for (const t of sim.here.map.things) {
-    if (t.used || !sim.here.seen[Math.floor(t.y) * sim.here.map.grid.w + Math.floor(t.x)]) continue;
+    if (t.used || dull(t) || !sim.here.seen[Math.floor(t.y) * sim.here.map.grid.w + Math.floor(t.x)]) continue;
     const p = world.toScreen(t.x, t.y, 0.4), one = world.toScreen(t.x, t.y, 1.4), d = Math.hypot(p.x - px, p.y - py) / Math.max(22, Math.abs(one.y - p.y) * 0.75);
     if (d < 1 && (!best || d < best.d)) best = { t, d };
   }
@@ -369,10 +386,12 @@ scene.addEventListener('wheel', e => { world.zoom = Math.max(0.65, Math.min(1.35
 window.addEventListener('blur', letGo);
 
 // ---- keys ----
+// Nobody would come along yet, so the fire is only a fire.
+const dull = t => t.type === 'fire' && !Object.keys(COMPANIONS).some(id => canCome(sim.hero, id));
 const usable = () => {
   const { me } = sim;
   let best = null;
-  for (const o of [...sim.here.drops.filter(d => d.item), ...sim.here.map.things.filter(t => !t.used && t.type !== 'urn')]) { const d = between(o, me) - (o.item ? 0.4 : 0); if (d < 2 && (!best || d < best.d)) best = { o, d }; }
+  for (const o of [...sim.here.drops.filter(d => d.item), ...sim.here.map.things.filter(t => !t.used && t.type !== 'urn' && !dull(t))]) { const d = between(o, me) - (o.item ? 0.4 : 0); if (d < 2 && (!best || d < best.d)) best = { o, d }; }
   return best?.o ?? null;
 };
 const KEYS = {
@@ -380,7 +399,7 @@ const KEYS = {
   e: () => { const o = usable(); if (o) sim.want = { kind: 'use', thing: o }; },
   t: () => goHome(),
   i: () => showBag(), b: () => showBag(), k: () => showSkills(), m: () => bigMap(), tab: () => bigMap(),
-  escape: () => { if ($('map').classList.contains('big')) bigMap(); else open('menu'); },
+  escape: () => { if ($('map').classList.contains('big')) bigMap(); else $('menuButton').onclick(); },
 };
 const SHUTS = { i: 'bag', b: 'bag', k: 'skills' };
 document.addEventListener('keydown', e => {
@@ -458,7 +477,7 @@ function drawLabels() {
   const now = new Set();
   const { here, me } = sim, spots = [];
   for (const d of here.drops) if (d.item && (meta.plain || d.item.rarity || better(sim.hero, d.item)) && d.t > 0.35 && here.seen[Math.floor(d.y) * here.map.grid.w + Math.floor(d.x)] && between(d, me) < 13) spots.push({ o: d, p: world.toScreen(d.x, d.y, 0.45), text: d.item.name, r: d.item.rarity });
-  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong', 'lost', 'lamp', 'fire'].includes(t.type) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' || t.type === 'lost' ? 1.75 : 1.1), text: t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name : { fire: 'The fire', lamp: 'A reading lamp', gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
+  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong', 'lost', 'lamp', 'fire'].includes(t.type) && !dull(t) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' || t.type === 'lost' ? 1.75 : 1.1), text: t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name : { fire: 'The fire', lamp: 'A reading lamp', gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
   spots.sort((a, b) => a.p.y - b.p.y);
   const placed = [];
   for (const s of spots) {
@@ -624,6 +643,7 @@ function showBag(who = null) {
   scales = [];
   write('bagTitle', who === 'stash' ? 'Stash' : PEOPLE[who]?.name ?? 'Bag');
   write('bagSay', said ? `“${said}”` : who === 'stash' ? 'All your heroes share this chest.' : '');
+  tell('bagNews', who);
   drawBag();
   open('bag');
 }
@@ -678,7 +698,7 @@ function drawBag() {
     parts.push(element('h3', {}, 'For sale'), grid(hero.stock ?? [], 'stock', 7), element('h3', {}, `Parcels, ${sim.parcelCost().toLocaleString()} gold each`));
     parts.push(element('div', { className: 'row' }, ...SLOT_IDS.map(id => { const b = element('button', { disabled: hero.gold < sim.parcelCost() || hero.bag.length >= BAG }, SLOTS[id]); b.onclick = () => { const item = sim.parcel(id); if (!item) return; sound.play('drop', item); picked = { in: 'bag', i: hero.bag.length - 1 }; drawBag(); store(); }; return b; })));
   }
-  if (shop === 'hobb') {
+  if (shop === 'hobb' && (hero.melted.length || hero.found.some(id => !LEGENDS[id].set))) {
     const b = element('button', {}, `The Melting Pot (${hero.lit.length} of ${POT} burning)`);
     b.onclick = showPot;
     parts.push(element('p', {}, b));
@@ -809,6 +829,7 @@ function showPot() {
 function offer(id, rows) {
   write('maudTitle', PEOPLE[id].name);
   write('maudSay', `“${PEOPLE[id].lines ? lineOf(id) : PEOPLE[id].say}”`);
+  tell('maudNews', id);
   $('maudBody').replaceChildren(...rows);
   open('maud');
 }
@@ -822,6 +843,7 @@ function showFire() {
   const { hero } = sim;
   write('maudTitle', 'By the fire');
   write('maudSay', 'Who comes with you? You can give them things from your bag.');
+  tell('maudNews', 'fire');
   const pick = id => () => { sim.setMate(id); sound.play(id ? 'take' : 'press'); store(); showFire(); };
   $('maudBody').replaceChildren(...Object.entries(COMPANIONS).map(([id, c]) => {
     const can = canCome(hero, id), on = hero.mate === id;
@@ -851,6 +873,7 @@ function showWay() {
   const { hero, here } = sim, rows = [{ f: -1, name: 'Low Tolling', info: 'The village' }, ...FLOORS.slice(0, hero.deep + 1).map((d, f) => ({ f, name: d.name, info: `Floor ${f + 1}${sim.floors[f]?.beaten ? ', boss beaten' : ''}${Object.keys(LOST).some(id => LOST[id].floor === f && !hero.saved.includes(id)) ? '. Somebody is lost here' : ''}` }))];
   if (sim.floors.night) rows.push({ f: 'night', name: sim.floors.night.night.day ? 'Today\'s Round' : 'The Night Round', info: `Depth ${sim.floors.night.night.depth}` });
   $('wayBody').replaceChildren(...rows.map(r => { const b = element('button', { disabled: r.f === here.key }, r.name, element('small', {}, r.f === here.key ? 'You are here' : r.info)); b.onclick = () => { $('way').close(); travel(() => sim.enter(r.f, r.f < 0 ? undefined : 'way')); }; return b; }));
+  tell('wayNews', here.key < 0 ? 'way' : null);
   open('way');
 }
 function showMaud() {
@@ -877,7 +900,7 @@ function showMaud() {
 }
 
 // ---- menu, the end, and the rest ----
-$('menuButton').onclick = () => open('menu');
+$('menuButton').onclick = () => { drawModes('menuMode', sim.hero.mode, setMode); open('menu'); };
 $('homeButton').onclick = goHome;
 $('findsButton').onclick = () => {
   const { hero } = sim, all = Object.entries(LEGENDS).filter(([, l]) => !l.for || l.for === hero.cls);
@@ -899,15 +922,18 @@ $('rise').onclick = () => {
   $('fallen').close();
   travel(() => { const lost = sim.rise(); if (lost) say(`You lost ${lost.toLocaleString()} gold.`); });
 };
+$('gentler').onclick = () => { setMode('gentle'); $('gentler').hidden = true; queue.unshift(() => 'Gentle it is. You can change that in the menu.'); $('rise').onclick(); };
 function showFallen() {
-  const { night } = sim.here;
+  const { night } = sim.here, cost = sim.mode.toll ? ' A tenth of your gold stays below.' : '';
+  // After a few falls in one place, a gentler game is offered.
+  $('gentler').hidden = !!night || sim.hero.mode === 'gentle' || sim.here.falls < 3;
   if (night) {
-    write('fallenText', `${killer ? `${killer} got you` : 'The night got you'} at depth ${night.depth}. That is the end of this round. ${night.day ? 'You can try today\'s again.' : sim.hero.night ? `The deepest floor you have beaten is ${sim.hero.night}.` : ''} A tenth of your gold stays below.`);
+    write('fallenText', `${killer ? `${killer} got you` : 'The night got you'} at depth ${night.depth}. That is the end of this round. ${night.day ? 'You can try today\'s again.' : sim.hero.night ? `The deepest floor you have beaten is ${sim.hero.night}.` : ''}${cost}`);
     open('fallen');
     return;
   }
   const f = sim.here.map.floor, help = Math.round(sim.mercy * 100);
-  write('fallenText', `${killer ? `${killer} got you` : 'The dungeon got you'} on floor ${f + 1}, ${FLOORS[f].name}. A tenth of your gold stays below. Nothing else does.${help ? ` Next time on this floor you deal ${help}% more damage and take ${help}% less.` : ''}`);
+  write('fallenText', `${killer ? `${killer} got you` : 'The dungeon got you'} on floor ${f + 1}, ${FLOORS[f].name}.${cost ? `${cost} Nothing else does.` : ' You lose nothing.'}${help ? ` Next time on this floor you deal ${help}% more damage and take ${help}% less.` : ''}`);
   open('fallen');
 }
 function showWon() {

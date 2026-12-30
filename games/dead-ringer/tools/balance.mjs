@@ -7,7 +7,7 @@ import { PLAYERS, playToll } from './player.mjs';
 
 const R = loadRules(import.meta.url, '../../../shared/random.js', '../data.js', '../maps.js', '../items.js', '../sim.js');
 const { Sound } = loadRules(import.meta.url, '../../../shared/sound.js', '../sound.js');
-const { COMPANIONS, canCome, addUpMate, DAY, LOST, TWISTS, GEMS, NIGHT, meltable, gemMod, hash, reviveItem, between, Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
+const { MODES, NEWS, ARRIVE, COMPANIONS, canCome, addUpMate, DAY, LOST, TWISTS, GEMS, NIGHT, meltable, gemMod, hash, reviveItem, between, Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
 
 if (worker) worker(job => playToll(R, job));
 else if (process.argv[2] === 'trace') playToll(R, { cls: process.argv[3] ?? 'reeve', kind: process.argv[4] ?? 'usual', seed: Number(process.argv[5] ?? 1), tolls: Number(process.argv[6] ?? 1), trace: true });
@@ -164,6 +164,27 @@ else {
     check(s.sets[id] === Object.keys(set.pieces).length && Object.values(s).every(v => typeof v !== 'number' || Number.isFinite(v)), `${set.name} does not add up`);
     check(set.all.more ? s.more.some(v => v > 0) : s.knell, `${set.name} gives nothing for all pieces`);
   }
+  // The village fills up, everything new is told once, and older heroes are not told what they know.
+  {
+    const h = newHero('reeve', chance), s = new Sim(h, 4), there = () => s.here.map.things.map(t => t.id ?? t.type).sort().join(' '), back = more => { Object.assign(h, more); s.enter(-1); return there(); };
+    check(there() === 'down fire hobb maud', `At first there is ${there()}`);
+    check(new Sim(newHero('witch'), 4, { stash: true }).here.map.things.some(t => t.type === 'stash'), 'A full stash is hidden');
+    const told = [];
+    const visit = () => { for (const t of s.here.map.things) if (s.waiting(t)) { check(s.hear(t.id ?? t.type).length, 'An empty mark'); told.push(t.id ?? t.type); } check(!s.here.map.things.some(t => s.news(t.id ?? t.type).length), 'Told twice'); };
+    visit();
+    check(told.join() === 'maud', `First news from ${told}`);
+    check(back({ lvl: 4, bag: [makeItem({ level: 1, cls: 'reeve', chance })] }).includes('nell'), 'Nell does not come');
+    visit();
+    back({ downed: 8, deep: 7, beaten: 1, top: 2, lvl: 16, saved: Object.keys(LOST), found: ['bailiff'].filter(id => LEGENDS[id]).concat(Object.keys(LEGENDS)[0]) });
+    for (const k of Object.keys(ARRIVE)) check(there().includes(k), `${k} does not come`);
+    visit();
+    check(new Set(h.heard).size === NEWS.length && h.heard.length === NEWS.length, `Never told: ${NEWS.filter(n => !h.heard.includes(n.id)).map(n => n.id)}`);
+    const same = reviveHero(JSON.parse(JSON.stringify({ ...h, mode: 'grim' })));
+    check(isDeepStrictEqual(same.heard, h.heard) && same.mode === 'grim', 'Saving changes the news or how hard it is');
+    const { heard, mode, ...older } = h, known = reviveHero(JSON.parse(JSON.stringify(older)));
+    check(known.mode === 'normal' && NEWS.filter(n => !known.heard.includes(n.id)).every(n => n.fresh), 'Older heroes are told what they know');
+    check(reviveHero({ cls: 'witch', mode: 'toString', heard: ['x', 3] }).mode === 'normal', 'A damaged mode gets through');
+  }
   // One day's round is the same for everyone, and another on another day.
   const dayOf = (cls, lvl, seed, day) => { const h = newHero(cls); h.lvl = lvl; const s = new Sim(h, seed), out = []; for (let d = 1; d <= 12; d++) { s.startNight(d, day); const { map, foes, night } = s.here; out.push([night.floor, night.twists, map.grid.cells.join(''), foes.map(f => [f.id, f.x, f.y, f.rank, f.traits]), map.things.map(t => [t.type, t.x, t.y])]); check(s.here.level === lvl - DAY.below + NIGHT.step * d, `Level of day ${d}`); } return JSON.stringify(out); };
   const one = dayOf('reeve', 9, 1, '2026-12-31');
@@ -235,6 +256,7 @@ else {
   for (const cls of Object.keys(CLASSES)) for (const kind of ['usual', 'careful']) for (let seed = 1; seed <= n; seed++) jobs.push({ cls, kind, seed: seed + 50, tolls: 1, nights: 20 });
   // And some take somebody along.
   const together = jobs.length;
+  for (const [mode, kind] of [['gentle', 'careless'], ['gentle', 'usual'], ['grim', 'usual'], ['grim', 'careful']]) for (const cls of Object.keys(CLASSES)) for (let seed = 1; seed <= Math.ceil(n / 2); seed++) jobs.push({ cls, kind, seed, tolls: 1, mode });
   for (const mate of Object.keys(COMPANIONS)) for (const cls of Object.keys(CLASSES)) for (let seed = 1; seed <= Math.ceil(n / 2); seed++) jobs.push({ cls, kind: 'usual', seed, tolls: 1, nights: 20, mate });
   const results = await spread(import.meta.url, jobs);
   const mean = list => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
@@ -253,6 +275,12 @@ else {
     const runs = results.filter((_, i) => i >= byNight && i < together && jobs[i].cls === cls && jobs[i].kind === kind).map(g => g.filter(r => typeof r.f === 'string')), deep = runs.map(r => r.length);
     console.log(cls.padEnd(10) + kind.padEnd(10) + deep.join(' ').padEnd(30) + `${(mean(runs.map(r => mean(r.map(o => o.time)))) / 60).toFixed(1)} minutes a floor`);
     check(!runs.flat().some(r => r.stuck), `${cls}, ${kind}: stuck at night`);
+  }
+  console.log('\nHow hard it is: a whole First Toll');
+  for (const [mode, kind] of [['gentle', 'careless'], ['gentle', 'usual'], ['grim', 'usual'], ['grim', 'careful']]) {
+    const all = results.filter((_, i) => jobs[i].mode === mode && jobs[i].kind === kind);
+    console.log(mode.padEnd(10) + kind.padEnd(10) + `${mean(all.map(g => g.reduce((a, r) => a + r.deaths, 0))).toFixed(1)} deaths, ${(mean(all.map(g => g.reduce((a, r) => a + r.time, 0))) / 60).toFixed(1)} minutes, boss ${mean(all.flat().map(r => r.boss)).toFixed(0)} s, level ${mean(all.map(g => g.at(-1).lvl)).toFixed(1)}`);
+    check(!all.flat().some(r => r.stuck), `Stuck on ${mode}`);
   }
   console.log('\nUsual players with a companion, First Toll and then the night');
   for (const mate of Object.keys(COMPANIONS)) {

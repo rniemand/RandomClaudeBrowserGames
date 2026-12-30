@@ -58,6 +58,17 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - Beating depth 3 (`DAY.prize`) drops a legendary item, once a day for each hero (`hero.day`). `meta.day` holds the day's best of each class. It does not count towards `hero.night`.
 - A twist is a line in `TWISTS` and a `this.has('<id>')` where it matters.
 
+### A gentle start
+
+- A new hero finds only Hobb, Sister Maud, the fire and the hole. `ARRIVE` says when Nell, the stash and the waystone turn up; `enter()` leaves the others out of `map.things` (`map.all` has everybody). The stash is there from the start if something is in it. The fire can be pressed once somebody would come along.
+- `NEWS` lists what each has to tell once. `sim.waiting(thing)` puts a ! over them, `sim.hear(who)` marks it as heard (`hero.heard`), and `tell()` in `main.js` shows it. **Something new in the village needs a line in `NEWS`.** Give it `fresh: true` if heroes from before must hear it too.
+
+### How hard it is
+
+- `MODES`: Gentle, Normal, Grim, for each hero (`hero.mode`), chosen with the class and changed in the menu at any time. The figures work on the spot (`harm()`, `boost()`, `nick()`, drops), so foes that are already there need no change.
+- After three falls on one floor the fallen dialog offers Gentle.
+- The best depths of nights and days do not say how hard it was.
+
 ### Companions
 
 - Pressing the fire in the village opens the choice (`showFire()`). `COMPANIONS`: Hobb from the first boss on, the cat once Ida is saved, Wat once he is saved, Sister Maud from the fourth boss on. One at a time (`hero.mate`), and only below; in the village they are at their usual places.
@@ -97,6 +108,8 @@ Simulated heroes who go round at night straight after the First Toll mostly fall
 
 With a companion from the second floor on, usual players fall about 0.8 times in a First Toll and beat bosses in 25 to 31 seconds, against 30 to 36 alone. The companion goes down about once a floor.
 
+A whole First Toll on Gentle: about 0.3 deaths, even for careless players, and 18 minutes. On Grim: 2 to 3 deaths for usual and careful ones, and 23 to 24 minutes.
+
 ## Controls
 
 - **Mouse:** press or hold to walk and fight, right button for one chosen skill, Shift to stand still, wheel to zoom.
@@ -111,14 +124,14 @@ With a companion from the second floor on, usual players fall about 0.8 times in
 - A new field needs a default in `newHero()` and a check in `reviveHero()` that accepts older saves without it.
 - **Floors are stored by number.** `v: 2` marks heroes from when there were eight. Older ones had five, and `reviveHero()` translates `deep` and `downed`: a hero keeps every floor reached and gains the new ones above it. Adding another floor needs a version 3 and the same care, for both older kinds.
 - The current round of the Night Round is not saved, like all floors. The depth reached is.
-- Ids of `COMPANIONS`, `LOST`, `BREWS`, `GEMS` and `JOBS` are stored too.
+- Ids of `MODES`, `NEWS`, `COMPANIONS`, `LOST`, `BREWS`, `GEMS` and `JOBS` are stored too.
 - A damaged save is copied to `<key>-damaged`. If another tab saves the same hero, this one stops.
 
 When testing in a browser, remove only this game's keys. All games at the same address share localStorage.
 
 ## Checks
 
-- `node games/dead-ringer/tools/balance.mjs` from the root (under a minute): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, every rescue on 40 floors, 60 night floors with every twist, one day's round for two different heroes, every companion, the pot, stones, swaps and jobs, saves, damaged saves and saves from the five-floor game, then simulated games, nights and games with a companion.
+- `node games/dead-ringer/tools/balance.mjs` from the root (under a minute): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, every rescue on 40 floors, 60 night floors with every twist, one day's round for two different heroes, every companion, everybody's news, the pot, stones, swaps and jobs, saves, damaged saves and saves from the five-floor game, then simulated games, nights, games with a companion, and Gentle and Grim.
 - `... balance.mjs trace reeve usual 3 2` prints one game floor by floor (class, player, seed, tolls).
 - `npm run publish:dead-ringer`, then play at 1280x800, 1024x768, 744x1133 and 375x812.
 - In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()`, `night(7)`, `lost(2)`, `village()`, `along('hobb')` and `run(2)`. It writes to the third hero slot.

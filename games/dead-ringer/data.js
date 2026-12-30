@@ -254,6 +254,33 @@ const TWISTS = {
   gifted: { name: 'Fresh Graves', about: 'Everybody carries better things', kind: true },
 };
 
+// How hard it is, for each hero. hurt: what blows do to the hero. deal: what the hero does. orbs: how often healing drops. luck: better finds. toll: the part of the gold a fall costs.
+const MODES = {
+  gentle: { name: 'Gentle', about: 'Blows hurt half as much, healing drops more often, and falling costs nothing. For younger players, or to look around.', hurt: 0.5, deal: 1.25, orbs: 2.5, luck: 0, gold: 1, toll: 0 },
+  normal: { name: 'Normal', about: 'You will fall now and then.', hurt: 1, deal: 1, orbs: 1, luck: 0, gold: 1, toll: 0.1 },
+  grim: { name: 'Grim', about: 'Blows hurt far more and foes last longer. They carry better things, and more gold.', hurt: 1.5, deal: 0.8, orbs: 1, luck: 0.35, gold: 1.3, toll: 0.1 },
+};
+
+// The village fills up bit by bit: who is there from the start, and when the rest turn up.
+const ARRIVE = {
+  nell: h => h.downed > 0 || h.lvl >= 4 || h.top > 1 || h.beaten > 0,
+  stash: h => h.downed > 0 || h.lvl >= 6 || h.top > 1 || h.beaten > 0,
+  way: h => h.deep > 0 || h.top > 1 || h.beaten > 0,
+};
+// What somebody has to tell, once each. They have a mark over their head until the hero has been to see them.
+// who: a person, or a thing in the village. fresh: heroes from before there was news are told this too.
+const NEWS = [
+  { id: 'start', who: 'maud', when: () => true, text: 'The hole beside me goes down to the first floor. Each floor has a boss, and the stairs open when it falls.' },
+  { id: 'smith', who: 'hobb', when: h => h.bag.length > 0, text: 'Hobb buys what you do not need. For gold he sharpens what you wear, or swaps one of its lines.' },
+  { id: 'pot', who: 'hobb', when: h => h.melted.length > 0 || h.found.some(id => !LEGENDS[id].set), text: 'You have found a legendary item. Hobb can melt one down in the Melting Pot, and you keep its power for good.' },
+  { id: 'nell', who: 'nell', when: ARRIVE.nell, text: 'Nell is new here. She sells a few things, and parcels: you choose the kind, and see what is in it afterwards.' },
+  { id: 'stash', who: 'stash', when: () => true, text: 'What you put in this chest can be taken out by any of your heroes.' },
+  { id: 'way', who: 'way', when: ARRIVE.way, text: 'A waystone takes you to any floor you have reached. There is one on each floor too.' },
+  { id: 'toll', who: 'maud', when: h => h.top > 1, text: 'The bell can be rung again, louder. Every toll is harder than the last, with better finds.' },
+  { id: 'day', who: 'maud', when: h => h.lvl >= 8, text: 'There is a round to walk that changes every day, and is the same for everyone.' },
+  { id: 'night', who: 'maud', when: h => h.beaten > 0, text: 'Somebody has to go round at night. Floors without end, each with a twist.' },
+];
+
 // A round that is the same for everyone on one day. Its foes go by the level of whoever plays, `below` it at first.
 const DAY = { level: 8, below: 3, prize: 3 };
 
@@ -275,6 +302,7 @@ const LOST = {
   agnes: { floor: 3, task: 'thaw', x: 20.2, y: 14.4, cry: 'Tap, tap. There is somebody in the ice, and she looks impatient.', wait: 'The ice is melting. Stay close, and keep them off.', free: 'The ice falls apart. Agnes brushes off her coat.', gift: 'Agnes swaps legendary items: two of yours for one you have not found.' },
   cuthbert: { floor: 5, task: 'lamps', x: 12.8, y: 20.6, cry: 'I am not coming out in the dark. Light the three reading lamps, would you?', wait: 'Still too dark. There are three lamps on this floor.', free: 'Cuthbert blinks, takes a book under each arm, and goes up.', gift: 'Cuthbert sets stones into what you wear.' },
 };
+for (const [id, { gift }] of Object.entries(LOST)) NEWS.push({ id, who: id, when: h => h.saved.includes(id), text: gift });
 const AMBUSH = [5, 13]; // Seconds of walking with somebody after which the dead come.
 
 // What Wat puts in the flask.

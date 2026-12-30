@@ -17,7 +17,7 @@ function newHero(cls, chance = Math.random) {
   const hero = {
     v: 2, cls, lvl: 1, xp: 0, gold: 0, ranks: {}, twist: {}, gear: {}, bag: [], right: 1, toll: 1, top: 1, deep: 0, downed: 0, beaten: 0,
     kills: 0, deaths: 0, time: 0, luck: 0, found: [], stock: null,
-    melted: [], lit: [], night: 0, saved: [], brew: 'strong', jobs: [], mate: null, mates: {}, day: null,
+    melted: [], lit: [], night: 0, saved: [], brew: 'strong', jobs: [], mate: null, mates: {}, day: null, mode: 'normal', heard: [],
   };
   for (const slot of SLOT_IDS) hero.gear[slot] = null;
   hero.gear.weapon = makeItem({ level: 1, cls, chance, slot: 'weapon' });
@@ -78,12 +78,17 @@ function reviveHero(d) {
   for (const [id, { kit }] of Object.entries(COMPANIONS)) for (const slot of kit) { const item = reviveItem(d.mates?.[id]?.[slot]); if (item?.slot === slot) (hero.mates[id] ??= {})[slot] = item; }
   if (typeof d.mate === 'string' && Object.hasOwn(COMPANIONS, d.mate) && canCome(hero, d.mate)) hero.mate = d.mate;
   if (d.day && /^\d{4}-\d\d-\d\d$/.test(d.day.d)) hero.day = { d: d.day.d, best: wholeIn(d.day.best, 0, 999, 0), paid: d.day.paid === true };
+  if (typeof d.mode === 'string' && Object.hasOwn(MODES, d.mode)) hero.mode = d.mode;
+  // Heroes from before there was news know the village already.
+  hero.heard = Array.isArray(d.heard) ? ids(d.heard, id => NEWS.some(n => n.id === id)) : NEWS.filter(n => !n.fresh && n.when(hero)).map(n => n.id);
   return hero;
 }
 
 class Sim {
-  constructor(hero, seed = (Math.random() * 2 ** 31) | 0) {
+  // stash: whether there is something in the chest all heroes share, so that it must be there from the start.
+  constructor(hero, seed = (Math.random() * 2 ** 31) | 0, { stash = false } = {}) {
     this.hero = hero;
+    this.stash = stash;
     this.seed = seed;
     const chance = dice(seed);
     this.chance = () => chance.fraction();
@@ -99,6 +104,11 @@ class Sim {
     this.enter(-1);
   }
   get cls() { return CLASSES[this.hero.cls]; }
+  get mode() { return MODES[this.hero.mode]; }
+  // What somebody in the village has to tell, and hearing it.
+  news(who) { return NEWS.filter(n => n.who === who && !this.hero.heard.includes(n.id) && n.when(this.hero)); }
+  hear(who) { const list = this.news(who); this.hero.heard.push(...list.map(n => n.id)); return list.map(n => n.text); }
+  waiting(t) { return this.news(t.id ?? t.type).length > 0 || (t.id === 'ida' && this.hero.jobs.some(j => j.got >= j.n)); }
   get village() { return this.here.map.floor < 0; }
   happen(what, more) { this.events.push({ what, ...more }); }
   calm() {
@@ -131,8 +141,12 @@ class Sim {
     if (!this.floors[f]) this.floors[f] = this.furnish(f);
     this.here = this.floors[f];
     this.streak = null;
-    // Whoever was saved since has moved in.
-    if (f < 0) for (const id of this.hero.saved) if (!this.here.map.things.some(t => t.id === id)) this.here.map.things.push({ type: 'person', id, x: LOST[id].x, y: LOST[id].y });
+    if (f < 0) {
+      const { map } = this.here, all = map.all ??= map.things;
+      // Whoever was saved since has moved in, and others turn up as the story goes on.
+      for (const id of this.hero.saved) if (!all.some(t => t.id === id)) all.push({ type: 'person', id, x: LOST[id].x, y: LOST[id].y });
+      map.things = all.filter(t => { const when = ARRIVE[t.id ?? t.type]; return !when || when(this.hero) || (t.type === 'stash' && this.stash); });
+    }
     this.here.shots = [];
     this.here.zones = [];
     this.calm();
@@ -285,7 +299,7 @@ class Sim {
   hurtMate(n, type) {
     const m = this.mateUp;
     if (!m || (m.def.dodge && this.chance() < m.def.dodge)) return;
-    m.life -= n * (type ? 1.1 : 1) * (1 - this.mercy);
+    m.life -= n * this.mode.hurt * (type ? 1.1 : 1) * (1 - this.mercy);
     m.flash = 0.12;
     if (m.life > 0) return;
     Object.assign(m, { life: 0, down: MATE_DOWN, act: null, moved: 0 });
@@ -294,7 +308,7 @@ class Sim {
   // A blow that is not the hero's own: none of their lines or powers count.
   nick(foe, n, type) {
     if (foe.dead || foe.life <= 0) return;
-    n *= 0.88 + this.chance() * 0.24;
+    n *= (0.88 + this.chance() * 0.24) * this.mode.deal;
     foe.life -= n;
     foe.flash = 0.12;
     if (!foe.awake) this.wake(foe);
@@ -750,7 +764,7 @@ class Sim {
   later(wait, act) { this.soon ??= []; this.soon.push({ wait, act, here: this.here }); }
 
   // ---- hurting ----
-  boost() { const { me } = this; return (me.hue > 0 ? 1.35 : 1) * (me.rush > 0 ? 1.3 : 1) * (me.shrine === 'fury' ? 1.5 : 1) * (1 + this.mercy); }
+  boost() { const { me } = this; return (me.hue > 0 ? 1.35 : 1) * (me.rush > 0 ? 1.3 : 1) * (me.shrine === 'fury' ? 1.5 : 1) * (1 + this.mercy) * this.mode.deal; }
   strike(foe, mult, { type, push = 0, stun = 0, slow = 0, from = this.me, plain = false } = {}) {
     if (foe.dead || foe.life <= 0) return;
     const { s, me } = this;
@@ -866,6 +880,7 @@ class Sim {
   }
   rollRarity(best = 0) {
     if (this.has('gifted')) best += 0.6;
+    best += this.mode.luck;
     const { hero } = this, luck = this.chance();
     hero.luck += 1 + best * 2;
     // Every find without a legendary makes the next one a little more likely.
@@ -888,6 +903,7 @@ class Sim {
   }
   dropGold(at, level, part = 1) {
     if (this.has('gilded')) part *= 3;
+    part *= this.mode.gold;
     this.drop(at, { gold: Math.max(1, Math.round((3 + this.chance() * 5) * 1.085 ** (level - 1) * part * (1 + this.s.gold / 100))) }); }
   loot(foe) {
     const { level } = foe, c = this.chance;
@@ -911,7 +927,7 @@ class Sim {
     const small = Math.min(1, foe.def.life);
     if (c() < 0.12 * small) this.dropItem(foe, level, 0);
     else if (c() < 0.4 * small) this.dropGold(foe, level);
-    if (c() < (this.has('dry') ? 0.2 : 0.07)) this.drop(foe, { orb: true });
+    if (c() < (this.has('dry') ? 0.2 : 0.07) * this.mode.orbs) this.drop(foe, { orb: true });
   }
   // `foe` may be dead by now: it is still to blame, but gains nothing. `ground` is for what lies about, which hurts only
   // so often however much of it there is.
@@ -922,7 +938,7 @@ class Sim {
     if (s.dodge && this.chance() * 100 < s.dodge) { this.happen('dodge'); return; }
     if (s.legends.ribs && this.timers.ribs <= 0) { this.timers.ribs = 7; this.happen('ribs'); return; }
     n *= type ? 1 - s.ward / 100 : 1 - s.block;
-    n *= 1 - this.mercy;
+    n *= (1 - this.mercy) * this.mode.hurt;
     if (me.hue > 0) n *= 0.7;
     if (s.legends.patience && me.still > 1) n *= 0.6;
     if (me.shrine === 'mercy') n /= 3;
@@ -954,7 +970,7 @@ class Sim {
   }
   // Back to the village after dying. A tenth of the gold stays below.
   rise() {
-    const lost = Math.floor(this.hero.gold / 10);
+    const lost = Math.floor(this.hero.gold * this.mode.toll);
     this.hero.gold -= lost;
     this.me.dead = false;
     this.portal = null;

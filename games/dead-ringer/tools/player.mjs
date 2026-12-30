@@ -7,9 +7,10 @@ export const PLAYERS = {
 };
 const DT = 1 / 30;
 
-export function playToll(R, { cls, kind, seed, tolls = 1, nights = 0, mate = null, trace }) {
+export function playToll(R, { cls, kind, seed, tolls = 1, nights = 0, mate = null, mode = 'normal', trace }) {
   const { Sim, newHero, dice, compare, CLASSES, FLOORS, COMPANIONS, mateHelp, meltable, meltCost, FLOOR, angleTo, worthOf, upCost } = R, p = PLAYERS[kind], chance = dice(seed * 7919 + 3);
   const sim = new Sim(newHero(cls, () => chance.fraction()), seed), { me, hero } = sim;
+  hero.mode = mode;
   const log = [];
   let quiet = 0, moves = 0;
 

@@ -37,15 +37,17 @@
   <div id="slots"></div>
   <div class="row"><button id="soundTitle"></button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
-<dialog id="choose" aria-labelledby="chooseTitle"><header><h2 id="chooseTitle">Who goes down?</h2><button class="close">Back</button></header><div id="classes"></div></dialog>
-<dialog id="bag" aria-labelledby="bagTitle"><header><h2 id="bagTitle"></h2><strong id="purse"></strong><button class="close">Close</button></header><p id="bagSay"></p><div id="bagBody"><div id="doll"></div><div id="holds"></div><div id="detail"></div></div></dialog>
+<dialog id="choose" aria-labelledby="chooseTitle"><header><h2 id="chooseTitle">Who goes down?</h2><button class="close">Back</button></header><div id="chooseMode" class="modes"></div><div id="classes"></div></dialog>
+<dialog id="bag" aria-labelledby="bagTitle"><header><h2 id="bagTitle"></h2><strong id="purse"></strong><button class="close">Close</button></header><p id="bagSay"></p><div id="bagNews"></div><div id="bagBody"><div id="doll"></div><div id="holds"></div><div id="detail"></div></div></dialog>
 <dialog id="skills" aria-labelledby="skillsTitle"><header><h2 id="skillsTitle">Skills</h2><strong id="skillPoints"></strong><button class="close">Close</button></header><div id="skillsBody"></div></dialog>
-<dialog id="way" aria-labelledby="wayTitle"><header><h2 id="wayTitle">Waystone</h2><button class="close">Close</button></header><p>The stones remember where you have been.</p><div id="wayBody"></div></dialog>
-<dialog id="maud" aria-labelledby="maudTitle"><header><h2 id="maudTitle">Sister Maud</h2><button class="close">Close</button></header><p id="maudSay" class="lead"></p><div id="maudBody"></div></dialog>
+<dialog id="way" aria-labelledby="wayTitle"><header><h2 id="wayTitle">Waystone</h2><button class="close">Close</button></header><p>The stones remember where you have been.</p><div id="wayNews"></div><div id="wayBody"></div></dialog>
+<dialog id="maud" aria-labelledby="maudTitle"><header><h2 id="maudTitle">Sister Maud</h2><button class="close">Close</button></header><p id="maudSay" class="lead"></p><div id="maudNews"></div><div id="maudBody"></div></dialog>
 <dialog id="pot" aria-labelledby="potTitle"><header><h2 id="potTitle">The Melting Pot</h2><strong id="potCount"></strong><button class="close">Close</button></header><p class="lead">Melt a legendary item and its power stays with you. Two powers can burn at once, besides what you wear.</p><div id="potBody"></div></dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle">Menu</h2><button class="close">Back to the game</button></header>
   <div class="row"><button id="sound"></button><button id="music"></button><button id="shake"></button><button id="plain"></button><button id="findsButton">Legendary finds</button><button id="toTitle">Title page</button><a href="../../index.html" data-all-games>All games</a></div>
+  <h3>How hard it is</h3>
+  <div id="menuMode" class="modes"></div>
   <h3>How it works</h3>
   <ul>
     <li>Go down eight floors. Each has a boss, and the stairs open when it falls. Floors are different every time you open the game.</li>
@@ -57,6 +59,7 @@
     <li><b>Your flask</b> heals half your life. It holds three draughts to begin with, and killing fills it again.</li>
     <li><b>Skill points:</b> one a level. At rank 3 a skill can be changed in one of two ways, and you can switch whenever you like.</li>
     <li><b>Rings under foes:</b> blue for champions, gold for leaders. They are harder, and carry better things.</li>
+    <li><b>!</b> stands over whoever in the village has something new to tell.</li>
     <li><b>▲</b> marks what is better than what you wear.</li>
     <li><b>Streaks:</b> eight kills or more, one soon after another, give extra experience.</li>
     <li><b>Small bells</b> hang on every floor. Ring one and the dead come, three waves of them. Beat them all for a good find.</li>
@@ -71,7 +74,7 @@
   </ul>
 </dialog>
 <dialog id="finds" aria-labelledby="findsTitle"><header><h2 id="findsTitle">Legendary finds</h2><strong id="findsCount"></strong><button class="close">Close</button></header><div id="findsBody"></div></dialog>
-<dialog id="fallen" aria-labelledby="fallenTitle"><h2 id="fallenTitle">You have fallen</h2><p id="fallenText"></p><button id="rise" class="main">Wake in the village</button></dialog>
+<dialog id="fallen" aria-labelledby="fallenTitle"><h2 id="fallenTitle">You have fallen</h2><p id="fallenText"></p><div class="row"><button id="rise" class="main">Wake in the village</button><button id="gentler">Make it gentler</button></div></dialog>
 <dialog id="won" aria-labelledby="wonTitle"><h2 id="wonTitle">The bell has stopped</h2><p id="wonText"></p><div id="wonBody"></div><button class="close main">Pick up what it dropped</button></dialog>
 <dialog id="sure" aria-labelledby="sureText"><p id="sureText"></p><div class="row"><button id="sureYes" class="danger"></button><button class="close main">Keep</button></div></dialog>
 <dialog id="elsewhere" aria-labelledby="elsewhereTitle"><h2 id="elsewhereTitle">Playing somewhere else</h2><p>This hero was opened in another tab, so the game has stopped here.</p><button id="reload" class="main">Play here instead</button></dialog>

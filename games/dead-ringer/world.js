@@ -783,6 +783,18 @@ class World {
         pen.fillRect(p.x - 18, p.y, 36 * (m.down > 0 ? 1 - m.down / MATE_DOWN : m.life / m.max), 4);
       }
     }
+    // A mark over whoever has something to tell.
+    if (sim.village) for (const t of sim.here.map.things) {
+      if (!sim.waiting(t)) continue;
+      const p = this.toScreen(t.x, t.y, (t.type === 'person' ? 2.25 : 1.75) + Math.sin(this.time * 4) * 0.06);
+      if (p.off) continue;
+      pen.font = '900 30px Georgia, serif';
+      pen.lineWidth = 5;
+      pen.strokeStyle = '#2a1a08';
+      pen.strokeText('!', p.x, p.y);
+      pen.fillStyle = '#ffd24a';
+      pen.fillText('!', p.x, p.y);
+    }
     this.drawGoal(sim);
     for (const n of this.numbers) {
       n.t += dt;

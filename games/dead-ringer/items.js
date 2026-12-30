@@ -61,6 +61,7 @@ const UP_MAX = 5;
 // Companions. An item makes one stronger by how good it is, whatever its lines say.
 const mateHelp = (item, lvl) => (0.12 + 0.08 * item.rarity) * Math.min(1.25, 1.085 ** (item.level - lvl)) * (1 + 0.07 * item.up);
 const canCome = (hero, id) => { const { need } = COMPANIONS[id]; return typeof need === 'number' ? hero.beaten > 0 || hero.top > 1 || hero.downed >= need : hero.saved.includes(need); };
+for (const id of Object.keys(COMPANIONS)) NEWS.push({ id: `mate ${id}`, who: 'fire', fresh: true, when: h => canCome(h, id), text: `${COMPANIONS[id].name} would come down with you now.` });
 function addUpMate(hero, id) {
   const def = COMPANIONS[id], more = 1 + def.kit.reduce((n, slot) => n + (hero.mates[id]?.[slot] ? mateHelp(hero.mates[id][slot], hero.lvl) : 0), 0);
   return { more, life: Math.round(72 * 1.075 ** (hero.lvl - 1) * def.life * more), hit: 8 * grow(hero.lvl) * (1 + 0.03 * (hero.lvl - 1)) * def.hit * more };
