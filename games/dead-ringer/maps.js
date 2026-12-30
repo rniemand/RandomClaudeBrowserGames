@@ -52,7 +52,7 @@ function corridor(grid, a, b, chance) {
   if (flat) { walk(b.x, y); walk(b.x, b.y); } else { walk(x, b.y); walk(b.x, b.y); }
 }
 
-function roomsPlan(grid, chance, pools) {
+function roomsPlan(grid, chance, pools, stacks) {
   const rooms = [];
   const big = 15, corner = chance.upTo(4);
   const end = { w: big, h: big, x: corner % 2 ? SIZE - big - 3 : 3, y: corner > 1 ? SIZE - big - 3 : 3 };
@@ -89,6 +89,9 @@ function roomsPlan(grid, chance, pools) {
       // A walk across the middle, one way or both.
       if (kind !== 1) grid.rect(r.x + 2, r.cy, r.w - 4, 2);
       if (kind !== 2) grid.rect(r.cx, r.y + 2, 2, r.h - 4);
+    } else if (stacks && r.w >= 8) {
+      // Shelves in rows, with a way through the middle and round both ends.
+      for (let y = r.y + 2; y < r.y + r.h - 2; y += 3) for (let x = r.x + 2; x < r.x + r.w - 2; x++) if (x !== r.cx && x !== r.cx + 1) grid.set(x, y, ROCK);
     } else if (r.w >= 9 && r.h >= 9) {
       for (const x of [r.x + 2, r.x + r.w - 3]) for (const y of [r.y + 2, r.y + r.h - 3]) grid.set(x, y, ROCK);
     }
@@ -145,10 +148,42 @@ function ringPlan(grid, chance) {
   return { rooms, end: { x: c + 0.5, y: c + 0.5, r: 8 } };
 }
 
+// Platforms over a drop, four by four, joined by bridges. One corner is the boss's, with a single way in.
+function bridgesPlan(grid, chance) {
+  grid.rect(1, 1, SIZE - 2, SIZE - 2, POOL);
+  const corner = chance.pick([0, 3, 12, 15]), rooms = [];
+  for (let k = 0; k < 16; k++) {
+    const size = k === corner ? 14 : 9 + chance.upTo(2), x = 2 + (k % 4) * 15, y = 2 + (k >> 2) * 15;
+    rooms.push({ k, x, y, w: size, h: size, cx: x + (k === corner ? 7 : 5), cy: y + (k === corner ? 7 : 5) });
+  }
+  const beside = k => [k % 4 ? k - 1 : -1, k % 4 < 3 ? k + 1 : -1, k > 3 ? k - 4 : -1, k < 12 ? k + 4 : -1].filter(n => n >= 0);
+  const bridge = (a, b) => {
+    const flat = Math.abs(a - b) === 1, p = rooms[Math.min(a, b)], q = rooms[Math.max(a, b)], at = 4 + chance.upTo(2);
+    if (flat) grid.rect(p.x + p.w - 1, p.y + at, q.x - p.x - p.w + 2, 3); else grid.rect(p.x + at, p.y + p.h - 1, 3, q.y - p.y - p.h + 2);
+  };
+  for (const r of rooms) grid.rect(r.x, r.y, r.w, r.h);
+  // First a way to every platform, then a few more.
+  const joined = [rooms.find(r => r.k !== corner).k], pairs = new Set();
+  const join = (a, b) => { const id = `${Math.min(a, b)} ${Math.max(a, b)}`; if (!pairs.has(id)) { pairs.add(id); bridge(a, b); } };
+  while (joined.length < 15) {
+    const a = chance.pick(joined), next = beside(a).filter(n => n !== corner && !joined.includes(n));
+    if (!next.length) continue;
+    const b = chance.pick(next);
+    join(a, b);
+    joined.push(b);
+  }
+  for (let i = 0; i < 7; i++) { const a = chance.pick(joined); join(a, chance.pick(beside(a).filter(n => n !== corner))); }
+  join(corner, chance.pick(beside(corner)));
+  const end = rooms[corner];
+  for (const r of rooms) if (r !== end) for (const [x, y] of [[1, 1], [r.w - 2, 1], [1, r.h - 2]]) if (chance.fraction() < 0.8) grid.set(r.x + x, r.y + y, ROCK);
+  for (const [x, y] of [[11, 2], [2, 11], [11, 11]]) grid.set(end.x + x, end.y + y, ROCK);
+  return { rooms: [end, ...rooms.filter(r => r !== end)], end: { x: end.cx + 0.5, y: end.cy + 0.5, r: 7 } };
+}
+
 function makeFloor(f, seed) {
   const chance = dice(hash(`dead-ringer ${seed} ${f}`)), grid = new Grid();
   const plan = FLOORS[f].plan;
-  const { rooms, end } = plan === 'cave' ? cavePlan(grid, chance) : plan === 'ring' ? ringPlan(grid, chance) : roomsPlan(grid, chance, plan === 'pools');
+  const { rooms, end } = plan === 'cave' ? cavePlan(grid, chance) : plan === 'ring' ? ringPlan(grid, chance) : plan === 'bridges' ? bridgesPlan(grid, chance) : roomsPlan(grid, chance, plan === 'pools', plan === 'stacks');
   // Something large stands at the far side of the boss's hall, where it hides nothing from the viewer.
   const relic = { x: Math.floor(end.x) - 4.5, y: Math.floor(end.y) - 4.5 };
   grid.rect(relic.x - 1.5, relic.y - 1.5, 3, 3, ROCK);

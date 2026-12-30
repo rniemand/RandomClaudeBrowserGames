@@ -102,7 +102,7 @@ function happen(e) {
   } else if (e.what === 'drop') {
     sound.play('drop', { rarity: e.drop.item.rarity });
     tip('loot', 'Something fell. Press its name, or E, to pick it up. I opens your bag.', 'Something fell. Press its name to pick it up. Bag shows what you carry.');
-  } else if (e.what === 'taken') { const good = better(sim.hero, e.item); sound.play(good ? 'better' : 'take'); if (e.item.legend) say(LEGENDS[e.item.legend].power, 5, e.item.name); if (good) { bagBetter = true; tip('better', '▲ marks what is better than what you wear. Press I to put it on.', '▲ marks what is better than what you wear. Press Bag to put it on.'); } }
+  } else if (e.what === 'taken') { const good = better(sim.hero, e.item); sound.play(good ? 'better' : 'take'); if (e.item.legend) say(setOf(e.item) ? `Part of a set: ${setOf(e.item).name}` : LEGENDS[e.item.legend].power, 5, e.item.name); if (good) { bagBetter = true; tip('better', '▲ marks what is better than what you wear. Press I to put it on.', '▲ marks what is better than what you wear. Press Bag to put it on.'); } }
   else if (e.what === 'full') { say('Your bag is full.'); sound.play('no'); }
   else if (e.what === 'boss') { lastFoe = e.foe; say(e.foe.def.say, 5, e.foe.name, true); sound.play('toll'); }
   else if (e.what === 'angry') { sound.play('toll', { volume: 0.16 }); const words = e.foe.def.angry?.[sim.hero.cls]; if (words) say(words, 4); }
@@ -112,7 +112,7 @@ function happen(e) {
   else if (e.what === 'beaten') {
     store();
     where();
-    if (e.floor === 4) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
+    if (e.floor === LAST) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
   } else if (e.what === 'died') { sound.play('died'); diedIn = 1.8; killer = e.by; store(); }
   else if (e.what === 'portal') travel(() => sim.back());
   else if (e.what === 'way') showWay();
@@ -130,9 +130,9 @@ function travel(go) { going = go; sayLeft = 0; $('say').classList.remove('on'); 
 function where() {
   const f = sim.here.map.floor, { hero } = sim;
   write('floorName', f < 0 ? 'Low Tolling' : FLOORS[f].name);
-  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of 5${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < 4 ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}`);
+  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of ${FLOORS.length}${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < LAST ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}`);
   // The arrow shows a new hero the way down, and everyone the stairs a boss has left.
-  world.goal = (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < 4) ? sim.here.map.things.find(t => t.type === 'down') : null;
+  world.goal = (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < LAST) ? sim.here.map.things.find(t => t.type === 'down') : null;
 }
 function arrive(f) {
   world.begin(sim);
@@ -162,7 +162,7 @@ function showTitle() {
   const heroes = LIVES.map(readHero);
   $('slots').replaceChildren(...LIVES.map((n, i) => {
     const hero = heroes[i], row = element('div', { className: 'slot' });
-    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= 5 ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
+    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= FLOORS.length ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
     if (hero) { b.replaceChildren(world.portrait(hero, 88, 100), element('span', {}, ...b.childNodes)); }
     b.onclick = () => { if (hero) start(n, hero); else { slot = n; showChoose(); } };
     row.append(b);
@@ -502,7 +502,7 @@ function drawMap() {
   const dot = (o, color, r) => { pen.fillStyle = color; pen.beginPath(); pen.arc(o.x, o.y, r, 0, TAU); pen.fill(); };
   const r = big ? 7 * (size / el.clientWidth) / k : 1.3;
   for (const t of map.things) if (!t.used && seen[Math.floor(t.y) * w + Math.floor(t.x)]) { const c = { way: '#7ad0ff', down: '#ffb03a', up: '#a8d0ff', chest: '#ffe06a', shrine: '#8fe0a0', gong: '#ffc34d', person: '#ffe06a', portal: '#7ad0ff', stash: '#d98a4a' }[t.type]; if (c) dot(t, c, r); }
-  for (const d of sim.here.drops) if (d.item?.rarity >= 2) dot(d, RARITY[d.item.rarity].color, r * 0.7);
+  for (const d of sim.here.drops) if (d.item?.rarity >= 2) dot(d, colorOf(d.item), r * 0.7);
   for (const f of sim.here.foes) if (!f.dead && sim.litAt(f)) dot(f, f.boss ? '#ff3a2a' : '#e0523f', f.boss ? 1.6 : 0.6);
   dot(sim.me, '#fff', r * 0.95);
   if (big) nameMap(pen, map.things.filter(t => !t.used && seen[Math.floor(t.y) * w + Math.floor(t.x)]), size, k, size / el.clientWidth);
@@ -580,10 +580,11 @@ $('use').onclick = () => { const o = usable(); if (o) sim.want = { kind: 'use', 
 // ---- bag, smith, pedlar, stash ----
 let shop = null, picked = null;
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 10 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v))}%`;
+const lineOf = who => PEOPLE[who]?.lines[sim.hero.beaten >= sim.hero.toll ? FLOORS.length : Math.min(FLOORS.length, sim.hero.downed)];
 function showBag(who = null) {
   shop = who;
   picked = null;
-  const said = PEOPLE[who]?.lines[Math.min(5, sim.hero.beaten >= sim.hero.toll ? 5 : sim.hero.downed)];
+  const said = lineOf(who);
   write('bagTitle', who === 'stash' ? 'Stash' : PEOPLE[who]?.name ?? 'Bag');
   write('bagSay', said ? `“${said}”` : who === 'stash' ? 'All your heroes share this chest.' : '');
   drawBag();
@@ -596,9 +597,9 @@ function cell(item, at, small) {
   const b = element('button', { className: `cell${item ? '' : ' none'}${picked && picked.in === at.in && picked.i === at.i ? ' picked' : ''}` });
   if (item) {
     b.append(icon(item.kind));
-    b.style.setProperty('--c', RARITY[item.rarity].color);
+    b.style.setProperty('--c', colorOf(item));
     if (item.up) b.append(element('em', {}, `+${item.up}`));
-    if (item.slot === 'weapon' && item.kind !== sim.cls.weapon) b.classList.add('not');
+    if (!wields(sim.hero.cls, item)) b.classList.add('not');
     if (at.in !== 'gear' && better(sim.hero, item)) b.append(element('i', { className: 'up' }, '▲'));
     b.title = item.name;
     b.setAttribute('aria-label', `${item.name}, ${RARITY[item.rarity].name}`);
@@ -625,14 +626,14 @@ function wear(i) {
 let likenessOf = '', likenessNow = null;
 function likeness() {
   const { gear, cls } = sim.hero, key = [cls, gear.chest?.tier, gear.weapon?.kind, gear.weapon?.tier, gear.weapon?.rarity].join();
-  if (key !== likenessOf) { likenessOf = key; likenessNow = world.portrait(sim.hero, 150, 72, true); }
+  if (key !== likenessOf) { likenessOf = key; likenessNow = world.portrait(sim.hero, 130, 130, true); }
   return likenessNow;
 }
 function drawBag() {
   checkBag();
   const { hero, s } = sim;
   write('purse', `${hero.gold.toLocaleString()} gold`);
-  const stats = [['Damage a second', Math.round(s.damage).toLocaleString()], ['Life', s.maxLife.toLocaleString()], ['Armour', `${s.armour.toLocaleString()} (blocks ${Math.round(s.block * 100)}%)`], ['Ward (fire, storm, poison)', `${Math.round(s.ward)}%`], ['Critical', `${Math.round(s.crit)}%, +${Math.round(s.critDmg)}%`]];
+  const stats = [['Damage a second', Math.round(s.damage).toLocaleString()], ['Life', s.maxLife.toLocaleString()], ['Armour', `${s.armour.toLocaleString()} (blocks ${Math.round(s.block * 100)}%)`], ['Ward (against magic)', `${Math.round(s.ward)}%`], ['Critical', `${Math.round(s.crit)}%, +${Math.round(s.critDmg)}%`]];
   $('doll').replaceChildren(...SLOT_IDS.map(id => cell(hero.gear[id], { in: 'gear', i: id }, SLOTS[id])), likeness(), element('div', { id: 'stats' }, ...stats.map(([k, v]) => element('div', {}, element('span', {}, k), element('b', {}, v)))));
   const grid = (list, where, size) => element('div', { className: 'grid' }, ...Array.from({ length: size }, (_, i) => cell(list[i], { in: where, i })));
   const parts = [];
@@ -657,10 +658,11 @@ function drawDetail() {
   const { hero, cls } = sim, item = itemAt(picked), out = [], redo = () => { drawBag(); store(); storeMeta(); };
   const act = (text, go, { off = false, main = false } = {}) => { const b = element('button', { disabled: off, className: main ? 'main' : '' }, text); b.onclick = go; return b; };
   if (!item) { $('detail').replaceChildren(element('p', { className: 'base' }, shop === 'hobb' ? 'Press something you wear or carry. Hobb can sharpen it, or change one of its lines for another.' : shop === 'stash' ? 'Press an item to look at it. Press it twice to move it.' : shop ? 'Press an item to look at it.' : 'Press an item to look at it. Press it twice to wear it.')); return; }
-  const legend = item.legend && LEGENDS[item.legend], mine2 = item.slot !== 'weapon' || item.kind === cls.weapon;
-  $('detail').style.setProperty('--c', RARITY[item.rarity].color);
-  out.push(element('h3', {}, item.name + (item.up ? ` +${item.up}` : '')), element('p', { className: 'base' }, `${RARITY[item.rarity].name} ${item.base}, level ${item.level}`));
-  if (item.hit) out.push(element('p', {}, `${Math.round(finer(item, item.hit)).toLocaleString()} damage a hit`));
+  const legend = item.legend && LEGENDS[item.legend], mine2 = wields(hero.cls, item), set = setOf(item);
+  $('detail').style.setProperty('--c', colorOf(item));
+  out.push(element('h3', {}, item.name + (item.up ? ` +${item.up}` : '')), element('p', { className: 'base' }, `${set ? 'Set piece,' : RARITY[item.rarity].name} ${item.base}, level ${item.level}`));
+  if (item.hit) out.push(element('p', {}, `${Math.round(finer(item, item.hit)).toLocaleString()} damage a hit${WEAPONS[item.kind].speed === 1 ? '' : WEAPONS[item.kind].speed < 1 ? ', slow' : ', fast'}`));
+  if (WEAPONS[item.kind]?.about) out.push(element('p', { className: 'base' }, WEAPONS[item.kind].about));
   if (item.armour) out.push(element('p', {}, `${Math.round(finer(item, item.armour)).toLocaleString()} armour`));
   const forge = shop === 'hobb' && picked.in !== 'stock' && picked.in !== 'sold', price = reforgeCost(item);
   item.mods.forEach((m, i) => {
@@ -669,12 +671,17 @@ function drawDetail() {
     out.push(element('div', { className: 'modrow' }, line, act('Change', () => { if (sim.reforge(item, i)) { sound.play('smith'); redo(); } }, { off: hero.gold < price })));
   });
   if (forge && item.mods.length) out.push(element('p', { className: 'base' }, `Changing a line costs ${price.toLocaleString()} gold.`));
-  if (legend) out.push(element('p', { className: 'power' }, legend.power), element('p', { className: 'about' }, legend.about));
+  if (set) {
+    // What the set does, brighter for each part that is on now.
+    const all = Object.keys(set.pieces), worn = all.filter(slot => hero.gear[slot]?.legend === `${legend.set}_${slot}`), of = (n, text) => element('p', { className: worn.length >= n ? 'good' : 'base' }, `${n} pieces: ${text}`);
+    out.push(element('p', { className: 'power' }, `${set.name}, ${worn.length} of ${all.length} worn`), of(2, set.two.text), of(all.length, set.all.text), element('p', { className: 'base' }, all.map(slot => `${worn.includes(slot) ? '✓ ' : ''}${set.pieces[slot]}`).join(', ')), element('p', { className: 'about' }, legend.about));
+  } else if (legend) out.push(element('p', { className: 'power' }, legend.power), element('p', { className: 'about' }, legend.about));
   if (!mine2) out.push(element('p', { className: 'bad' }, `Not for a ${cls.name}.`));
   else if (picked.in !== 'gear') {
     const c = compare(hero, item), line = (name, v) => element('p', { className: v > 0.05 ? 'good' : v < -0.05 ? 'bad' : '' }, Math.abs(v) < 0.05 ? `${name}: no change` : `${name} ${pct(v)}`);
     const box = element('div', { className: 'versus' }, element('p', { className: 'base' }, hero.gear[item.slot] ? `Instead of ${hero.gear[item.slot].name}` : 'You wear nothing there'), line('Damage', c.damage), line('Toughness', c.tough));
-    if (hero.gear[item.slot]?.legend) box.append(element('p', { className: 'bad' }, 'You would lose a legendary power.'));
+    if (hero.gear[item.slot] && setOf(hero.gear[item.slot])) box.append(element('p', { className: 'bad' }, 'You would take off a piece of a set.'));
+    else if (hero.gear[item.slot]?.legend) box.append(element('p', { className: 'bad' }, 'You would lose a legendary power.'));
     out.push(box);
   }
   const row = element('div', { className: 'row' });
@@ -725,13 +732,13 @@ function showWay() {
 }
 function showMaud() {
   const { hero } = sim;
-  write('maudSay', `“${PEOPLE.maud.lines[Math.min(5, hero.beaten >= hero.toll ? 5 : hero.downed)]}”`);
+  write('maudSay', `“${lineOf('maud')}”`);
   const rows = [];
   const add = (text, small, go) => { const b = element('button', {}, text, element('small', {}, small)); b.onclick = go; rows.push(b); };
   if (Object.keys(hero.ranks).length) add('Forget what you learned', 'Take back all skill points, for free', () => { sim.unlearn(); $('maud').close(); showSkills(); refresh(); store(); });
   const toll = n => { $('maud').close(); travel(() => sim.setToll(n)); };
   if (hero.top > hero.toll) add(`Wait for the ${TOLL_NAMES[hero.toll]}`, 'The bell rings again. The dead are far stronger, and so is what they carry', () => toll(hero.toll + 1));
-  if (hero.beaten >= hero.toll || hero.downed) add(`Begin the ${TOLL_NAMES[hero.toll - 1]} again`, 'All five floors fresh, from the top', () => toll(hero.toll));
+  if (hero.beaten >= hero.toll || hero.downed) add(`Begin the ${TOLL_NAMES[hero.toll - 1]} again`, 'All the floors fresh, from the top', () => toll(hero.toll));
   if (hero.toll > 1) add(`Go back to the ${TOLL_NAMES[hero.toll - 2]}`, 'Easier, with poorer finds', () => toll(hero.toll - 1));
   $('maudBody').replaceChildren(...rows);
   open('maud');
@@ -745,7 +752,7 @@ $('findsButton').onclick = () => {
   write('findsCount', `${all.filter(([id]) => hero.found.includes(id)).length} of ${all.length}`);
   $('findsBody').replaceChildren(...all.map(([id, l]) => {
     const got = hero.found.includes(id);
-    return element('section', { className: `find${got ? '' : ' none'}` }, icon(l.slot === 'weapon' ? sim.cls.weapon : l.slot), element('div', {}, element('h3', {}, got ? l.name : 'Not found yet'), element('p', {}, got ? l.power : SLOTS[l.slot])));
+    return element('section', { className: `find${got ? '' : ' none'}` }, icon(l.slot === 'weapon' ? l.kind ?? sim.cls.weapon : l.slot), element('div', {}, element('h3', {}, got ? l.name : 'Not found yet'), element('p', {}, l.set ? `${SLOTS[l.slot]}, ${SETS[l.set].name}` : got ? l.power : SLOTS[l.slot])));
   }));
   open('finds');
 };

@@ -35,7 +35,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [A Million Candles](games/a-million-candles) | 3D incremental about a dragon's birthday cakes, for children | Medium | ✅ Built |
 | [Running Late](games/running-late) | Survival builder on a train that keeps up with the evening | Large | ✅ Built |
 | [Well Preserved](games/well-preserved) | Jam factory and tower defense | Large | ✅ Built |
-| [Dead Ringer](games/dead-ringer) | Action role-playing game with five floors | Large | ✅ Built |
+| [Dead Ringer](games/dead-ringer) | Action role-playing game with eight floors | Large | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -152,7 +152,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 **Status:** ✅ Built. See [its notes](games/well-preserved/CLAUDE.md).
 
-## Dead Ringer: five floors under a village
+## Dead Ringer: eight floors under a village
 
 **Status:** ✅ Built. See [its notes](games/dead-ringer/CLAUDE.md).
 

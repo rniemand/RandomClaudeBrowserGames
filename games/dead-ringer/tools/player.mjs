@@ -8,7 +8,7 @@ export const PLAYERS = {
 const DT = 1 / 30;
 
 export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
-  const { Sim, newHero, dice, compare, CLASSES, FLOOR, angleTo, worthOf, upCost } = R, p = PLAYERS[kind], chance = dice(seed * 7919 + 3);
+  const { Sim, newHero, dice, compare, CLASSES, FLOORS, FLOOR, angleTo, worthOf, upCost } = R, p = PLAYERS[kind], chance = dice(seed * 7919 + 3);
   const sim = new Sim(newHero(cls, () => chance.fraction()), seed), { me, hero } = sim;
   const log = [];
   let quiet = 0, moves = 0;
@@ -33,10 +33,10 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
 
   for (let toll = 1; toll <= tolls; toll++) {
     if (toll > 1) { outfit(); shop(); sim.setToll(toll); }
-    for (let f = 0; f < 5; f++) {
+    for (let f = 0; f < FLOORS.length; f++) {
       sim.enter(f);
       const row = { toll, f, time: 0, deaths: 0, lvl: 0, drinks: 0, kills: hero.kills, finds: 0, boss: 0 };
-      let bossAt = null, react = 0, dodge = null, goal = null, reach = null;
+      let bossAt = null, react = 0, dodge = null, goal = null, after = null;
       while (row.time < 2400) {
         sim.step(DT);
         row.time += DT;
@@ -72,7 +72,12 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
           }
         }
         if (dodge) continue;
-        const foe = sim.nearest(me, 9, e => e.awake && sim.sight(me, e)) ?? sim.nearest(me, 8, e => e.awake);
+        // One across a drop, a long walk away, is no business of somebody with an axe.
+        const near = e => e.awake && (cls !== 'reeve' || sim.flow[Math.floor(e.y) * map.grid.w + Math.floor(e.x)] >= 0);
+        const seen = sim.nearest(me, 9, e => near(e) && sim.sight(me, e)) ?? sim.nearest(me, 8, near);
+        // They stay after one that has just gone out of sight, or they would dither at a corner for ever.
+        if (seen) after = { foe: seen, t: 3 }; else if (after && ((after.t -= DT) <= 0 || after.foe.dead || !foes.includes(after.foe))) after = null;
+        const foe = seen ?? after?.foe;
         if (foe) {
           goal = null;
           if (react <= 0.1 && chance.fraction() < p.hands * 0.12) {
@@ -88,7 +93,7 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
         }
         sim.push = null;
         const item = drops.find(d => d.item && d.t > 0.5 && !d.skip);
-        if (item && hero.bag.length < 28) { if (sim.want?.thing !== item) { item.tries = (item.tries ?? 0) + 1; if (item.tries > 40) item.skip = true; sim.want = { kind: 'use', thing: item }; } continue; }
+        if (item && hero.bag.length < 35) { if (sim.want?.thing !== item) { item.tries = (item.tries ?? 0) + 1; if (item.tries > 40) item.skip = true; sim.want = { kind: 'use', thing: item }; } continue; }
         // All but the careless ring the small bell when they are well.
         const gong = kind !== 'careless' && me.life > sim.s.maxLife * 0.8 && map.things.find(t => t.type === 'gong' && !t.used && sim.here.seen[Math.floor(t.y) * map.grid.w + Math.floor(t.x)]);
         if (gong) { if (sim.want?.thing !== gong) sim.want = { kind: 'use', thing: gong }; row.rung = true; continue; }

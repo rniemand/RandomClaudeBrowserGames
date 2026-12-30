@@ -1,6 +1,6 @@
 // Dead Ringer: the sounds, on top of shared/sound.js, and a low hum under each floor.
 
-const HUMS = { [-1]: [98, 147, 196], 0: [55, 82.4, 110], 1: [61.7, 92.5, 138.6], 2: [51.9, 77.8, 123.5], 3: [49, 73.4, 103.8], 4: [43.7, 65.4, 87.3] };
+const HUMS = { [-1]: [98, 147, 196], 0: [55, 82.4, 110], 1: [61.7, 92.5, 138.6], 2: [51.9, 77.8, 123.5], 3: [58.3, 87.3, 130.8], 4: [49, 73.4, 103.8], 5: [51.9, 82.4, 123.5], 6: [46.2, 69.3, 92.5], 7: [43.7, 65.4, 87.3] };
 // The music makes itself up: a short phrase of steps along a scale, played a few times with small changes, then a new one.
 // step: seconds. rest: how much of it is silence.
 const TUNES = {
@@ -8,8 +8,11 @@ const TUNES = {
   0: { root: 220, scale: [0, 2, 3, 7, 8, 12], step: 0.62, rest: 0.55, shape: 'sine' },
   1: { root: 246.9, scale: [0, 3, 5, 7, 10, 12], step: 0.55, rest: 0.55, shape: 'sine' },
   2: { root: 207.7, scale: [0, 1, 5, 7, 8, 12], step: 0.7, rest: 0.5, shape: 'triangle' },
-  3: { root: 196, scale: [0, 1, 3, 7, 8, 11], step: 0.5, rest: 0.5, shape: 'triangle' },
-  4: { root: 174.6, scale: [0, 2, 3, 6, 7, 11, 12], step: 0.58, rest: 0.45, shape: 'sine' },
+  3: { root: 233.1, scale: [0, 2, 3, 7, 9, 12], step: 0.66, rest: 0.6, shape: 'sine' },
+  4: { root: 196, scale: [0, 1, 3, 7, 8, 11], step: 0.5, rest: 0.5, shape: 'triangle' },
+  5: { root: 207.7, scale: [0, 2, 3, 5, 7, 8, 12], step: 0.58, rest: 0.5, shape: 'triangle' },
+  6: { root: 185, scale: [0, 3, 5, 6, 10, 12], step: 0.4, rest: 0.35, shape: 'triangle' },
+  7: { root: 174.6, scale: [0, 2, 3, 6, 7, 11, 12], step: 0.58, rest: 0.45, shape: 'sine' },
 };
 class Sound extends Synth {
   // ---- music ----

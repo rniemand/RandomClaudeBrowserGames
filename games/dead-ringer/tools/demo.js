@@ -1,5 +1,5 @@
 // Paste into the console of the page, or load with a script tag, to look at the game quickly. Not part of the game.
-//   demo('witch', 12, 3)   a hero of that class and level, well dressed, on floor 3 (0 to 4, or -1). Uses the third slot.
+//   demo('witch', 12, 3)   a hero of that class and level, well dressed, on floor 3 (0 to 7, or -1). Uses the third slot.
 //   crowd(4)               foes of this floor round the hero, one of them a leader
 //   toBoss()               next to the boss, awake
 //   run(2)                 two seconds of play, at once

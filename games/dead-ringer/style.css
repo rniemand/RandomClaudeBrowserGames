@@ -110,7 +110,7 @@ dialog h2 { font-size: 24px; } dialog h3 { margin: 14px 0 6px; font-size: 18px; 
 #classes button, #wayBody button, #maudBody button { text-align: left; padding: 10px 14px; } #classes b { font-size: 20px; color: #ffcf8a; }
 #bag { width: min(97vw, 880px); } #bagSay { font-style: italic; color: var(--soft); margin-bottom: 10px; } #bagSay:empty { display: none; }
 #bagBody { display: grid; grid-template-columns: 228px 1fr 270px; gap: 16px; align-items: start; }
-#doll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#doll { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .cell { position: relative; aspect-ratio: 1; min-height: 0; min-width: 0; padding: 0; display: grid; place-items: center; background: #100d18; border: 2px solid color-mix(in srgb, var(--c, #ffffff) 55%, #14101c); }
 .cell svg { width: 60%; height: 60%; fill: var(--c, #ffffff30); } .cell.none { border: 1px solid #ffffff18; cursor: default; }
 .cell.picked { outline: 2px solid #fff; outline-offset: 1px; } .cell small { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 11px; font-weight: 400; color: var(--soft); text-align: center; }
@@ -120,7 +120,7 @@ dialog h2 { font-size: 24px; } dialog h3 { margin: 14px 0 6px; font-size: 18px; 
 .find { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px; background: #100d18; border: 1px solid #ff9a3d80; border-radius: 8px; } .find svg { width: 32px; height: 32px; fill: #ff9a3d; } .find h3 { margin: 0; font-size: 16px; color: #ff9a3d; } .find p { font-size: 14px; color: var(--soft); }
 .find.none { border-color: var(--line); } .find.none svg { fill: #ffffff30; } .find.none h3 { color: var(--soft); }
 .portrait { display: block; border-radius: 6px; }
-#doll .portrait { grid-column: span 2; width: 100%; height: 100%; object-fit: cover; }
+#doll .portrait { grid-area: 1 / 2 / 3 / 4; width: 100%; height: 100%; object-fit: cover; }
 #choose { width: min(94vw, 760px); } #classes { grid-template-columns: repeat(3, 1fr); } #classes button { display: flex; flex-direction: column; gap: 6px; padding: 10px; } #classes .portrait { width: 100%; }
 .slot > :first-child { display: flex; align-items: center; gap: 12px; } .slot .portrait { width: 44px; height: 50px; margin: -4px 0; }
 #stats { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; } #stats div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #ffffff14; padding: 2px 0; } #stats span { color: var(--soft); }
@@ -142,7 +142,7 @@ dialog h2 { font-size: 24px; } dialog h3 { margin: 14px 0 6px; font-size: 18px; 
   #top { grid-template-columns: 1fr auto; } #foe { grid-column: 1 / -1; grid-row: 2; padding: 0 0 0 0; width: min(100%, 330px); justify-self: center; } #tools { grid-column: 2; max-width: 210px; flex-wrap: wrap; } #tools button { padding: 3px 8px; font-size: 14px; min-height: 40px; } #where strong { font-size: 16px; }
   #map { width: 112px; height: 112px; top: calc(max(10px, env(safe-area-inset-top)) + 96px); } .touch .globe { top: calc(max(10px, env(safe-area-inset-top)) + 100px); width: 64px; height: 64px; } .touch #fuel { left: 82px; }
   .touch #foe { margin-top: 74px; } .touch #buffs { top: calc(max(10px, env(safe-area-inset-top)) + 172px); } #say, .touch #say { font-size: 16px; line-height: 1.3; top: 226px; padding: 8px 26px 12px; } #say b { font-size: 23px; }
-  dialog { padding: 14px; } dialog header { top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; } #bagBody { grid-template-columns: 1fr; } #doll { grid-template-columns: repeat(7, 1fr); } #doll .cell small { display: none; } #stats { columns: 2; }
+  dialog { padding: 14px; } dialog header { top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; } #bagBody { grid-template-columns: 1fr; } #doll .cell { aspect-ratio: 1.7; } #doll .cell small { display: none; } #stats { columns: 2; }
   #bag header { flex-wrap: wrap; } #doll .portrait { display: none; }
   #classes { grid-template-columns: 1fr; } #classes button { display: grid; grid-template-columns: 84px 1fr; align-items: center; } #classes .portrait { width: 84px; }
   body:not(.touch) .globe { width: 62px; height: 62px; } body:not(.touch) .globe span { font-size: 11px; } body:not(.touch) .skill { width: 36px; height: 44px; } body:not(.touch) .skill svg { width: 22px; } body:not(.touch) #foot { gap: 5px; } body:not(.touch) #bar { gap: 3px; }

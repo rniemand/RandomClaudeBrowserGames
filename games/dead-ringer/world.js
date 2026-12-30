@@ -2,7 +2,9 @@
 // Only what the hero can see is lit: `veil` is a small picture with one dot per cell that all materials of the floor look up.
 
 const LAMPS = 5, SLANT = Math.SQRT1_2;
-const LOOKS = { fire: 0xff8a2d, poison: 0x9be04a, gas: 0x9be04a, storm: 0xb9a8ff, spark: 0xc8b8ff, frost: 0x9fe0ff, cold: 0x9fe0ff, bramble: 0x6fae3a, volley: 0xf1ead8, quake: 0xe8c890, slam: 0xff5a3d, bone: 0xf1ead8, shout: 0xffe06a, arrow: 0xf1ead8, foe: 0xff5a3d };
+const LOOKS = { fire: 0xff8a2d, poison: 0x9be04a, gas: 0x9be04a, storm: 0xb9a8ff, spark: 0xc8b8ff, frost: 0x9fe0ff, cold: 0x9fe0ff, ink: 0x9a6aff, bramble: 0x6fae3a, volley: 0xf1ead8, quake: 0xe8c890, slam: 0xff5a3d, bone: 0xf1ead8, shout: 0xffe06a, arrow: 0xf1ead8, foe: 0xff5a3d };
+const LIBRARY = FLOORS.findIndex(f => f.id === 'library'); // Its walls are full of books.
+const FURNACE = FLOORS.findIndex(f => f.id === 'foundry'); // Its pools glow.
 const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
 class World {
@@ -37,6 +39,7 @@ class World {
     this.stone = this.veil(new THREE.MeshLambertMaterial({ color: 0xffffff }), true);
     this.flags = this.veil(new THREE.MeshLambertMaterial({ color: 0xffffff }));
     this.litter = this.veil(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    this.shelved = this.veil(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true);
     this.earth = this.veil(new THREE.MeshLambertMaterial({ color: 0x3c4a33 }));
     this.water = this.veil(new THREE.MeshLambertMaterial({ color: 0xffffff }));
     this.moved = new THREE.Object3D();
@@ -52,6 +55,8 @@ class World {
       fire: [[], [part(GEM, 0xffc34d, [0, 0, 0.03], [0.16]), part(GEM, 0xff7a1e, [0, 0, -0.12], [0.15]), part(GEM, 0xc43a14, [0, 0, -0.27], [0.1])]],
       bone: [[part(ROD, BONE, [0, 0, 0], [0.035, 0.32, 0.035], [Math.PI / 2, 0, 0]), part(BALL, BONE, [0, 0, 0.17], [0.07]), part(BALL, BONE, [0, 0, -0.17], [0.07])], []],
       poison: [[], [part(BALL, 0x9be04a, [0, 0, 0], [0.15]), part(BALL, 0xd8ff8a, [0.04, 0.05, 0.04], [0.06])]],
+      cold: [[], [part(GEM, 0xd8f6ff, [0, 0, 0.02], [0.08, 0.08, 0.24]), part(GEM, 0x8fd8ff, [0, 0, -0.1], [0.1, 0.1, 0.16])]],
+      ink: [[], [part(BALL, 0x9a6aff, [0, 0, 0], [0.15]), part(BALL, 0x4a2a8a, [0, 0.03, -0.13], [0.1]), part(BALL, 0xe0ccff, [0.05, 0.06, 0.05], [0.045])]],
       storm: [[], [part(GEM, 0xb9a8ff, [0, 0, 0], [0.17]), part(HOOP, 0xffe9a0, [0, 0, 0], [0.22])]],
     };
   }
@@ -138,11 +143,17 @@ class World {
       this.own.push(cap);
       this.crowd(cap, this.stone, walls, ([x, y], o, i) => { o.position.set(x + 0.5, tall[i] - 0.05, y + 0.5); return shades(theme.top, 0.08); }, false);
     }
+    if (map.floor === LIBRARY) {
+      // Books along the sides of walls that face the viewer.
+      const shape = THREE.mergeGeometries(booksModel()), faces = walls.flatMap(([x, y]) => [grid.at(x, y + 1) === FLOOR && [x + 0.5, y + 1, 0], grid.at(x + 1, y) === FLOOR && [x + 1, y + 0.5, Math.PI / 2]].filter(Boolean));
+      this.own.push(shape);
+      this.crowd(shape, this.shelved, faces, ([x, y, turn], o) => { o.position.set(x, 0, y); o.rotation.y = turn; return this.tint.setScalar(0.75 + chance.fraction() * 0.35); }, false);
+    }
     if (pools.length) {
       const sheet = new THREE.BoxGeometry(1, 0.1, 1);
       this.own.push(sheet);
       this.water.emissive.setHex(theme.pool);
-      this.water.emissiveIntensity = map.floor === 3 ? 0.85 : 0.25;
+      this.water.emissiveIntensity = map.floor === FURNACE ? 0.85 : 0.25;
       this.pools = { list: pools, mesh: this.crowd(sheet, this.water, pools, ([x, y], o) => { o.position.set(x + 0.5, -0.28, y + 0.5); return shades(theme.pool, 0.08); }, false) };
     } else this.pools = null;
     if (village) this.dressVillage(map, chance, w, h);
@@ -158,13 +169,13 @@ class World {
       this.relic = new THREE.Group();
       this.relic.add(mesh, new THREE.Mesh(glow, MATTER.glow));
       // It faces the viewer.
-      this.relic.rotation.y = map.floor === 3 ? 0 : Math.PI / 4;
+      this.relic.rotation.y = map.floor === FURNACE ? 0 : Math.PI / 4;
       this.relic.position.set(map.relic.x, 0, map.relic.y);
       this.place.add(this.relic);
       this.own.push(shape, glow);
     }
     this.torches = map.torches.map(t => { const m = THINGS.torch(theme.torch); m.position.set(t.x, 0, t.y); m.rotation.y = t.a; this.place.add(m); return { ...t, m }; });
-    if (map.floor === 3) for (let i = 0; i < pools.length; i += 9) this.torches.push({ x: pools[i][0] + 0.5, y: pools[i][1] + 0.5, low: true });
+    if (map.floor === FURNACE) for (let i = 0; i < pools.length; i += 9) this.torches.push({ x: pools[i][0] + 0.5, y: pools[i][1] + 0.5, low: true });
     this.things = new Map();
     this.rigs = new Map();
     this.shots = new Map();
@@ -219,7 +230,7 @@ class World {
     this.place.add(ruin);
   }
   dress(sim) {
-    const { hero } = sim, key = `${hero.cls} ${hero.gear.weapon?.name} ${hero.gear.weapon?.tier} ${hero.gear.chest?.tier}`;
+    const { hero } = sim, key = `${hero.cls} ${hero.gear.weapon?.kind} ${hero.gear.weapon?.rarity} ${hero.gear.weapon?.tier} ${hero.gear.chest?.tier}`;
     if (this.heroRig?.key === key && this.heroRig.root.parent === this.place) return;
     if (this.heroRig) this.heroRig.root.removeFromParent();
     const cloth = clothOf(hero);
@@ -327,7 +338,7 @@ class World {
     rig.skins.forEach(s => { s.material = MATTER.plain; });
     rig.halo?.removeFromParent();
     this.fading.push({ rig, t: 0, life: foe.boss ? 2.2 : 0.8, m: rig.root, spin: (Math.random() - 0.5) * 2 });
-    this.burst(foe.x, 0.4, foe.y, { imp: 0xff8a2d, slag: 0xff8a2d, founder: 0xff8a2d, sporeling: 0xc8ff8a, boneling: BONE }[foe.id] ?? 0xb7a88c, foe.boss ? 60 : foe.rank ? 20 : 8, { speed: foe.boss ? 5 : 2.6, up: foe.boss ? 6 : 2.5, size: 0.09 });
+    this.burst(foe.x, 0.4, foe.y, { rimer: 0xbfe6f8, shardling: 0xbfe6f8, snowman: 0xeef6fa, iceman: 0xbfe6f8, leaf: 0xf0e6c8, clerk: 0x9a6aff, reader: 0xf0e6c8, registrar: 0xf0e6c8, cogling: 0xe8c04a, cuckoo: 0x3f7fa8, striker: 0xe8c04a, clockmaker: 0xe8c04a, imp: 0xff8a2d, slag: 0xff8a2d, founder: 0xff8a2d, sporeling: 0xc8ff8a, boneling: BONE }[foe.id] ?? 0xb7a88c, foe.boss ? 60 : foe.rank ? 20 : 8, { speed: foe.boss ? 5 : 2.6, up: foe.boss ? 6 : 2.5, size: 0.09 });
   }
 
   // On a slow machine, draws fewer dots.
@@ -459,9 +470,10 @@ class World {
     if (Math.random() > dt * 9) return;
     const x = me.x + (Math.random() - 0.5) * 15, y = me.y + (Math.random() - 0.5) * 15;
     if (f >= 0 && !sim.litAt({ x, y })) return;
-    if (f === 1) this.burst(x, 2.6, y, 0x9fe6e0, 1, { speed: 0.02, up: 0, fall: 7, life: 1, size: 0.05 });
-    else if (f === 3) this.burst(x, 0.1, y, Math.random() < 0.5 ? 0xff7a1e : 0xffc34d, 1, { speed: 0.5, up: 1, fall: -0.4, life: 2.2, size: 0.05 });
-    else this.burst(x, 0.3 + Math.random() * 1.4, y, { [-1]: 0xe8ff9a, 0: 0x8f8ba0, 2: 0xc8ff8a, 4: 0xffe9a0 }[f], 1, { speed: 0.35, up: 0.25, fall: 0, life: 3, size: 0.045 });
+    if (f === 3) this.burst(x, 2.6, y, 0xffffff, 1, { speed: 0.3, up: 0, fall: 0.35, life: 3, size: 0.055 });
+    else if (f === 1) this.burst(x, 2.6, y, 0x9fe6e0, 1, { speed: 0.02, up: 0, fall: 7, life: 1, size: 0.05 });
+    else if (f === FURNACE) this.burst(x, 0.1, y, Math.random() < 0.5 ? 0xff7a1e : 0xffc34d, 1, { speed: 0.5, up: 1, fall: -0.4, life: 2.2, size: 0.05 });
+    else this.burst(x, 0.3 + Math.random() * 1.4, y, { [-1]: 0xe8ff9a, 0: 0x8f8ba0, 2: 0xc8ff8a, 5: 0xf0e6c8, 6: 0xb08a3c, 7: 0xffe9a0 }[f], 1, { speed: 0.35, up: 0.25, fall: 0, life: 3, size: 0.045 });
   }
   haloPaint(f) {
     this.halos ??= [0x6fa8ff, 0xffd24a, 0xff5a3d].map(color => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false }));
@@ -561,11 +573,11 @@ class World {
       if (d.item) {
         g.own = [];
         if (d.item.slot === 'weapon') { const m = heldWeapon(d.item); m.position.y = 0.42; m.rotation.x = 0.1; g.add(m); } else {
-          const color = [0x8a8580, 0x5d7fc9, 0xc9a93a, 0xe07a2a][d.item.rarity];
+          const color = setOf(d.item) ? 0x4fb86c : [0x8a8580, 0x5d7fc9, 0xc9a93a, 0xe07a2a][d.item.rarity];
           g.add(mergedMesh(d.item.slot === 'ring' || d.item.slot === 'neck' ? [part(HOOP, GOLD, [0, 0.09, 0], [0.1, 0.1, 0.12], [1.2, 0, 0]), part(GEM, color, [0, 0.17, 0.03], [0.05])] : [part(BOX, color, [0, 0.09, 0], [0.32, 0.16, 0.26]), part(BOX, WOOD2, [0, 0.12, 0], [0.34, 0.05, 0.1])]));
         }
         if (d.item.rarity > 1) {
-          const m = new THREE.MeshBasicMaterial({ color: RARITY[d.item.rarity].color, transparent: true, opacity: d.item.rarity === 3 ? 0.5 : 0.25, depthWrite: false, blending: THREE.AdditiveBlending });
+          const m = new THREE.MeshBasicMaterial({ color: colorOf(d.item), transparent: true, opacity: d.item.rarity === 3 ? 0.5 : 0.25, depthWrite: false, blending: THREE.AdditiveBlending });
           g.own.push(m);
           const beam = put(g, this.shaft, m, [0, d.item.rarity === 3 ? 3 : 1.2, 0], [d.item.rarity === 3 ? 1.4 : 0.8, d.item.rarity === 3 ? 6 : 2.4, d.item.rarity === 3 ? 1.4 : 0.8]);
           beam.castShadow = false;
@@ -654,7 +666,7 @@ class World {
       o.m.visible = sim.here.seen[c] === 1;
       if (o.m.children[1]) o.m.children[1].scale.y = 1 + Math.sin(t * 13 + o.x) * 0.05;
     }
-    if (this.pools) this.water.emissiveIntensity = (sim.here.map.floor === 3 ? 0.85 : 0.25) + Math.sin(t * 1.7) * 0.08;
+    if (this.pools) this.water.emissiveIntensity = (sim.here.map.floor === FURNACE ? 0.85 : 0.25) + Math.sin(t * 1.7) * 0.08;
     // The shadow map moves in whole steps, or shadows would crawl.
     const x = Math.round(me.x), z = Math.round(me.y);
     this.sun.position.set(x - 9, 20, z - 3);

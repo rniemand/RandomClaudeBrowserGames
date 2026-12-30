@@ -1,13 +1,13 @@
 # Dead Ringer
 
-An action role-playing game in the manner of Diablo 2 and 3, with a smaller scope: a village and five floors below it, each with a boss. A chapel bell that sank into the earth has begun to ring, and it wakes the dead. The one pulling the rope looks like the player.
+An action role-playing game in the manner of Diablo 2 and 3, with a smaller scope: a village and eight floors below it, each with a boss. A chapel bell that sank into the earth has begun to ring, and it wakes the dead. The one pulling the rope looks like the player.
 
 Built in December 2026 on request. It takes the shape of the genre (classes, random floors, elites, rarities, legendary powers, a town to go back to). Names, setting, art and text are original. Keep it that way. Foes crumble; there is no blood.
 
 ## Files
 
 - `data.js`: all content and writing: floors, foes, elite traits, classes with skills, item lines, legendary items, people. No rules.
-- `maps.js`: `makeFloor(f, seed)` and `makeVillage()`. Three plans: rooms (with or without pools), cave, ring.
+- `maps.js`: `makeFloor(f, seed)` and `makeVillage()`. Plans: rooms (with or without pools), stacks (rows of shelves), cave, bridges (platforms over a drop), ring.
 - `items.js`: rolling items, prices, and `addUp()`, which works out everything about the hero from level, ranks and gear.
 - `sim.js`: the rules (`Sim`), `newHero()`, and `reviveHero()`, which checks a save. Each skill is a method named after its id.
 - `models.js`: shapes. `world.js`: `World` draws a `Sim` and never changes it. `icons.js`: small pictures for skills and slots.
@@ -20,11 +20,14 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 
 ## How it plays
 
-- **Classes:** Reeve (axe, Grit from hitting), Poacher (bow, Nerve), Hedge Witch (staff, Sap). Six skills each, open at levels 1, 2, 4, 7, 10 and 13, and three traits.
+- **Classes:** Reeve (axe or maul, Grit from hitting), Poacher (bow or crossbow, Nerve), Hedge Witch (staff or wand, Sap). Six skills each, open at levels 1, 2, 4, 7, 10 and 13, and three traits.
 - **Skill points:** one a level, up to five in each. From two points (shown as rank 3) one of two changes can be chosen, and switched freely. Sister Maud gives all points back for free.
-- **Floors:** Undercroft, Cisterns, Root Cellars, Foundry, Belfry Below. About 70 foes, two leaders with two traits, two groups of champions with one, a boss. The stairs appear when it falls.
+- **Floors:** Undercroft, Cisterns, Root Cellars, Ice House, Foundry, Long Library, Works, Belfry Below. `LAST` is the number of the last one. About 70 foes, two leaders with two traits, two groups of champions with one, a boss. The stairs appear when it falls.
 - **Marks on the ground** fill up and then strike. All heavy blows have one.
-- **Finds:** plain, magic, rare, legendary. The chance of a legendary grows until one drops (`luck`). Most of the 20 legendaries change a skill or add a rule.
+- **Finds:** plain, magic, rare, legendary. The chance of a legendary grows until one drops (`luck`). Most of the 32 legendaries change a skill or add a rule. Ones not found yet are likelier.
+- **Weapon kinds** (`WEAPONS`): damage a second is the same but for a hair. Heavy ones favour skills, the wand favours Spark and Sap. The second kind is found from level 3.
+- **Sets** (`SETS`): one for each class and one for all, of three or four pieces, shown in green. Each piece is a legendary item with the id `<set>_<slot>` in `LEGENDS`, made at the end of that part of `data.js`. Two pieces give one bonus, all of them another. `addUp()` adds them; `s.more` holds what they add to skills.
+- **Tiers:** seven for each kind of item, found from the levels in `TIERS`. The last two belong to the later tolls.
 - **Grave robber:** on about half of the floors one runs about with a sack (`ai: 'flee'`). It never attacks, spills gold when struck, drops a rare and two magic items, and is gone after 17 seconds awake. In simulated games about one in three is caught.
 - **▲** marks what is better than what is worn: `better()` in `items.js`, in the bag, on names on the ground and on the Bag button. It never suggests giving up a legendary power.
 - **Small bell:** one on every floor (`gong`). Ringing it brings three waves out of the ground (`keepVigil()`, `VIGIL`), then a rare item, another find and gold. It is a choice: nothing else needs it.
@@ -33,14 +36,14 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - **Streaks:** eight kills or more with less than 3.5 seconds between them give extra experience when the streak ends (`STREAK`, `endStreak()`).
 - **Village:** Hobb sharpens items (up to +5) and swaps single lines. Nell sells and has parcels of unknown content. The stash is shared by all heroes. Selling works at both.
 - **Falling** costs a tenth of the gold. Each fall on a floor gives 8% (up to 50%) more damage and less harm there until its boss is beaten (`mercy`).
-- **Tolls:** after the last boss, Sister Maud offers the next of nine tolls: 15 levels higher, with better finds. Levels go up to 60.
+- **Tolls:** after the last boss, Sister Maud offers the next of nine tolls: 16 levels higher, with better finds. Levels go up to 60.
 
 ## Feel
 
 - `lull` in `main.js` slows time for a moment at a critical hit on a leader or boss, and for a second when a boss falls. The view glances at a boss that wakes (`peek`).
 - A boss's bar shows the last loss in a pale colour. Drums beat while it is awake, faster once it is angry. A heart beats at low life.
 - What works on the hero for a while stands above the skills (`buffs()`), or under the globes on a touch screen.
-- Each boss's hall has a relic (`RELICS`): angel, sluice wheel, stump, furnace, bell. It fills 3 by 3 cells of rock. The village's well and cart are `props`, also on rock.
+- Each boss's hall has a relic (`RELICS`): angel, sluice wheel, stump, block of ice, furnace, register, clock, bell. It fills 3 by 3 cells of rock. The village's well and cart are `props`, also on rock.
 - `world.portrait(hero, w, h)` takes a picture of a hero as dressed, for the title page, the class choice and the bag. It has a scene and lights of its own and borrows a corner of the big canvas.
 - The big map shows as much as has been seen, with names (`spread()`, `nameMap()`). Pointing at a skill with the mouse shows what it does (`showHint()`). The line under the floor's name says what to do.
 - An arrow points a new hero to the way down, and everyone to the stairs once a boss has fallen (`world.goal`, `drawGoal()`).
@@ -48,7 +51,7 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - Pressing an item twice wears it, or moves it to or from the stash. It never buys or sells.
 - Music makes itself up from a scale for each floor (`TUNES`, `beat()`), and turns to a low running figure while a boss is awake. It was set by measured loudness, not by ear.
 - Menu can turn off the music, the shaking view (off from the start for those who ask their system for less movement) and the names of plain items that are no better.
-- `drawAir()` adds a little dust, drips, spores or embers.
+- `drawAir()` adds a little dust, drips, snow, spores or embers. The Library has books along its walls (`booksModel()`).
 - Menu has Legendary finds, from `hero.found`.
 
 ## Balance
@@ -56,9 +59,11 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 Fire, gas and brambles left on the ground hurt the hero at most once in 0.45 seconds in all, however many lie on top of each other (`harm(..., ground)`). Before that, they were the first cause of death.
 
 
-Simulated players, 8 games for each class. Deaths over a whole First Toll: careless 5 to 8, usual about 1 (up to 2 for the Reeve), careful 0 to 2. They reach the end at level 15 wearing one to three legendaries. Bosses take 20 to 55 seconds. The second and third tolls are about as hard.
+Simulated players, 8 games for each class. Deaths over a whole First Toll: careless 4 to 8, usual 0 to 2, careful under 1. They reach the end at level 16 or 17 wearing one to three legendaries. Bosses take 20 to 45 seconds. The second and third tolls are about as hard; their last floor is the hardest.
 
-The simulated players need 10 to 16 minutes for five floors (careless 18 to 23). They never stop to read or compare, so a person needs longer. 40 to 60 minutes is a guess.
+The simulated players need 19 to 22 minutes for eight floors (careless 25 to 29). They never stop to read or compare, so a person needs longer. 60 to 90 minutes is a guess.
+
+`foeHurt` rises a little faster from level 8 to 15. Without that nobody was in danger on the last three floors.
 
 ## Controls
 
@@ -72,13 +77,14 @@ The simulated players need 10 to 16 minutes for five floors (careless 18 to 23).
 - Floors are not saved. A game that is opened again starts in the village with new floors, and waystones up to the deepest floor reached (`deep`).
 - Skills, traits, item lines, slots and legendaries are stored by id. Never rename one, and never reorder a class's skills: `+1 to a skill` lines store its number.
 - A new field needs a default in `newHero()` and a check in `reviveHero()` that accepts older saves without it.
+- **Floors are stored by number.** `v: 2` marks heroes from when there were eight. Older ones had five, and `reviveHero()` translates `deep` and `downed`: a hero keeps every floor reached and gains the new ones above it. Adding another floor needs a version 3 and the same care, for both older kinds.
 - A damaged save is copied to `<key>-damaged`. If another tab saves the same hero, this one stops.
 
 When testing in a browser, remove only this game's keys. All games at the same address share localStorage.
 
 ## Checks
 
-- `node games/dead-ringer/tools/balance.mjs` from the root (about 15 seconds): 750 floors, 4,500 items, every skill with each change and each legendary, the music, saves and damaged saves, then simulated games.
+- `node games/dead-ringer/tools/balance.mjs` from the root (about half a minute): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, saves, damaged saves and saves from the five-floor game, then simulated games.
 - `... balance.mjs trace reeve usual 3 2` prints one game floor by floor (class, player, seed, tolls).
 - `npm run publish:dead-ringer`, then play at 1280x800, 1024x768, 744x1133 and 375x812.
 - In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()` and `run(2)`. It writes to the third hero slot.
@@ -88,6 +94,9 @@ When testing in a browser, remove only this game's keys. All games at the same a
 - A boss's move is the function in `act.go`; `act.kind` is only its pose. Until this was put right, poses named like a common foe's attack ran that attack instead, and fan, ring, rain and pools never happened. The check now counts what each move of each boss brings.
 - Shots of one `salvo` hurt once between them.
 - `sight()` is for eyes, `clear()` for arrows, `walkable()` for feet. Using `sight()` to decide on a shot leaves archers shooting at corners.
+- Tables by floor number: `HUMS` and `TUNES` (`sound.js`), `THEMES`, `LITTER` and `RELICS` (`models.js`), `drawAir()` (`world.js`), and each person's `lines` (one more than there are floors).
+- Whoever is caught on a corner goes by the middles of the next two cells (`freed` in `follow()`). Before that, a hero could be wedged beside water for good.
+- Shots that seek must see their target, or they curve into walls.
 - Keep the samples in `walkable()` close together. When they were wider, walkers got stuck on corners.
 - `veil()` in `world.js` changes three.js shaders by replacing `#include` lines. Check it after updating three.js.
 - The number of lights must stay the same, or three.js rebuilds every material in the middle of play.
