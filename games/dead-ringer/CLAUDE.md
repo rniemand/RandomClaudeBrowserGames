@@ -38,6 +38,24 @@ These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `ha
 - **Falling** costs a tenth of the gold. Each fall on a floor gives 8% (up to 50%) more damage and less harm there until its boss is beaten (`mercy`).
 - **Tolls:** after the last boss, Sister Maud offers the next of nine tolls: 16 levels higher, with better finds. Levels go up to 60.
 
+### The Melting Pot
+
+- Hobb melts a legendary item from the bag: the item is gone and its power is kept (`hero.melted`). Two of them can burn at once (`hero.lit`, `POT`), and changing them is free. Set pieces cannot be melted, nor items of another class.
+- `addUp()` puts burning powers into `s.legends`, so a rule never needs to know where a power came from. The same power twice does nothing more.
+
+### Lost villagers
+
+- `LOST` in `data.js`: Wat (Cisterns, guarded cage), Ida (Root Cellars, walk her to the way up), Agnes (Ice House, three waves while the ice melts), Cuthbert (Long Library, light three lamps). Each waits on that floor until saved, once for each hero, in every toll. The waystone and the line under the floor's name say where somebody is.
+- `hide()` places them, `help()` is what pressing them does, `leadOn()` runs each step, `save()` ends it. The person being led is `here.guest`. Nobody can hurt them.
+- They then live in the village (`hero.saved`): Wat gives one draught more and a choice of `BREWS`, Ida has three `JOBS`, Agnes swaps two legendary items for one not found yet, Cuthbert sets one stone (`GEMS`, `item.gem`) in each item.
+
+### The Night Round
+
+- Sister Maud offers it once the Ringer has fallen. `startNight(depth)` makes one floor at a time, kept as `sim.floors.night` and planned by `planNight()`: the hall of any floor, four foes and a boss from anywhere, and one to three `TWISTS`. The Ringer has every tenth floor.
+- Foes are of level 15 + 2 for each depth. A fall ends the round. A new round can start at every fifth floor below the deepest one beaten (`hero.night`). `meta.nights` holds the best of each class.
+- **`map.floor` is only the look of a night floor.** Use `here.night`, `here.level` and `here.kinds` for rules, and `here.key` for the place itself.
+- A twist is a line in `TWISTS` and a `this.has('<id>')` where it matters.
+
 ## Feel
 
 - `lull` in `main.js` slows time for a moment at a critical hit on a leader or boss, and for a second when a boss falls. The view glances at a boss that wakes (`peek`).
@@ -65,6 +83,8 @@ The simulated players need 19 to 22 minutes for eight floors (careless 25 to 29)
 
 `foeHurt` rises a little faster from level 8 to 15. Without that nobody was in danger on the last three floors.
 
+Simulated heroes who go round at night straight after the First Toll mostly fall at depth 5 to 20, at about two minutes a floor. They stop at 20. With the Ringer on every fifth floor, a third of them fell at depth 5.
+
 ## Controls
 
 - **Mouse:** press or hold to walk and fight, right button for one chosen skill, Shift to stand still, wheel to zoom.
@@ -73,28 +93,31 @@ The simulated players need 19 to 22 minutes for eight floors (careless 25 to 29)
 
 ## Saving
 
-- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, music, shaking, plain names, stash, tips already shown and the last slot.
+- `dead-ringer-1`, `-2` and `-3` hold one hero each, every five seconds, at each door and when the page is left. `dead-ringer` holds sound, music, shaking, plain names, stash, tips already shown, the last slot and the deepest night of each class (`nights`).
 - Floors are not saved. A game that is opened again starts in the village with new floors, and waystones up to the deepest floor reached (`deep`).
 - Skills, traits, item lines, slots and legendaries are stored by id. Never rename one, and never reorder a class's skills: `+1 to a skill` lines store its number.
 - A new field needs a default in `newHero()` and a check in `reviveHero()` that accepts older saves without it.
 - **Floors are stored by number.** `v: 2` marks heroes from when there were eight. Older ones had five, and `reviveHero()` translates `deep` and `downed`: a hero keeps every floor reached and gains the new ones above it. Adding another floor needs a version 3 and the same care, for both older kinds.
+- The current round of the Night Round is not saved, like all floors. The depth reached is.
+- Ids of `LOST`, `BREWS`, `GEMS` and `JOBS` are stored too.
 - A damaged save is copied to `<key>-damaged`. If another tab saves the same hero, this one stops.
 
 When testing in a browser, remove only this game's keys. All games at the same address share localStorage.
 
 ## Checks
 
-- `node games/dead-ringer/tools/balance.mjs` from the root (about half a minute): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, saves, damaged saves and saves from the five-floor game, then simulated games.
+- `node games/dead-ringer/tools/balance.mjs` from the root (about 40 seconds): 1,200 floors, 4,500 items, every skill with each change and each legendary, sets, 400 walks from anywhere to the boss, the music, every rescue on 40 floors, 60 night floors with every twist, the pot, stones, swaps and jobs, saves, damaged saves and saves from the five-floor game, then simulated games and nights.
 - `... balance.mjs trace reeve usual 3 2` prints one game floor by floor (class, player, seed, tolls).
 - `npm run publish:dead-ringer`, then play at 1280x800, 1024x768, 744x1133 and 375x812.
-- In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()` and `run(2)`. It writes to the third hero slot.
+- In the console `sim`, `world`, `meta` and `tick(dt)` are reachable by name. `tools/demo.js` adds `demo('witch', 12, 3)`, `crowd(6)`, `toBoss()`, `night(7)`, `lost(2)`, `village()` and `run(2)`. It writes to the third hero slot.
 
 ## Watch out for
 
 - A boss's move is the function in `act.go`; `act.kind` is only its pose. Until this was put right, poses named like a common foe's attack ran that attack instead, and fan, ring, rain and pools never happened. The check now counts what each move of each boss brings.
 - Shots of one `salvo` hurt once between them.
 - `sight()` is for eyes, `clear()` for arrows, `walkable()` for feet. Using `sight()` to decide on a shot leaves archers shooting at corners.
-- Tables by floor number: `HUMS` and `TUNES` (`sound.js`), `THEMES`, `LITTER` and `RELICS` (`models.js`), `drawAir()` (`world.js`), and each person's `lines` (one more than there are floors).
+- On a touch screen the globes hang below the text under the floor's name, by `--low`, set in `where()`.
+- Tables by floor number: `LOST` (`data.js`), `HUMS` and `TUNES` (`sound.js`), `THEMES`, `LITTER` and `RELICS` (`models.js`), `drawAir()` (`world.js`), and each person's `lines` (one more than there are floors).
 - Whoever is caught on a corner goes by the middles of the next two cells (`freed` in `follow()`). Before that, a hero could be wedged beside water for good.
 - Shots that seek must see their target, or they curve into walls.
 - Keep the samples in `walkable()` close together. When they were wider, walkers got stuck on corners.

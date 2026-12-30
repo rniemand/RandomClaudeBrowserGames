@@ -58,6 +58,13 @@ const modText = (item, mod, cls) => {
 };
 const worthOf = item => Math.round((3 + 2 * item.mods.length) * [1, 1.6, 2.6, 7][item.rarity] * 1.085 ** (item.level - 1) * (1 + 0.3 * item.up));
 const UP_MAX = 5;
+// Stones: a line of a kind the buyer chooses. Never quite as good as the best that can be found.
+const gemMod = item => { const k = GEMS[item.gem].mod, m = MODS[k], span = m.low + (m.high - m.low) * 0.6; return { k, v: Math.max(1, Math.round(m.grow ? span * grow(item.level) : span * (0.75 + 0.25 * Math.min(1, item.level / 15)))) }; };
+const gemCost = item => reforgeCost(item) * 4;
+// The Melting Pot: whether an item has a power that this hero can keep.
+const POT = 2;
+const meltable = (hero, item) => !!item.legend && !setOf(item) && !hero.melted.includes(item.legend) && (LEGENDS[item.legend].for ?? hero.cls) === hero.cls;
+const meltCost = item => reforgeCost(item) * 2;
 const upCost = item => Math.round(14 * 1.085 ** (item.level - 1) * (item.up + 1) * [1, 1.2, 1.6, 2.4][item.rarity]);
 const reforgeCost = item => Math.round(30 * 1.085 ** (item.level - 1) * [1, 1, 1.5, 2.5][item.rarity]);
 
@@ -76,8 +83,9 @@ function addUp(hero, gear = hero.gear) {
     if (item.armour) s.armour += finer(item, item.armour);
     if (item.legend) s.legends[item.legend] = true;
     if (setOf(item)) s.sets[LEGENDS[item.legend].set] = (s.sets[LEGENDS[item.legend].set] ?? 0) + 1;
-    for (const m of item.mods) if (m.k === 'skill') s.skill[m.s] += m.v; else s[m.k] += modValue(item, m);
+    for (const m of item.gem ? [...item.mods, gemMod(item)] : item.mods) if (m.k === 'skill') s.skill[m.s] += m.v; else s[m.k] += modValue(item, m);
   }
+  for (const id of hero.lit ?? []) s.legends[id] = true;
   for (const [id, n] of Object.entries(s.sets)) for (const part of [n > 1 && SETS[id].two, n >= Object.keys(SETS[id].pieces).length && SETS[id].all]) {
     for (const [k, v] of Object.entries(part || {})) if (k === 'more') for (const i of Object.keys(v)) s.more[i] += v[i]; else if (k !== 'text') s[k] = (s[k] ?? 0) + v;
   }
@@ -102,7 +110,8 @@ function better(hero, item) {
   if (!wields(hero.cls, item)) return false;
   const old = hero.gear[item.slot];
   if (!old) return true;
-  if (old.legend && !item.legend) return false;
+  // A power that burns in the pot is not lost with the item.
+  if (old.legend && !item.legend && !hero.lit?.includes(old.legend)) return false;
   const c = compare(hero, item);
   return c.damage + c.tough * 0.8 > 1;
 }

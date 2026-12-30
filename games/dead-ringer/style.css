@@ -88,7 +88,7 @@ body:has(#title[open]) :is(#top, #foot, #map, #labels, #use, #say) { visibility:
 .touch .skill:nth-child(5) { right: 172px; bottom: 28px; } .touch .skill:nth-child(6) { right: 162px; bottom: 98px; } .touch #flask { right: 100px; bottom: 140px; }
 .touch .skill u { display: none; }
 .touch #xp { position: absolute; left: 12px; right: 12px; bottom: 0; margin: 0; }
-.touch .globe { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 80px); left: 12px; width: 76px; height: 76px; } .touch #fuel { left: 96px; } .touch .globe span { font-size: 12px; }
+.touch .globe { position: fixed; top: max(calc(max(10px, env(safe-area-inset-top)) + 80px), var(--low, 0px)); left: 12px; width: 76px; height: 76px; } .touch #fuel { left: 96px; } .touch .globe span { font-size: 12px; }
 .touch #buffs { position: fixed; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 166px); flex-direction: column; align-items: flex-start; margin: 0; }
 .touch #use { bottom: 250px; }
 .touch #flask em { right: 0; left: 0; bottom: 4px; text-align: center; }
@@ -116,13 +116,18 @@ dialog h2 { font-size: 24px; } dialog h3 { margin: 14px 0 6px; font-size: 18px; 
 .cell.picked { outline: 2px solid #fff; outline-offset: 1px; } .cell small { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 11px; font-weight: 400; color: var(--soft); text-align: center; }
 .cell em { position: absolute; right: 3px; top: 0; font-style: normal; font-size: 13px; } .cell.not svg { opacity: .35; } .cell .up, .label .up { color: var(--good); font-style: normal; } .cell .up { position: absolute; left: 3px; top: 0; font-size: 12px; } .label .up { margin-left: 5px; }
 #holds .head { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 6px; } #holds .head h3 { margin: 0; } #holds .head button { min-height: 36px; padding: 2px 12px; font-size: 14px; } #holds .head:first-child { margin-top: 0; }
-#findsBody { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } #finds { width: min(96vw, 800px); }
+#findsBody, #potBody { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } #finds, #pot { width: min(96vw, 800px); }
+button.find { text-align: left; font-weight: 400; } button.find.on { background: #3d2f1c; box-shadow: inset 0 0 0 1px #ff9a3d; } .find b { font-size: 14px; color: var(--good); }
+.slot button.main small, #maudBody button.main small { color: #4a3208; } .job { padding: 10px 14px; border: 1px solid #3a3147; border-radius: 6px; font-weight: 700; } .job small { margin-top: 2px; }
+
+.scales { display: grid; grid-template-columns: 52px 52px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; } .stones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } #detail .stones button { border-color: var(--c); }
 .find { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px; background: #100d18; border: 1px solid #ff9a3d80; border-radius: 8px; } .find svg { width: 32px; height: 32px; fill: #ff9a3d; } .find h3 { margin: 0; font-size: 16px; color: #ff9a3d; } .find p { font-size: 14px; color: var(--soft); }
 .find.none { border-color: var(--line); } .find.none svg { fill: #ffffff30; } .find.none h3 { color: var(--soft); }
 .portrait { display: block; border-radius: 6px; }
 #doll .portrait { grid-area: 1 / 2 / 3 / 4; width: 100%; height: 100%; object-fit: cover; }
 #choose { width: min(94vw, 760px); } #classes { grid-template-columns: repeat(3, 1fr); } #classes button { display: flex; flex-direction: column; gap: 6px; padding: 10px; } #classes .portrait { width: 100%; }
 .slot > :first-child { display: flex; align-items: center; gap: 12px; } .slot .portrait { width: 44px; height: 50px; margin: -4px 0; }
+.slot > :is(.job, .pay) { display: block; }
 #stats { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; } #stats div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #ffffff14; padding: 2px 0; } #stats span { color: var(--soft); }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; } #holds h3 { margin: 0 0 6px; } #holds p + h3, #holds h3 + * + h3, #holds .grid + h3 { margin-top: 12px; }
 #detail { background: #100d18; border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-height: 220px; } #detail h3 { margin: 0; color: var(--c); font-size: 19px; } #detail p { font-size: 15px; margin-top: 3px; }
@@ -140,8 +145,8 @@ dialog h2 { font-size: 24px; } dialog h3 { margin: 14px 0 6px; font-size: 18px; 
 }
 @media (max-width: 620px) {
   #top { grid-template-columns: 1fr auto; } #foe { grid-column: 1 / -1; grid-row: 2; padding: 0 0 0 0; width: min(100%, 330px); justify-self: center; } #tools { grid-column: 2; max-width: 210px; flex-wrap: wrap; } #tools button { padding: 3px 8px; font-size: 14px; min-height: 40px; } #where strong { font-size: 16px; }
-  #map { width: 112px; height: 112px; top: calc(max(10px, env(safe-area-inset-top)) + 96px); } .touch .globe { top: calc(max(10px, env(safe-area-inset-top)) + 100px); width: 64px; height: 64px; } .touch #fuel { left: 82px; }
-  .touch #foe { margin-top: 74px; } .touch #buffs { top: calc(max(10px, env(safe-area-inset-top)) + 172px); } #say, .touch #say { font-size: 16px; line-height: 1.3; top: 226px; padding: 8px 26px 12px; } #say b { font-size: 23px; }
+  #map { width: 112px; height: 112px; top: calc(max(10px, env(safe-area-inset-top)) + 96px); } .touch .globe { top: max(calc(max(10px, env(safe-area-inset-top)) + 100px), var(--low, 0px)); width: 64px; height: 64px; } .touch #fuel { left: 82px; }
+  .touch #foe { margin-top: 74px; } .touch #buffs { top: max(calc(max(10px, env(safe-area-inset-top)) + 172px), calc(var(--low, 0px) + 70px)); } #say, .touch #say { font-size: 16px; line-height: 1.3; top: 226px; padding: 8px 26px 12px; } #say b { font-size: 23px; }
   dialog { padding: 14px; } dialog header { top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; } #bagBody { grid-template-columns: 1fr; } #doll .cell { aspect-ratio: 1.7; } #doll .cell small { display: none; } #stats { columns: 2; }
   #bag header { flex-wrap: wrap; } #doll .portrait { display: none; }
   #classes { grid-template-columns: 1fr; } #classes button { display: grid; grid-template-columns: 84px 1fr; align-items: center; } #classes .portrait { width: 84px; }

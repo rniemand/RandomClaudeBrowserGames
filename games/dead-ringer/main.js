@@ -1,7 +1,7 @@
 // Dead Ringer: the page. Fingers, mouse, keys, dialogs, saving and the loop.
 
 const LIVES = [1, 2, 3], heroSlot = n => new SaveSlot(`dead-ringer-${n}`), metaSlot = new SaveSlot('dead-ringer');
-const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [] };
+const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [], nights: {} };
 {
   const d = metaSlot.read();
   if (d) {
@@ -11,7 +11,8 @@ const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefer
     meta.plain = d.plain !== false;
     if (Array.isArray(d.stash)) meta.stash = d.stash.map(i => reviveItem(i)).filter(Boolean).slice(0, STASH);
     if (LIVES.includes(d.last)) meta.last = d.last;
-    if (Array.isArray(d.tips)) meta.tips = d.tips.filter(t => typeof t === 'string').slice(0, 20);
+    for (const id of Object.keys(CLASSES)) if (Number.isInteger(d.nights?.[id]) && d.nights[id] > 0) meta.nights[id] = d.nights[id];
+    if (Array.isArray(d.tips)) meta.tips = d.tips.filter(t => typeof t === 'string').slice(0, 30);
   }
 }
 const readHero = n => {
@@ -72,7 +73,7 @@ let lull = 0, beatIn = 0;
 function happen(e) {
   if (QUIET[e.what] && (e.x === undefined || sim.litAt(e))) sound.play(QUIET[e.what]);
   if (e.what === 'enter') { arrive(e.floor); return; }
-  if (e.what === 'go') { travel(() => sim.enter(e.floor)); return; }
+  if (e.what === 'go') { travel(() => (e.floor === 'next' ? sim.next() : sim.enter(e.floor))); return; }
   world.happen(e);
   if (e.what === 'hit') {
     sound.play('hit', e);
@@ -81,8 +82,15 @@ function happen(e) {
     if (e.crit && (e.foe.boss || e.foe.rank)) lull = Math.max(lull, 0.05);
   } else if (e.what === 'slain') { sound.play('slain'); if (e.foe.boss) lull = 1; }
   else if (e.what === 'rung') sound.play('toll', { volume: 0.16 });
-  else if (e.what === 'vigil') { say(VIGIL.say[e.wave], 2.5); sound.play('growl'); }
+  else if (e.what === 'vigil') { say(e.lost ? `The ice is ${['cracking', 'half gone', 'nearly gone'][e.wave]}.` : VIGIL.say[e.wave], 2.5); sound.play('growl'); }
   else if (e.what === 'kept') { say(VIGIL.done, 4); sound.play('shrine'); }
+  else if (e.what === 'lost') { say(`“${e.say}”`, 4.5, PEOPLE[e.id].name.split(',')[0]); sound.play('press'); where(); }
+  else if (e.what === 'ambush') { say('Something has noticed.', 2); sound.play('growl'); }
+  else if (e.what === 'lamp') { say(e.left ? `${plural(e.left, 'lamp')} to go.` : 'That is all of them. Tell Cuthbert.', 3); sound.play('shrine'); where(); }
+  else if (e.what === 'saved') { say(`${LOST[e.id].free} ${LOST[e.id].gift}`, 7, `${PEOPLE[e.id].name.split(',')[0]} is safe`); sound.play('win'); where(); store(); }
+  else if (e.what === 'busy') say('One thing at a time.', 2);
+  else if (e.what === 'dry') { say('The flask is dry tonight.', 2); sound.play('no'); }
+  else if (e.what === 'job') { say(jobText(e.job), 4, 'Ida will pay for that'); sound.play('streak'); }
   else if (e.what === 'streak') { say(e.xp ? `${e.xp.toLocaleString()} more experience` : '', 2.5, `${e.n} in a row`); sound.play('streak'); }
   else if (e.what === 'robber') { sound.play('robber'); say('A grave robber! Catch it before it gets away.', 3); }
   else if (e.what === 'fled') { if (sim.litAt(e)) say('The grave robber got away.', 2.5); sound.play('fled'); }
@@ -112,11 +120,14 @@ function happen(e) {
   else if (e.what === 'beaten') {
     store();
     where();
-    if (e.floor === LAST) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
+    if (e.night) {
+      if (e.night > (meta.nights[sim.hero.cls] ?? 0)) { meta.nights[sim.hero.cls] = e.night; storeMeta(); }
+      say(`The way down to depth ${e.night + 1} is open.`, 4, `${e.foe.name} has fallen`);
+    } else if (e.floor === LAST) { wonIn = 2.6; sound.play('win'); } else say('The stairs are open.', 4, `${e.foe.name} has fallen`);
   } else if (e.what === 'died') { sound.play('died'); diedIn = 1.8; killer = e.by; store(); }
   else if (e.what === 'portal') travel(() => sim.back());
   else if (e.what === 'way') showWay();
-  else if (e.what === 'talk') { if (e.id === 'maud') showMaud(); else showBag(e.id); }
+  else if (e.what === 'talk') { ({ maud: showMaud, wat: showWat, ida: showIda }[e.id] ?? (() => showBag(e.id)))(); }
   else if (e.what === 'stash') showBag('stash');
   else if (e.what === 'norecall') say('Interrupted.', 1.5);
 }
@@ -126,13 +137,25 @@ const checkBag = () => { bagBetter = sim.hero.bag.some(i => better(sim.hero, i))
 let red = 0, lastFoe = null, lastFoeFor = 0, killer = '', going = null;
 // Leaves for another floor behind a curtain, and not in the middle of a step.
 function travel(go) { going = go; sayLeft = 0; $('say').classList.remove('on'); $('fade').classList.add('on'); }
-// The name of the place, and what is left to do there.
+// The name of the place, and what is left to do there. On a touch screen the globes hang below it, however long it is.
 function where() {
-  const f = sim.here.map.floor, { hero } = sim;
+  writeWhere();
+  document.body.style.setProperty('--low', `${Math.ceil($('where').getBoundingClientRect().bottom) + 6}px`);
+}
+function writeWhere() {
+  const { hero, here } = sim, f = here.map.floor, { night, lost } = here;
+  const boss = () => `Find ${FOES[night?.boss ?? FLOORS[f].boss].name.replace(/^The/, 'the')}`, down = here.map.things.find(t => t.type === 'down');
+  if (night) {
+    write('floorName', 'The Night Round');
+    write('floorInfo', `Depth ${night.depth}\n${night.twists.map(t => TWISTS[t].name).join(', ')}\n${here.beaten ? 'The stairs are open' : boss()}`);
+    world.goal = here.beaten ? down : null;
+    return;
+  }
   write('floorName', f < 0 ? 'Low Tolling' : FLOORS[f].name);
-  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of ${FLOORS.length}${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < LAST ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}`);
+  const lead = lost?.state === 'walks', someone = !lost || lost.state === 'saved' ? '' : lead ? '\nLead Ida to the way up' : lost.task === 'lamps' && lost.heard ? `\n${plural(here.map.things.filter(t => t.type === 'lamp' && !t.used).length, 'lamp')} to light for Cuthbert` : '\nSomebody is lost here';
+  write('floorInfo', f < 0 ? `The village\n${sim.portal ? 'Your way back is open' : hero.deep ? `The waystone reaches floor ${hero.deep + 1}` : 'Go down through the old chapel'}` : `Floor ${f + 1} of ${FLOORS.length}${hero.toll > 1 ? ` · ${TOLL_NAMES[hero.toll - 1]}` : ''}\n${sim.here.beaten ? (f < LAST ? 'The stairs are open' : 'The bell is silent') : `Find ${FOES[FLOORS[f].boss].name.replace(/^The/, 'the')}`}${someone}`);
   // The arrow shows a new hero the way down, and everyone the stairs a boss has left.
-  world.goal = (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < LAST) ? sim.here.map.things.find(t => t.type === 'down') : null;
+  world.goal = lead ? here.map.things.find(t => t.type === 'up') : (f < 0 ? !hero.deep && !sim.portal : sim.here.beaten && f < LAST) ? down : null;
 }
 function arrive(f) {
   world.begin(sim);
@@ -143,7 +166,8 @@ function arrive(f) {
   const { hero } = sim;
   where();
   if (playing) {
-    if (f >= 0) { say(FLOORS[f].say, 5, FLOORS[f].name); sound.play('toll', { volume: 0.1 }); } else if (hero.deep === 0 && !hero.kills) tip('start', 'Press the ground to walk. The way down is the hole in the old chapel.', 'Drag a finger to walk. The way down is the hole in the old chapel.');
+    const { night } = sim.here;
+    if (night) { say(night.twists.map(t => `${TWISTS[t].name}: ${TWISTS[t].about.toLowerCase()}.`).join(' '), 6, `Depth ${night.depth}`); sound.play('toll', { volume: 0.12 }); } else if (f >= 0) { say(FLOORS[f].say, 5, FLOORS[f].name); sound.play('toll', { volume: 0.1 }); } else if (hero.deep === 0 && !hero.kills) tip('start', 'Press the ground to walk. The way down is the hole in the old chapel.', 'Drag a finger to walk. The way down is the hole in the old chapel.');
     if (f === 0) tip('fight', 'Press a foe to fight it. Hold to go on fighting.', 'Hold the big button to fight.');
     if (f === 0) tip('home', 'Press T to go home and sell things. The way back stays open.', 'Press Home to go and sell things. The way back stays open.');
     store();
@@ -162,7 +186,7 @@ function showTitle() {
   const heroes = LIVES.map(readHero);
   $('slots').replaceChildren(...LIVES.map((n, i) => {
     const hero = heroes[i], row = element('div', { className: 'slot' });
-    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= FLOORS.length ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
+    const b = element('button', { className: hero && (n === meta.last || heroes.filter(Boolean).length === 1) ? 'main' : '' }, hero ? `${CLASSES[hero.cls].name}, level ${hero.lvl}` : 'New hero', element('small', {}, hero ? `${TOLL_NAMES[hero.toll - 1]}. ${hero.downed >= FLOORS.length ? 'The bell is silent' : hero.downed ? `${plural(hero.downed, 'boss', 'bosses')} down` : 'Nothing beaten yet'}. ${hero.night ? `Night Round: depth ${hero.night}` : plural(hero.kills, 'kill')}` : 'Three classes to choose from'));
     if (hero) { b.replaceChildren(world.portrait(hero, 88, 100), element('span', {}, ...b.childNodes)); }
     b.onclick = () => { if (hero) start(n, hero); else { slot = n; showChoose(); } };
     row.append(b);
@@ -424,7 +448,7 @@ function drawLabels() {
   const now = new Set();
   const { here, me } = sim, spots = [];
   for (const d of here.drops) if (d.item && (meta.plain || d.item.rarity || better(sim.hero, d.item)) && d.t > 0.35 && here.seen[Math.floor(d.y) * here.map.grid.w + Math.floor(d.x)] && between(d, me) < 13) spots.push({ o: d, p: world.toScreen(d.x, d.y, 0.45), text: d.item.name, r: d.item.rarity });
-  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong'].includes(t.type) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' ? 1.65 : 1.1), text: t.type === 'person' ? PEOPLE[t.id].name : { gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
+  for (const t of here.map.things) if (['person', 'way', 'portal', 'stash', 'down', 'up', 'gong', 'lost', 'lamp'].includes(t.type) && !t.used && between(t, me) < (sim.village ? 6 : 3.5) && (sim.village || sim.litAt(t))) spots.push({ o: t, p: world.toScreen(t.x, t.y, t.type === 'person' || t.type === 'lost' ? 1.75 : 1.1), text: t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name : { lamp: 'A reading lamp', gong: 'A small bell', way: 'Waystone', portal: 'The way back', stash: 'Stash', down: sim.village ? 'The way down' : 'Stairs down', up: 'Up to the village' }[t.type], name: true });
   spots.sort((a, b) => a.p.y - b.p.y);
   const placed = [];
   for (const s of spots) {
@@ -459,7 +483,7 @@ function spread(seen, w, size) {
   middle.y = (v0 + v1 - u0 - u1) / 4;
   return size / (Math.max(u1 - u0, v1 - v0, 22) * Math.SQRT1_2 + 5);
 }
-const MAP_NAMES = { way: 'Waystone', down: 'Way down', up: 'Way up', chest: 'Chest', shrine: 'Shrine', gong: 'Small bell', portal: 'Way back', stash: 'Stash' };
+const MAP_NAMES = { lamp: 'Lamp', way: 'Waystone', down: 'Way down', up: 'Way up', chest: 'Chest', shrine: 'Shrine', gong: 'Small bell', portal: 'Way back', stash: 'Stash' };
 function nameMap(pen, things, size, k, dots) {
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.font = `700 ${13 * dots}px Georgia, serif`;
@@ -468,7 +492,7 @@ function nameMap(pen, things, size, k, dots) {
   pen.strokeStyle = '#000c';
   pen.fillStyle = '#efe4cb';
   for (const t of things) {
-    const text = t.type === 'person' ? PEOPLE[t.id].name.split(',')[0] : MAP_NAMES[t.type], dx = t.x - middle.x, dy = t.y - middle.y;
+    const text = t.type === 'person' || t.type === 'lost' ? PEOPLE[t.id].name.split(',')[0] : MAP_NAMES[t.type], dx = t.x - middle.x, dy = t.y - middle.y;
     if (!text) continue;
     const x = size / 2 + (dx - dy) * Math.SQRT1_2 * k, y = size / 2 + (dx + dy) * Math.SQRT1_2 * k - 11 * dots;
     pen.strokeText(text, x, y);
@@ -501,7 +525,7 @@ function drawMap() {
   pen.drawImage(chart, 0, 0);
   const dot = (o, color, r) => { pen.fillStyle = color; pen.beginPath(); pen.arc(o.x, o.y, r, 0, TAU); pen.fill(); };
   const r = big ? 7 * (size / el.clientWidth) / k : 1.3;
-  for (const t of map.things) if (!t.used && seen[Math.floor(t.y) * w + Math.floor(t.x)]) { const c = { way: '#7ad0ff', down: '#ffb03a', up: '#a8d0ff', chest: '#ffe06a', shrine: '#8fe0a0', gong: '#ffc34d', person: '#ffe06a', portal: '#7ad0ff', stash: '#d98a4a' }[t.type]; if (c) dot(t, c, r); }
+  for (const t of map.things) if (!t.used && seen[Math.floor(t.y) * w + Math.floor(t.x)]) { const c = { way: '#7ad0ff', down: '#ffb03a', up: '#a8d0ff', chest: '#ffe06a', shrine: '#8fe0a0', gong: '#ffc34d', person: '#ffe06a', lost: '#ff8ae0', lamp: '#fff1b0', portal: '#7ad0ff', stash: '#d98a4a' }[t.type]; if (c) dot(t, c, r); }
   for (const d of sim.here.drops) if (d.item?.rarity >= 2) dot(d, colorOf(d.item), r * 0.7);
   for (const f of sim.here.foes) if (!f.dead && sim.litAt(f)) dot(f, f.boss ? '#ff3a2a' : '#e0523f', f.boss ? 1.6 : 0.6);
   dot(sim.me, '#fff', r * 0.95);
@@ -559,6 +583,7 @@ function buffs() {
   if (me.axes && Number.isFinite(me.axes.left)) list.push([skill('longarm'), me.axes.left, '#9fd8ff']);
   if (me.storm) list.push([skill('thunder'), me.storm.left, '#b9a8ff']);
   if (sim.mercy) list.push([`Second wind +${Math.round(sim.mercy * 100)}%`, 0, '#efe4cb']);
+  if (me.quick > 0) list.push(['Quick brew', me.quick, '#ffd24a']);
   if (me.slow > 0) list.push(['Slowed', me.slow, '#9fc4ff']);
   const rows = list.map(([name, left, c]) => [left ? `${name} ${Math.ceil(left)}` : name, c]), key = JSON.stringify(rows);
   if (key === buffsNow) return;
@@ -573,18 +598,19 @@ function refresh() {
   write('pointsLeft', String(n));
   const o = playing && !sim.me.dead ? usable() : null;
   $('use').hidden = !o || (!touching() && !!o.item);
-  if (o) write('use', o.item ? `Take ${o.item.name}` : { person: 'Talk', chest: 'Open', gong: 'Ring the bell', shrine: 'Touch the shrine', way: 'Use the waystone', down: 'Go down', up: 'Go up to the village', portal: 'Go back down', stash: 'Open the stash' }[o.type] ?? 'Use');
+  if (o) write('use', o.item ? `Take ${o.item.name}` : { person: 'Talk', lost: 'Help', lamp: 'Light the lamp', chest: 'Open', gong: 'Ring the bell', shrine: 'Touch the shrine', way: 'Use the waystone', down: 'Go down', up: 'Go up to the village', portal: 'Go back down', stash: 'Open the stash' }[o.type] ?? 'Use');
 }
 $('use').onclick = () => { const o = usable(); if (o) sim.want = { kind: 'use', thing: o }; };
 
 // ---- bag, smith, pedlar, stash ----
-let shop = null, picked = null;
+let shop = null, picked = null, scales = [];
 const pct = v => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 10 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v))}%`;
 const lineOf = who => PEOPLE[who]?.lines[sim.hero.beaten >= sim.hero.toll ? FLOORS.length : Math.min(FLOORS.length, sim.hero.downed)];
 function showBag(who = null) {
   shop = who;
   picked = null;
-  const said = lineOf(who);
+  const said = PEOPLE[who]?.lines ? lineOf(who) : PEOPLE[who]?.say;
+  scales = [];
   write('bagTitle', who === 'stash' ? 'Stash' : PEOPLE[who]?.name ?? 'Bag');
   write('bagSay', said ? `“${said}”` : who === 'stash' ? 'All your heroes share this chest.' : '');
   drawBag();
@@ -607,7 +633,7 @@ function cell(item, at, small) {
       // Pressing twice does the first thing the item is for, where that costs nothing. The bag is drawn afresh in between, so the browser's own double click is no help.
       const now = performance.now(), again = twice.in === at.in && twice.i === at.i && twice.item === item && now - twice.at < 450;
       twice = { ...at, item, at: again ? 0 : now };
-      picked = at;
+      picked = at.in === 'scales' ? { in: 'bag', i: sim.hero.bag.indexOf(item) } : at;
       drawBag();
       if (again && (shop === 'stash' || !shop) && at.in !== 'gear') $('detail').querySelector('button.main:enabled')?.click();
     };
@@ -641,6 +667,18 @@ function drawBag() {
     parts.push(element('h3', {}, 'For sale'), grid(hero.stock ?? [], 'stock', 7), element('h3', {}, `Parcels, ${sim.parcelCost().toLocaleString()} gold each`));
     parts.push(element('div', { className: 'row' }, ...SLOT_IDS.map(id => { const b = element('button', { disabled: hero.gold < sim.parcelCost() || hero.bag.length >= BAG }, SLOTS[id]); b.onclick = () => { const item = sim.parcel(id); if (!item) return; sound.play('drop', item); picked = { in: 'bag', i: hero.bag.length - 1 }; drawBag(); store(); }; return b; })));
   }
+  if (shop === 'hobb') {
+    const b = element('button', {}, `The Melting Pot (${hero.lit.length} of ${POT} burning)`);
+    b.onclick = showPot;
+    parts.push(element('p', {}, b));
+  }
+  if (shop === 'agnes') {
+    // Items that have gone elsewhere since are off the scales.
+    scales = scales.filter(i => hero.bag.includes(i));
+    const b = element('button', { disabled: scales.length < 2, className: 'main' }, 'Swap both for another');
+    b.onclick = () => { const item = sim.swap(...scales); if (!item) return; scales = []; picked = { in: 'bag', i: hero.bag.length - 1 }; sound.play('drop', item); say(setOf(item) ? `Part of a set: ${setOf(item).name}` : LEGENDS[item.legend].power, 5, item.name); drawBag(); store(); };
+    parts.push(element('h3', {}, 'On the scales'), element('div', { className: 'scales' }, ...[0, 1].map(i => cell(scales[i], { in: 'scales', i })), b));
+  }
   if (shop === 'stash') parts.push(element('h3', {}, 'Stash'), grid(meta.stash, 'stash', STASH));
   const tidy = element('button', { disabled: hero.bag.length < 2 }, 'Sort');
   tidy.onclick = () => { sim.sortBag(); picked = null; drawBag(); store(); };
@@ -657,7 +695,7 @@ function drawBag() {
 function drawDetail() {
   const { hero, cls } = sim, item = itemAt(picked), out = [], redo = () => { drawBag(); store(); storeMeta(); };
   const act = (text, go, { off = false, main = false } = {}) => { const b = element('button', { disabled: off, className: main ? 'main' : '' }, text); b.onclick = go; return b; };
-  if (!item) { $('detail').replaceChildren(element('p', { className: 'base' }, shop === 'hobb' ? 'Press something you wear or carry. Hobb can sharpen it, or change one of its lines for another.' : shop === 'stash' ? 'Press an item to look at it. Press it twice to move it.' : shop ? 'Press an item to look at it.' : 'Press an item to look at it. Press it twice to wear it.')); return; }
+  if (!item) { $('detail').replaceChildren(element('p', { className: 'base' }, shop === 'hobb' ? 'Press something you wear or carry. Hobb can sharpen it, or change one of its lines for another.' : shop === 'stash' ? 'Press an item to look at it. Press it twice to move it.' : shop === 'agnes' ? 'Put two legendary items from your bag on the scales. Agnes keeps both, and gives you one you have not found yet.' : shop === 'cuthbert' ? 'Press something you wear or carry. One stone fits in each item, and a new one takes the place of the old.' : shop ? 'Press an item to look at it.' : 'Press an item to look at it. Press it twice to wear it.')); return; }
   const legend = item.legend && LEGENDS[item.legend], mine2 = wields(hero.cls, item), set = setOf(item);
   $('detail').style.setProperty('--c', colorOf(item));
   out.push(element('h3', {}, item.name + (item.up ? ` +${item.up}` : '')), element('p', { className: 'base' }, `${set ? 'Set piece,' : RARITY[item.rarity].name} ${item.base}, level ${item.level}`));
@@ -670,6 +708,11 @@ function drawDetail() {
     if (!forge) { out.push(line); return; }
     out.push(element('div', { className: 'modrow' }, line, act('Change', () => { if (sim.reforge(item, i)) { sound.play('smith'); redo(); } }, { off: hero.gold < price })));
   });
+  if (item.gem) { const line = element('p', { className: 'mod' }, `◆ ${GEMS[item.gem].name}: ${modText(item, gemMod(item), hero.cls)}`); line.style.color = GEMS[item.gem].color; out.push(line); }
+  if (shop === 'cuthbert' && picked.in !== 'stock') {
+    const cost = gemCost(item);
+    out.push(element('p', { className: 'base' }, `A stone costs ${cost.toLocaleString()} gold.`), element('div', { className: 'stones' }, ...Object.entries(GEMS).map(([id, g]) => { const b = act(`${g.name}: ${modText(item, gemMod({ ...item, gem: id }), hero.cls)}`, () => { if (sim.setGem(item, id)) { sound.play('smith'); redo(); } }, { off: item.gem === id || hero.gold < cost }); b.style.setProperty('--c', g.color); return b; })));
+  }
   if (forge && item.mods.length) out.push(element('p', { className: 'base' }, `Changing a line costs ${price.toLocaleString()} gold.`));
   if (set) {
     // What the set does, brighter for each part that is on now.
@@ -681,11 +724,13 @@ function drawDetail() {
     const c = compare(hero, item), line = (name, v) => element('p', { className: v > 0.05 ? 'good' : v < -0.05 ? 'bad' : '' }, Math.abs(v) < 0.05 ? `${name}: no change` : `${name} ${pct(v)}`);
     const box = element('div', { className: 'versus' }, element('p', { className: 'base' }, hero.gear[item.slot] ? `Instead of ${hero.gear[item.slot].name}` : 'You wear nothing there'), line('Damage', c.damage), line('Toughness', c.tough));
     if (hero.gear[item.slot] && setOf(hero.gear[item.slot])) box.append(element('p', { className: 'bad' }, 'You would take off a piece of a set.'));
-    else if (hero.gear[item.slot]?.legend) box.append(element('p', { className: 'bad' }, 'You would lose a legendary power.'));
+    else if (hero.gear[item.slot]?.legend && !hero.lit.includes(hero.gear[item.slot].legend)) box.append(element('p', { className: 'bad' }, 'You would lose a legendary power.'));
     out.push(box);
   }
   const row = element('div', { className: 'row' });
   if (picked.in === 'bag') {
+    if (shop === 'agnes' && item.legend) { const on = scales.includes(item); row.append(act(on ? 'Take off the scales' : 'Put on the scales', () => { scales = on ? scales.filter(i => i !== item) : [...scales, item]; drawBag(); }, { off: !on && scales.length > 1, main: true })); }
+    if (shop === 'hobb' && meltable(hero, item)) row.append(act(`Melt it down and keep the power for ${meltCost(item).toLocaleString()}`, () => { if (sim.melt(picked.i)) { sound.play('smith'); picked = null; redo(); showPot(); } }, { off: hero.gold < meltCost(item) }));
     if (mine2) row.append(act('Wear', () => { wear(picked.i); store(); }, { main: !shop }));
     if (shop === 'hobb' || shop === 'nell') row.append(act(`Sell for ${worthOf(item).toLocaleString()}`, () => { sim.sell(picked.i); sound.play('gold'); picked = null; redo(); }, { main: true }));
     else if (shop === 'stash') row.append(act('Put in the stash', () => { meta.stash.push(...hero.bag.splice(picked.i, 1)); picked = null; redo(); }, { off: meta.stash.length >= STASH, main: true }));
@@ -724,24 +769,69 @@ function drawSkills() {
 }
 $('skillsButton').onclick = showSkills;
 
+// ---- the pot, and those who were saved ----
+function showPot() {
+  const { hero } = sim, all = Object.entries(LEGENDS).filter(([, l]) => !l.set && (l.for ?? hero.cls) === hero.cls).sort(([a], [b]) => hero.melted.includes(b) - hero.melted.includes(a));
+  write('potCount', `${hero.lit.length} of ${POT} burning`);
+  $('potBody').replaceChildren(...all.map(([id, l]) => {
+    const got = hero.melted.includes(id), on = hero.lit.includes(id), known = got || hero.found.includes(id);
+    const b = element(got ? 'button' : 'section', { className: `find${got ? '' : ' none'}${on ? ' on' : ''}` }, icon(l.slot === 'weapon' ? l.kind ?? sim.cls.weapon : l.slot), element('div', {}, element('h3', {}, known ? l.name : 'Not found yet'), element('p', {}, known ? l.power : SLOTS[l.slot]), ...(on ? [element('b', {}, 'Burning')] : got && hero.lit.length >= POT ? [element('small', {}, 'Put another out first')] : [])));
+    if (got) { b.disabled = !on && hero.lit.length >= POT; b.setAttribute('aria-pressed', on); b.onclick = () => { if (sim.light(id)) { sound.play('smith'); showPot(); drawBag(); store(); } }; }
+    return b;
+  }));
+  open('pot');
+}
+// A person who offers a list of things.
+function offer(id, rows) {
+  write('maudTitle', PEOPLE[id].name);
+  write('maudSay', `“${PEOPLE[id].lines ? lineOf(id) : PEOPLE[id].say}”`);
+  $('maudBody').replaceChildren(...rows);
+  open('maud');
+}
+const choice = (text, small, go, more) => { const b = element('button', more ?? {}, text, element('small', {}, small)); b.onclick = go; return b; };
+function showWat() {
+  const { hero } = sim;
+  offer('wat', Object.entries(BREWS).map(([id, b]) => choice(`${b.name}${hero.brew === id ? ' ✓' : ''}`, b.about, () => { hero.brew = id; sound.play('drink'); store(); showWat(); }, { className: hero.brew === id ? 'main' : '' })));
+}
+const jobText = j => JOBS[j.k].text.replace('#', j.n).replace('@', j.foe ? FOES[j.foe].name : '');
+function showIda() {
+  const { hero } = sim;
+  sim.postJobs();
+  offer('ida', hero.jobs.map((j, i) => {
+    const done = j.got >= j.n, full = hero.bag.length >= BAG, where = j.foe ? `Found in ${FLOORS.filter(f => f.foes.includes(j.foe)).map(f => f.name.replace(/^The/, 'the')).join(' and ')}. ` : '';
+    const pay = `${sim.payOf(j).toLocaleString()} gold and something rare`;
+    const row = element('div', { className: 'slot' }, !done ? element('div', { className: 'job' }, jobText(j), element('small', {}, `${where}${j.got} of ${j.n}. Pays ${pay}`)) : choice(jobText(j), full ? 'Done, but your bag is full' : `Done. Press for ${pay}`, () => {
+      const item = sim.claim(i);
+      if (item) { sound.play('gold'); $('maud').close(); say('It is in your bag.', 4, item.name); store(); }
+    }, { disabled: full, className: 'main pay' }));
+    if (!done) row.append(choice('Other', 'work', () => { sim.otherJob(i); store(); showIda(); }));
+    return row;
+  }));
+}
+
 // ---- waystone, Sister Maud ----
 function showWay() {
-  const { hero, here } = sim, rows = [{ f: -1, name: 'Low Tolling', info: 'The village' }, ...FLOORS.slice(0, hero.deep + 1).map((d, f) => ({ f, name: d.name, info: `Floor ${f + 1}${sim.floors[f]?.beaten ? ', boss beaten' : ''}` }))];
-  $('wayBody').replaceChildren(...rows.map(r => { const b = element('button', { disabled: r.f === here.map.floor }, r.name, element('small', {}, r.f === here.map.floor ? 'You are here' : r.info)); b.onclick = () => { $('way').close(); travel(() => sim.enter(r.f, r.f < 0 ? undefined : 'way')); }; return b; }));
+  const { hero, here } = sim, rows = [{ f: -1, name: 'Low Tolling', info: 'The village' }, ...FLOORS.slice(0, hero.deep + 1).map((d, f) => ({ f, name: d.name, info: `Floor ${f + 1}${sim.floors[f]?.beaten ? ', boss beaten' : ''}${Object.keys(LOST).some(id => LOST[id].floor === f && !hero.saved.includes(id)) ? '. Somebody is lost here' : ''}` }))];
+  if (sim.floors.night) rows.push({ f: 'night', name: 'The Night Round', info: `Depth ${sim.floors.night.night.depth}` });
+  $('wayBody').replaceChildren(...rows.map(r => { const b = element('button', { disabled: r.f === here.key }, r.name, element('small', {}, r.f === here.key ? 'You are here' : r.info)); b.onclick = () => { $('way').close(); travel(() => sim.enter(r.f, r.f < 0 ? undefined : 'way')); }; return b; }));
   open('way');
 }
 function showMaud() {
   const { hero } = sim;
-  write('maudSay', `“${lineOf('maud')}”`);
   const rows = [];
-  const add = (text, small, go) => { const b = element('button', {}, text, element('small', {}, small)); b.onclick = go; rows.push(b); };
+  const add = (...a) => rows.push(choice(...a));
   if (Object.keys(hero.ranks).length) add('Forget what you learned', 'Take back all skill points, for free', () => { sim.unlearn(); $('maud').close(); showSkills(); refresh(); store(); });
+  if (hero.beaten) {
+    const round = d => { $('maud').close(); travel(() => sim.startNight(d)); }, from = Math.floor(hero.night / 5) * 5 + 1, best = Object.entries(meta.nights).map(([id, n]) => `${CLASSES[id].name} ${n}`).join(', ');
+    if (sim.floors.night) add(`Go back to the Night Round, depth ${sim.floors.night.night.depth}`, 'As you left it', () => { $('maud').close(); travel(() => sim.enter('night')); });
+    add('Begin the Night Round', `Floors without end, each with a twist. It is over when you fall.${best ? ` Deepest so far: ${best}` : ''}`, () => round(1));
+    if (from > 1) add(`Begin the Night Round at depth ${from}`, 'You have been further than this', () => round(from));
+  }
   const toll = n => { $('maud').close(); travel(() => sim.setToll(n)); };
   if (hero.top > hero.toll) add(`Wait for the ${TOLL_NAMES[hero.toll]}`, 'The bell rings again. The dead are far stronger, and so is what they carry', () => toll(hero.toll + 1));
   if (hero.beaten >= hero.toll || hero.downed) add(`Begin the ${TOLL_NAMES[hero.toll - 1]} again`, 'All the floors fresh, from the top', () => toll(hero.toll));
   if (hero.toll > 1) add(`Go back to the ${TOLL_NAMES[hero.toll - 2]}`, 'Easier, with poorer finds', () => toll(hero.toll - 1));
-  $('maudBody').replaceChildren(...rows);
-  open('maud');
+  offer('maud', rows);
 }
 
 // ---- menu, the end, and the rest ----
@@ -768,6 +858,12 @@ $('rise').onclick = () => {
   travel(() => { const lost = sim.rise(); if (lost) say(`You lost ${lost.toLocaleString()} gold.`); });
 };
 function showFallen() {
+  const { night } = sim.here;
+  if (night) {
+    write('fallenText', `${killer ? `${killer} got you` : 'The night got you'} at depth ${night.depth}. That is the end of this round. ${sim.hero.night ? `The deepest floor you have beaten is ${sim.hero.night}.` : ''} A tenth of your gold stays below.`);
+    open('fallen');
+    return;
+  }
   const f = sim.here.map.floor, help = Math.round(sim.mercy * 100);
   write('fallenText', `${killer ? `${killer} got you` : 'The dungeon got you'} on floor ${f + 1}, ${FLOORS[f].name}. A tenth of your gold stays below. Nothing else does.${help ? ` Next time on this floor you deal ${help}% more damage and take ${help}% less.` : ''}`);
   open('fallen');
@@ -775,7 +871,7 @@ function showFallen() {
 function showWon() {
   const { hero } = sim, hours = Math.floor(hero.time / 3600), minutes = Math.floor((hero.time % 3600) / 60);
   write('wonText', hero.toll === 1 ? 'The Ringer falls, and lets go of the rope. Under the hood is nobody at all. For the first time in a week you can hear the wind in the grass, a very long way up.' : `The ${TOLL_NAMES[hero.toll - 1]} is over. The Ringer falls again. It looked a little more like you this time.`);
-  $('wonBody').replaceChildren(element('p', { className: 'lead' }, `${CLASSES[hero.cls].name}, level ${hero.lvl}. ${plural(hero.kills, 'kill')}, ${plural(hero.deaths, 'fall')}, ${hours ? `${plural(hours, 'hour')} and ` : ''}${plural(minutes, 'minute')}. ${hero.found.length} of ${Object.values(LEGENDS).filter(l => !l.for || l.for === hero.cls).length} legendary items found.`), element('p', {}, hero.toll < TOLL_MAX ? 'Sister Maud can hear it starting again. Talk to her when you want a harder time of it.' : 'There is no harder toll than this one.'));
+  $('wonBody').replaceChildren(element('p', { className: 'lead' }, `${CLASSES[hero.cls].name}, level ${hero.lvl}. ${plural(hero.kills, 'kill')}, ${plural(hero.deaths, 'fall')}, ${hours ? `${plural(hours, 'hour')} and ` : ''}${plural(minutes, 'minute')}. ${hero.found.length} of ${Object.values(LEGENDS).filter(l => !l.for || l.for === hero.cls).length} legendary items found.`), element('p', {}, hero.toll < TOLL_MAX ? 'Sister Maud can hear it starting again, and has something for you to do at night. Talk to her when you want a harder time of it.' : 'There is no harder toll than this one.'));
   open('won');
 }
 $('reload').onclick = () => location.reload();
@@ -824,7 +920,7 @@ function tick(dt) {
   if ((slowIn -= dt) <= 0) { slowIn = 0.15; if (playing) { refresh(); drawMap(); } }
 }
 if (world) {
-  new ResizeObserver(() => world.resize()).observe($('game'));
+  new ResizeObserver(() => { world.resize(); if (sim) where(); }).observe($('game'));
   world.resize();
   showTitle();
   runLoop(tick);

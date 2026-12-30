@@ -237,7 +237,8 @@ function makeFloor(f, seed) {
 }
 
 // Low Tolling: always the same.
-function makeVillage() {
+// `saved` are the ids of people brought back from below.
+function makeVillage(saved = []) {
   const grid = new Grid(30, 30);
   grid.disc(15, 15, 11.5);
   const houses = [{ x: 6, y: 8, w: 4, h: 4, kind: 'smithy' }, { x: 19, y: 7, w: 4, h: 4, kind: 'house' }, { x: 21, y: 15, w: 3, h: 4, kind: 'house' }, { x: 5, y: 16, w: 3, h: 4, kind: 'house' }];
@@ -248,6 +249,7 @@ function makeVillage() {
   const things = [
     { type: 'person', id: 'hobb', x: 10.8, y: 11.4 }, { type: 'person', id: 'nell', x: 18.7, y: 11.9 }, { type: 'person', id: 'maud', x: 12.4, y: 6.8 },
     { type: 'down', x: 15, y: 6.4 }, { type: 'way', x: 19.5, y: 17.5 }, { type: 'stash', x: 11.5, y: 17.4 }, { type: 'fire', x: 15, y: 13.5 },
+    ...saved.map(id => ({ type: 'person', id, x: LOST[id].x, y: LOST[id].y })),
   ];
   return { grid, houses, props, start: { x: 15, y: 16.5 }, end: null, things, torches: [], floor: -1, seed: 0 };
 }

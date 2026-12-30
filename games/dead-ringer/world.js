@@ -182,6 +182,7 @@ class World {
     this.zones = new Map();
     this.drops = new Map();
     this.pets = new Map();
+    this.guests = new Map();
     this.traps = new Map();
     this.peek = this.hover = null;
     this.fading = [];
@@ -317,6 +318,8 @@ class World {
     else if (e.what === 'snap') { this.flashOf(this.rim, 0xffffff, { x: e.x, y: e.y, from: 0.2, to: e.r, life: 0.25, opacity: 1 }); this.burst(e.x, 0.2, e.y, 0xc3cedd, 10); }
     else if (e.what === 'spent') { if (seen) this.burst(e.x, 0.6, e.y, c, 3, { speed: 1.4, life: 0.25 }); }
     else if (e.what === 'rise') this.burst(e.x, 0.2, e.y, 0x7a6a55, 10, { speed: 1.6 });
+    else if (e.what === 'saved') { this.burst(e.x, 0.6, e.y, 0xffe9a0, 30, { speed: 2.4, up: 4, life: 0.9 }); this.flashOf(this.rim, 0xffe9a0, { x: e.x, y: e.y, h: 0.2, from: 0.3, to: 3, life: 0.7, opacity: 1 }); }
+    else if (e.what === 'lamp') { this.burst(e.x, 1, e.y, 0xffe9a0, 16, { speed: 1.6 }); this.light(e.x, e.y, 0xffe9a0); }
     else if (e.what === 'toll') { this.flashOf(this.rim, 0xffe9a0, { x: e.x, y: e.y, h: 0.4, from: 0.5, to: 11, life: 1.2, opacity: 0.8 }); this.shake = 0.2; }
     else if (e.what === 'level') { const { me } = this.sim; this.flashOf(this.rim, 0xffe06a, { x: me.x, y: me.y, h: 0.1, from: 0.3, to: 3.4, life: 0.8, opacity: 1 }); this.flashOf(this.shaft, 0xffe9a0, { x: me.x, y: me.y, h: 2.5, from: 9, to: 1, life: 0.9, opacity: 0.6, tall: 5 }); this.burst(me.x, 0.4, me.y, 0xffe06a, 30, { speed: 3, up: 5, life: 0.9 }); this.light(me.x, me.y, 0xffe06a, 40); }
     else if (e.what === 'ouch') this.shake = Math.max(this.shake, Math.min(0.22, (e.n / this.sim.s.maxLife) * 0.9));
@@ -357,7 +360,7 @@ class World {
     for (let i = 0; i < shade.length; i++) {
       let to = 0;
       if (village) to = 0.85;
-      else if (lit[i]) { const d = Math.hypot((i % w) + 0.5 - sim.me.x, Math.floor(i / w) + 0.5 - sim.me.y) / SIGHT; to = 0.8 * (1.1 - d * d * 0.62); } else if (seen[i]) to = 0.13;
+      else if (lit[i]) { const d = Math.hypot((i % w) + 0.5 - sim.me.x, Math.floor(i / w) + 0.5 - sim.me.y) / sim.eyes; to = 0.8 * (1.1 - d * d * 0.62); } else if (seen[i]) to = 0.13;
       shades[i] += (Math.min(0.8, to) - shades[i]) * k;
       shade[i] = shades[i] * 255;
     }
@@ -500,12 +503,16 @@ class World {
     if (me.hue > 0 && Math.random() < dt * 12) this.burst(me.x, 0.3, me.y, 0xffe06a, 1, { speed: 1, up: 2, fall: 0 });
     this.keep(this.pets, sim.pets, () => makeRig('hound', CREATURES.hound));
     for (const [p, dog] of this.pets) { dog.root.position.set(p.x, 0, p.y); this.aim(dog, p.face, dt); this.stance(dog, { moved: p.moved ?? 0, t, act: 1 - (p.bite ?? 0) / 0.2, kind: p.bite > 0 ? 'run' : undefined, dt }); }
+    // Somebody who is being led to the stairs.
+    this.keep(this.guests, sim.here.guest ? [sim.here.guest] : [], g => makeRig(`person ${g.id}`, PERSONS[g.id]));
+    for (const [g, rig] of this.guests) { rig.root.position.set(g.x, 0, g.y); this.aim(rig, g.face, dt); this.stance(rig, { moved: g.moved, t, act: 0, dt }); }
     this.keep(this.traps, sim.traps, () => mergedMesh([part(HOOP, IRON2, [0, 0.05, 0], [0.32, 0.32, 0.3], [Math.PI / 2, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => part(SPIKE, IRON, [Math.cos(i * 0.785) * 0.3, 0.12, Math.sin(i * 0.785) * 0.3], [0.04, 0.15, 0.04])), part(ROD, 0xb8433a, [0, 0.05, 0], [0.09, 0.04, 0.09])]));
     for (const [p, m2] of this.traps) m2.position.set(p.x, 0, p.y);
   }
   drawThings(sim, t) {
     const { things, floor, seed } = sim.here.map;
     this.keep(this.things, things, thing => {
+      if (thing.type === 'lost') { const g = TASKS[thing.task](); g.add(makeRig(`person ${thing.id}`, PERSONS[thing.id]).root); g.rotation.y = Math.PI / 4; g.position.set(thing.x, 0, thing.y); return g; }
       const m = thing.type === 'person' ? makeRig(`person ${thing.id}`, PERSONS[thing.id]).root : thing.type === 'shrine' ? THINGS.shrine(SHRINES[thing.shrine].color, thing.used) : thing.type === 'down' && floor < 0 ? THINGS.crack() : THINGS[thing.type](thing.used);
       m.position.set(thing.x, 0, thing.y);
       if (thing.type === 'person') m.rotation.y = Math.PI / 4;

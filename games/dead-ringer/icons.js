@@ -19,6 +19,8 @@ const ICONS = {
   aside: '<path d="M8 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 11h8v11H4z" opacity=".4"/><path d="M17 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM13 11h8v11h-8z"/>',
   bramble: '<path d="M3 22C3 12 9 12 12 9s3-5 2-8c5 3 5 8 1 12s-7 4-7 9z"/><path d="m5 10 4 3-1 2zM16 13l6-1-5 4zM14 20l5 2-6 0z"/>',
   thunder: '<path d="M6 13a5 5 0 0 1 0-9 6 6 0 0 1 11 1 4 4 0 0 1 1 8z"/><path d="m13 12-5 6h3l-1 6 6-8h-3z"/>',
+  pot: '<path d="M2 9h20v3h-1c0 5-2 8-4 9v2h-3v-1h-4v1H7v-2c-2-1-4-4-4-9H2z"/><path d="M8 7c-2-2 1-3 0-6 3 2 3 4 1 6zM14 7c-2-2 1-3 0-6 3 2 3 4 1 6z"/>',
+  gem: '<path d="M6 3h12l5 6-11 13L1 9z"/>',
   flask: '<path d="M9 1h6v2h-1v5l6 10a3.500 3.500 0 0 1-3 5H7a3.500 3.500 0 0 1-3-5l6-10V3H9z"/>',
   axe: '<path d="M6 22 15 6l2 1L8 23z"/><path d="M12 2c6-1 10 3 10 9-4-3-7-3-11-2z"/>',
   bow: '<path d="M6 2c12 2 12 18 0 20l0-2c8-2 8-14 0-16z"/><path d="M6 3h1v18H6zM2 11h17v2H2z"/>',

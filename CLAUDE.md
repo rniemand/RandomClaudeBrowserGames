@@ -20,7 +20,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Clearfell | `games/clearfell` | Incremental tree cutting | `sim.js` | `node games/clearfell/tools/balance.mjs 4` |
 | Counterpane | `games/counterpane` | Tower defense on a patchwork quilt | `sim.js` | `node games/counterpane/tools/balance.mjs` |
 | Crabwise | `games/crabwise` | Endless shooter and runner | `sim.js` | `node games/crabwise/tools/balance.mjs 10` |
-| Dead Ringer | `games/dead-ringer` | Action role-playing game: three classes, eight random floors, bosses and loot | `sim.js`, `items.js`, `data.js`, `maps.js` | `node games/dead-ringer/tools/balance.mjs` |
+| Dead Ringer | `games/dead-ringer` | Action role-playing game: three classes, eight random floors, bosses, loot and an endless night mode | `sim.js`, `items.js`, `data.js`, `maps.js` | `node games/dead-ringer/tools/balance.mjs` |
 | Deadweight | `games/deadweight` | Physics stacking on a rocking ship | `sim.js`, `physics.js` | `node games/deadweight/tools/balance.mjs` |
 | Do As I Say | `games/do-as-i-say` | Coding puzzles for ages 8 to 12: program a robot butler with blocks | `sim.js`, `levels.js` | `node games/do-as-i-say/tools/check.mjs` |
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |

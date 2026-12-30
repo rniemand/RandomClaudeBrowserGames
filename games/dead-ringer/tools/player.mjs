@@ -7,8 +7,8 @@ export const PLAYERS = {
 };
 const DT = 1 / 30;
 
-export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
-  const { Sim, newHero, dice, compare, CLASSES, FLOORS, FLOOR, angleTo, worthOf, upCost } = R, p = PLAYERS[kind], chance = dice(seed * 7919 + 3);
+export function playToll(R, { cls, kind, seed, tolls = 1, nights = 0, trace }) {
+  const { Sim, newHero, dice, compare, CLASSES, FLOORS, meltable, meltCost, FLOOR, angleTo, worthOf, upCost } = R, p = PLAYERS[kind], chance = dice(seed * 7919 + 3);
   const sim = new Sim(newHero(cls, () => chance.fraction()), seed), { me, hero } = sim;
   const log = [];
   let quiet = 0, moves = 0;
@@ -23,6 +23,8 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
     for (const s of CLASSES[cls].skills) if (hero.twist[s.id] !== undefined) hero.twist[s.id] = seed % 2;
   };
   const shop = () => {
+    // Into the pot with what has a power worth keeping.
+    if (p.shop) for (let i = hero.bag.length - 1; i >= 0; i--) if (hero.lit.length < 2 && meltable(hero, hero.bag[i]) && hero.gold >= meltCost(hero.bag[i])) sim.melt(i);
     while (hero.bag.length) sim.sell(0);
     if (!p.shop) return;
     for (let k = 0; k < 8; k++) {
@@ -33,8 +35,11 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
 
   for (let toll = 1; toll <= tolls; toll++) {
     if (toll > 1) { outfit(); shop(); sim.setToll(toll); }
-    for (let f = 0; f < FLOORS.length; f++) {
-      sim.enter(f);
+    // After the last floor of the last toll they go round at night until they fall.
+    const plan = [...FLOORS.keys(), ...(toll === tolls ? Array.from({ length: nights }, (_, i) => `n${i + 1}`) : [])];
+    for (const f of plan) {
+      const night = typeof f === 'string';
+      if (night) sim.startNight(Number(f.slice(1))); else sim.enter(f);
       const row = { toll, f, time: 0, deaths: 0, lvl: 0, drinks: 0, kills: hero.kills, finds: 0, boss: 0 };
       let bossAt = null, react = 0, dodge = null, goal = null, after = null;
       while (row.time < 2400) {
@@ -49,6 +54,7 @@ export function playToll(R, { cls, kind, seed, tolls = 1, trace }) {
         sim.events.length = 0;
         if (me.dead) {
           row.deaths++;
+          if (night) { log.push({ ...row, lvl: hero.lvl, fell: true }); return log; }
           sim.rise();
           outfit(); shop();
           row.time += 25;

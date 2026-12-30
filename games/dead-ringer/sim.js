@@ -17,6 +17,7 @@ function newHero(cls, chance = Math.random) {
   const hero = {
     v: 2, cls, lvl: 1, xp: 0, gold: 0, ranks: {}, twist: {}, gear: {}, bag: [], right: 1, toll: 1, top: 1, deep: 0, downed: 0, beaten: 0,
     kills: 0, deaths: 0, time: 0, luck: 0, found: [], stock: null,
+    melted: [], lit: [], night: 0, saved: [], brew: 'strong', jobs: [],
   };
   for (const slot of SLOT_IDS) hero.gear[slot] = null;
   hero.gear.weapon = makeItem({ level: 1, cls, chance, slot: 'weapon' });
@@ -36,6 +37,7 @@ function reviveItem(d, cls) {
   if (d.slot === 'weapon') item.hit = Number.isFinite(d.hit) && d.hit > 0 ? d.hit : 8;
   else if (Number.isFinite(d.armour) && d.armour > 0) item.armour = d.armour;
   if (d.legend) item.legend = d.legend;
+  if (typeof d.gem === 'string' && Object.hasOwn(GEMS, d.gem)) item.gem = d.gem;
   item.base = BASES[kind][item.tier];
   item.name = d.legend ? LEGENDS[d.legend].name : typeof d.name === 'string' ? d.name.slice(0, 60) : item.base;
   return item;
@@ -66,6 +68,13 @@ function reviveHero(d) {
   for (const slot of SLOT_IDS) { const item = reviveItem(d.gear?.[slot], d.cls); hero.gear[slot] = item?.slot === slot ? item : null; }
   if (Array.isArray(d.bag)) hero.bag = d.bag.map(i => reviveItem(i)).filter(Boolean).slice(0, BAG);
   if (Array.isArray(d.found)) hero.found = [...new Set(d.found.filter(id => Object.hasOwn(LEGENDS, id)))];
+  const ids = (list, fit) => (Array.isArray(list) ? [...new Set(list.filter(id => typeof id === 'string' && fit(id)))] : []);
+  hero.melted = ids(d.melted, id => Object.hasOwn(LEGENDS, id) && !LEGENDS[id].set && (LEGENDS[id].for ?? d.cls) === d.cls);
+  hero.lit = ids(d.lit, id => hero.melted.includes(id)).slice(0, POT);
+  hero.saved = ids(d.saved, id => Object.hasOwn(LOST, id));
+  hero.night = wholeIn(d.night, 0, 999, 0);
+  if (typeof d.brew === 'string' && Object.hasOwn(BREWS, d.brew)) hero.brew = d.brew;
+  if (Array.isArray(d.jobs)) hero.jobs = d.jobs.filter(j => j && Object.hasOwn(JOBS, j.k) && wholeIn(j.n, 1, 99, 0) && (j.k !== 'kill' || (Object.hasOwn(FOES, j.foe) && !FOES[j.foe].boss))).slice(0, 3).map(j => ({ k: j.k, n: j.n, got: wholeIn(j.got, 0, j.n, 0), ...(j.k === 'kill' ? { foe: j.foe } : {}) }));
   return hero;
 }
 
@@ -102,7 +111,10 @@ class Sim {
     this.s = addUp(this.hero);
     this.me.life = Math.max(this.me.dead ? 0 : 1, Math.min(this.s.maxLife, part * this.s.maxLife));
   }
-  get flasks() { return FLASKS + (this.s.legends.spare ? 2 : 0); }
+  get flasks() { return FLASKS + (this.s.legends.spare ? 2 : 0) + (this.hero.saved.includes('wat') ? 1 : 0); }
+  // Whether a twist of the Night Round is on here.
+  has(twist) { return !!this.here.night?.twists.includes(twist); }
+  get eyes() { return this.has('dark') ? 6.5 : SIGHT; }
   levelOf(f) { return FLOORS[f].level + (this.hero.toll - 1) * TOLL_LEVELS; }
 
   // Every fall on a floor makes the next try there a little kinder, until its boss is beaten.
@@ -115,6 +127,8 @@ class Sim {
     if (!this.floors[f]) this.floors[f] = this.furnish(f);
     this.here = this.floors[f];
     this.streak = null;
+    // Whoever was saved since has moved in.
+    if (f < 0) for (const id of this.hero.saved) if (!this.here.map.things.some(t => t.id === id)) this.here.map.things.push({ type: 'person', id, x: LOST[id].x, y: LOST[id].y });
     this.here.shots = [];
     this.here.zones = [];
     this.calm();
@@ -131,26 +145,40 @@ class Sim {
       map.things = map.things.filter(t => t.type !== 'portal');
       if (this.portal) map.things.push({ type: 'portal', x: 17.4, y: 15.2 });
       this.restock();
-    } else this.hero.deep = Math.max(this.hero.deep, f);
+    } else if (!this.here.night) this.hero.deep = Math.max(this.hero.deep, f);
     this.flowCell = -1;
     this.look();
-    this.happen('enter', { floor: f });
+    this.happen('enter', { floor: map.floor });
+  }
+  // The Night Round. There is one round at a time, and it ends with a fall.
+  startNight(depth) { this.nightAt = depth; delete this.floors.night; this.portal = null; this.enter('night'); }
+  // What the floor at this depth is like: whose hall, who lives there, and with what twist.
+  planNight(depth) {
+    const c = dice(hash(`night ${this.seed} ${depth}`)), all = [...new Set(FLOORS.flatMap(f => f.foes))];
+    const themes = FLOORS.map((_, i) => i).filter(i => i !== this.lastHall), floor = this.lastHall = c.pick(themes);
+    const first = c.pick(all.filter(id => (FOES[id].pack ?? 1) >= 1)), foes = [first, ...c.shuffle(all.filter(id => id !== first)).slice(0, 3)];
+    const twists = c.shuffle(Object.keys(TWISTS)).slice(0, 1 + NIGHT.more.filter(n => depth >= n).length);
+    // Every tenth floor belongs to the Ringer.
+    return { depth, floor, foes, twists, boss: depth % 10 ? FLOORS[c.upTo(LAST)].boss : FLOORS[LAST].boss };
   }
   furnish(f) {
-    const map = f < 0 ? makeVillage() : makeFloor(f, this.seed + this.hero.toll * 101);
+    const night = f === 'night' ? this.planNight(this.nightAt) : null, key = f;
+    if (night) f = night.floor;
+    const map = f < 0 ? makeVillage(this.hero.saved) : makeFloor(f, this.seed + (night ? 7001 + night.depth * 37 : this.hero.toll * 101));
     const here = { map, foes: [], drops: [], shots: [], zones: [], seen: new Uint8Array(map.grid.cells.length), lit: new Uint8Array(map.grid.cells.length), beaten: false, falls: 0 };
+    Object.assign(here, { key, night, level: f < 0 ? 1 : night ? Math.min(190, NIGHT.level + NIGHT.step * night.depth) : this.levelOf(f), kinds: night?.foes ?? FLOORS[f]?.foes });
     if (f < 0) return here;
     this.here = here;
-    const { rooms } = map, c = map.chance, kinds = FLOORS[f].foes;
+    const { rooms } = map, c = map.chance, { kinds } = here, more = this.has('crowned') ? 2 : 1;
     const far = r => Math.hypot(r.cx - map.start.x, r.cy - map.start.y);
     let pack = 0;
     const packs = [];
     for (const r of rooms) if (far(r) > 9) packs.push(r);
     while (packs.length < 15) packs.push(c.pick(rooms.filter(r => far(r) > 9)));
-    c.shuffle(packs).splice(17);
+    c.shuffle(packs).splice(night ? 12 : 17);
     packs.forEach((r, i) => {
       const id = kinds[c.fraction() < 0.42 ? 0 : 1 + c.upTo(kinds.length - 1)], def = FOES[id];
-      const rank = i < 2 ? 2 : i < 4 ? 1 : 0, spot = map.free(r) ?? map.free(r);
+      const rank = i < 2 * more ? 2 : i < 4 * more ? 1 : 0, spot = map.free(r) ?? map.free(r);
       if (!spot) return;
       pack++;
       const traits = c.shuffle(Object.keys(TRAITS));
@@ -171,16 +199,97 @@ class Sim {
       }
     });
     // Now and then somebody else is down here for the same reason.
-    if (c.fraction() < 0.5) { const spot = map.free(c.pick(rooms.filter(r => far(r) > 12))); if (spot) this.addFoe('robber', spot, { pack: -2 }); }
-    this.addFoe(FLOORS[f].boss, map.end, { pack: -1 });
+    if (c.fraction() < 0.5 || this.has('gilded')) { const spot = map.free(c.pick(rooms.filter(r => far(r) > 12))); if (spot) this.addFoe('robber', spot, { pack: -2 }); }
+    this.addFoe(night?.boss ?? FLOORS[f].boss, map.end, { pack: -1 });
+    const id = night ? null : Object.keys(LOST).find(k => LOST[k].floor === f && !this.hero.saved.includes(k));
+    if (id) this.hide(id, here);
     return here;
   }
+  // Somebody lost, well away from the way in and from the boss, with what their task needs.
+  hide(id, here) {
+    const { map } = here, { task } = LOST[id], c = map.chance, taken = [map.start, map.end, ...map.things];
+    const place = (from, apart) => {
+      for (const r of c.shuffle([...map.rooms])) for (let t = 0; t < 6; t++) {
+        const p = map.free(r);
+        if (p && this.free(p.x, p.y, 0.45) && between(p, map.start) > from && between(p, map.end) > 10 && taken.every(o => between(o, p) > apart)) { taken.push(p); return p; }
+      }
+      return null;
+    };
+    const at = place(14, 2.2) ?? place(9, 1.6);
+    if (!at) return;
+    here.lost = { id, task, x: at.x, y: at.y, state: 'waits' };
+    map.things.push({ type: 'lost', id, task, x: at.x, y: at.y });
+    if (task === 'cage') {
+      const { kinds } = here, near = () => { for (let t = 0; t < 20; t++) { const a = c.fraction() * TAU, p = { x: at.x + Math.cos(a) * 1.7, y: at.y + Math.sin(a) * 1.7 }; if (this.free(p.x, p.y, 0.4)) return p; } return at; };
+      const lead = this.addFoe(kinds[1], near(), { pack: -4, rank: 2, traits: c.shuffle(Object.keys(TRAITS)).slice(0, 2), name: 'The Gaoler' });
+      here.lost.guards = [lead, ...[0, 1, 2, 3].map(() => this.addFoe(kinds[0], near(), { pack: -4 }))];
+    } else if (task === 'lamps') for (let i = 0; i < 3; i++) { const p = place(7, 7) ?? place(4, 3); if (p) { map.things.push({ type: 'lamp', x: p.x, y: p.y }); here.lost.lamps = (here.lost.lamps ?? 0) + 1; } }
+  }
+  // Pressing somebody who is lost.
+  help(t) {
+    const { lost } = this.here, say = words => this.happen('lost', { id: lost.id, say: words });
+    if (!lost || lost.state === 'saved') return;
+    const { wait } = LOST[lost.id];
+    if (lost.task === 'cage') { if (lost.guards.some(g => !g.dead)) say(wait); else this.save(); }
+    else if (lost.task === 'lamps') { if (this.here.map.things.some(o => o.type === 'lamp' && !o.used)) say(wait); else this.save(); }
+    else if (lost.task === 'thaw') {
+      if (lost.state === 'melts' || this.here.vigil) { say(wait); return; }
+      lost.state = 'melts';
+      this.here.vigil = { x: t.x, y: t.y, wave: 0, wait: 1, foes: [], lost: true };
+      say(wait);
+    } else {
+      lost.state = 'walks';
+      this.here.map.things = this.here.map.things.filter(o => o !== t);
+      this.here.guest = { id: lost.id, x: t.x, y: t.y, r: 0.3, face: 0, moved: 0, walked: 0 };
+      say(wait);
+    }
+  }
+  save() {
+    const { lost, map, level } = this.here, at = this.here.guest ?? lost;
+    lost.state = 'saved';
+    this.here.guest = null;
+    map.things = map.things.filter(t => t.type !== 'lost');
+    if (!this.hero.saved.includes(lost.id)) this.hero.saved.push(lost.id);
+    this.dropItem(at, level, 1, 2);
+    for (let i = 0; i < 4; i++) this.dropGold(at, level, 1.6);
+    this.learnFrom(foeXp(level) * 12);
+    this.happen('saved', { id: lost.id, x: at.x, y: at.y });
+    if (lost.id === 'wat') this.me.flask++;
+    if (lost.id === 'ida') this.postJobs();
+  }
+  // Whoever is lost calls out once, and whoever is being led keeps up.
+  leadOn(dt) {
+    const { here, me } = this, { lost, guest: g } = here;
+    if (lost?.state === 'waits' && !lost.heard && between(lost, me) < 9 && this.litAt(lost)) { lost.heard = true; this.happen('lost', { id: lost.id, say: LOST[lost.id].cry }); }
+    if (!g) return;
+    const x = g.x, y = g.y;
+    if (between(g, me) > 1.4) this.follow(g, this.flow, me, 5.4 * dt);
+    g.moved = Math.hypot(g.x - x, g.y - y) / dt;
+    if (g.moved > 1) {
+      const was = g.walked;
+      g.walked += dt;
+      if (AMBUSH.some(s => was < s && g.walked >= s)) { this.raise(g, 5); this.happen('ambush'); }
+    }
+    const up = here.map.things.find(t => t.type === 'up');
+    if (up && between(g, up) < 1.8) this.save();
+  }
+  // So many of this floor's foes out of the ground around a spot.
+  raise(at, n, turn = 0, last = false) {
+    const kinds = this.here.kinds.filter(id => (FOES[id].pack ?? 1) >= 1);
+    return Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * TAU + turn, far = 3.2 + this.chance(), p = { x: at.x + Math.cos(a) * far, y: at.y + Math.sin(a) * far }, spot = this.free(p.x, p.y, 0.4) && this.sight(at, p) ? p : { x: at.x, y: at.y };
+      const foe = this.addFoe(kinds[Math.floor(this.chance() * kinds.length)], spot, { awake: true, child: true, pack: -3, ...(last && !i ? { rank: 1, traits: [Object.keys(TRAITS)[Math.floor(this.chance() * 7)]] } : {}) });
+      foe.cool = 0.9;
+      this.happen('rise', spot);
+      return foe;
+    });
+  }
   addFoe(id, at, { rank = 0, traits = [], pack = 0, name, awake = false, child = false } = {}) {
-    const def = FOES[id], level = this.levelOf(this.here.map.floor);
+    const def = FOES[id], level = this.here.level;
     const life = foeLife(level) * def.life * [1, 2.2, 3.8][rank] * (traits.includes('stout') ? 1.6 : 1);
     const foe = {
       id, def, rank, traits, pack, level, child, awake, boss: !!def.boss, name: name ?? def.name, x: at.x, y: at.y, home: { x: at.x, y: at.y }, r: def.r * [1, 1.12, 1.3][rank],
-      life, max: life, hurt: foeHurt(level) * def.hurt * [1, 1.2, 1.35][rank], pace: def.speed * (traits.includes('swift') ? 1.35 : 1) * (0.92 + this.chance() * 0.16),
+      life, max: life, hurt: foeHurt(level) * def.hurt * [1, 1.2, 1.35][rank], pace: def.speed * (this.has('swift') ? 1.25 : 1) * (traits.includes('swift') ? 1.35 : 1) * (0.92 + this.chance() * 0.16),
       face: this.chance() * TAU, cool: 0.4 + this.chance(), act: null, stun: 0, slow: 0, burn: 0, burnLeft: 0, held: 0, flash: 0, kx: 0, ky: 0, tick: this.chance() * 3, move: 0, step: 0,
     };
     this.here.foes.push(foe);
@@ -272,7 +381,7 @@ class Sim {
     for (let i = 0; i < 160; i++) {
       const dx = Math.cos((i / 160) * TAU) * 0.35, dy = Math.sin((i / 160) * TAU) * 0.35;
       let { x, y } = this.me;
-      for (let d = 0; d < SIGHT; d += 0.35) {
+      for (let d = 0; d < this.eyes; d += 0.35) {
         const c = Math.floor(y) * g.w + Math.floor(x);
         lit[c] = seen[c] = 1;
         if (g.cells[c] === ROCK) break;
@@ -298,7 +407,7 @@ class Sim {
     return (this.hero.ranks[id] ?? 0) >= TWIST_AT ? this.hero.twist[id] ?? -1 : -1;
   }
   mult(i) { return this.cls.skills[i].mult * (1 + RANK_UP * (this.rank(i) - 1)) * (1 + this.s.more[i]); }
-  cost(i) { return (this.cls.skills[i].cost ?? 0) * (i === 2 && this.s.legends.gavel ? 1.33 : 1); }
+  cost(i) { return (this.cls.skills[i].cost ?? 0) * (this.has('heavy') ? 1.5 : 1) * (i === 2 && this.s.legends.gavel ? 1.33 : 1); }
   waitOf(i) {
     const { legends } = this.s;
     let w = (this.cls.skills[i].wait ?? 0) * (1 - this.s.wait / 100);
@@ -323,10 +432,14 @@ class Sim {
   drink() {
     const { me } = this;
     if (me.dead || !me.flask || me.life >= this.s.maxLife || me.sip > 0) return false;
+    if (this.has('dry')) { this.happen('dry'); return false; }
+    const brew = this.hero.saved.includes('wat') ? this.hero.brew : '';
     me.flask--;
     me.sip = 0.8;
-    this.heal(this.s.maxLife * 0.5);
+    this.heal(this.s.maxLife * (brew === 'strong' ? 0.67 : 0.5));
     this.happen('drink');
+    if (brew === 'quick') me.quick = 5;
+    if (brew === 'hot' && !this.village) { this.around(me, 3.5, f => { this.strike(f, 0.8, { type: 'fire', plain: true }); this.scorch(f, 1.6, 4); }); this.happen('blast', { x: me.x, y: me.y, r: 3.5, look: 'fire' }); }
     if (this.s.legends.tide && !this.village) this.freeze(4);
     return true;
   }
@@ -578,22 +691,26 @@ class Sim {
     if (s.legends.due && !foe.child) { const at = { x: foe.x, y: foe.y }; this.later(0.12, () => { this.around(at, 1.9, f => this.strike(f, 0.9, { type: 'fire', plain: true })); this.happen('blast', { ...at, r: 1.9, look: 'bone' }); }); }
     me.sip = Math.max(0, me.sip);
     if (me.flask < this.flasks && !foe.child && (this.toFlask = (this.toFlask ?? 0) + (foe.rank ? 4 : 1)) >= 13) { this.toFlask = 0; me.flask++; this.happen('flask'); }
+    if (foe.rank === 2) this.count('lead');
+    this.count('kill', foe.id);
+    if (!foe.boss && this.has('burst')) this.mark(foe, foe.x, foe.y, 1.5, 0.8, { stays: true, hurt: foe.hurt * 0.8, type: 'poison', look: 'gas' });
+    if (!foe.boss && !foe.child && !foe.rank && foe.def.ai !== 'flee' && this.has('restless') && this.chance() < 0.25) { const at = { x: foe.x, y: foe.y }; this.later(1.4, () => { this.addFoe(foe.id, at, { awake: true, child: true }); this.happen('rise', at); }); }
     if (!foe.child) this.loot(foe);
     if (foe.boss) {
       here.beaten = true;
       const f = here.map.floor;
-      hero.downed = Math.max(hero.downed, f + 1);
-      hero.deep = Math.max(hero.deep, Math.min(LAST, f + 1));
+      if (here.night) hero.night = Math.max(hero.night, here.night.depth);
+      else { hero.downed = Math.max(hero.downed, f + 1); hero.deep = Math.max(hero.deep, Math.min(LAST, f + 1)); }
       for (const o of here.foes) if (o.pack === -1 && o !== foe) this.slay(o);
       here.shots = here.shots.filter(b => !b.foe);
       here.zones = here.zones.filter(z => !z.foe);
-      if (f < LAST) here.map.things.push({ type: 'down', x: here.map.end.x, y: here.map.end.y });
+      if (here.night || f < LAST) here.map.things.push({ type: 'down', x: here.map.end.x, y: here.map.end.y });
       else {
         hero.beaten = Math.max(hero.beaten, hero.toll);
         hero.top = Math.max(hero.top, Math.min(TOLL_MAX, hero.toll + 1));
         here.map.things.push({ type: 'up', x: here.map.end.x, y: here.map.end.y });
       }
-      this.happen('beaten', { foe, floor: f });
+      this.happen('beaten', { foe, floor: f, night: here.night?.depth });
     }
   }
   // A long enough streak is paid for when it ends.
@@ -619,6 +736,7 @@ class Sim {
     if (hero.lvl >= LEVEL_MAX) hero.xp = 0;
   }
   rollRarity(best = 0) {
+    if (this.has('gifted')) best += 0.6;
     const { hero } = this, luck = this.chance();
     hero.luck += 1 + best * 2;
     // Every find without a legendary makes the next one a little more likely.
@@ -639,7 +757,9 @@ class Sim {
     const rarity = Math.max(floorRarity, this.rollRarity(best));
     this.drop(at, { item: makeItem({ level: Math.max(1, level), cls: this.hero.cls, chance: this.chance, rarity, found: this.hero.found }) });
   }
-  dropGold(at, level, part = 1) { this.drop(at, { gold: Math.max(1, Math.round((3 + this.chance() * 5) * 1.085 ** (level - 1) * part * (1 + this.s.gold / 100))) }); }
+  dropGold(at, level, part = 1) {
+    if (this.has('gilded')) part *= 3;
+    this.drop(at, { gold: Math.max(1, Math.round((3 + this.chance() * 5) * 1.085 ** (level - 1) * part * (1 + this.s.gold / 100))) }); }
   loot(foe) {
     const { level } = foe, c = this.chance;
     if (foe.def.ai === 'flee') {
@@ -652,7 +772,7 @@ class Sim {
       this.dropItem(foe, level + 1, 3, 2);
       for (let i = 0; i < 3; i++) this.dropItem(foe, level + 1, 1, 1);
       // The first time the bell stops, there is something to show for it.
-      if (foe.id === 'ringer' && this.hero.beaten < this.hero.toll) this.dropItem(foe, level + 1, 0, 3);
+      if (foe.id === 'ringer' && (this.here.night || this.hero.beaten < this.hero.toll)) this.dropItem(foe, level + 1, 0, 3);
       for (let i = 0; i < 6; i++) this.dropGold(foe, level, 2.5);
       for (let i = 0; i < 3; i++) this.drop(foe, { orb: true });
       return;
@@ -662,7 +782,7 @@ class Sim {
     const small = Math.min(1, foe.def.life);
     if (c() < 0.12 * small) this.dropItem(foe, level, 0);
     else if (c() < 0.4 * small) this.dropGold(foe, level);
-    if (c() < 0.07) this.drop(foe, { orb: true });
+    if (c() < (this.has('dry') ? 0.2 : 0.07)) this.drop(foe, { orb: true });
   }
   // `foe` may be dead by now: it is still to blame, but gains nothing. `ground` is for what lies about, which hurts only
   // so often however much of it there is.
@@ -710,6 +830,7 @@ class Sim {
     this.me.dead = false;
     this.portal = null;
     this.me.waits.fill(0);
+    if (this.here.night) delete this.floors.night;
     this.enter(-1);
     return lost;
   }
@@ -719,31 +840,26 @@ class Sim {
   keepVigil(dt) {
     const v = this.here.vigil, { me } = this;
     if (!v || v.foes.some(f => !f.dead) || between(v, me) > 16 || (v.wait -= dt) > 0) return;
-    const f = this.here.map.floor, level = this.levelOf(f), n = VIGIL.waves[v.wave];
+    const { level } = this.here, n = VIGIL.waves[v.wave];
     if (n === undefined) {
       this.here.vigil = null;
+      if (v.lost) { this.save(); return; }
+      this.count('bell');
       this.dropItem(v, level, 1, 2);
       this.dropItem(v, level, 1, 1);
       for (let i = 0; i < 5; i++) this.dropGold(v, level, 1.6);
       this.happen('kept', { x: v.x, y: v.y });
       return;
     }
-    const kinds = FLOORS[f].foes.filter(id => (FOES[id].pack ?? 1) >= 1);
-    v.foes = Array.from({ length: n }, (_, i) => {
-      const a = (i / n) * TAU + v.wave, far = 3.2 + this.chance(), p = { x: v.x + Math.cos(a) * far, y: v.y + Math.sin(a) * far };
-      const at = this.free(p.x, p.y, 0.4) && this.sight(v, p) ? p : { x: v.x, y: v.y }, last = v.wave === VIGIL.waves.length - 1 && !i;
-      const foe = this.addFoe(kinds[Math.floor(this.chance() * kinds.length)], at, { awake: true, child: true, pack: -3, ...(last ? { rank: 1, traits: [Object.keys(TRAITS)[Math.floor(this.chance() * 7)]] } : {}) });
-      foe.cool = 0.9;
-      this.happen('rise', at);
-      return foe;
-    });
-    this.happen('vigil', { wave: v.wave, x: v.x, y: v.y });
+    v.foes = this.raise(v, n, v.wave, v.wave === VIGIL.waves.length - 1);
+    this.happen('vigil', { wave: v.wave, lost: v.lost, x: v.x, y: v.y });
     v.wave++;
     v.wait = 0.9;
   }
   open(t) {
-    const f = this.here.map.floor, level = f < 0 ? 1 : this.levelOf(f);
+    const f = this.here.map.floor, { level } = this.here;
     if (t.used) return;
+    if (t.type === 'gong' && this.here.vigil) { this.happen('busy'); return; }
     if (t.type === 'urn') {
       t.used = true;
       this.here.map.things = this.here.map.things.filter(o => o !== t);
@@ -753,6 +869,7 @@ class Sim {
     } else if (t.type === 'chest') {
       t.used = true;
       this.happen('chest', { x: t.x, y: t.y });
+      this.count('chest');
       this.dropItem(t, level, 1, 1);
       this.dropItem(t, level, 0.5);
       this.dropGold(t, level, 3);
@@ -765,13 +882,18 @@ class Sim {
       t.used = true;
       this.here.vigil = { x: t.x, y: t.y, wave: 0, wait: 0.8, foes: [] };
       this.happen('rung', { x: t.x, y: t.y });
-    } else if (t.type === 'down') this.happen('go', { floor: f < 0 ? 0 : f + 1 });
+    } else if (t.type === 'lamp') {
+      t.used = true;
+      this.happen('lamp', { x: t.x, y: t.y, left: this.here.map.things.filter(o => o.type === 'lamp' && !o.used).length });
+    } else if (t.type === 'lost') this.help(t);
+    else if (t.type === 'down') this.happen('go', { floor: this.here.night ? 'next' : f < 0 ? 0 : f + 1 });
     else if (t.type === 'up') this.happen('go', { floor: -1 });
     else if (t.type === 'portal') this.happen('portal');
     else if (t.type === 'way') this.happen('way');
     else if (t.type === 'person') this.happen('talk', { id: t.id });
     else if (t.type === 'stash') this.happen('stash');
   }
+  next() { this.startNight(this.here.night.depth + 1); }
   back() {
     const p = this.portal;
     if (!p) return;
@@ -840,6 +962,74 @@ class Sim {
     this.recount();
     return true;
   }
+  // ---- what those who were saved offer, and the pot ----
+  // Melts a legendary item from the bag. Its power stays, for this hero.
+  melt(i) {
+    const { hero } = this, item = hero.bag[i];
+    if (!item || !meltable(hero, item) || hero.gold < meltCost(item)) return false;
+    hero.gold -= meltCost(item);
+    hero.bag.splice(i, 1);
+    hero.melted.push(item.legend);
+    if (hero.lit.length < POT) this.light(item.legend);
+    return true;
+  }
+  // Turns a melted power on or off.
+  light(id) {
+    const { hero } = this;
+    if (!hero.melted.includes(id)) return false;
+    if (hero.lit.includes(id)) hero.lit = hero.lit.filter(o => o !== id);
+    else if (hero.lit.length >= POT) return false;
+    else hero.lit.push(id);
+    this.me.axes = null;
+    this.pets = [];
+    this.recount();
+    return true;
+  }
+  setGem(item, gem) {
+    if (this.hero.gold < gemCost(item) || item.gem === gem) return false;
+    this.hero.gold -= gemCost(item);
+    item.gem = gem;
+    this.recount();
+    return true;
+  }
+  // Two legendary items from the bag for one, new if there is any left to find.
+  swap(a, b) {
+    const { hero } = this;
+    if (a === b || !a?.legend || !b?.legend || !hero.bag.includes(a) || !hero.bag.includes(b)) return null;
+    hero.bag = hero.bag.filter(i => i !== a && i !== b);
+    const fit = Object.keys(LEGENDS).filter(id => (LEGENDS[id].for ?? hero.cls) === hero.cls && id !== a.legend && id !== b.legend), fresh = fit.filter(id => !hero.found.includes(id));
+    const item = makeItem({ level: Math.max(a.level, b.level, this.shopLevel), cls: hero.cls, chance: this.chance, legend: pickOf(fresh.length ? fresh : fit, this.chance) });
+    hero.bag.push(item);
+    if (!hero.found.includes(item.legend)) hero.found.push(item.legend);
+    return item;
+  }
+  job() {
+    const have = this.hero.jobs.map(j => j.k + (j.foe ?? '')), foes = [...new Set(FLOORS.slice(0, this.hero.deep + 1).flatMap(f => f.foes))];
+    for (;;) {
+      const k = this.chance() < 0.5 ? 'kill' : pickOf(Object.keys(JOBS), this.chance), { n: [low, high] } = JOBS[k], foe = k === 'kill' ? pickOf(foes, this.chance) : undefined;
+      if (have.includes(k + (foe ?? ''))) continue;
+      return { k, n: Math.max(1, Math.round((low + Math.floor(this.chance() * (high - low + 1))) * (foe ? Math.min(1, FOES[foe].pack ?? 1) : 1))), got: 0, ...(foe ? { foe } : {}) };
+    }
+  }
+  postJobs() { while (this.hero.jobs.length < 3) this.hero.jobs.push(this.job()); }
+  // Another job instead of this one, for nothing.
+  otherJob(i) { if (this.hero.jobs[i]) this.hero.jobs[i] = this.job(); }
+  count(k, foe) {
+    if (!this.hero.saved.includes('ida')) return;
+    for (const j of this.hero.jobs) if (j.k === k && j.got < j.n && (k !== 'kill' || j.foe === foe) && ++j.got === j.n) this.happen('job', { job: j });
+  }
+  payOf(j) { return this.parcelCost() * JOBS[j.k].pay; }
+  // Pays for a job that is done: gold, and something rare.
+  claim(i) {
+    const { hero } = this, j = hero.jobs[i];
+    if (!j || j.got < j.n || hero.bag.length >= BAG) return null;
+    hero.gold += this.payOf(j);
+    const item = makeItem({ level: this.shopLevel, cls: hero.cls, chance: this.chance, rarity: Math.max(2, this.rollRarity(2)), found: hero.found });
+    hero.bag.push(item);
+    if (item.legend && !hero.found.includes(item.legend)) hero.found.push(item.legend);
+    hero.jobs[i] = this.job();
+    return item;
+  }
   // Swaps one line on an item for another.
   reforge(item, i) {
     const cost = reforgeCost(item);
@@ -851,7 +1041,7 @@ class Sim {
     this.recount();
     return true;
   }
-  get shopLevel() { return Math.max(1, Math.min(this.hero.lvl, this.levelOf(this.hero.deep) + 1)); }
+  get shopLevel() { return Math.max(1, Math.min(this.hero.lvl, Math.max(this.levelOf(this.hero.deep), this.hero.night ? NIGHT.level + NIGHT.step * this.hero.night : 0) + 1)); }
   parcelCost() { return Math.round(32 * 1.085 ** (this.shopLevel - 1)); }
   priceOf(item) { return worthOf(item) * 5; }
   restock() {
@@ -893,14 +1083,14 @@ class Sim {
     if (me.dead) { this.moveFoes(dt); this.moveShots(dt); return; }
     hero.time += dt;
     for (let i = 0; i < 6; i++) me.waits[i] = Math.max(0, me.waits[i] - dt);
-    for (const k of ['hue', 'sharp', 'safe', 'slow', 'rush', 'sip', 'hurt']) me[k] = Math.max(0, (me[k] ?? 0) - dt);
+    for (const k of ['hue', 'sharp', 'safe', 'slow', 'rush', 'sip', 'hurt', 'quick']) me[k] = Math.max(0, (me[k] ?? 0) - dt);
     if ((me.shrineLeft -= dt) <= 0) me.shrine = null;
     if (this.streak && (this.streak.left -= dt) <= 0) this.endStreak();
     this.gainFuel(this.cls.regen * dt);
     if (!this.cls.regen && !this.here.foes.some(f => f.awake && !f.dead)) me.fuel = Math.max(0, me.fuel - 3 * dt);
     this.heal((s.regen + s.maxLife * 0.004) * dt);
     if (me.recall > 0 && (me.recall -= dt) <= 0) {
-      this.portal = { floor: this.here.map.floor, x: me.x, y: me.y };
+      this.portal = { floor: this.here.key, x: me.x, y: me.y };
       this.enter(-1);
       return;
     }
@@ -922,6 +1112,12 @@ class Sim {
     this.powers(dt);
     this.moveFoes(dt);
     this.keepVigil(dt);
+    this.leadOn(dt);
+    if (this.has('hail') && !this.here.beaten && (this.hailIn = (this.hailIn ?? 5) - dt) <= 0) {
+      this.hailIn = 7;
+      const sky = { dead: true, name: 'The falling sky', def: {}, hurt: foeHurt(this.here.level) };
+      for (let i = 0; i < 5; i++) { const a = this.chance() * TAU, d = i ? 1 + this.chance() * 3.5 : 0; this.mark(sky, me.x + Math.cos(a) * d, me.y + Math.sin(a) * d, 1.2, 1.1 + i * 0.12, { lob: { x: me.x, y: me.y } }); }
+    }
     this.moveShots(dt);
     this.moveZones(dt);
     this.moveDrops(dt);
@@ -947,7 +1143,7 @@ class Sim {
       if (act.swing && !act.done && act.t >= act.at) { act.done = true; this[this.cls.skills[0].id](0, act.a); }
       if (act.t >= act.dur) me.act = null;
     }
-    const pace = s.pace * (me.slow > 0 ? 0.6 : 1) * (me.shrine === 'haste' ? 1.25 : 1) * (this.village ? 1.25 : 1);
+    const pace = s.pace * (me.quick > 0 ? 1.25 : 1) * (me.slow > 0 ? 0.6 : 1) * (me.shrine === 'haste' ? 1.25 : 1) * (this.village ? 1.25 : 1);
     if (this.push) {
       const n = Math.hypot(this.push.x, this.push.y);
       if (n > 0.1) {
@@ -984,7 +1180,7 @@ class Sim {
   swing(aim) {
     const { me } = this;
     if (me.act || this.village) return;
-    const dur = 1 / (this.s.speed * (me.shrine === 'haste' ? 1.25 : 1));
+    const dur = 1 / (this.s.speed * (me.quick > 0 ? 1.25 : 1) * (me.shrine === 'haste' ? 1.25 : 1));
     me.face = between(me, aim) > 0.05 ? angleTo(me, aim) : me.face;
     me.act = { swing: true, t: 0, dur, at: dur * 0.38, a: me.face };
     this.happen('windup');

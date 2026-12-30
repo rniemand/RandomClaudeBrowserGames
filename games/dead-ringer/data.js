@@ -239,6 +239,53 @@ const VIGIL = { waves: [4, 5, 6], say: ['Something heard that.', 'More are comin
 // Kills with less than `gap` seconds between them. From `least` on they give more experience: `each` more for every kill, up to `most`.
 const STREAK = { gap: 3.5, least: 8, each: 0.02, most: 0.5 };
 
+// The Night Round: endless floors of its own. Every floor has a twist, deeper ones more. `kind` twists help the hero.
+const NIGHT = { level: 15, step: 2, say: 'The village sleeps. Something still has to go round.', more: [6, 12] };
+const TWISTS = {
+  burst: { name: 'Ripe Dead', about: 'The dead burst a moment after they fall' },
+  dry: { name: 'Dry Night', about: 'Your flask does not work, but more healing drops' },
+  crowned: { name: 'Old Families', about: 'Twice as many leaders and champions' },
+  swift: { name: 'In a Hurry', about: 'The dead are a quarter faster' },
+  dark: { name: 'Short Candle', about: 'You see less far' },
+  restless: { name: 'Light Sleepers', about: 'One in four gets up again' },
+  heavy: { name: 'Thin Air', about: 'Skills cost half as much again' },
+  hail: { name: 'Falling Sky', about: 'Bits of the ceiling come down around you' },
+  gilded: { name: 'Pay Day', about: 'Three times the gold, and a grave robber', kind: true },
+  gifted: { name: 'Fresh Graves', about: 'Everybody carries better things', kind: true },
+};
+
+// People lost on the floors. Each waits on one floor until saved, once for each hero, and then lives in the village.
+// task: cage (its guards must fall), walk (lead them to the way up), thaw (keep the dead off for three waves), lamps (light three).
+const LOST = {
+  wat: { floor: 1, task: 'cage', x: 9.2, y: 17.4, cry: 'Over here! They have put me in a cage. For later, they said.', wait: 'Not yet! They are still standing there!', free: 'The lock gives. Wat is already halfway up the stairs.', gift: 'Wat will brew for you. Your flask holds one draught more.' },
+  ida: { floor: 2, task: 'walk', x: 17.8, y: 20.4, cry: 'Hello? I came down after my cat. Could you walk me back to the stairs?', wait: 'Right behind you. Mostly.', free: 'Ida runs up the stairs. The cat was up there all along.', gift: 'Ida puts up a board in the village, with work that pays.' },
+  agnes: { floor: 3, task: 'thaw', x: 20.2, y: 14.4, cry: 'Tap, tap. There is somebody in the ice, and she looks impatient.', wait: 'The ice is melting. Stay close, and keep them off.', free: 'The ice falls apart. Agnes brushes off her coat.', gift: 'Agnes swaps legendary items: two of yours for one you have not found.' },
+  cuthbert: { floor: 5, task: 'lamps', x: 12.8, y: 20.6, cry: 'I am not coming out in the dark. Light the three reading lamps, would you?', wait: 'Still too dark. There are three lamps on this floor.', free: 'Cuthbert blinks, takes a book under each arm, and goes up.', gift: 'Cuthbert sets stones into what you wear.' },
+};
+const AMBUSH = [5, 13]; // Seconds of walking with somebody after which the dead come.
+
+// What Wat puts in the flask.
+const BREWS = {
+  strong: { name: 'Strong', about: 'Heals two thirds of your life, not half' },
+  quick: { name: 'Quick', about: 'You move and strike a quarter faster for five seconds after drinking' },
+  hot: { name: 'Hot', about: 'Drinking sets everything near you on fire' },
+};
+// Stones that Cuthbert sets, one to an item. `part` is how good the line is, from the least a found one can be (0) to the most (1).
+const GEMS = {
+  ruby: { name: 'Ruby', mod: 'life', color: '#ff6a6a' },
+  garnet: { name: 'Garnet', mod: 'power', color: '#ff9a5a' },
+  emerald: { name: 'Emerald', mod: 'crit', color: '#6fdc8c' },
+  sapphire: { name: 'Sapphire', mod: 'ward', color: '#7ab0ff' },
+  amber: { name: 'Amber', mod: 'haste', color: '#ffd24a' },
+};
+// Work on Ida's board. `n` is how many, `pay` is measured in parcels.
+const JOBS = {
+  kill: { n: [20, 35], pay: 3, text: 'Beat # of these: @' },
+  lead: { n: [3, 5], pay: 4, text: 'Beat # leaders, the ones with a gold ring' },
+  bell: { n: [2, 3], pay: 4, text: 'Ring # small bells and stand your ground' },
+  chest: { n: [3, 5], pay: 2, text: 'Open # chests' },
+};
+
 const SHRINES = {
   fury: { name: 'Shrine of Fury', about: 'You deal half as much damage again', stat: 'power', color: 0xff7a4d },
   haste: { name: 'Shrine of Haste', about: 'You move and strike faster', stat: 'haste', color: 0xffe06a },
@@ -251,4 +298,10 @@ const PEOPLE = {
   nell: { name: 'Nell, the pedlar', lines: ['I buy nothing that is still moving. That is the only rule.', 'Selling well, is it, hero work?', 'I sold a woman a boat once. Down there she could have used it.', 'Ice from the ice house! I sold that as a boy. It never melted. We did not ask.', 'I do not know what is in the parcel. That is why it is cheap. Cheapish.', 'I have a library book. It is sixty years late. You did not see me.', 'Whatever time it is, it is a good time to buy.', 'If you do not come back, can I have your boots?', 'No bell, no customers. I give it a week.'] },
   maud: { name: 'Sister Maud', lines: ['The chapel bell sank in my mother\'s time, tower and all. Last week it began to ring. Go down through the crypt and make it stop.', 'One floor quiet. The ringing is no softer. It must come from much deeper.', 'We used to lower a bucket on a hundred fathoms of rope. It never came up empty. It never came up with water, either.', 'There is frost on the altar this morning. It is the wrong way up.', 'The bell was a gift from the founder. Nobody could tell me what it was a gift for.', 'The parish books stop sixty years ago. I always wondered who went on writing them.', 'I can hear it ticking now, under the ringing. You are nearly there.', 'A bell does not ring itself. Whoever is down there, do not let them talk to you. I am told they sound familiar.', 'It has stopped. Come and sit down. And yet... at night, if I hold my breath, I can hear someone climbing.'] },
 };
+Object.assign(PEOPLE, {
+  wat: { name: 'Wat, the brewer', say: 'They were going to pickle me, you know. Professionally I had some notes. What will it be?' },
+  ida: { name: 'Ida, with the cat', say: 'People keep telling me what needs doing. I write it down. You look like somebody who does things.' },
+  agnes: { name: 'Agnes, who collects', say: 'Sixty years in the ice, and nobody dusted. Show me two old things and I will find you a better one.' },
+  cuthbert: { name: 'Cuthbert, who cuts stones', say: 'I read how it is done. All of it. It took nine years. Hold still.' },
+});
 const TOLL_NAMES = ['First Toll', 'Second Toll', 'Third Toll', 'Fourth Toll', 'Fifth Toll', 'Sixth Toll', 'Seventh Toll', 'Eighth Toll', 'Ninth Toll'];
