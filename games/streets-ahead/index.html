@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Streets Ahead</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317407f'/><path d='M0 24h12a6 6 0 0 0 6-6V0' fill='none' stroke='%23ffd23f' stroke-width='9'/><circle cx='22' cy='23' r='5' fill='%23e2342d'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <canvas id="band" aria-hidden="true"></canvas>
+  <div class="inner">
+    <header>
+      <h1>Streets Ahead</h1>
+      <p>A brass band is about to march out of the town hall, and the streets are not finished. Lay them before it gets there.</p>
+    </header>
+    <div id="pace" role="radiogroup" aria-label="Pace">
+      <button role="radio" data-pace="clock"><b>On the clock</b><span>The parade never waits</span></button>
+      <button role="radio" data-pace="turns"><b>Take your time</b><span>It walks only when you lay a street</span></button>
+    </div>
+    <div id="cards">
+      <button id="season" class="main"><b></b><span></span></button>
+      <button id="today"><b>Today's parade</b><span></span></button>
+      <button id="tour"><b>On tour</b><span></span></button>
+    </div>
+    <div id="towns"></div>
+    <footer>
+      <button id="help">How to play</button>
+      <button class="sound" aria-pressed="true">Sound</button>
+      <button class="music" aria-pressed="true">Music</button>
+      <a href="../../index.html" data-all-games>All games</a>
+    </footer>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div id="top">
+    <h2 id="name"></h2>
+    <button id="menu" aria-label="Pause and menu"><i></i><i></i></button>
+  </div>
+  <div id="stats">
+    <div id="walked"><span>Walked</span><b id="length"></b><div id="bar"><i></i></div></div>
+    <div id="ahead"><span>Streets ahead</span><b id="ready"></b></div>
+    <div><span>Score</span><b id="score"></b></div>
+  </div>
+  <ol id="row" aria-label="Next pieces"></ol>
+  <div id="place"><canvas id="board" tabindex="0" role="application" aria-label="The town. Move with the arrow keys, lay the next street with Enter."></canvas></div>
+  <div id="foot">
+    <p id="line"></p>
+    <button id="quick">Quick march <kbd class="keys">Q</kbd></button>
+  </div>
+</section>
+<p id="news" role="status"></p>
+
+<dialog id="box" aria-labelledby="boxTitle">
+  <h2 id="boxTitle"></h2>
+  <div id="boxBody"></div>
+  <div id="boxActs"></div>
+</dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="player.js"></script>
+<script defer src="levels.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
