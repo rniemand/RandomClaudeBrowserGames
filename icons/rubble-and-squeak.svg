@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .lay { animation: lay 1.5s ease-in-out infinite alternate; }
+    @keyframes lay { to { transform: translateY(-10px); } }
+    @media (prefers-reduced-motion: reduce) { .lay { animation: none; } }
+  </style>
+  <ellipse cx="100" cy="184" rx="94" ry="11" fill="#6f9440"/>
+  <path d="M150 168q34 6 38-22t-14-34" fill="none" stroke="#e59a93" stroke-width="6" stroke-linecap="round"/>
+  <path d="M94 184q-4-62 34-62t36 62z" fill="#f0b42c"/><path d="M130 122q34 0 34 62h-18q4-44-16-62z" fill="#c98a17"/>
+  <circle cx="96" cy="56" r="21" fill="#8f8378"/><circle cx="96" cy="57" r="13" fill="#eeb0a4"/>
+  <circle cx="158" cy="56" r="23" fill="#a99c90"/><circle cx="158" cy="57" r="15" fill="#f5c0b4"/>
+  <path d="M76 104q8-44 50-44t44 38q0 30-40 30-36 0-54-24z" fill="#b9ac9f"/><path d="M148 65q24 10 22 33 0 30-40 30 32-14 18-63z" fill="#8f8378"/>
+  <path d="M98 70q0-32 32-32t34 32q-32-10-66 0z" fill="#e4432f"/><path d="M140 40q24 6 24 30-10-3-20-4 2-16-4-26z" fill="#b52c1d"/><path d="M90 72q38-14 82 0l-2 7q-38-12-78 0z" fill="#ff6a50"/>
+  <circle cx="104" cy="90" r="6" fill="#2b2420"/><circle cx="102" cy="88" r="2" fill="#fff"/><circle cx="76" cy="104" r="7" fill="#e07f78"/>
+  <path d="M12 160h48v22H12z" fill="#c4532f"/><path d="M64 160h48v22H64z" fill="#d9683d"/><path d="M12 134h22v22H12z" fill="#d9683d"/><path d="M38 134h48v22H38z" fill="#c4532f"/>
+  <path d="M12 176h48v6H12zM64 176h48v6H64zM12 150h22v6H12zM38 150h48v6H38z" fill="#9c3d20"/>
+  <path d="M124 134q-16 2-30-8l-6 8q16 14 36 12z" fill="#b9ac9f"/>
+  <g class="lay"><path d="M34 108h48v22H34z" fill="#f3c34a"/><path d="M34 124h48v6H34z" fill="#c9932a"/><circle cx="84" cy="122" r="8" fill="#eeb0a4"/></g>
+</svg>
