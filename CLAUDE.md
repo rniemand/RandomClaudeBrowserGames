@@ -28,6 +28,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Drystone | `games/drystone` | First-person block building on an island | `sim.js` | `node games/drystone/tools/check.mjs` |
 | Dust Bunnies | `games/dust-bunnies` | 3D incremental for children: sweep moons clean and see what is underneath, for one or two on one screen | `sim.js` | `node games/dust-bunnies/tools/balance.mjs` |
 | Every Crumb | `games/every-crumb` | Incremental ant colony | `sim.js` | `node games/every-crumb/tools/balance.mjs` |
+| Face the Music | `games/face-the-music` | Incremental in the manner of Clicker Heroes: a marching band drums the quiet out of town, on the beat, with bosses, skills and farewell tours | `sim.js`, `data.js` | `node games/face-the-music/tools/balance.mjs` |
 | Fright Switch | `games/fright-switch` | Electric circuit puzzles in a haunted house, for ages 8 to 12 | `sim.js`, `rooms.js` | `node games/fright-switch/tools/check.mjs` |
 | Fussy Eaters | `games/fussy-eaters` | Number game for ages 8 to 11: feed monsters exactly enough | `sim.js`, `text.js` | `node games/fussy-eaters/tools/check.mjs` |
 | Goat Boat | `games/goat-boat` | Spelling game for ages 8 to 12: change one letter and the thing changes too | `sim.js`, `words.js` | `node games/goat-boat/tools/check.mjs` |
@@ -70,7 +71,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail and Streets Ahead use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead and Face the Music use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

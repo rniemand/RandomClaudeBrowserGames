@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Face the Music</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e0402f'/><circle cx='16' cy='16' r='11' fill='%23fff6e0'/><path d='M16 8l2.200 5.500 6 .3-4.700 3.700 1.600 5.700-5.100-3.200-5.100 3.200 1.600-5.700-4.700-3.700 6-.3z' fill='%23ffc02e'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage" tabindex="0" role="button" aria-label="Beat your drum. Press in time with the ring.">
+  <div id="far"></div>
+  <div id="near"></div>
+  <div id="road"></div>
+  <div id="back" class="crew"></div>
+  <div id="frontRow" class="crew"></div>
+  <div id="target"><i id="ring"></i><i id="aim"></i><div id="monster"></div></div>
+  <div id="fly" aria-hidden="true"></div>
+  <p id="shout" aria-hidden="true"></p>
+  <p id="hint"></p>
+  <div id="grooveBar"><i></i><span id="grooveText"></span></div>
+</section>
+<header id="hud">
+  <div id="top">
+    <p id="coins"></p>
+    <nav id="streets">
+      <button id="prev" aria-label="Go back one street">◀</button>
+      <p><b id="streetName"></b><span id="crowd"></span></p>
+      <button id="next" aria-label="Go on one street">▶</button>
+    </nav>
+    <button id="menuButton">Menu</button>
+  </div>
+  <div id="foe">
+    <p><b id="foeName"></b><span id="soreSpot"></span></p>
+    <div id="health"><i></i><span id="healthText"></span></div>
+    <div id="song"><i></i><span id="songText"></span></div>
+    <p id="trait"></p>
+    <button id="climb"></button>
+  </div>
+</header>
+<div id="skills" role="group" aria-label="Skills"></div>
+<ul id="toasts" aria-live="polite"></ul>
+
+<main id="panel">
+  <nav id="tabs">
+    <button data-tab="band">Band</button>
+    <button data-tab="row">Front row</button>
+    <button data-tab="tour">Tour</button>
+  </nav>
+  <section id="band"><div id="modes" role="group" aria-label="How many levels to buy"></div><div id="players"></div></section>
+  <section id="row"></section>
+  <section id="tour"></section>
+</main>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Face the Music</h1>
+  <div id="startArt"></div>
+  <p>The Hush wants the whole world quiet. You have a drum. Gather a marching band, wake up street after street, and make the things that go shush face the music.</p>
+  <div class="ends"><button class="main close">Strike up</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="note" aria-labelledby="noteTitle">
+  <div id="noteArt"></div>
+  <h2 id="noteTitle"></h2>
+  <p id="noteText"></p>
+  <button class="main close" id="noteGo">Play on</button>
+</dialog>
+<dialog id="farewell" aria-labelledby="farewellTitle">
+  <header><h2 id="farewellTitle">The farewell tour</h2><button class="close">Not yet</button></header>
+  <p id="farewellText"></p>
+  <h3>What should the band be known for next time?</h3>
+  <div id="fames"></div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close">Close</button></header>
+  <div class="ends"><button id="soundOn"></button><button id="musicOn"></button><button id="numbers"></button></div>
+  <h3>How it works</h3>
+  <ul>
+    <li>Press anywhere on the street to beat your drum. Press as the ring closes for five times the damage, and to build groove. Groove makes every press hit harder. Holding keeps a steady, weaker beat.</li>
+    <li>The band plays by itself. Everybody gets three times louder every 25 levels, learns lessons, and picks a style at level 50.</li>
+    <li>The front row plays three times as loud, and each musician does something of their own there. Some pairs make a duet.</li>
+    <li>Monsters have a sore spot: one section that hurts them double. It changes every five streets, where a boss waits. Beat bosses before the song ends.</li>
+    <li>Using skills together, at the right moment, beats using them at once.</li>
+    <li>Music goes on for 8 hours while you are away, at half pay.</li>
+  </ul>
+  <div class="keys"><h3>Keys</h3><p>Space: drum. 1 to 6: skills. Left and right: streets. S: stay or go on. B: how many levels. Q, W, E: tabs. Esc: menu.</p></div>
+  <h3>So far</h3>
+  <p id="stats"></p>
+  <div class="ends"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start again from nothing</button></div>
+  <p id="sure" hidden>This throws away everything, roses and rumours too. Are you sure? <button id="yes">Yes, throw it away</button> <button id="no">No, keep it</button></p>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">The band is playing in another tab</h2>
+  <p>This one has stopped, so that no progress gets lost.</p>
+  <button class="main" id="here">Play here instead</button>
+</dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="data.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
