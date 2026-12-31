@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knight Mail</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c2348b'/><circle cx='15' cy='17' r='10' fill='%23dfe6ee'/><path d='M14 11l14 3-1 8-6 5-7-1z' fill='%239fadbd'/><path d='M16 15h11v3H16z' fill='%232a1f33'/><path d='M14 7C10 1 4 3 2 8c5-1 8 0 11 2z' fill='%23ffc021'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <header id="hud">
+    <div id="hearts" role="img"></div>
+    <p id="far"><b></b><span></span></p>
+    <p id="stamps"><i aria-hidden="true"></i><b></b><span></span></p>
+    <button id="pauseButton" aria-label="Pause"><i></i><i></i></button>
+  </header>
+  <div id="fork" hidden>
+    <p class="up"><i aria-hidden="true">↑</i><b></b><span></span><small></small></p>
+    <p class="on"><i aria-hidden="true">→</i><b></b><span></span><small></small></p>
+  </div>
+  <p id="say" role="status"></p>
+  <p id="shout" aria-hidden="true"></p>
+  <div id="moves">
+    <button data-move="slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 3 9h6V3h6v6h6z"/></svg><span>Slide</span><kbd class="keys">↓</kbd></button>
+    <button data-move="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 9 11h-6v6H9v-6H3z"/></svg><span>Jump</span><kbd class="keys">↑</kbd></button>
+    <button data-move="strike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 8.500 13l2.500 2.500zM5 12l7 7-2 2-2.500-2.500L4 22l-2-2 3.500-3.500L3 14z"/></svg><span>Strike</span><kbd class="keys">→</kbd></button>
+  </div>
+</main>
+
+<dialog id="home" aria-labelledby="homeTitle">
+  <h1 id="homeTitle">Knight Mail</h1>
+  <p>The post must get through. Jump, slide and strike your way down the road, all night long.</p>
+  <p id="record"></p>
+  <button id="go" class="main">Run</button>
+  <div class="row"><button class="toShop">Kit</button><button id="helpButton">How to play</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="end" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2>
+  <p id="endFar"></p>
+  <p id="endText"></p>
+  <p id="endStamps"></p>
+  <p id="endNext"></p>
+  <button id="again" class="main">Run again</button>
+  <div class="row"><button class="toShop">Kit</button><button id="toHome">Back to the start</button></div>
+</dialog>
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Kit</h2><p id="purse"></p><button id="closeShop">Back</button></header>
+  <p id="pockets" role="status"></p>
+  <ul id="kit"></ul>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle"></h2><button id="closeMenu">Back</button></header>
+  <div class="row"><button id="sound"></button><button id="leave">End this run</button></div>
+  <h3>How to play</h3>
+  <ul>
+    <li class="touch">Use the three buttons. Or swipe up to jump, swipe down to slide and tap to strike.</li>
+    <li class="keys">Arrow up, W or Space jumps. Arrow down or S slides. Arrow right, D or X strikes. Esc pauses.</li>
+    <li class="keys">With the mouse: click to strike, right-click to jump and scroll down to slide.</li>
+    <li>Everything on the road has the colour of the move that beats it: <b class="blue">blue for jump</b>, <b class="yellow">yellow for slide</b>, <b class="red">red for strike</b>.</li>
+    <li>Slide in the air to dive. Dive on a shield bearer’s head and you bounce up again.</li>
+    <li>Strike at the last moment and it goes First Class: double stamps, and your streak grows twice as fast.</li>
+    <li>Every 10 in your streak make stamps worth more, up to 4 times. Every 20 give a heart back. Getting hurt ends the streak.</li>
+    <li>At a signpost, jump for the upper road. It is harder and pays more.</li>
+    <li>Sir Render waits at the end of some roads. Answer his strokes by their colour, then strike when he is dizzy.</li>
+  </ul>
+</dialog>
+
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

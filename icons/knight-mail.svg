@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .plume { transform-origin: 96px 62px; animation: wave 3s ease-in-out infinite; }
+    @keyframes wave { 50% { transform: rotate(-7deg); } }
+    @media (prefers-reduced-motion: reduce) { .plume { animation: none; } }
+  </style>
+  <g class="plume">
+    <path d="M100 62C88 18 48 14 24 44c14-3 18 6 34 4 12-2 18 14 42 14z" fill="#ffc021"/>
+    <path d="M24 44c14-3 18 6 34 4 12-2 18 14 42 14-26 10-42 2-50-4-10-6-18 0-26-14z" fill="#d99700"/>
+  </g>
+  <path d="M48 106c0-34 22-54 52-54s50 20 50 54v28c0 12-20 20-50 20s-52-8-52-20z" fill="#eef3f8"/>
+  <path d="M48 106c0-34 22-54 52-54-22 10-30 28-30 54v44c-14-4-22-9-22-16z" fill="#b4c0ce"/>
+  <path d="M96 78l66 14 8 24-30 34-44 2z" fill="#cdd7e2"/>
+  <path d="M96 122l74-6-30 34-44 2z" fill="#9dabbb"/>
+  <path d="M104 98h58l3 12h-61z" fill="#2a1f33"/>
+  <g transform="rotate(-9 104 160)">
+    <path d="M56 134h96v52H56z" fill="#fff6e0"/>
+    <path d="M56 186l40-30h16l40 30z" fill="#e8d5a8"/>
+    <path d="M56 134h96l-48 32z" fill="#f6e2b3"/>
+    <circle cx="104" cy="161" r="11" fill="#e23d2e"/><path d="M96 169a11 11 0 0 0 16-16z" fill="#a82318"/>
+  </g>
+</svg>

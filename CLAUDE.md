@@ -35,6 +35,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Hexwright | `games/hexwright` | Turn-based tactics: witches defend a village on hexes | `sim.js`, `solver.js` | `node games/hexwright/tools/balance.mjs` |
 | High and Dry | `games/high-and-dry` | 3D incremental about raising a drowned city out of the sea | `sim.js`, `text.js` | `node games/high-and-dry/tools/balance.mjs` |
 | Kitted Out | `games/kitted-out` | Incremental for ages 8 to 12: bop piñatas and dress an avatar in legendary skins | `sim.js`, `text.js` | `node games/kitted-out/tools/check.mjs` |
+| Knight Mail | `games/knight-mail` | Endless runner with close combat: jump, slide and strike, choose roads, wear kit | `sim.js` | `node games/knight-mail/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
 | Last One Spinning | `games/last-one-spinning` | Incremental about battling spinning tops | `sim.js` | `node games/last-one-spinning/tools/balance.mjs` |
 | Long Haul | `games/long-haul` | Trading by airship between floating towns, before winter comes | `sim.js`, `text.js` | `node games/long-haul/tools/balance.mjs` |
@@ -68,7 +69,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line and Mulch Ado use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado and Knight Mail use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
