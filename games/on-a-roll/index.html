@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On a Roll</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23573b27'/><path d='M0 20h32v5a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z' fill='%238b6242'/><path d='M14 20h18v4H14z' fill='%2390b04a'/><circle cx='13' cy='15' r='9' fill='%2390b04a'/><circle cx='13' cy='15' r='6.5' fill='%23573b27'/><circle cx='13' cy='15' r='4' fill='%2390b04a'/><circle cx='13' cy='15' r='1.8' fill='%23573b27'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <header id="hud">
+    <p id="money" aria-label="Money"><b id="moneyText">$0</b></p>
+    <div id="where"><b id="placeName"></b><p id="bar"><i></i><span id="barText"></span></p></div>
+    <div id="buttons">
+      <button id="shopButton"><span>Shop</span><b id="ready" hidden></b></button>
+      <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
+    </div>
+  </header>
+  <div id="toast" role="status"><img alt="" width="64" height="64"><p></p></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="finger" aria-hidden="true" hidden><svg viewBox="0 0 60 72" width="60" height="72"><path d="M22 6c4 0 7 3 7 7v19l17 5c5 2 7 5 6 10l-4 21H22L8 47c-3-4 1-9 6-7l1 1V13c0-4 3-7 7-7z" fill="#fffaf0" stroke="#3b2a1c" stroke-width="3" stroke-linejoin="round"/></svg></div>
+  <div id="foot"><button id="act"><i id="fill"></i><canvas id="moonFace" width="112" height="112" aria-hidden="true"></canvas><span><b id="actText"></b><small id="actMore"></small></span></button></div>
+</main>
+<div id="veil" aria-hidden="true"></div>
+<div id="noScene" hidden><h1>On a Roll</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">On a Roll</h1>
+  <p>The Moon has been bare for four billion years, and her feet are cold. She has ordered a carpet. The only one big enough is the ground you are standing on.</p>
+  <h2>Pick a game</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="shop" class="side" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><p class="purse"></p><button class="close main">Done</button></header>
+  <h3 id="machineTitle"></h3>
+  <p id="machineNote"></p>
+  <div id="own" class="cards"></div>
+  <h3>To keep for ever</h3>
+  <div id="kept" class="cards"></div>
+</dialog>
+<dialog id="menu" class="side" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Done</button></header>
+  <div class="row"><button id="sound"></button><button id="fullButton" hidden>Full screen</button><button id="toStart">Change player</button></div>
+  <h3>So far</h3>
+  <p id="stats"></p>
+  <ol id="places"></ol>
+  <h3 id="findsTitle"></h3>
+  <p>People have been hiding things under the ground for years. Each one you find adds a twentieth to your pay, for ever.</p>
+  <ul id="finds"></ul>
+  <h3>How to play</h3>
+  <ul class="how">
+    <li>Put a finger <span class="keys">(or the mouse)</span> on the ground and drag. It rolls up behind your finger, one roll after another, until the rocket is full.</li>
+    <li>Then fly to <span class="customer"></span> and drag there to roll it out. That is when you get paid.</li>
+    <li>A full roll without bare patches is a perfect roll, and pays half as much again.</li>
+    <li>Ground in the sunbeam pays three times as much. So does the prettier sort. The hard sort is slow, but pays four times as much.</li>
+    <li>Whatever stands on the ground gets rolled up too, and pays extra. Do not worry, the sheep enjoy it.</li>
+    <li>Drag over bare ground, or with two fingers, to look around.</li>
+    <li>Moles work by themselves, and for up to an hour after you leave.</li>
+    <li class="keys">Keys: WASD or the arrows look around, Space is the big button, B opens the shop.</li>
+  </ul>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+  <p id="sure" hidden>This throws away all the carpet, money and finds of this game. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
+</dialog>
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <p id="doneShare"></p>
+  <button id="onward" class="main">Zoom out</button>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
+    Fog, Group, HemisphereLight, InstancedMesh, LatheGeometry, LinearFilter, Mesh, MeshLambertMaterial, MirroredRepeatWrapping, Object3D, PerspectiveCamera,
+    PlaneGeometry, Points, PointsMaterial, Quaternion, RedFormat, RepeatWrapping, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide,
+    Fog, Group, HemisphereLight, InstancedMesh, LatheGeometry, LinearFilter, Mesh, MeshLambertMaterial, MirroredRepeatWrapping, Object3D, PerspectiveCamera,
+    PlaneGeometry, Points, PointsMaterial, Quaternion, RedFormat, RepeatWrapping, Scene, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  };
+  globalThis.mergeGeometries = mergeGeometries;
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="looks.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

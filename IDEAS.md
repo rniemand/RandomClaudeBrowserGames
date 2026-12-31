@@ -2,7 +2,7 @@
 
 Games we have agreed to build, in the suggested order. Titles are provisional until a game is started.
 
-They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, Fare Fight and Rubble and Squeak were asked for later.
+They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight and Rubble and Squeak were asked for later.
 
 The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
@@ -44,6 +44,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [Can Do](games/can-do) | First-person incremental about crushing a billion cans, for children | Medium | ✅ Built |
 | [Rest in Paint](games/rest-in-paint) | First-person shooter with a sleepy zombie horde, for children | Large | ✅ Built |
 | [Fare Fight](games/fare-fight) | Action roguelike about a driver who protects the school bus | Large | ✅ Built |
+| [On a Roll](games/on-a-roll) | 3D incremental about rolling up the planet as a carpet, for children | Medium | ✅ Built |
 | [Rubble and Squeak](games/rubble-and-squeak) | First-person building: a mouse puts its town back up brick by brick, for children | Large | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
@@ -165,6 +166,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Dead Ringer: eight floors under a village
 
 **Status:** ✅ Built. See [its notes](games/dead-ringer/CLAUDE.md).
+
+## On a Roll: a carpet for the Moon, for children
+
+**Status:** ✅ Built. See [its notes](games/on-a-roll/CLAUDE.md).
 
 ## Marginalia: a word game
 
