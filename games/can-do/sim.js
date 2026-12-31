@@ -61,12 +61,12 @@ const UPS = {
 
 // They crush and sell by themselves. `rate` is cans a second for each.
 const HELPERS = {
-  raccoon: { name: 'Raccoon', first: 60, rate: 0.5, text: 'Jumps on cans. Works for crisps.' },
-  hammer: { name: 'Robot hammer', first: 1000, rate: 4, text: 'Bonk. Bonk. Bonk.' },
-  elephant: { name: 'Elephant', first: 17000, rate: 30, text: 'Tiptoes everywhere except here.' },
+  raccoon: { name: 'Air stamper', first: 60, rate: 0.5, text: 'Hiss, stamp, hiss, stamp. All day long.' },
+  hammer: { name: 'Power hammer', first: 1000, rate: 4, text: 'A blacksmith would be jealous.' },
+  elephant: { name: 'Hydraulic press', first: 17000, rate: 30, text: 'Slow, quiet and very, very strong.' },
   roller: { name: 'Steamroller', first: 280000, rate: 220, text: 'Slow, but nothing stays round.' },
-  dinosaur: { name: 'Dinosaur', first: 4.5e6, rate: 1600, text: 'Not extinct. Just very busy.' },
-  robot: { name: 'Giant robot', first: 5.5e7, rate: 11000, text: 'Size 900 boots.' },
+  dinosaur: { name: 'Excavator', first: 4.5e6, rate: 1600, text: 'Pats cans flat with its bucket.' },
+  robot: { name: 'Drop tower', first: 5.5e7, rate: 11000, text: 'Forty tonnes, straight down.' },
   moon: { name: 'The Moon', first: 6e8, rate: 80000, text: 'On a very long rope.' },
 };
 const DEARER = 1.4; // Each next one of a kind costs this much more.
@@ -76,9 +76,9 @@ const TEAM = 10; // Every so many of a kind makes all of that kind half as fast 
 const FINDS = [
   { id: 'candle', at: 60, name: 'Candle', text: 'Can-dle. Still smells of vanilla.' },
   { id: 'candy', at: 600, name: 'Candy cane', text: 'Two cans in one name!' },
-  { id: 'canary', at: 5000, name: 'Canary', text: 'It was only asleep.' },
+  { id: 'canary', at: 5000, name: 'Canary', text: 'Stuffed. Still quite proud.' },
   { id: 'cannon', at: 40000, name: 'Cannon', text: 'Do not put it back in the press.' },
-  { id: 'cantaloupe', at: 300000, name: 'Cantaloupe', text: 'A melon. A surprised one.' },
+  { id: 'cantaloupe', at: 300000, name: 'Cantaloupe', text: 'A melon. It got off lightly.' },
   { id: 'toucan', at: 2e6, name: 'Toucan', text: 'Three more and it is a six-pack.' },
   { id: 'canoe', at: 1.2e7, name: 'Canoe', text: 'Can you? Canoe!' },
   { id: 'pelican', at: 6e7, name: 'Pelican', text: 'If a pelican can, you can.' },

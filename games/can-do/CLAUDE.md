@@ -1,6 +1,6 @@
 # Can Do
 
-A first-person 3D incremental for children. A mountain of a billion cans stands behind a scrapyard. Grab cans, crush them with a hand press, sell them flat to Maggie the magpie, and buy bigger bags, bigger presses and sillier helpers.
+A first-person 3D incremental for children. A mountain of a billion cans stands behind a scrapyard. Grab cans, crush them with a hand press, sell them flat to Maggie the magpie, and buy bigger bags, bigger presses and heavier machines.
 
 Built in December 2026 on request, for the owner's children: full screen in a browser and on an iPad.
 
@@ -9,7 +9,8 @@ Built in December 2026 on request, for the owner's children: full screen in a br
 ## Files
 
 - `sim.js`: walking, working, the press, the shop, helpers, finds, golden cans, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`.
-- `models.js`: everything in the yard, from simple shapes, and `CanField`, which draws many cans at once. `HELPER_SPOTS` says where helpers stand.
+- `materials.js`: what things are made of (worn paint, steel, rust, timber, zinc, gravel), the sky, and the noise they are all worked out from.
+- `models.js`: everything in the yard, and `CanField`, which draws many cans at once. `HELPER_SPOTS` says where helpers stand.
 - `world.js`: `World` draws a `Sim` and never changes it, except for turning the player to the machine at the end. `pictures()` makes the shop's pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
@@ -28,7 +29,7 @@ These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, 
 
 - **Round:** heap, press, truck. Raw cans and flat ones have room of their own. Flat ones take a fifth of the room.
 - **Shop:** `UPS` (press, carry, speed, shoes, shine, lucky, chute, motor, belt) and `HELPERS`. Things stay hidden until they are nearly affordable. The conveyor, motor and slide do away with the walking later on.
-- **Helpers** crush and sell by themselves. Every ten of a kind make that kind half as fast again. Up to three of a kind are drawn, from 1, 10 and 25.
+- **Helpers** (machines, to the player) crush and sell by themselves. Every ten of a kind make that kind half as fast again. Up to three of a kind are drawn, from 1, 10 and 25.
 - **Fizz:** pulling the lever oneself fills the big button. Then eight seconds of double cans and faster pulls.
 - **Golden can:** rolls through the yard about every 90 seconds. Pressing it or walking into it pays. When it is out of view, a button at the edge turns the player towards it.
 - **Finds** (`FINDS`): ten things that sound like cans but are not. They only turn up when the player pulls the lever, stand on a shelf, and add a tenth to the pay each.
@@ -63,10 +64,18 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Drawing
 
-- The mountain is one mesh with a picture of cans on it. Only cans near the yard are models.
+**The look is realistic, not cartoon.** The owner asked for that after the first version, which had flat colours, ball-shaped animals with big eyes and toy buttons. So: no faces, no bright flat colours, no outlines. The helper ids (`raccoon`, `elephant`, `dinosaur`, `robot`) are left from that version and stay because saves use them. They are now an air stamper, a hydraulic press, an excavator and a drop tower. The Moon on a rope is the one joke left, drawn as the real Moon.
+
+- Every picture is worked out in code at the start (about a second). Nothing is loaded.
+- Take a material from `materials.js`: `worn()` is chipped paint, then `steel()`, `chrome()`, `rusty()`, `timber()`, `zinc()`, `stone()`, `rubber()`, `plain()`, `lamp()`, `glass()`. They are shared: never change one, clone it.
+- `sky()` is the background, the light in the shade and what metal mirrors.
+- `fix()` is `put()` with soft edges and pictures that keep their size in metres. Use it for boxes and rods.
+- `bake()` joins what shares a material in each group, so detail costs little. Whatever moves by itself needs a group of its own.
+- Cans are drawn by `CanField`, whole ones and crumpled ones. One picture holds four prints as channels, and the shader adds the ink of the brand (`INKS`). The brand travels in the red of the instance's colour.
+- The mountain is one mesh. Its picture and its bumps are photographed from a square of real can models at the start (`heapMaps()`).
 - `world.live` is filled anew every frame with all loose cans: on the press, in tubs and bags, in the air, under helpers.
 - Upright screens get a wider view and hold things lower.
-- `pace()` lowers the sharpness, then turns shadows off, on a slow machine.
+- `pace()` lowers the sharpness, then turns shadows off, on a slow machine. A full yard is about a million triangles and 500 draw calls, shadows included.
 - In a hidden page browsers draw about two frames a second. That is not the game being slow.
 
 ## Checks
@@ -77,6 +86,6 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Status
 
-Complete. Played in the app's built-in browser (Chromium) at the sizes above, by script and with real and simulated presses: the first round, the late game, the ending and the next billion.
+Complete. Played in the app's built-in browser (Chromium) at the sizes above, by script and with real and simulated presses: the first round, the late game, the ending and the next billion. After the change to a realistic look (December 2026): every machine, several presses and carriers, the shelf, the shop, a first round and the ending.
 
 Not tested: a real iPad (touch feel, frame rate, sound), Safari, a whole game by hand, and the game with a child.

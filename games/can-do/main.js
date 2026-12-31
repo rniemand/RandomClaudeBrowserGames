@@ -27,7 +27,7 @@ const save = () => {
 };
 const welcome = seconds => {
   const got = sim.away(seconds);
-  if (got?.crushed) toast(`<b>Welcome back!</b>Your helpers crushed ${short(got.crushed)} cans and made $${short(got.money)}.`, pics.raccoon, 6);
+  if (got?.crushed) toast(`<b>Welcome back!</b>Your machines crushed ${short(got.crushed)} cans and made $${short(got.money)}.`, pics.raccoon, 6);
 };
 function open(which) {
   slot = which;
@@ -106,7 +106,7 @@ const quiet = () => {
 };
 const lastCan = () => {
   quiet();
-  toast('<b>One can left!</b>Everybody has stopped to watch. This one is yours.', pics.shine, 12);
+  toast('<b>One can left!</b>Every machine has stopped. This one is yours.', pics.shine, 12);
 };
 function happen(e) {
   world.happen(e, sim);
@@ -140,7 +140,7 @@ function happen(e) {
   if (e.type === 'won') {
     sound.play('party');
     save();
-    $('wonStats').textContent = `It took ${span(sim.time)}. You crushed ${short(sim.byHand)} with your own press, and your helpers did the rest.`;
+    $('wonStats').textContent = `It took ${span(sim.time)}. You crushed ${short(sim.byHand)} with your own press, and your machines did the rest.`;
     // The yard stands still at exactly a billion while the player looks up at the machine.
     quiet();
     party = 5;
@@ -445,7 +445,7 @@ function hud(dt) {
   // While it is held down the button keeps the word it was pressed with.
   const near = sim.near(next.id);
   write('actText', sim.last && next.what === 'crush' ? 'The very last can!' : near ? LABEL[next.what] : GO[next.id]);
-  write('actMore', next.what === 'crush' && near ? `${tiny(sim.hopper)} in the press` : next.what === 'sell' ? `${tiny(sim.flats)} flat cans` : next.what === 'tip' ? `${tiny(sim.raw)} cans` : '');
+  write('actMore', next.what === 'crush' && near ? `${tiny(sim.hopper)} in the press` : next.what === 'sell' ? `${tiny(sim.flats)} flat ${sim.flats === 1 ? 'can' : 'cans'}` : next.what === 'tip' ? `${tiny(sim.raw)} ${sim.raw === 1 ? 'can' : 'cans'}` : '');
   act.classList.toggle('fizzing', sim.fizzing > 0);
   $('fizz').style.transform = `scaleX(${(sim.fizzing > 0 ? sim.fizzing / FIZZ_LAST : sim.fizz).toFixed(3)})`;
   const ready = [...Object.keys(UPS), ...Object.keys(HELPERS)].filter(id => sim.shown(id) && sim.canBuy(id)).length;

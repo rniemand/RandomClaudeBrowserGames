@@ -38,7 +38,7 @@
   <header><h2 id="shopTitle">Shop</h2><p class="purse"></p><button class="close main">Done</button></header>
   <h3>For you and the press</h3>
   <div id="ups" class="cards"></div>
-  <h3 id="helpersTitle">Helpers who crush and sell by themselves</h3>
+  <h3 id="helpersTitle">Machines that crush and sell by themselves</h3>
   <div id="helpers" class="cards"></div>
 </dialog>
 <dialog id="menu" class="side" aria-labelledby="menuTitle">
@@ -55,8 +55,8 @@
     <li>Pulling the lever yourself fills the red button with fizz. When it is full, you crush faster, and twice as many.</li>
     <li>A golden can rolling by is worth a lot. Press it before it gets away.</li>
     <li>Hold a button in the shop to keep buying the same thing.</li>
-    <li>Every ten helpers of one kind make all of that kind half as fast again.</li>
-    <li>Helpers work for up to an hour after you leave, at half speed.</li>
+    <li>Every ten machines of one kind make all of that kind half as fast again.</li>
+    <li>Machines work for up to an hour after you leave, at half speed.</li>
     <li class="keys">Keys: WASD or the up and down arrows walk, left and right arrows turn, hold Space to work, B opens the shop.</li>
   </ul>
   <h3>So far</h3>
@@ -89,17 +89,20 @@
   // The game's scripts expect these as globals. They are deferred, so they run after this.
   // Only what the game uses is named, so publishing can leave the rest of three.js out.
   import {
-    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DodecahedronGeometry, DoubleSide,
-    Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D,
-    PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    ACESFilmicToneMapping, Box3, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, Fog, FrontSide, Group, InstancedMesh, LatheGeometry, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshNormalMaterial, MeshStandardMaterial, NoToneMapping, Object3D, OrthographicCamera, PerspectiveCamera,
+    PlaneGeometry, RepeatWrapping, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
   } from 'three';
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
   globalThis.THREE = {
-    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DodecahedronGeometry, DoubleSide,
-    Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D,
-    PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    ACESFilmicToneMapping, Box3, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, Fog, FrontSide, Group, InstancedMesh, LatheGeometry, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshNormalMaterial, MeshStandardMaterial, NoToneMapping, Object3D, OrthographicCamera, PerspectiveCamera,
+    PlaneGeometry, RepeatWrapping, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
   };
-  globalThis.mergeGeometries = mergeGeometries;
+  Object.assign(globalThis, { mergeGeometries, RoundedBoxGeometry });
 </script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
@@ -107,6 +110,7 @@
 <script defer src="../../shared/page.js"></script>
 <script defer src="../../shared/scene.js"></script>
 <script defer src="sim.js"></script>
+<script defer src="materials.js"></script>
 <script defer src="models.js"></script>
 <script defer src="world.js"></script>
 <script defer src="sound.js"></script>
