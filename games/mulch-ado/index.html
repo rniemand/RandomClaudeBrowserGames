@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mulch Ado</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233a2850'/><path d='M16 29 7 10q9-5 18 0z' fill='%23ff8426'/><path d='M16 9 12 2M16 9l1-7M16 9l5-6' stroke='%236fbf4a' stroke-width='3' stroke-linecap='round'/><circle cx='12.500' cy='14' r='3.400' fill='%23fff'/><circle cx='19.500' cy='13.500' r='2.500' fill='%23fff'/><circle cx='13' cy='14' r='1.400'/><circle cx='19.500' cy='13.500' r='1'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="numbers" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <header id="hud">
+    <div id="purse">
+      <p id="mulch" aria-label="Mulch"><i aria-hidden="true"></i><b></b></p>
+      <p id="seeds" aria-label="Seeds"><i aria-hidden="true"></i><b></b></p>
+    </div>
+    <div id="middle">
+      <div id="rush" role="progressbar" aria-label="Rush" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+      <div id="gate" role="progressbar" aria-label="Gate" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span></span></div>
+      <div id="boss" role="progressbar" aria-label="Boss" aria-valuemin="0" aria-valuemax="100" hidden><i></i><span></span></div>
+    </div>
+    <button id="menuButton" aria-label="Menu"><i></i><i></i></button>
+  </header>
+  <p id="say" role="status"></p>
+  <p id="toast" role="status"></p>
+  <div id="bar">
+    <div id="tricks"></div>
+    <div id="big">
+      <button id="shopButton">Upgrades<span id="badge" hidden></span></button>
+      <button id="bell"><b>Ring the bell</b><small></small></button>
+    </div>
+  </div>
+  <aside id="panel" hidden aria-label="Upgrades">
+    <header>
+      <nav id="tabs"></nav>
+      <button id="closePanel" aria-label="Close"><i></i></button>
+    </header>
+    <div id="page"></div>
+    <footer id="detail"></footer>
+  </aside>
+</main>
+<div id="noScene" hidden><h1>Mulch Ado</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="home" aria-labelledby="homeTitle">
+  <h1 id="homeTitle">Mulch Ado</h1>
+  <p id="homeText"></p>
+  <button id="play" class="main"></button>
+  <div class="row last"><button class="how">How to play</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="result" aria-labelledby="resultTitle">
+  <h2 id="resultTitle"></h2>
+  <p id="resultText"></p>
+  <ul id="news"></ul>
+  <button id="onward" class="main"></button>
+</dialog>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Start a new season?</h2>
+  <p id="sureText"></p>
+  <button id="yes" class="main">Start the new season</button>
+  <button id="no">Not yet</button>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elseTitle">
+  <h2 id="elseTitle">Playing in another tab</h2>
+  <p>This game is open somewhere else, so it stopped here to keep your progress safe.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Paused</h2><button id="closeMenu">Back</button></header>
+  <div class="row"><button id="sound"></button><button id="digits"></button><a href="../../index.html" data-all-games>All games</a></div>
+  <p id="facts"></p>
+  <h3>How to play</h3>
+  <ul>
+    <li><b>Hold still</b> on the vegetables to thump them flat.</li>
+    <li><b>Drag</b> to sweep them into the blades. Flat ones are light, but they rot after a few seconds.</li>
+    <li>The blades pay full price. What rots on the field pays about a third.</li>
+    <li>What you sweep in builds a <b>rush</b>: better pay, faster neighbours, and more vegetables coming to look.</li>
+    <li>Do not sweep in more than the blades can take. Whoever has to wait there bites the gate, and that cools the rush.</li>
+    <li><b>Ring the bell</b> to call a horde. Beat it for new vegetables, neighbours and tricks. If the gate breaks you lose nothing, and can try again.</li>
+    <li>Golden marrows hide a find. Only you or the blades can stop them.</li>
+    <li class="keys">Mouse: press and hold, or drag. Keys: arrows or WASD move the circle, Space presses, 1 to 4 are the tricks, U opens the upgrades, B rings the bell, Esc pauses.</li>
+  </ul>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DynamicDrawUsage, Fog,
+    HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera,
+    Plane, PlaneGeometry, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DynamicDrawUsage, Fog,
+    HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera,
+    Plane, PlaneGeometry, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="panel.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

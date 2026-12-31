@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .veg { animation: wade 3.2s ease-in-out infinite; transform-origin: 100px 150px; }
+    @keyframes wade { 0%, 100% { transform: rotate(-5deg); } 50% { transform: translateY(8px) rotate(5deg); } }
+    @media (prefers-reduced-motion: reduce) { .veg { animation: none; } }
+  </style>
+  <g class="veg">
+    <path d="M92 44C80 30 72 22 60 20c8 12 14 22 24 34zM98 42c-4-16-2-26 4-34 6 12 6 24 4 36zM106 46c8-14 18-22 32-24-6 14-14 24-26 32z" fill="#6fbf4a"/>
+    <path d="M102 42c-1-12 0-22 2-30 4 10 4 22 2 32zM110 50c8-10 16-18 28-26-6 14-14 24-26 32z" fill="#4f8f3a"/>
+    <path d="M60 60c0-14 80-14 80 0 0 34-20 76-40 104-20-28-40-70-40-104z" fill="#ffa040"/>
+    <path d="M112 50c18 1 28 5 28 10 0 34-20 76-40 104 14-36 20-78 12-114z" fill="#ff7f1c"/>
+    <path d="M64 86l-34 20-10-4-4 10 12 8 42-20zM136 86l30 6 12-8 8 10-12 12-42-8z" fill="#ff7f1c"/>
+    <circle cx="86" cy="76" r="16" fill="#fff8ea"/><circle cx="90" cy="79" r="6" fill="#2a1830"/>
+    <circle cx="118" cy="72" r="11" fill="#fff8ea"/><circle cx="118" cy="70" r="4" fill="#2a1830"/>
+    <path d="M82 102l36-4-2 12-32 4z" fill="#2a1830"/><path d="M88 101l8-1v7l-7 1zM105 109l7-1v-6l-7 1z" fill="#fff8ea"/>
+  </g>
+  <path d="M22 156l9-18 9 18 9-18 9 18 9-18 9 18 9-18 9 18 9-18 9 18 9-18 9 18 9-18 9 18 9-18 9 18z" fill="#dfe6f2"/>
+  <path d="M22 156h156v12H22z" fill="#8f98b0"/>
+  <path d="M10 146h16v40H10zM174 146h16v40h-16z" fill="#ffd23a"/>
+  <path d="M26 164h148v22H26z" fill="#3a2850"/><path d="M36 164h20l-10 22H26zM76 164h20l-10 22H66zM116 164h20l-10 22h-20zM156 164h18l-8 22h-20z" fill="#ffd23a"/>
+</svg>
