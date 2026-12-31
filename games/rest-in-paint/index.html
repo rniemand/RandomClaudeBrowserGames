@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rest in Paint</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b2350'/><path d='M7 28V13a9 9 0 0 1 18 0v15z' fill='%23a9b38f'/><circle cx='12' cy='14' r='3' fill='%23fff'/><circle cx='20' cy='14' r='3' fill='%23fff'/><path d='M7 13a9 9 0 0 1 18 0q-2 4-5 0t-6 1-7-1z' fill='%23f0326e'/><path d='M12 21h8v2h-8z' fill='%233a1c22'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="hurt" aria-hidden="true"></div>
+  <div id="glow" aria-hidden="true"></div>
+  <div id="pad" aria-hidden="true"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <div id="cross" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="near" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="pops" aria-hidden="true"></div>
+  <header id="hud">
+    <div id="hearts" role="img"></div>
+    <div id="wave"><b id="waveText"></b><span id="bar"><i></i></span><small id="leftText"></small></div>
+    <div id="purse"><b id="coins" aria-label="Coins">0</b><button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  </header>
+  <div id="boss" hidden><b></b><span><i></i></span></div>
+  <div id="toast" role="status"></div>
+  <div id="combo" aria-hidden="true"></div>
+  <div id="tools">
+    <button id="gun" aria-label="Next blaster"><span id="gunName"></span><b id="ammo"></b></button>
+    <button id="bomb" class="round" aria-label="Paint bomb"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M7 11h18v16H7z" fill="#e8ebee"/><path d="M7 14h18v3H7z" fill="#f0326e"/><path d="M7 17h18v3H7z" fill="#ffd21f"/><path d="M7 20h18v3H7z" fill="#17b8d8"/><path d="M8 11q8-12 16 0" fill="none" stroke="#e8ebee" stroke-width="2"/></svg><b id="bombs"></b></button>
+  </div>
+  <div id="touch">
+    <button id="fire" class="round" aria-label="Fire"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><path d="M16 3q9 12 9 18a9 9 0 0 1-18 0q0-6 9-18z" fill="#fff"/></svg></button>
+    <button id="fill" class="round" aria-label="Refill"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M25 12a10 10 0 1 0 1 7M26 5v8h-8" fill="none" stroke="#fff" stroke-width="3"/></svg></button>
+    <button id="hop" class="round" aria-label="Jump"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M6 19 16 8l10 11M6 27l10-11 10 11" fill="none" stroke="#fff" stroke-width="3"/></svg></button>
+  </div>
+  <button id="resume" hidden>Press to look around with the mouse</button>
+</main>
+<div id="noScene" hidden><h1>Rest in Paint</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Rest in Paint</h1>
+  <p>The whole churchyard is up and cannot get back to sleep. All they want is a hug. Only bright colours send them off again, so take a paint blaster and tuck them in.</p>
+  <h2>Pick a game</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="gift" aria-labelledby="giftTitle">
+  <h2 id="giftTitle">A present!</h2>
+  <p>Pick one. It lasts until the sun comes up.</p>
+  <div id="gifts"></div>
+</dialog>
+<dialog id="camp" aria-labelledby="campTitle">
+  <header><div><h2 id="campTitle"></h2><p id="campText"></p></div><button id="next" class="main"></button></header>
+  <div id="tabs" role="tablist">
+    <button role="tab" id="tabShop" aria-controls="shop">Shop <b id="campCoins" class="coin"></b></button>
+    <button role="tab" id="tabSuns" aria-controls="suns">Sunrise <b id="campSuns" class="sun"></b></button>
+    <button role="tab" id="tabMedals" aria-controls="medals">Medals <b id="campMedals"></b></button>
+  </div>
+  <div class="scroll">
+    <section id="shop" role="tabpanel" aria-labelledby="tabShop"><h3>Blasters</h3><div id="guns" class="cards"></div><h3>Better gear</h3><div id="ups" class="cards"></div><h3 id="perksTitle">Presents you have</h3><p id="perks"></p></section>
+    <section id="suns" role="tabpanel" aria-labelledby="tabSuns"><div id="dawnBox"><div><h3>Let the sun rise</h3><p id="dawnText"></p></div><button id="dawn" class="main"></button></div><p id="dawnSure" hidden>Sure? You start again from an early wave, without your coins, gear and presents. <button id="dawnYes" class="main">Let it rise</button> <button id="dawnNo">Not yet</button></p><h3>What suns buy stays for ever</h3><div id="evers" class="cards"></div></section>
+    <section id="medals" role="tabpanel" aria-labelledby="tabMedals"><p>Every medal is won once, and brings suns to spend.</p><ul id="medalList"></ul></section>
+  </div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Paused</h2><button class="close main">Play on</button></header>
+  <div class="scroll">
+    <div class="row"><button id="sound"></button><button id="auto"></button><button id="full">Full screen</button></div>
+    <label>How quickly you turn <input id="turn" type="range" min="0.4" max="2" step="0.1"></label>
+    <h3>How hard</h3><div id="moods" class="row"></div>
+    <h3>How to play</h3>
+    <ul class="how">
+      <li>Cover zombies in paint and they fall asleep. Hits on the head count double.</li>
+      <li>A zombie that reaches you gives you a hug, and that costs a heart. Keep moving backwards and round things.</li>
+      <li>Buckets keep the paint out. Aim lower, or knock the bucket off.</li>
+      <li>Rainbow tins give paint that never runs out, for a while. Walk over them.</li>
+      <li>If you run out of hearts, you keep your coins and try the same wave again.</li>
+      <li>From wave 11 you can let the sun rise: start over, with suns that make you stronger for ever.</li>
+      <li class="touch">Left thumb walks. Right thumb looks around. The big button fires, and you can look around while you hold it. Press the name of the blaster to change it.</li>
+      <li class="keys">WASD walks, the mouse aims and fires, Space jumps, R refills, Q or the right mouse button throws a paint bomb, 1 to 6 or the wheel changes blaster, P pauses. Left and right arrows turn as well.</li>
+    </ul>
+    <h3>So far</h3><p id="stats"></p>
+    <div class="row last"><button id="toStart">Change player</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+    <p id="sure" hidden>This throws away everything in this game, suns and medals too. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep it</button></p>
+  </div>
+</dialog>
+<dialog id="won" aria-labelledby="wonTitle">
+  <h2 id="wonTitle">Everybody is asleep!</h2>
+  <p>Fifty waves, and the whole churchyard is snoring in colour. The town gives you the key to the paint shop.</p>
+  <p>Somebody is already waking up at the back, though. The waves go on for as long as you do.</p>
+  <button class="close main">Lovely</button>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide,
+    EquirectangularReflectionMapping, ExtrudeGeometry, Fog, Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Matrix4, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion,
+    RepeatWrapping, Scene, Shape, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide,
+    EquirectangularReflectionMapping, ExtrudeGeometry, Fog, Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Matrix4, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Quaternion,
+    RepeatWrapping, Scene, Shape, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  };
+  Object.assign(globalThis, { mergeGeometries, RoundedBoxGeometry });
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
