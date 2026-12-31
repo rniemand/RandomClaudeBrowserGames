@@ -94,7 +94,7 @@
     MeshBasicMaterial, MeshLambertMaterial, MeshNormalMaterial, MeshStandardMaterial, NoToneMapping, Object3D, OrthographicCamera, PerspectiveCamera,
     PlaneGeometry, RepeatWrapping, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
   } from 'three';
-  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
   import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
   globalThis.THREE = {
     ACESFilmicToneMapping, Box3, BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
@@ -102,7 +102,7 @@
     MeshBasicMaterial, MeshLambertMaterial, MeshNormalMaterial, MeshStandardMaterial, NoToneMapping, Object3D, OrthographicCamera, PerspectiveCamera,
     PlaneGeometry, RepeatWrapping, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
   };
-  Object.assign(globalThis, { mergeGeometries, RoundedBoxGeometry });
+  Object.assign(globalThis, { mergeGeometries, toCreasedNormals, RoundedBoxGeometry });
 </script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>

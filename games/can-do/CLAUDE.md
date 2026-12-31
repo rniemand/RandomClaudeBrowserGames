@@ -73,6 +73,7 @@ When testing in a browser, remove only this game's keys. All games at the same a
 - `bake()` joins what shares a material in each group, so detail costs little. Whatever moves by itself needs a group of its own.
 - Cans are drawn by `CanField`, whole ones and crumpled ones. One picture holds four prints as channels, and the shader adds the ink of the brand (`INKS`). The brand travels in the red of the instance's colour.
 - The mountain is one mesh. Its picture and its bumps are photographed from a square of real can models at the start (`heapMaps()`).
+- What has wheels is pushed by the handle: `hold` in `carryModel()` is the height, depth and half width of the grip.
 - `world.live` is filled anew every frame with all loose cans: on the press, in tubs and bags, in the air, under helpers.
 - Upright screens get a wider view and hold things lower.
 - `pace()` lowers the sharpness, then turns shadows off, on a slow machine. A full yard is about a million triangles and 500 draw calls, shadows included.
@@ -86,6 +87,6 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Status
 
-Complete. Played in the app's built-in browser (Chromium) at the sizes above, by script and with real and simulated presses: the first round, the late game, the ending and the next billion. After the change to a realistic look (December 2026): every machine, several presses and carriers, the shelf, the shop, a first round and the ending.
+Complete. Played in the app's built-in browser (Chromium) at the sizes above, by script and with real and simulated presses: the first round, the late game, the ending and the next billion. After the change to a realistic look (December 2026): every machine, several presses and carriers, the shelf, the shop, a first round and the ending. A second pass (December 2026) added puddles, wheel tracks, far trees, finer leaves, light and dark on the mountain, and hands that push what has wheels.
 
 Not tested: a real iPad (touch feel, frame rate, sound), Safari, a whole game by hand, and the game with a child.

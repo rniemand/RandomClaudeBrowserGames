@@ -209,36 +209,60 @@ const blotch = once(() => new THREE.MeshBasicMaterial({
 }));
 // A fine grain without colour, for leather and cloth.
 const rustGrain = () => ({ bumpMap: rustMaps().bumpMap, bumpScale: 0.8 });
-// A broad-leaved tree on nothing, seen from the side.
+// A broad-leaved tree on nothing, seen from the side: clumps of small leaves, lit from above, with sky showing between.
 function treePicture(kind) {
-  const { fraction } = dice(40 + kind), size = 512;
+  const { fraction } = dice(40 + kind), size = 1024;
   return canvasTexture(size, size, c => {
-    c.strokeStyle = '#3b3128';
+    c.strokeStyle = '#3a332b';
     c.lineCap = 'round';
-    const tips = [], branch = (x, y, a, long, w) => {
+    const clumps = [], branch = (x, y, a, long, w) => {
       const x2 = x + Math.cos(a) * long, y2 = y - Math.sin(a) * long;
       c.lineWidth = w;
       c.beginPath();
       c.moveTo(x, y);
-      c.lineTo(x2, y2);
+      c.quadraticCurveTo((x + x2) / 2 + (fraction() - 0.5) * long * 0.2, (y + y2) / 2, x2, y2);
       c.stroke();
-      if (long < 34) return void tips.push([x2, y2]);
-      if (long < 80) tips.push([x2, y2]);
-      for (let i = 0; i < 3; i++) branch(x2, y2, a + (fraction() - 0.5) * 1.7, long * (0.62 + fraction() * 0.18), w * 0.62);
+      if (long < 160) clumps.push([x2, y2, 34 + fraction() * 40]);
+      if (long < 74) return;
+      for (let i = 0; i < 3; i++) branch(x2, y2, a + (fraction() - 0.5) * 1.8, long * (0.6 + fraction() * 0.2), w * 0.6);
     };
-    branch(256, 512, 1.57 + (fraction() - 0.5) * 0.1, 118, 19);
-    const leaves = [];
-    for (const [x, y] of tips) for (let i = 0; i < 34; i++) { const a = fraction() * 6.3, r = Math.sqrt(fraction()) * 38; leaves.push([x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, Math.sin(a) * r]); }
-    leaves.sort((a, b) => b[2] - a[2]);
-    for (const [x, y, low] of leaves) {
-      const v = 0.75 - low / 75 + (fraction() - 0.5) * 0.35 + (256 - y) / 1200;
-      c.fillStyle = `rgb(${54 * v + 14},${70 * v + 16},${32 * v + 10})`;
+    branch(512, 1024, 1.57 + (fraction() - 0.5) * 0.12, 215 + kind * 14, 30);
+    // The far side first, darker.
+    clumps.sort((p, q) => q[1] - p[1]);
+    for (const back of [true, false]) for (const [x, y, r] of clumps) for (let i = 0; i < (back ? 120 : 170); i++) {
+      const a = fraction() * 6.3, d = Math.sqrt(fraction()) * r * (back ? 1.15 : 1), px = x + Math.cos(a) * d * 1.25, py = y + Math.sin(a) * d * 0.8;
+      if (px < 8 || px > 1016 || py < 8) continue;
+      const v = (back ? 0.42 : 0.74 - Math.sin(a) * d / r * 0.34) + (fraction() - 0.5) * 0.3 + (560 - y) / 2600, warm = fraction() * 14;
+      c.fillStyle = `rgb(${66 * v + warm},${76 * v + 8},${38 * v + 5})`;
       c.beginPath();
-      c.ellipse(clamp(x, 6, 506), Math.max(6, y), 4.5 + fraction() * 3, 2.6 + fraction() * 2, fraction() * 3, 0, 6.3);
+      c.ellipse(px, py, 2.6 + fraction() * 3, 1.5 + fraction() * 1.6, fraction() * 3, 0, 6.3);
       c.fill();
     }
   });
 }
+// Rain water in a dip: smooth and dark, so that it mirrors the sky.
+const puddle = once(() => standard({
+  color: 0x4a4034, roughness: 0.04, metalness: 0.35, envMapIntensity: 1.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
+  map: canvasTexture(256, 256, c => {
+    const image = c.createImageData(256, 256);
+    for (let i = 0; i < 65536; i++) {
+      const x = i % 256, y = i >> 8, d = Math.hypot(x - 128, y - 128) / 128;
+      image.data.set([255, 255, 255, 240 * smooth(0.05, 0.1, 0.62 - d + (BROAD[(y * 2) * GRAIN + x * 2] - 0.5) * 0.9)], i * 4);
+      if (d > 0.97) image.data[i * 4 + 3] = 0;
+    }
+    c.putImageData(image, 0, 0);
+  }),
+}));
+// Two ruts pressed by wheels, 1 metre of picture to 1 of ground.
+const ruts = once(() => {
+  const m = standard({ color: 0x4d443a, roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, map: canvasTexture(256, 256, c => {
+    for (const x of [40, 176]) for (let y = 0; y < 256; y += 8) for (let k = 0; k < 5; k++) {
+      c.fillStyle = `rgba(255,255,255,${0.22 + BROAD[(y * 2) * GRAIN + x + k * 9] * 0.42})`;
+      c.fillRect(x + k * 8, y + (k % 2) * 4, 7, 5);
+    }
+  }, { repeat: 1 }) });
+  return m;
+});
 const leather = () => ({
   bumpScale: 1.4, bumpMap: rustMaps().bumpMap,
   map: pixels(i => { const v = 0.55 + BROAD[i] * 0.55 + FINE[i] * 0.2; return [v, v * 0.97, v * 0.92]; }, { repeat: 1.5 }),

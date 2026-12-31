@@ -14,7 +14,7 @@ class World {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.4;
     this.scene.background = this.scene.environment = sky();
-    this.scene.environmentIntensity = 0.75;
+    this.scene.environmentIntensity = 0.95;
     this.scene.fog = new THREE.Fog(HAZE, 15, 420);
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.05, 900);
     this.camera.rotation.order = 'YXZ';
@@ -88,15 +88,21 @@ class World {
       return new THREE.MeshStandardMaterial({ ...maps, color, roughness: 0.5, metalness: 0.35 });
     };
     // The mountain: a cone with ridges and gullies. It shrinks as a whole, about the middle of its foot.
-    const cone = new THREE.ConeGeometry(95, 70, 150, 44, true), at = cone.attributes.position;
+    const cone = new THREE.ConeGeometry(95, 70, 150, 44, true), at = cone.attributes.position, shade = new Float32Array(at.count * 3);
     for (let i = 0; i < at.count; i++) {
       const x = at.getX(i), y = at.getY(i) + 35, z = at.getZ(i), up = y / 70, u = (i % 151) % 150 / 150 * GRAIN, v = up * 150;
       const rough = BROAD[(Math.floor(v) % GRAIN) * GRAIN + Math.floor(u)] - 0.5, small = BROAD[(Math.floor(v * 3.4 + 77) % GRAIN) * GRAIN + Math.floor(u * 3) % GRAIN] - 0.5;
       const slump = 1 + rough * 0.42 * (1 - up * 0.4) + small * 0.1 + Math.sin(up * Math.PI) * -0.07;
       at.setXYZ(i, x * slump, up <= 0 ? -1 : y * (1 + rough * 0.12) + small * 3 * (1 - up), z * slump);
+      // Gullies are darker, ridges brighter, and the foot is dusty.
+      const l = clamp(0.8 + rough * 1.5 + small * 0.9, 0.34, 1.25), dust = smooth(0.12, 0, up) * 0.45;
+      shade.set([l * (1 - dust * 0.35), l * (1 - dust * 0.45), l * (1 - dust * 0.62)], i * 3);
     }
     cone.computeVertexNormals();
-    this.mountain = new THREE.Mesh(cone, heapPaint(56, 11, 0xf2f2f2));
+    cone.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+    const paintOfIt = heapPaint(56, 11, 0xffffff);
+    paintOfIt.vertexColors = true;
+    this.mountain = new THREE.Mesh(cone, paintOfIt);
     this.mountain.position.set(0, 0, -122);
     scene.add(this.mountain);
     this.machine = machineModel();
@@ -228,13 +234,37 @@ class World {
       }
     });
     // Trees: a few pictures of one, facing the yard.
-    const looks = [0, 1, 2].map(k => new THREE.MeshStandardMaterial({ map: treePicture(k), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7 })), card = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    const looks = [0, 1, 2].map(k => new THREE.MeshStandardMaterial({ map: treePicture(k), color: new THREE.Color(1.7, 1.7, 1.6), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7 })), card = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     // Light falls on the cards as if from above, or one side would be black.
     for (let i = 0; i < 4; i++) card.attributes.normal.setXYZ(i, 0, 0.85, 0.5);
     for (let i = 0; i < 64; i++) {
       const a = (-0.16 + i / 63 * 1.32) * Math.PI, far = 27 + fraction() * 34, high = 7 + fraction() * 6;
       yard.add(pose(new THREE.Mesh(card, looks[i % 3]), [Math.cos(a) * far, -0.1, Math.sin(a) * far], [high * (0.8 + i % 4 * 0.07), high, 1], [0, -a - Math.PI / 2, 0]));
     }
+    // A belt of them far off, so that the ground does not end in a bare line.
+    for (let i = 0; i < 90; i++) {
+      const a = (-0.44 + i / 89 * 1.88) * Math.PI, far = 150 + fraction() * 90, high = 11 + fraction() * 9;
+      yard.add(pose(new THREE.Mesh(card, looks[i % 3]), [Math.cos(a) * far, -0.5, Math.sin(a) * far], [high * 1.5, high, 1], [0, -a - Math.PI / 2, 0]));
+    }
+    // Puddles, and where the truck has driven in and out.
+    for (const [x, z, w, d, turn] of [[6.2, 6.3, 2.6, 1.7, 0.4], [-6.3, 5.6, 3.4, 2.1, 1.1], [7.9, -7.3, 2.8, 2, 0.2], [-1.9, 10.2, 1.8, 1.3, 2]]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), puddle());
+      m.receiveShadow = true;
+      yard.add(pose(m, [x, 0.016, z], [1], [-Math.PI / 2, 0, turn]));
+    }
+    const way = new THREE.CatmullRomCurve3([[0, 0, 24], [0, 0, 14], [0.6, 0, 9], [3, 0, 4.6], [7.6, 0, 1.2], [10.6, 0, -4]].map(p => new THREE.Vector3(...p))), long = way.getLength(), track = new THREE.PlaneGeometry(1, 1, 1, 70), t = track.attributes;
+    for (let i = 0; i <= 70; i++) {
+      const p = way.getPointAt(i / 70), d = way.getTangentAt(i / 70);
+      for (const s of [0, 1]) {
+        t.position.setXYZ(i * 2 + s, p.x + d.z * (0.5 - s) * -1.9, 0.01, p.z - d.x * (0.5 - s) * -1.9);
+        t.normal.setXYZ(i * 2 + s, 0, 1, 0);
+        t.uv.setXY(i * 2 + s, s, i / 70 * long / 1.9);
+      }
+    }
+    const driven = new THREE.Mesh(track, ruts());
+    driven.receiveShadow = true;
+    ruts().side = THREE.DoubleSide;
+    yard.add(driven);
     // Hills in the haze.
     for (let i = 0; i < 9; i++) {
       const a = (-0.25 + i / 8 * 1.5) * Math.PI;
@@ -387,6 +417,7 @@ class World {
     const { time, camera, live } = this, { me } = sim;
     this.eye(sim, dt);
     live.begin();
+    this.placeCarry(sim, dt);
     this.drawPress(sim, dt);
     // The truck fills up over the game.
     this.load ??= group(this.truck.group, -0.6, 0.86, 0.05);
@@ -394,7 +425,7 @@ class World {
     const bed = this.load.getWorldPosition(this.v), loaded = Math.min(70, Math.floor(Math.log10(sim.crushed + 1) * 9));
     const [bx, by, bz] = bed.toArray();
     for (const side of [-0.6, 0.6]) this.heapOf(bx + side * 0.97, by, bz + side * 0.25, Math.ceil(loaded / 2), 0.5, 0.26, 1);
-    this.drawCarry(sim, dt);
+    this.drawCarry(sim);
     this.drawHelpers(sim, dt);
     // Belts.
     if (this.belt.group.visible) for (let i = 0; i < 12; i++) {
@@ -490,6 +521,11 @@ class World {
       const side = i ? 1 : -1, held = this.carry.held && sim.raw + sim.flats > 0;
       const narrow = this.camera.aspect < 0.8, wide = narrow ? 0.22 : 0.34;
       const p = this.before(side * (held && !sim.ups.carry ? 0.17 : wide), (held ? -0.31 : -0.4) + Math.sin(this.steps + i * 3) * 0.012 - (narrow ? 0.14 : 0), narrow ? -0.85 : -0.72);
+      // Both hands on the handle of whatever has wheels.
+      if (this.carry.hold) {
+        const [y, z, x] = this.carry.hold;
+        p.lerp(this.carry.group.localToWorld(new THREE.Vector3(x * side, y + 0.035, z + 0.03)), (1 - this.aside) * (1 - this.reach));
+      }
       if (i) p.lerp(grip, this.reach);
       h.scale.setScalar(narrow ? 0.8 : 1);
       h.position.copy(p);
@@ -498,13 +534,13 @@ class World {
   }
   // A heap of `n` cans in something round.
   heapOf(x, y, z, n, r, size, flat, yaw = 0) {
-    const each = flat ? 9 : 8, rise = flat ? size * 0.16 : size * 0.55;
+    const each = flat ? 9 : 8, rise = flat ? size * 0.16 : size * 0.43;
     for (let i = 0; i < n; i++) {
-      const layer = Math.floor(i / each), a = i * 2.39996 + layer, d = r * Math.sqrt((i % each + 0.5) / each) * Math.max(0.35, 1 - layer * 0.07);
+      const layer = Math.floor(i / each), a = i * 2.39996 + layer, d = r * Math.sqrt((i % each + 0.5) / each) * Math.max(0.3, 1.08 - layer * (flat ? 0.06 : 0.15));
       this.live.add(x + Math.cos(a + yaw) * d, y + layer * rise, z + Math.sin(a + yaw) * d, size, i * 5 + 1, flat, flat ? 0.15 * Math.sin(i) : 1.1 + i, i, flat ? 0.15 * Math.cos(i * 2) : i * 2);
     }
   }
-  drawCarry(sim, dt) {
+  placeCarry(sim, dt) {
     const { carry } = this, { me } = sim, g = carry.group;
     const busy = Object.keys(PLACES).some(id => sim.near(id));
     this.aside += ((busy ? 1 : 0) - this.aside) * Math.min(1, dt * 6);
@@ -517,10 +553,14 @@ class World {
       if (sim.ups.carry) g.position.y -= Math.max(this.reach, sim.near('press') ? this.aside : 0) * 0.5;
     } else {
       const s = Math.sin(me.yaw), c = Math.cos(me.yaw), narrow = this.camera.aspect < 0.8;
-      const right = this.aside * (narrow ? 1.1 : 1.25), ahead = 2.35 - this.aside * 0.85;
+      const right = this.aside * (narrow ? 1.1 : 1.25), reach = 1.12 + carry.hold[1], ahead = reach + (1.5 - reach) * this.aside;
       g.position.set(me.x + right * c - ahead * s, 0, me.z - right * s - ahead * c);
       g.rotation.set(0, me.yaw, Math.sin(this.steps) * 0.015);
     }
+    g.updateMatrixWorld();
+  }
+  drawCarry(sim) {
+    const { carry } = this, { me } = sim, g = carry.group;
     if (carry.hole) return void carry.rings?.forEach(m => { m.rotation.y = -this.time * 1.6; });
     const flat = sim.flats > 0 ? 1 : 0, n = flat ? sim.flats : sim.raw, room = flat ? sim.room * FLAT : sim.room;
     const count = Math.min(n, Math.ceil(n / room * (carry.held ? (sim.ups.carry ? 12 : 8) : 40))), s = Math.sin(me.yaw), c = Math.cos(me.yaw);
