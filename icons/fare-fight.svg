@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .hop { animation: hop 1.4s ease-in-out infinite alternate; }
+    .late { animation-delay: -0.7s; }
+    @keyframes hop { to { transform: translateY(-9px); } }
+    @media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
+  </style>
+  <ellipse cx="100" cy="164" rx="92" ry="14" fill="#0b3350"/>
+  <path d="M14 62q0-14 14-14h104q12 0 12 12v34h28q16 0 16 16v36H14z" fill="#f7b916"/>
+  <path d="M14 62q0-14 14-14h104q12 0 12 12v2H14z" fill="#fff3d2"/>
+  <path d="M14 116h174v8H14zM14 132h174v6H14z" fill="#2b2740"/>
+  <g fill="#25506e"><rect x="24" y="72" width="24" height="28" rx="4"/><rect x="54" y="72" width="24" height="28" rx="4"/><rect x="84" y="72" width="24" height="28" rx="4"/><rect x="116" y="70" width="22" height="58" rx="4"/></g>
+  <g fill="#f2c29b"><circle cx="36" cy="91" r="9"/><circle cx="96" cy="91" r="9"/></g><circle cx="66" cy="91" r="9" fill="#8a5636"/>
+  <path d="M27 90a9 9 0 0 1 18 0z" fill="#5b3420"/><path d="M57 90a9 9 0 0 1 18 0z" fill="#231a1c"/><path d="M87 90a9 9 0 0 1 18 0z" fill="#d9682b"/>
+  <circle cx="183" cy="112" r="6" fill="#fff8dc"/>
+  <g fill="#2b2740"><circle cx="48" cy="148" r="17"/><circle cx="152" cy="148" r="17"/></g>
+  <g fill="#d8dbe6"><circle cx="48" cy="148" r="8"/><circle cx="152" cy="148" r="8"/></g>
+  <g class="hop">
+    <path d="M78 120h30v32q0 6 6 8l10 4q8 4 6 12t-12 8H92q-14 0-14-16z" fill="#f4f1ea"/>
+    <path d="M78 120h30v11H78z" fill="#2f7fd0"/><path d="M118 163l6 1q8 4 6 12t-12 8h-6q-4-12 6-21z" fill="#e4572e"/>
+    <circle cx="87" cy="146" r="6" fill="#fff"/><circle cx="101" cy="146" r="6" fill="#fff"/><circle cx="88" cy="147" r="3" fill="#2b2740"/><circle cx="100" cy="147" r="3" fill="#2b2740"/>
+    <path d="M79 137l14 5-1 4-14-5zM109 137l-14 5 1 4 14-5z" fill="#2b2740"/><path d="M86 162q8-7 16 0l-2 3q-6-5-12 0z" fill="#2b2740"/>
+  </g>
+  <g class="hop late"><circle cx="160" cy="30" r="13" fill="#e4572e"/><path d="M159 18q-1-8 5-11l3 3q-5 3-4 9z" fill="#6b4226"/><path d="M165 14q8-7 14-1-7 6-14 1z" fill="#58b04e"/></g>
+</svg>

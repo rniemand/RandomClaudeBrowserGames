@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fare Fight</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232c5d8f'/><rect x='3' y='8' width='26' height='15' rx='3' fill='%23ffb70f'/><path d='M6 11h5v5H6zM13 11h5v5h-5zM20 11h6v5h-6z' fill='%23243850'/><path d='M3 18h26v2H3z' fill='%23262230'/><circle cx='10' cy='24' r='4' fill='%23262230'/><circle cx='23' cy='24' r='4' fill='%23262230'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <canvas id="marks" aria-hidden="true"></canvas>
+  <div id="hurt" aria-hidden="true"></div>
+  <div id="pad" aria-hidden="true"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <header id="hud">
+    <div id="bars">
+      <div id="busBar" class="bar" role="img"><i></i><span></span></div>
+      <div id="meBar" class="bar" role="img"><i></i><span></span></div>
+      <div id="levelBar" class="bar" role="img"><i></i></div>
+    </div>
+    <div id="middle"><b id="clock"></b><small id="stopText"></small></div>
+    <div id="purse"><span><b id="tickets" class="ticket"></b><small id="aboard"></small></span><button id="menuButton" aria-label="Pause"><i></i><i></i></button></div>
+  </header>
+  <div id="boss" hidden><b></b><span><i></i></span></div>
+  <div id="toast" role="status"></div>
+</main>
+<div id="noScene" hidden><h1>Fare Fight</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" class="over" aria-labelledby="startTitle">
+  <h1 id="startTitle">Fare Fight</h1>
+  <p>Everything ever left behind on the school bus has woken up, and it wants its seat back. You are the driver. Nobody rides without a ticket!</p>
+  <h2>Who is playing?</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+
+<dialog id="garage" aria-labelledby="garageTitle">
+  <header><h2 id="garageTitle">The depot</h2><span class="grow"></span><b id="stars" class="star"></b><button id="goOn" class="main" hidden></button><button id="drive" class="main">Drive</button></header>
+  <div class="tabs" role="tablist"><button role="tab" id="tabCrew" aria-controls="crew">Driver</button><button role="tab" id="tabWorkshop" aria-controls="workshop">Workshop</button><button role="tab" id="tabBadges" aria-controls="badges">Badges <span id="badgeCount"></span></button></div>
+  <div class="scroll">
+    <section id="crew" role="tabpanel" aria-labelledby="tabCrew">
+      <p id="sure" class="note" hidden>This ends the trip you are on. You still get its stars. <button id="yes" class="main">Start a new one</button> <button id="no">Keep it</button></p>
+      <div id="drivers"></div>
+      <div id="who"></div>
+      <h3>First weapon</h3><div id="guns"></div>
+      <h3>Route</h3><div id="routes"></div>
+    </section>
+    <section id="workshop" role="tabpanel" aria-labelledby="tabWorkshop"><p>Every trip earns stars, however far you get. What they buy stays for ever.</p><div id="depot" class="cards"></div></section>
+    <section id="badges" role="tabpanel" aria-labelledby="tabBadges"><p>Each badge brings stars, and some bring a new driver.</p><ul id="badgeList"></ul></section>
+  </div>
+  <footer><button id="toStart">Change player</button><button id="help">How to play</button><a href="../../index.html" data-all-games>All games</a></footer>
+</dialog>
+
+<dialog id="level" class="over" aria-labelledby="levelTitle">
+  <h2 id="levelTitle"></h2><p id="levelText"></p>
+  <div id="choices" class="cards"></div>
+  <button id="levelRoll" class="roll"></button>
+</dialog>
+<dialog id="parcel" class="over" aria-labelledby="parcelTitle">
+  <h2 id="parcelTitle">Somebody left a parcel</h2>
+  <div id="gift"></div>
+  <div class="row"><button id="keep" class="main">Keep it</button><button id="swap"></button></div>
+</dialog>
+
+<dialog id="shop" aria-labelledby="shopTitle">
+  <header><div><h2 id="shopTitle"></h2><p id="shopText"></p></div><span class="grow"></span><b id="shopTickets" class="ticket"></b><button id="next" class="main"></button></header>
+  <div class="scroll">
+    <div id="offers"></div>
+    <div class="row"><button id="reroll" class="roll"></button><button id="mend"></button></div>
+    <h3>Weapons <small id="slotText"></small></h3>
+    <div id="weapons"></div>
+    <div id="chosen" class="note" hidden></div>
+    <p id="sets"></p>
+    <div id="lower"><section><h3>Things you have</h3><div id="things"></div><p id="thing" class="note" hidden></p></section><section><h3>You and the bus</h3><dl id="stats"></dl></section></div>
+    <div class="row last"><button id="shopLeave">Leave for later</button><button id="shopMenu">Sound and help</button></div>
+  </div>
+</dialog>
+
+<dialog id="end" class="over" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <ul id="endList"></ul>
+  <p id="endStars" class="star"></p>
+  <div id="endNews"></div>
+  <div class="row"><button id="again" class="main"></button><button id="endMore"></button></div>
+</dialog>
+
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle"></h2><span class="grow"></span><button class="close main" id="closeMenu"></button></header>
+  <div class="scroll">
+    <div class="row"><button id="sound"></button><button id="numbers"></button><button id="gentle"></button><button id="full">Full screen</button></div>
+    <p id="gentleText"></p>
+    <h3>How to play</h3>
+    <ul class="how">
+      <li class="touch">Put a thumb anywhere and slide it to run. That is all: weapons aim and work by themselves.</li>
+      <li class="keys">Run with WASD or the arrow keys. Weapons aim and work by themselves. Esc or P pauses. In the shop, press Enter to drive on.</li>
+      <li><b>Keep the bus going.</b> The trip ends when the bus breaks down, and only then. Lost property that gets to it knocks on it until you clear it away.</li>
+      <li><b>You</b> only have to sit down for a moment when your energy is gone. But nobody guards the bus while you sit.</li>
+      <li><b>Fetch the children.</b> They wait at the bus stops. Walk up to one, then lead it back to the bus. Every child aboard throws paper balls out of the window for the rest of the trip.</li>
+      <li><b>Tickets</b> buy things between stops, and bring you levels too. What you leave lying is worth half.</li>
+      <li><b>Two of the same weapon</b> of the same tier can be combined into a better one.</li>
+      <li><b>Different weapons of one family</b> work well together: 2, 3 or 4 of them bring a bonus.</li>
+      <li>Every fifth stop has a boss. The school is at stop 15.</li>
+    </ul>
+    <h3>Lost property</h3><div id="foes"></div>
+    <div class="row last"><button id="leave">Leave for later</button><button id="quit">End this trip</button><a href="../../index.html" data-all-games>All games</a></div>
+    <p id="quitSure" class="note" hidden>End the trip here, and take the stars? <button id="quitYes" class="main">End it</button> <button id="quitNo">Play on</button></p>
+    <div id="wipeBox" class="row"><button id="wipe">Start this player again</button></div>
+    <p id="wipeSure" class="note" hidden>This throws away everything of this player: stars, badges and drivers. Are you sure? <button id="wipeYes">Throw it away</button> <button id="wipeNo" class="main">Keep it</button></p>
+  </div>
+</dialog>
+<dialog id="elsewhere" class="over" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This player was opened in another tab or window, so the game stopped here to keep the save safe.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, RingGeometry,
+    SRGBColorSpace, Scene, Sphere, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry,
+    CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Mesh,
+    MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry, RingGeometry,
+    SRGBColorSpace, Scene, Sphere, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
