@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>As Advertised</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23241c33'/><path d='M4 7h24v13H4z' fill='%23ffc21f'/><path d='M5 20h3v7H5zM24 20h3v7h-3z' fill='%23b87a00'/><path d='M10 10h4v7h-4zM8 12h8v3H8zM19 10h4v7h-4z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <header id="hud">
+    <b id="levelText"></b>
+    <div id="bars">
+      <div id="horde" role="progressbar" aria-label="Horde left" aria-valuemin="0" aria-valuemax="100"><i></i><span id="hordeText"></span></div>
+      <div id="bossBar" hidden><i></i><span>BOSS</span></div>
+    </div>
+    <button id="pauseButton" aria-label="Pause"><i></i><i></i></button>
+  </header>
+  <p id="count" aria-hidden="true"></p>
+  <p id="gunText"></p>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="hand" aria-hidden="true" hidden><i></i><span class="touch">Drag to move</span><span class="keys">Drag, or press A and D</span></div>
+  <p id="say" role="status"></p>
+</main>
+<div id="noScene" hidden><h1>As Advertised</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="home" aria-labelledby="homeTitle">
+  <h1 id="homeTitle"></h1>
+  <p id="homeText"></p>
+  <header><p id="coins"><i aria-hidden="true"></i><b></b><span id="earned"></span></p><button id="levelsButton">Levels</button><button id="menuButton">Menu</button></header>
+  <div id="cards"></div>
+  <button id="play" class="main"></button>
+</dialog>
+<dialog id="levels" aria-labelledby="levelsTitle">
+  <header><h2 id="levelsTitle">Levels</h2><button class="close">Back</button></header>
+  <p>The small number is your biggest squad at the end.</p>
+  <div id="grid"></div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close">Back</button></header>
+  <div class="row"><button id="sound"></button><button id="giveUp">Give up this level</button></div>
+  <h3>How to play</h3>
+  <ul>
+    <li>Your squad shoots by itself, straight ahead. You only move it.</li>
+    <li>Walk into signs to take what they say. Avoid the red ones.</li>
+    <li>Shoot a barrier until its number is gone. That frees the signs behind it.</li>
+    <li>Red signs with a target go up when you shoot them.</li>
+    <li>Green signs are better guns, for this level only.</li>
+    <li>You cannot shoot the horde from the side lanes, so watch how close it gets.</li>
+    <li>The boss comes last. Move out of the red circles.</li>
+    <li class="keys">Keys: A and D or the arrows to move, Esc to pause.</li>
+  </ul>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start over</button></div>
+  <p id="sure" hidden>This throws away your levels, coins and upgrades. Are you sure? <button id="yes">Yes, start over</button> <button id="no">No, keep them</button></p>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DynamicDrawUsage, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene,
+    SphereGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DynamicDrawUsage, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene,
+    SphereGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

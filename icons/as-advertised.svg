@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .sign { animation: bob 3s ease-in-out infinite; transform-origin: 100px 80px; }
+    @keyframes bob { 50% { transform: translateY(5px) rotate(1.5deg); } }
+    @media (prefers-reduced-motion: reduce) { .sign { animation: none; } }
+  </style>
+  <g class="sign">
+    <path fill="#b87a00" d="M20 34h12v92H20zM168 34h12v92h-12z"/>
+    <path fill="#ffc21f" d="M16 38h168v66H16z"/>
+    <path fill="#e8a600" d="M16 92h168v12H16z"/>
+    <path fill="#1a1426" d="M88 47h24v16h16v18h-16v16H88V81H72V63h16z"/>
+    <path fill="#fff" d="M93 52h14v16h16v8h-16v16H93V76H77v-8h16z"/>
+  </g>
+  <g fill="#f3ead9">
+    <circle cx="44" cy="146" r="24"/><path d="M32 160h24v16H32z"/>
+    <circle cx="156" cy="146" r="24"/><path d="M144 160h24v16h-24z"/>
+  </g>
+  <g fill="#1a1426">
+    <circle cx="35" cy="147" r="7"/><circle cx="53" cy="147" r="7"/><circle cx="147" cy="147" r="7"/><circle cx="165" cy="147" r="7"/>
+  </g>
+  <path fill="#2a57c0" d="M74 158h52v32H74z"/>
+  <path fill="#f2b98c" d="M82 138h36v26H82z"/>
+  <path fill="#3f8cff" d="M70 146a30 32 0 0 1 60 0z"/>
+  <path fill="#2a68d0" d="M100 114a30 32 0 0 1 30 32h-16q0-22-14-32zM66 143h68v8H66z"/>
+</svg>
