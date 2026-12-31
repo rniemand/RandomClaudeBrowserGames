@@ -14,7 +14,7 @@ Then go to <http://localhost:8080>. The landing page opens the published games.
 
 To play a game from its source, open <http://localhost:8080/games/aloft/> (or another folder). Most load three.js from a CDN, so that needs an internet connection.
 
-To install the site on an iPad, open it in Safari, press Share, then Add to Home Screen. Open it once from there while online and wait until it says that all games are ready to play offline.
+To install the site on an iPad, open it in Safari, press Share, then Add to Home Screen. On Android, open it in Chrome and press Install at the top of the page, or Install in the browser's menu. Open it once from the home screen while online and wait until it says that all games are ready to play offline.
 
 ## Publishing
 

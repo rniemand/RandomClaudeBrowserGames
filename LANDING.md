@@ -34,6 +34,10 @@
 
 The search box looks in the title, the genre, the description and the groups of each tile, so a new tile needs nothing more. It works together with the filter button that is pressed.
 
+On touch screens and narrow ones the tiles become a grid: two across on a phone, where the description is hidden, and three or more on a tablet. The whole tile is the button there, so the Play label is hidden.
+
+The row of filters stays at the top while scrolling. "Play again" shows the last few games played, up to four, and is built by the script from their tiles.
+
 The layout adapts to any number of tiles, so no CSS changes are needed. Keep the filter to a few broad groups: only add a button when several games fit none of the existing ones.
 
 When a game is removed, remove its tile and icon too.
@@ -52,15 +56,17 @@ When a game is removed, remove its tile and icon too.
 - Keep the page self-contained: no frameworks, CDNs, web fonts or trackers.
 - Tiles must stay plain links in the HTML, so the page works without JavaScript.
 - Do not link to `.md` or `.ps1` files: the server answers 404 for them.
-- All games share one origin, and so one `localStorage`. The landing page uses only the key `games-home:last`. Never clear storage: it holds players' saves.
+- All games share one origin, and so one `localStorage`. The landing page uses only the keys `games-home:last` and `games-home:recent`, and `games-home:group` in `sessionStorage`. Never clear storage: it holds players' saves.
 - **Old addresses must keep working.** Games used to be at `/<slug>/`. The page's script sends such a visitor on, when the server shows the landing page for an address it does not know (see Hosting in `README.md`). So do not rename a game's folder, and do not put a new folder in the root with a game's name.
 
 ## Offline
 
-The site can be put on a home screen (on an iPad: Share, then Add to Home Screen) and played without a connection.
+The site can be put on a home screen (on an iPad: Share, then Add to Home Screen; on Android: the Install button on the page, or the browser's menu) and played without a connection.
 
-- `manifest.json` and `app/icon-*.png` make it an app. An iPad needs a PNG icon without transparency.
-- **Installed, the landing page saves every tile that opens `dist/`**, about 13 MB, and says how far it is. Each time it opens online it asks the server which files changed. In an ordinary browser tab only the pages that are opened get saved.
+- `manifest.json` and `app/icon-*.png` make it an app. An iPad needs a PNG icon without transparency. Android cuts `icon-maskable-512.png` into a circle or another shape, so keep everything on it within 200 px of the middle.
+- The Install button appears when the browser sends `beforeinstallprompt`. That needs https (or localhost) and does not happen when the site is installed already. On Android, a browser that sends nothing gets a line of text after four seconds.
+- Keep `display` in the manifest at `standalone`: the games look for that to show their way back.
+- **Installed, the landing page saves every tile that opens `dist/`**, about 20 MB, and says how far it is. Each time it opens online it asks the server which files changed. In an ordinary browser tab only the pages that are opened get saved.
 - `sw.js` answers with the newest file when online, and with the saved one when offline or after four seconds of waiting. It handles only the landing page, `dist/`, `icons/`, `app/` and `manifest.json`. TimeClicker looks after itself.
 - The cache is called `games-offline`, in both `sw.js` and `index.html`. Never delete other caches: TimeClicker shares the address.
 - Never rename or move `sw.js` or `manifest.json`. Installed copies look for them there.
@@ -73,5 +79,5 @@ The site can be put on a home screen (on an iPad: Share, then Add to Home Screen
 ## Check before finishing
 
 1. `npm run check`.
-2. Open the page at 375 px and at about 1280 px wide, in light and dark mode. Nothing scrolls sideways, and no text is cut off.
+2. Open the page at 375 px, 744 px (as a touch screen) and about 1280 px wide, in light and dark mode. Nothing scrolls sideways, and no text is cut off.
 3. Open the new game from its tile.

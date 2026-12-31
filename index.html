@@ -15,25 +15,39 @@
 :root { color-scheme: light dark; --page: #f1f3f1; --ink: #17211f; --soft: #52605c; --line: #c3ccc8; }
 @media (prefers-color-scheme: dark) { :root { --page: #151a19; --ink: #eef2ef; --soft: #a3b0ab; --line: #3b4643; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+html { scroll-padding-top: 84px; }
+body { -webkit-tap-highlight-color: transparent; margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
 
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
 h1 { margin: 0; font-size: clamp(44px, 8vw, 76px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
 header p { margin: 8px 0 0; color: var(--soft); max-width: 46ch; }
-#pick { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; }
-#pick:hover { border-color: var(--ink); }
+header .do { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
+[hidden] { display: none !important; }
+button { touch-action: manipulation; }
+#pick, #install { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; }
+#pick:hover, #install:hover { border-color: var(--ink); }
+#install { background: var(--ink); border-color: var(--ink); color: var(--page); }
 #pick:disabled { opacity: .5; cursor: default; }
 
-.filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
-#search { flex: 1 1 220px; max-width: 360px; min-width: 0; margin-left: auto; font: inherit; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; }
+/* Stays in reach while the games scroll by. Its background covers them up to the edges of the page. */
+.filter { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; margin: 0 -16px 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: var(--page); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.filter::-webkit-scrollbar { display: none; }
+#search { flex: 1 1 200px; min-width: 0; -webkit-appearance: none; appearance: none; font: inherit; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 14px; }
 #search::placeholder { color: var(--soft); opacity: 1; }
 #none { margin: 0; color: var(--soft); }
 #none:empty { display: none; }
-.filter button { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+.filter button { flex: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 16px; cursor: pointer; }
 .filter button:hover { border-color: var(--ink); }
 .filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
-.filter[hidden], .games li[hidden] { display: none; }
+
+/* The last few games played, for one press. */
+.again { margin: 0 0 20px; }
+.again h2 { margin: 0 0 8px; font-size: 18px; }
+.again ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.again a { display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--bg); color: var(--fg); font-size: 18px; font-weight: 700; line-height: 1.15; text-decoration: none; }
+.again img { flex: none; width: 60px; height: 60px; }
+.again span { min-width: 0; overflow-wrap: break-word; }
 
 /* Tiles stretch to fill each row, so any number of games looks deliberate. */
 .games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
@@ -49,6 +63,9 @@ header p { margin: 8px 0 0; color: var(--soft); max-width: 46ch; }
 .tile .foot { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; }
 .tile .play { padding: 8px 20px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700; }
 .tile.last .play::after { content: " again"; }
+/* A press shows at once. Holding a tile must not start a menu, a selection or a drag. */
+.tile, .again a { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .12s ease-out; }
+.tile:active, .again a:active, button:active { transform: scale(.96); }
 @media (hover: hover) { .tile:hover img { transform: scale(1.07); } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -67,20 +84,39 @@ footer a:hover { color: var(--ink); }
   .tile .body { align-self: stretch; }
 }
 
+/* Touch screens and small ones: the whole tile is the button, and more of them fit. */
+@media (max-width: 699px), (pointer: coarse) {
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .games li { container-type: normal; }
+  .tile { flex-direction: column; align-items: stretch; gap: 0; padding: 16px; }
+  .tile img { width: 136px; height: 136px; margin: 0 auto 12px; }
+  .tile h2 { font-size: 23px; }
+  .tile p { font-size: 16px; line-height: 1.35; }
+  .tile .play { display: none; }
+  .tile .foot:not(:has(:nth-child(2))) { display: none; }
+  .tile .foot { padding-top: 10px; }
+}
+@media (max-width: 899px) { .again ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .again li:nth-child(4) { display: none; } }
 @media (max-width: 699px) {
   .wrap { padding-top: 28px; }
   header { margin-bottom: 20px; }
-  .filter button { padding: 0 9px; }
-  #search { flex-basis: 100%; max-width: none; }
-  .games { gap: 12px; }
-  .games li { flex-basis: 100%; }
-  .tile { flex-direction: row; align-items: center; gap: 16px; padding: 16px; }
-  .tile img { width: 104px; height: 104px; margin: 0; flex: none; }
-  .tile h2 { font-size: 23px; }
-  .tile p { font-size: 16px; line-height: 1.4; }
-  .tile .foot { padding-top: 12px; }
+  h1 { font-size: 44px; }
+  header .do { flex: 1 1 100%; }
+  header .do button { flex: 1 1 auto; }
+  #search { flex-basis: 100%; }
+  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile { padding: 14px 12px; text-align: center; }
+  .tile .body { align-items: center; }
+  .tile img { width: 112px; height: 112px; max-width: 100%; margin-bottom: 8px; }
+  .tile h2 { font-size: 20px; overflow-wrap: anywhere; }
+  .tile .kind { font-size: 15px; }
+  .tile p:not(.kind) { display: none; }
+  .again ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .again li:nth-child(3) { display: none; }
+  .again a { gap: 8px; padding: 8px; font-size: 16px; }
+  .again img { width: 52px; height: 52px; }
 }
-@media (prefers-reduced-motion: reduce) { .tile img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tile img, .tile, .again a { transition: none; } .tile:active, .again a:active, button:active { transform: none; opacity: .8; } }
 </style>
 </head>
 <body>
@@ -88,13 +124,19 @@ footer a:hover { color: var(--ink); }
   <header>
     <div>
       <h1>Games</h1>
-      <p>Play in your browser, with nothing to install. Your progress is saved on this device.</p>
+      <p>Play right here in your browser. Your progress is saved on this device.</p>
       <p id="offline" role="status" hidden></p>
     </div>
-    <button id="pick" type="button" hidden>Pick one for me</button>
+    <div class="do">
+      <button id="install" type="button" hidden>Install</button>
+      <button id="pick" type="button" hidden>Pick one for me</button>
+      <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search" hidden>
+    </div>
   </header>
 
   <main>
+    <!-- Filled by the script. -->
+    <section class="again" aria-labelledby="againTitle" hidden><h2 id="againTitle">Play again</h2><ul></ul></section>
     <!-- Shown by the script. Each value matches a word in the data-group of the <li>s below. -->
     <div class="filter" role="group" aria-label="Find a game" hidden>
       <button type="button" value="" aria-pressed="true">All</button>
@@ -103,7 +145,6 @@ footer a:hover { color: var(--ink); }
       <button type="button" value="puzzle" aria-pressed="false">Puzzle</button>
       <button type="button" value="action" aria-pressed="false">Action</button>
       <button type="button" value="strategy" aria-pressed="false">Strategy</button>
-      <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
     </div>
     <p id="none" role="status"></p>
 
@@ -575,7 +616,7 @@ footer a:hover { color: var(--ink); }
 <script>
 // Extras only: the page is plain links and works without this script.
 (() => {
-  const KEY = 'games-home:last', tiles = [...document.querySelectorAll('.tile')], pick = document.getElementById('pick');
+  const KEY = 'games-home:last', RECENT = 'games-home:recent', tiles = [...document.querySelectorAll('.tile')], pick = document.getElementById('pick');
   // A game's folder name, from its address now (dist/NAME/) or an older one (NAME/ or games/NAME/dist/).
   const name = href => href?.match(/([^/]+)\/(?:dist\/)?$/)?.[1];
   // The server shows this page for any address it does not know, so an old link to a game ends up here.
@@ -587,8 +628,36 @@ footer a:hover { color: var(--ink); }
     let last = null;
     try { last = localStorage.getItem(KEY); } catch { /* storage blocked */ }
     for (const t of tiles) t.classList.toggle('last', name(t.getAttribute('href')) === name(last));
+    again.querySelector('ul').replaceChildren(...recent().slice(0, 4).map(href => {
+      const t = tiles.find(x => x.getAttribute('href') === href), li = document.createElement('li'), a = document.createElement('a'), text = document.createElement('span');
+      a.href = href;
+      a.draggable = false;
+      a.style.cssText = t.style.cssText;
+      text.textContent = t.querySelector('h2').textContent;
+      const img = t.querySelector('img').cloneNode();
+      a.append(img, text);
+      a.addEventListener('click', () => played(href));
+      li.append(a);
+      return li;
+    }));
+    showAgain();
   };
-  for (const t of tiles) t.addEventListener('click', () => { try { localStorage.setItem(KEY, t.getAttribute('href')); } catch { /* storage blocked */ } });
+  const again = document.querySelector('.again');
+  // The games played last, newest first. Only those that still have a tile.
+  const recent = () => {
+    try {
+      const list = JSON.parse(localStorage.getItem(RECENT)) ?? [localStorage.getItem(KEY)];
+      return tiles.map(t => t.getAttribute('href')).filter(href => list.includes(href)).sort((a, b) => list.indexOf(a) - list.indexOf(b));
+    } catch { return []; }
+  };
+  const played = href => {
+    const list = [href, ...recent().filter(h => h !== href)].slice(0, 4);
+    try { localStorage.setItem(KEY, href); localStorage.setItem(RECENT, JSON.stringify(list)); } catch { /* storage blocked */ }
+  };
+  for (const t of tiles) {
+    t.draggable = t.querySelector('img').draggable = false;
+    t.addEventListener('click', () => played(t.getAttribute('href')));
+  }
   const filter = document.querySelector('.filter'), choices = [...filter.querySelectorAll('button')];
   const search = document.getElementById('search');
   // Small letters without accents, so that "pinata" finds "piñata".
@@ -596,22 +665,37 @@ footer a:hover { color: var(--ink); }
   // Everything on a tile can be searched, and its groups too.
   const texts = new Map(tiles.map(t => [t, plain([t.parentElement.dataset.group, ...[...t.querySelectorAll('h2, p')].map(e => e.textContent)].join(' '))]));
   let group = '';
+  // In the way while somebody looks for something else.
+  const showAgain = () => { again.hidden = group !== '' || search.value.trim() !== '' || !again.querySelector('li'); };
   const show = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     for (const t of tiles) t.parentElement.hidden = (group !== '' && !(t.parentElement.dataset.group || '').split(' ').includes(group)) || !words.every(w => texts.get(t).includes(w));
     const none = tiles.every(t => t.parentElement.hidden);
     pick.disabled = none;
+    showAgain();
     document.getElementById('none').textContent = !none ? '' : group ? 'No games found here. Press All to search every game.' : 'No games found. Try another word.';
   };
-  for (const b of choices) b.addEventListener('click', () => {
+  const choose = b => {
     for (const c of choices) c.setAttribute('aria-pressed', c === b);
     group = b.value;
     show();
+  };
+  for (const b of choices) b.addEventListener('click', () => {
+    choose(b);
+    try { sessionStorage.setItem('games-home:group', group); } catch { /* storage blocked */ }
+    // The row can scroll sideways, and the list below may have become much shorter.
+    filter.scrollTo({ left: b.offsetLeft - (filter.clientWidth - b.offsetWidth) / 2 });
+    const top = document.querySelector('main').getBoundingClientRect().top + scrollY;
+    if (scrollY > top) scrollTo(0, top);
   });
   search.addEventListener('input', show);
   search.addEventListener('keydown', e => { if (e.key === 'Enter') search.blur(); }); // Puts the keyboard of a tablet away.
-  filter.hidden = false;
-  pick.hidden = false;
+  filter.hidden = pick.hidden = search.hidden = false;
+  // Coming back from a game keeps the group that was chosen.
+  try {
+    const before = choices.find(c => c.value && c.value === sessionStorage.getItem('games-home:group'));
+    if (before) { choose(before); filter.scrollLeft = before.offsetLeft - (filter.clientWidth - before.offsetWidth) / 2; }
+  } catch { /* storage blocked */ }
   pick.addEventListener('click', () => {
     // On a touch screen, skip games whose tile says they need a mouse.
     const touch = matchMedia('(hover: none)').matches;
@@ -628,11 +712,6 @@ footer a:hover { color: var(--ink); }
   const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (!installed) {
-    // Only Safari on an iPad or iPhone has navigator.standalone.
-    if (navigator.standalone === false) say('To play offline, press Share, then Add to Home Screen.');
-    return;
-  }
   const games = tiles.map(t => t.getAttribute('href')).filter(href => href.startsWith('dist/'));
   const files = ['./', 'manifest.json', 'app/icon-180.png', ...tiles.map(t => t.querySelector('img').getAttribute('src')), ...games];
   let busy = false;
@@ -670,8 +749,40 @@ footer a:hover { color: var(--ink); }
       busy = false;
     }
   };
-  saveAll();
-  addEventListener('online', saveAll);
+  if (installed) {
+    saveAll();
+    addEventListener('online', saveAll);
+    return;
+  }
+  // Only Safari on an iPad or iPhone has navigator.standalone.
+  if (navigator.standalone === false) { say('To play offline, press Share, then Add to Home Screen.'); return; }
+  // Chrome, Edge and Samsung Internet say when the site can be installed, and let the page ask.
+  const install = document.getElementById('install');
+  let offer = null;
+  const hint = setTimeout(() => {
+    // Firefox never says so, and others not always.
+    if (/Android/i.test(navigator.userAgent)) say('To play offline, open the menu of the browser, then press Install or Add to Home screen.');
+  }, 4000);
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    clearTimeout(hint);
+    offer = e;
+    install.hidden = false;
+    say('Install the games to play them offline, from an icon of their own.');
+  });
+  install.addEventListener('click', () => {
+    // An offer can be used once. The browser sends another if the answer was no.
+    offer?.prompt();
+    offer = null;
+    install.hidden = true;
+    note.hidden = true;
+  });
+  addEventListener('appinstalled', () => {
+    clearTimeout(hint);
+    install.hidden = true;
+    // The app shares this browser's storage, so the games can be saved right away.
+    saveAll();
+  });
 })();
 </script>
 </body>

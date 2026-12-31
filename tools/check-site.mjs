@@ -37,6 +37,7 @@ for (const { href, icon } of tiles) {
 // What makes the site installable and playable offline.
 const manifest = JSON.parse(read('manifest.json'));
 for (const { src } of manifest.icons) need(has(src), `manifest.json: ${src} does not exist`);
+need(manifest.icons.some(i => i.purpose === 'maskable'), 'manifest.json: no maskable icon for Android');
 need(has('app', 'icon-180.png') && page.includes('href="app/icon-180.png"'), 'index.html: no home screen icon for iPad');
 need(page.includes("register('sw.js')") && has('sw.js'), 'index.html: does not register sw.js');
 for (const slug of games) need(has('dist', slug, 'index.html') && read('dist', slug, 'index.html').includes('../../index.html'), `${slug}: no link back to the landing page, so an installed player is stuck in it`);
