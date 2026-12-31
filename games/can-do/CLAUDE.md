@@ -1,0 +1,77 @@
+# Can Do
+
+A first-person 3D incremental for children. A mountain of a billion cans stands behind a scrapyard. Grab cans, crush them with a hand press, sell them flat to Maggie the magpie, and buy bigger bags, bigger presses and sillier helpers.
+
+Built in December 2026 on request, for the owner's children: full screen in a browser and on an iPad.
+
+**The number is real.** The goal is exactly 1,000,000,000 cans, each of them counted. The mountain has as much in it as there are cans to go.
+
+## Files
+
+- `sim.js`: walking, working, the press, the shop, helpers, finds, golden cans, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`.
+- `models.js`: everything in the yard, from simple shapes, and `CanField`, which draws many cans at once. `HELPER_SPOTS` says where helpers stand.
+- `world.js`: `World` draws a `Sim` and never changes it, except for turning the player to the machine at the end. `pictures()` makes the shop's pictures from the same models.
+- `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
+- `tools/balance.mjs`: the check.
+
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
+
+## Rules for a children's game
+
+- Nobody loses, nothing runs out, no timers that punish, no ads or links, nothing sent anywhere.
+- **One button plays the whole game.** `sim.next()` decides the next useful thing. The big button shows it, walks there and does it. The check fails if it ever leads nowhere.
+- Holding goes on crushing, so nobody has to tap fast. Tapping is no quicker.
+
+## How it plays
+
+- **Round:** heap, press, truck. Raw cans and flat ones have room of their own. Flat ones take a fifth of the room.
+- **Shop:** `UPS` (press, carry, speed, shoes, shine, lucky, chute, motor, belt) and `HELPERS`. Things stay hidden until they are nearly affordable. The conveyor, motor and slide do away with the walking later on.
+- **Helpers** crush and sell by themselves. Every ten of a kind make that kind half as fast again. Up to three of a kind are drawn, from 1, 10 and 25.
+- **Fizz:** pulling the lever oneself fills the big button. Then eight seconds of double cans and faster pulls.
+- **Golden can:** rolls through the yard about every 90 seconds. Pressing it or walking into it pays.
+- **Finds** (`FINDS`): ten things that sound like cans but are not. They only turn up when the player pulls the lever, stand on a shelf, and add a tenth to the pay each.
+- **The last can** waits for the player: at 999,999,999 all machines stop (`sim.last`).
+- **The end:** under the mountain was a drinks machine with a stuck button. It can be seen from about 700 million. After that another billion falls, and so on for ever.
+
+## Balance
+
+Simulated children, minutes for the billion: dreamy 230, usual 195, keen 170. One who plays ten minutes and then only shops needs 355. Real ones will be slower. The usual child crushes about 44% with their own press. The longest wait for something to buy is about 2 minutes. The first helper comes after 3 minutes.
+
+The player's press must stay worth using: if helpers do much more than half, make them dearer (`DEARER`).
+
+## Controls
+
+- **Touch:** the big button; press a thing to walk to it and use it; drag to look; the ring at the bottom left walks.
+- **Mouse and keys:** the same with the mouse. WASD or the up and down arrows walk, left and right arrows turn, hold Space or E to work, B opens the shop.
+- The full screen button is hidden where a browser has no such thing, and in the installed app.
+
+## Saving
+
+- Keys `can-do-1` to `can-do-3`, one per player, through `SaveSlot`: every ten seconds, after buying, and when the page is left. `can-do` holds the sound setting.
+- `ups` and `helpers` are stored by id: never rename one. `finds` is how many were found: never reorder `FINDS`.
+- `at` is when it was saved. Helpers go on at half speed for up to an hour after that (`away`), but never take the last can.
+- `Sim` checks every value. If the same game opens in another tab, the older tab stops.
+
+When testing in a browser, remove only this game's keys. All games at the same address share localStorage.
+
+## Drawing
+
+- The mountain is one mesh with a picture of cans on it. Only cans near the yard are models.
+- `world.live` is filled anew every frame with all loose cans: on the press, in tubs and bags, in the air, under helpers.
+- Upright screens get a wider view and hold things lower.
+- `pace()` lowers the sharpness, then turns shadows off, on a slow machine.
+- In a hidden page browsers draw about two frames a second. That is not the game being slow.
+
+## Checks
+
+- `node games/can-do/tools/balance.mjs` from the root (a few seconds): the first cans, the last can, saves, damaged saves, walls, and four kinds of player.
+- `npm run publish:can-do`, then play at 1280×800, 1024×768, 744×1133, 375×812 and 740×360.
+- In the console `sim`, `world` and `tick(dt)` are reachable by name.
+
+## Status
+
+Complete. Played in the app's built-in browser (Chromium) at the sizes above, by script and with real and simulated presses: the first round, the late game, the ending and the next billion.
+
+Not tested: a real iPad (touch feel, frame rate, sound), Safari, a whole game by hand, and the game with a child.
