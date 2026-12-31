@@ -36,7 +36,7 @@ function open(which) {
   world.reset(sim);
   party = 0;
   shown.clear();
-  $('toast').classList.remove('on');
+  quiet();
   $('start').close();
   if (data.at > 0) welcome((Date.now() - data.at) / 1000);
   if (sim.last) lastCan();
@@ -46,6 +46,8 @@ function open(which) {
 function showStart() {
   save();
   slot = null;
+  // Leaving during the finale must not bring its message up here.
+  party = 0;
   $('slots').replaceChildren(...SLOTS.map((s, i) => {
     const data = s.read(), button = element('button', {}, `Player ${i + 1}`, element('small', {}, data ? `${short(new Sim(data).crushed)} cans crushed` : 'New game'));
     button.onclick = () => open(s);
@@ -73,9 +75,14 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---- messages ----
-let toastFor = 0, party = 0;
-// `html` is only ever text from this game.
-function toast(html, picture, seconds = 4) {
+let toastFor = 0, party = 0, waiting = [];
+// `html` is only ever text from this game. News waits for the message before it. Answers to a press come `now`.
+function toast(html, picture, seconds = 4, now = false) {
+  if (toastFor > 0 && !now) {
+    waiting.push([html, picture, seconds]);
+    toastFor = Math.min(toastFor, 2.5);
+    return;
+  }
   const box = $('toast'), img = box.querySelector('img');
   box.querySelector('p').innerHTML = html;
   if (picture) img.src = picture;
@@ -92,7 +99,15 @@ function pop(text, gold = false) {
   // A hidden page never ends an animation.
   while ($('pops').children.length > 6) $('pops').firstChild.remove();
 }
-const lastCan = () => toast('<b>One can left!</b>Everybody has stopped to watch. This one is yours.', pics.shine, 12);
+const quiet = () => {
+  waiting = [];
+  toastFor = 0;
+  $('toast').classList.remove('on');
+};
+const lastCan = () => {
+  quiet();
+  toast('<b>One can left!</b>Everybody has stopped to watch. This one is yours.', pics.shine, 12);
+};
 function happen(e) {
   world.happen(e, sim);
   if (e.type === 'crush') sound.play('crush', sim.ups.press / 11);
@@ -109,7 +124,7 @@ function happen(e) {
   if (e.type === 'roll' && sim.crushed < 5000) toast('<b>A golden can!</b>Press it before it rolls away.', pics.lucky, 5);
   if (e.type === 'fizz') toast('<b>Fizz time!</b>Twice the cans, and faster. Keep crushing!', null, 3);
   if (e.type === 'find') toast(`<b>That is not a can!</b>${e.find.name}. ${e.find.text}`, pics[e.find.id], 6);
-  if (e.type === 'nothing') toast(e.at === 'truck' ? 'Maggie only buys flat cans. Crush some first!' : 'The press is empty. Fetch some cans from the heap!', null, 3);
+  if (e.type === 'nothing') toast(e.at === 'truck' ? 'Maggie only buys flat cans. Crush some first!' : 'The press is empty. Fetch some cans from the heap!', null, 3, true);
   if (e.type === 'milestone') {
     sound.play('party');
     toast(`<b>${short(e.at)} cans crushed!</b>${{ 100: 'Your arm is warming up.', 1000: 'That is a whole garage full.', 10000: 'The neighbours are asking about the noise.', 100000: 'Stacked up, they would reach space… nearly!', 1e6: 'A real million. Nine hundred and ninety-nine to go.', 1e7: 'Look, the mountain is not even dented.', 1e8: 'Is something sticking out of that mountain?' }[e.at]}`, pics.shine, 6);
@@ -127,7 +142,7 @@ function happen(e) {
     save();
     $('wonStats').textContent = `It took ${span(sim.time)}. You crushed ${short(sim.byHand)} with your own press, and your helpers did the rest.`;
     // The yard stands still at exactly a billion while the player looks up at the machine.
-    toastFor = 0;
+    quiet();
     party = 5;
   }
 }
@@ -136,9 +151,37 @@ function happen(e) {
 const shown = new Map();
 function card(id) {
   const button = element('button', { className: 'card' }, element('img', { alt: '' }), element('b'), element('small'), element('span', { className: 'cost' }));
-  button.onclick = () => {
-    if (!sim.buy(id)) return sound.play('no');
-    save();
+  const buy = () => {
+    if (!sim.buy(id)) return false;
+    // Starts the little jump again each time.
+    button.classList.remove('bought');
+    void button.offsetWidth;
+    button.classList.add('bought');
+    showShop();
+    return true;
+  };
+  // Holding goes on buying. The click that ends a hold does nothing.
+  let timer = 0, held = false;
+  const again = () => {
+    held = true;
+    timer = buy() ? setTimeout(again, 120) : 0;
+  };
+  const end = () => {
+    clearTimeout(timer);
+    timer = 0;
+    if (held) save();
+  };
+  button.onpointerdown = () => {
+    held = false;
+    clearTimeout(timer);
+    timer = setTimeout(again, 500);
+  };
+  button.onpointerup = button.onpointercancel = button.onpointerleave = end;
+  button.onclick = e => {
+    // A key press has no pointer before it.
+    if (held && e.detail) return;
+    if (buy()) save();
+    else sound.play('no');
   };
   return button;
 }
@@ -281,6 +324,7 @@ function steer(e) {
 }
 pad.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId);
+  if (!p && e.pointerType === 'mouse') pad.classList.toggle('over', !!slot && !!aim(e));
   if (!p) return;
   if (p.stick) return steer(e);
   if (!p.moved && Math.hypot(e.clientX - p.fromX, e.clientY - p.fromY) > 12) {
@@ -310,7 +354,7 @@ const lift = e => {
     else if (p.at === 'shelf') openMenu(true);
     else if (HELPERS[p.at]) {
       for (const h of world.helpers.get(p.at)) h.hop = 0.8;
-      toast(`<b>${HELPERS[p.at].name}</b>${HELPERS[p.at].text}`, pics[p.at], 3);
+      toast(`<b>${HELPERS[p.at].name}</b>${HELPERS[p.at].text}`, pics[p.at], 3, true);
     }
   }
 };
@@ -362,6 +406,13 @@ addEventListener('blur', letGo);
 // So that Space goes on crushing after the shop was opened with the mouse.
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => document.activeElement?.blur?.());
 
+// ---- turning towards a golden can ----
+let turning = false;
+$('spot').onclick = () => {
+  turning = true;
+  sim.goal = sim.task = null;
+};
+
 // ---- the loop ----
 const LABEL = { grab: 'Grab cans', tip: 'Tip them in', crush: 'Crush!', take: 'Take the flat ones', sell: 'Sell!' };
 const GO = { pile: 'Fetch cans', press: 'To the press', truck: 'To the truck' };
@@ -383,6 +434,13 @@ function hud(dt) {
     box.setAttribute('aria-label', `${sim.crushed.toLocaleString('en')} cans crushed`);
   }
   write('goal', sim.won ? 'cans crushed, and counting' : 'of 1,000,000,000 cans crushed');
+  const goal = [100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, BILLION].find(n => sim.crushed < n) ?? (Math.floor(sim.crushed / BILLION) + 1) * BILLION;
+  const line = `Next party at ${short(goal)}`, bar = $('party');
+  if (bar.lastChild.textContent !== line) bar.lastChild.textContent = line;
+  bar.firstChild.style.transform = `scaleX(${((sim.crushed % BILLION) / Math.min(BILLION, goal)).toFixed(3)})`;
+  const turn = sim.gold ? world.turnTo(sim.gold.x, sim.gold.z, sim) : 0;
+  $('spot').hidden = !turn;
+  $('spot').className = turn > 0 ? 'left' : 'right';
   next = sim.next();
   // While it is held down the button keeps the word it was pressed with.
   const near = sim.near(next.id);
@@ -393,13 +451,22 @@ function hud(dt) {
   const ready = [...Object.keys(UPS), ...Object.keys(HELPERS)].filter(id => sim.shown(id) && sim.canBuy(id)).length;
   $('ready').hidden = !ready;
   write('ready', String(ready));
-  if ((toastFor -= dt) <= 0) $('toast').classList.remove('on');
+  if ((toastFor -= dt) <= 0) {
+    const [news] = waiting.splice(0, 1);
+    if (news) toast(...news);
+    else $('toast').classList.remove('on');
+  }
 }
 function tick(dt) {
   const paused = !slot || stopped || party > 0 || $('won').open;
   if (!paused) {
     if (keys.has('ArrowLeft')) sim.look(dt * 1.9, 0);
     if (keys.has('ArrowRight')) sim.look(-dt * 1.9, 0);
+    if (turning) {
+      const turn = sim.gold ? world.turnTo(sim.gold.x, sim.gold.z, sim) : 0;
+      if (turn) sim.look(Math.sign(turn) * dt * 4, 0);
+      else turning = false;
+    }
     // Time goes on while shopping.
     sim.step(dt);
     for (const e of sim.events.splice(0)) happen(e);
@@ -427,7 +494,7 @@ if (world) {
     else makers[id] = make;
   }
   pics = pictures(makers);
-  world.landed = id => { if (['elephant', 'dinosaur', 'robot'].includes(id)) sound.play('thud', id === 'robot' ? 1 : 0.4); };
+  world.landed = id => { if (slot && ['elephant', 'dinosaur', 'robot'].includes(id)) sound.play('thud', id === 'robot' ? 1 : 0.4); };
   world.reset(sim);
   world.resize();
   addEventListener('resize', () => world.resize());

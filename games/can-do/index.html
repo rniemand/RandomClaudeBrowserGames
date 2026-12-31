@@ -13,13 +13,14 @@
   <div id="pad"><div id="stick" aria-hidden="true"><i></i></div></div>
   <header id="hud">
     <p id="money" aria-label="Money"><b id="moneyText">$0</b><span id="rateText"></span></p>
-    <div id="counter"><p id="digits" role="img" aria-label="Cans crushed"></p><p id="goal"></p></div>
+    <div id="counter"><p id="digits" role="img" aria-label="Cans crushed"></p><p id="goal"></p><p id="party"><i></i><span></span></p></div>
     <button id="shopButton"><span>Shop</span><b id="ready" hidden></b></button>
     <button id="fullButton" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
     <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
   </header>
   <div id="toast" role="status"><img alt="" width="72" height="72"><p></p></div>
   <div id="pops" aria-hidden="true"></div>
+  <button id="spot" hidden><i aria-hidden="true"></i>Golden can!</button>
   <div id="foot">
     <button id="act"><i id="fizz"></i><span id="actText"></span><small id="actMore"></small></button>
   </div>
@@ -53,6 +54,7 @@
     <li>Drag to look around. <span class="touch">The ring at the bottom left walks.</span></li>
     <li>Pulling the lever yourself fills the red button with fizz. When it is full, you crush faster, and twice as many.</li>
     <li>A golden can rolling by is worth a lot. Press it before it gets away.</li>
+    <li>Hold a button in the shop to keep buying the same thing.</li>
     <li>Every ten helpers of one kind make all of that kind half as fast again.</li>
     <li>Helpers work for up to an hour after you leave, at half speed.</li>
     <li class="keys">Keys: WASD or the up and down arrows walk, left and right arrows turn, hold Space to work, B opens the shop.</li>
@@ -87,13 +89,13 @@
   // The game's scripts expect these as globals. They are deferred, so they run after this.
   // Only what the game uses is named, so publishing can leave the rest of three.js out.
   import {
-    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide,
+    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DodecahedronGeometry, DoubleSide,
     Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D,
     PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
   } from 'three';
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   globalThis.THREE = {
-    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide,
+    Box3, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DodecahedronGeometry, DoubleSide,
     Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D,
     PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
   };

@@ -87,6 +87,13 @@ function checks() {
   const on = new Sim({ ...near, won: true, crushed: 2 * BILLION - 5 });
   run(on, 1);
   check(on.crushed > 2 * BILLION && on.events.some(e => e.type === 'again'), 'The game does not go on');
+  // Helpers earn what the cans are worth, however many frames a second there are.
+  for (const hz of [24, 60, 120]) {
+    const r = new Sim({ ups: { shine: 1 }, helpers: { raccoon: 9 } });
+    r.me.z = 9; // Out of the way of golden cans.
+    for (let i = 0; i < 100 * hz; i++) r.step(1 / hz);
+    check(Math.abs(r.money - r.crushed * r.pay) < 2 && Math.abs(r.crushed - 450) < 3, `Helpers earned ${r.money} for ${r.crushed} cans`);
+  }
   // Saves.
   const data = JSON.parse(JSON.stringify(l.save()));
   check(JSON.stringify(new Sim(data).save()) === JSON.stringify(data), 'A save changes when it is loaded');

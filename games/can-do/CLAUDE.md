@@ -30,14 +30,17 @@ These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, 
 - **Shop:** `UPS` (press, carry, speed, shoes, shine, lucky, chute, motor, belt) and `HELPERS`. Things stay hidden until they are nearly affordable. The conveyor, motor and slide do away with the walking later on.
 - **Helpers** crush and sell by themselves. Every ten of a kind make that kind half as fast again. Up to three of a kind are drawn, from 1, 10 and 25.
 - **Fizz:** pulling the lever oneself fills the big button. Then eight seconds of double cans and faster pulls.
-- **Golden can:** rolls through the yard about every 90 seconds. Pressing it or walking into it pays.
+- **Golden can:** rolls through the yard about every 90 seconds. Pressing it or walking into it pays. When it is out of view, a button at the edge turns the player towards it.
 - **Finds** (`FINDS`): ten things that sound like cans but are not. They only turn up when the player pulls the lever, stand on a shelf, and add a tenth to the pay each.
+- **Parties** come at every power of ten from 100. The bar under the counter shows how far the next one is.
 - **The last can** waits for the player: at 999,999,999 all machines stop (`sim.last`).
 - **The end:** under the mountain was a drinks machine with a stuck button. It can be seen from about 700 million. After that another billion falls, and so on for ever.
 
 ## Balance
 
-Simulated children, minutes for the billion: dreamy 230, usual 195, keen 170. One who plays ten minutes and then only shops needs 355. Real ones will be slower. The usual child crushes about 44% with their own press. The longest wait for something to buy is about 2 minutes. The first helper comes after 3 minutes.
+Simulated children, minutes for the billion: dreamy 230, usual 195, keen 170. One who plays ten minutes and then only shops needs 365. Real ones will be slower. The usual child crushes about 44% with their own press. The longest wait for something to buy is about 2 minutes. The first helper comes after 3 minutes.
+
+Sales carry the odd cents over (`change`). Never round each sale: helpers sell many times a second, and the pay would depend on the frame rate.
 
 The player's press must stay worth using: if helpers do much more than half, make them dearer (`DEARER`).
 
@@ -45,6 +48,8 @@ The player's press must stay worth using: if helpers do much more than half, mak
 
 - **Touch:** the big button; press a thing to walk to it and use it; drag to look; the ring at the bottom left walks.
 - **Mouse and keys:** the same with the mouse. WASD or the up and down arrows walk, left and right arrows turn, hold Space or E to work, B opens the shop.
+- Holding a button in the shop goes on buying.
+- Messages queue up, so that two at once can both be read. Answers to a press jump the queue (`now`).
 - The full screen button is hidden where a browser has no such thing, and in the installed app.
 
 ## Saving
@@ -66,7 +71,7 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Checks
 
-- `node games/can-do/tools/balance.mjs` from the root (a few seconds): the first cans, the last can, saves, damaged saves, walls, and four kinds of player.
+- `node games/can-do/tools/balance.mjs` from the root (a few seconds): the first cans, the last can, pay at different frame rates, saves, damaged saves, walls, and four kinds of player.
 - `npm run publish:can-do`, then play at 1280×800, 1024×768, 744×1133, 375×812 and 740×360.
 - In the console `sim`, `world` and `tick(dt)` are reachable by name.
 

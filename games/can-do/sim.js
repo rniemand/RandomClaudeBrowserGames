@@ -7,7 +7,7 @@ const BILLION = 1e9;
 const PLACES = {
   pile: { x: 0, z: -9.4, r: 3.3, stand: [0, -5], look: 1.15 },
   press: { x: -3.8, z: -3.6, r: 1.15, stand: [-3.8, -1.5], look: 1.1 },
-  truck: { x: 4.6, z: -4, r: 2.1, stand: [3.7, -1.5], look: 1.2 },
+  truck: { x: 4.6, z: -4, r: 2.1, stand: [3.5, -0.7], look: 1.75 },
 };
 const YARD = 12.5; // How far from the middle a player can go, and
 const BACK = -7.5; // how far towards the mountain, where the helpers work.
@@ -114,6 +114,7 @@ class Sim {
     this.fizz = 0; // From 0 to 1.
     this.fizzing = 0; // Seconds left.
     this.part = 0; // Of a can, from the helpers.
+    this.change = 0; // Of a dollar, from sales.
     this.beltPart = 0;
     this.rest = 0; // Until the motor pulls again.
     this.me = { x: 0, z: 1.5, yaw: 0, pitch: -0.05, moving: 0 };
@@ -378,7 +379,9 @@ class Sim {
     }
   }
   sell(n, hand = false) {
-    const pay = Math.ceil(n * this.pay);
+    // Helpers sell a few cans many times a second, so rounding each sale would pay them far too much or nothing.
+    const all = n * this.pay + this.change, pay = Math.floor(all + 1e-9);
+    this.change = Math.max(0, all - pay);
     this.money += pay;
     if (hand) this.events.push({ type: 'sell', n, pay });
   }

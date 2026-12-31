@@ -80,8 +80,8 @@ class World {
     const cone = new THREE.ConeGeometry(95, 70, 72, 22, true).toNonIndexed(), at = cone.attributes.position;
     for (let i = 0; i < at.count; i++) {
       const x = at.getX(i), y = at.getY(i) + 35, z = at.getZ(i), a = Math.atan2(z, x), up = y / 70;
-      const lump = 1 + (Math.sin(a * 5 + y * 0.11) * 0.08 + Math.sin(a * 11 - y * 0.2) * 0.05 + Math.sin(a * 23 + y * 0.6) * 0.025) * (1 - up * 0.5);
-      at.setXYZ(i, x * lump, Math.max(-0.5, y + Math.sin(a * 7 + y * 0.5) * 1.4 * (1 - up)), z * lump);
+      const lump = 1 + (Math.sin(a * 5 + y * 0.03) * 0.08 + Math.sin(a * 11 - y * 0.06) * 0.05 + Math.sin(a * 23 + y * 0.12) * 0.02) * (1 - up * 0.5);
+      at.setXYZ(i, x * lump, Math.max(-0.5, y + Math.sin(a * 7 + y * 0.2) * 1.4 * (1 - up)), z * lump);
     }
     cone.computeVertexNormals();
     const map = this.heapMap.clone();
@@ -145,6 +145,7 @@ class World {
     this.truck.group.rotation.y = -0.25;
     scene.add(this.truck.group);
     this.happy = 0;
+    this.fresh = 1; // From 0 to 1 while the next cans drop onto the press.
 
     // Around the press: the tub it eats from, the crate it fills, and what replaces walking.
     const { press } = PLACES;
@@ -269,6 +270,7 @@ class World {
       this.happy = 1;
     }
     if (e.type === 'crush') {
+      this.fresh = 0;
       const wild = sim.fizzing > 0;
       this.burst([press.x, ANVIL + 0.1, press.z], wild ? 26 : 9, wild ? [0xffffff, 0xaef1ff, ...LABELS] : [0xffffff, 0xcfeffc, 0xdfe5ea], { speed: wild ? 4 : 2.2, up: wild ? 4.5 : 2, size: 0.04, spread: this.press.wide * 1.6 });
       this.toss([press.x, ANVIL + 0.1, press.z], [this.crate[0], 0.7, this.crate[2]], Math.min(6, e.n), 1, 0.2);
@@ -304,6 +306,13 @@ class World {
     return far < Infinity ? id : null;
   }
 
+  // How far to turn to see something, or 0 if it is in view already.
+  turnTo(x, z, sim) {
+    const { me } = sim, d = Math.atan2(me.x - x, me.z - z) - me.yaw, turn = Math.atan2(Math.sin(d), Math.cos(d));
+    const half = Math.atan(Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect);
+    return Math.abs(turn) < half * 0.92 ? 0 : turn;
+  }
+
   // ---- every frame ----
   draw(sim, dt) {
     this.time += dt;
@@ -312,6 +321,12 @@ class World {
     this.eye(sim, dt);
     live.begin();
     this.drawPress(sim, dt);
+    // The truck fills up over the game.
+    this.load ??= group(this.truck.group, -0.6, 0.86, 0.05);
+    this.truck.group.updateMatrixWorld();
+    const bed = this.load.getWorldPosition(this.v), loaded = Math.min(70, Math.floor(Math.log10(sim.crushed + 1) * 9));
+    const [bx, by, bz] = bed.toArray();
+    for (const side of [-0.6, 0.6]) this.heapOf(bx + side * 0.97, by, bz + side * 0.25, Math.ceil(loaded / 2), 0.5, 0.26, 1);
     this.drawCarry(sim, dt);
     this.drawHelpers(sim, dt);
     // Belts.
@@ -341,9 +356,9 @@ class World {
 
     const { bird } = this.truck;
     this.happy = Math.max(0, this.happy - dt);
-    bird.group.position.y = 2.27 + Math.abs(Math.sin(this.happy * 9)) * 0.4 * this.happy;
+    bird.group.position.y = PERCH + Math.abs(Math.sin(this.happy * 9)) * 0.4 * this.happy;
     bird.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * Math.abs(Math.sin(this.happy * 22)) * 1.4 * this.happy; });
-    bird.head.rotation.y = Math.atan2(me.x - 5.7, me.z + 3.8) * 0.8 + Math.sin(time * 0.9) * 0.15;
+    bird.head.rotation.y = Math.atan2(me.x - 4.2, me.z + 4.6) * 0.8 + 0.2 + Math.sin(time * 0.9) * 0.15;
 
     this.gold.visible = !!sim.gold;
     if (sim.gold) pose(this.gold, [sim.gold.x, 0.47, sim.gold.z], [1.5], [Math.PI / 2, 0, -sim.gold.x / 0.45]);
@@ -351,7 +366,7 @@ class World {
 
     const next = sim.next(), to = PLACES[next.id];
     this.arrow.visible = !sim.near(next.id) && this.show <= 0;
-    this.arrow.position.set(to.x, { pile: 2.9, press: 2.75, truck: 3.5 }[next.id] + Math.sin(time * 4) * 0.14, to.z);
+    this.arrow.position.set(to.x, { pile: 2.9, press: 2.95, truck: 4 }[next.id] + Math.sin(time * 4) * 0.14, to.z);
     this.arrow.rotation.y = time * 2;
     this.clouds.rotation.y = time * 0.004;
     this.press.wheel.rotation.y = time * (sim.stroke?.auto ? 14 : 2);
@@ -389,10 +404,12 @@ class World {
     const most = nx * nz * ny, n = Math.min(most, sim.plate >= 100 ? Math.ceil(full / sim.plate * most) : full);
     const room = press.ram.position.y - ANVIL, high = Math.min(1, room / (size * ny)), flat = s?.done ? 1 : Math.max(0, Math.min(1, (1 - high) / 0.85));
     const stepX = Math.min(size * 0.72, press.wide * 1.7 / nx), stepZ = Math.min(size * 0.72, 0.72 / nz);
+    this.fresh = Math.min(1, this.fresh + (s?.done && t < 0.72 ? 0 : dt * 5));
+    const drop = s?.done ? 0 : (1 - this.fresh) ** 2;
     if (!(s?.done && t > 0.72)) for (let i = 0; i < n; i++) {
       const cx = i % nx, cz = Math.floor(i / nx) % nz, cy = Math.floor(i / nx / nz), row = nx * nz === 1 ? 0 : 1;
       const rowX = row * (cx - (Math.min(nx, n) - 1) / 2) * stepX, rowZ = row * (cz - (Math.min(nz, Math.ceil(n / nx)) - 1) / 2) * stepZ;
-      live.add(x + rowX, ANVIL + (cy + 0.5) * size * (1 - flat * 0.85), z + rowZ, size, i * 3 + cy, flat, 0, i);
+      live.add(x + rowX, ANVIL + (cy + 0.5) * size * (1 - flat * 0.85) + drop * 0.3, z + rowZ, size * (1 - drop * 0.6), i * 3 + cy, flat, 0, i);
     }
     const some = (count, room, most) => (count ? Math.max(1, Math.min(most, Math.ceil(Math.min(1, count / room) * most))) : 0);
     this.heapOf(this.tub[0], this.tub[1] + 0.42, this.tub[2], Math.min(sim.hopper, some(sim.hopper, sim.room, 44)), 0.3, 0.24, 0);
@@ -408,6 +425,7 @@ class World {
       const narrow = this.camera.aspect < 0.8, wide = narrow ? 0.22 : 0.34;
       const p = this.before(side * (held && !sim.ups.carry ? 0.17 : wide), (held ? -0.31 : -0.4) + Math.sin(this.steps + i * 3) * 0.012 - (narrow ? 0.14 : 0), narrow ? -0.85 : -0.72);
       if (i) p.lerp(grip, this.reach);
+      h.scale.setScalar(narrow ? 0.8 : 1);
       h.position.copy(p);
       h.quaternion.copy(this.camera.quaternion);
     });
@@ -515,7 +533,7 @@ function pictures(makers, size = 144) {
     if (id === 'moon') box.max.y = 18.5;
     box.getCenter(mid);
     box.getSize(all);
-    const far = Math.max(all.x * 0.95, all.y, all.z * 0.8) * 2.75;
+    const far = Math.max(all.length() * 2.05, all.y * 2.6);
     camera.position.set(mid.x + far * 0.42, mid.y + far * 0.3, mid.z + far * 0.86);
     camera.lookAt(mid);
     renderer.render(scene, camera);

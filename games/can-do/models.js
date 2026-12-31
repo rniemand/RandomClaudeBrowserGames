@@ -166,6 +166,20 @@ function pressModel(level) {
   put(ram, ROD, steel, [0, 0.36, 0], [0.07, 0.7, 0.07]);
   put(ram, BOX, frame, [0, 0.06, 0], [wide * 1.76, 0.12, 0.76]);
   put(ram, BOX, steel, [0, 0.01, 0], [wide * 1.7, 0.04, 0.7]);
+  // Every press has something of its own on top.
+  const top = group(g, 0, 1.94, 0), bulb = (x, y, c, r = 0.06) => put(top, BALL, paint(c, { glow: 0.9 }), [x, y, 0.05], [r]);
+  const sides = make => [-1, 1].forEach(x => make(x * wide * 0.72, x));
+  if (level === 1) sides(x => put(top, ROD, steel, [x, 0.05, 0], [0.07, 0.1, 0.07]));
+  if (level === 2) for (let i = 0; i < 5; i++) put(top, BALL, paint(0xffffff), [(i - 2) * wide * 0.4, 0, 0.14], [0.035]);
+  if (level === 3) sides(x => put(top, RING, dark, [x, 0.12, 0], [0.13, 0.13, 0.3]));
+  if (level === 4) for (let i = 0; i < 6; i++) if (i !== 2 && i !== 3) bulb((i - 2.5) * wide * 0.36, 0.06, LABELS[i]);
+  if (level === 5) sides(x => { put(top, ROD, steel, [x, 0.14, 0], [0.09, 0.3, 0.09]); put(top, BALL, steel, [x, 0.29, 0], [0.09]); });
+  if (level === 6) sides(x => [0, 1, 2].forEach(i => put(top, BOX, paint([YELLOW, 0xffffff, YELLOW][i]), [x, 0.05 + i * 0.09, 0], [0.28 - i * 0.07, 0.08, 0.2])));
+  if (level === 7) sides(x => { put(top, ROD, dark, [x, 0.17, 0], [0.07, 0.36, 0.07]); put(top, RING, steel, [x, 0.35, 0], [0.08, 0.08, 0.2], [Math.PI / 2, 0, 0]); });
+  if (level === 8) sides((x, s) => { for (let i = 0; i < 3; i++) put(top, BOX, paint(YELLOW, { glow: 0.7 }), [x + (i % 2 ? 0.05 : -0.05) * s, 0.36 - i * 0.12, 0], [0.07, 0.17, 0.05], [0, 0, (i % 2 ? 0.6 : -0.6) * s]); });
+  if (level === 9) sides(x => { for (let i = 0; i < 3; i++) put(top, new THREE.DodecahedronGeometry(1), paint([0x8f8578, 0x6f665b, 0xa39a8c][i], { flat: true }), [x + (i - 1) * 0.12, 0.05 + (i % 2) * 0.09, 0], [0.1]); });
+  if (level === 10) sides(x => { put(top, SPIKE, paint(0x5b3a33), [x, 0.12, 0], [0.19, 0.3, 0.19]); put(top, BALL, paint(0xff7a1a, { glow: 1 }), [x, 0.25, 0], [0.075, 0.05, 0.075]); bulb(x, 0.34, 0xffd02e, 0.035); });
+  if (level === 11) for (let i = 0; i < 5; i++) if (i !== 2) { put(top, SPIKE, GOLD, [(i - 2) * wide * 0.42, 0.12, 0], [0.1, 0.26, 0.1]); bulb((i - 2) * wide * 0.42, 0.27, LABELS[i], 0.045); }
   // The lever turns about the side of the frame.
   const lever = group(g, wide + 0.2, 1.45, 0);
   put(lever, ROD, dark, [0, 0, 0], [0.11, 0.14, 0.11], [0, 0, Math.PI / 2]);
@@ -296,6 +310,7 @@ function magpieModel() {
   put(g, BOX, black, [0, 0.4, -0.42], [0.12, 0.04, 0.5], [0.4, 0, 0]);
   return { group: g, head, wings };
 }
+const PERCH = 2.52; // On top of the sign.
 function truckModel() {
   const g = group(), body = paint(0x2f8fd8), dark = paint(DARK), steel = paint(STEEL);
   // The bed faces +z, where the player stands. The cab is on the right.
@@ -318,7 +333,7 @@ function truckModel() {
   g.add(board);
   for (const x of [-1.5, 0.3]) put(g, ROD, dark, [x, 1.6, -0.86], [0.04, 1.2, 0.04]);
   const bird = magpieModel();
-  bird.group.position.set(1.15, 2.27, 0.2);
+  bird.group.position.set(-0.6, PERCH, -0.82);
   g.add(bird.group);
   return { group: g, bird };
 }
@@ -608,10 +623,13 @@ const PICTURES = {
   shoes() {
     const g = group();
     for (const x of [-0.2, 0.2]) {
-      put(g, BOX, paint(0xffffff), [x, 0.05, 0], [0.26, 0.1, 0.8]);
-      put(g, BALL, paint(0x1f7ae0), [x, 0.16, 0.16], [0.13, 0.13, 0.24]);
-      put(g, BOX, paint(0x1f7ae0), [x, 0.25, -0.2], [0.24, 0.34, 0.36]);
-      put(g, BOX, paint(YELLOW), [x, 0.2, -0.02], [0.265, 0.06, 0.4], [0.5, 0, 0]);
+      put(g, BALL, paint(0xffffff), [x, 0.07, 0.02], [0.16, 0.08, 0.42]);
+      put(g, BALL, paint(RED), [x, 0.17, 0.12], [0.14, 0.13, 0.27]);
+      put(g, BALL, paint(RED), [x, 0.24, -0.17], [0.135, 0.19, 0.2]);
+      put(g, ROD, paint(0xffffff), [x, 0.41, -0.17], [0.09, 0.07, 0.1]);
+      for (const z of [0.02, 0.12]) put(g, BOX, paint(0xffffff), [x, 0.31 - z * 0.5, z], [0.13, 0.025, 0.04], [0.5, 0, 0]);
+      // Little wings, as they are quick.
+      for (let i = 0; i < 3; i++) put(g, BALL, paint(YELLOW), [x + Math.sign(x) * 0.14, 0.24 + i * 0.07, -0.24 - i * 0.05], [0.025, 0.035, 0.14 - i * 0.02], [0.4, 0, 0]);
     }
     return g;
   },
