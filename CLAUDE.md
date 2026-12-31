@@ -15,6 +15,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Angle of Repose | `games/angle-of-repose` | Incremental sandpile | `game.js` | None yet |
 | As Advertised | `games/as-advertised` | Crowd shooter like the adverts: collect +99 signs, shoot barriers and a horde of skeletons | `sim.js` | `node games/as-advertised/tools/balance.mjs` |
 | Attractive Nuisance | `games/attractive-nuisance` | Incremental magnet fishing in canals | `sim.js`, `things.js` | `node games/attractive-nuisance/tools/balance.mjs` |
+| Bee Line | `games/bee-line` | Swarm shooter in a giant garden: change shape, dodge, pick upgrades, three bosses | `sim.js` | `node games/bee-line/tools/balance.mjs` |
 | Bone Idle | `games/bone-idle` | Incremental museum of fake beasts, built bone by bone | `sim.js`, `text.js` | `node games/bone-idle/tools/balance.mjs` |
 | Branch Line | `games/branch-line` | Railway control: points and signals | `sim.js`, `valleys.js` | `node games/branch-line/tools/balance.mjs` |
 | Embermarch | `games/browser-wars` | Real-time strategy with two campaigns | `src/data.js`, `src/sim.js` | `npm test --prefix games/browser-wars` |
@@ -66,7 +67,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer and As Advertised use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised and Bee Line use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

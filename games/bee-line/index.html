@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bee Line</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232f7d4f'/><ellipse cx='11' cy='10' rx='5' ry='7' fill='%23fff' transform='rotate(-30 11 10)'/><ellipse cx='20' cy='10' rx='5' ry='7' fill='%23fff' transform='rotate(25 20 10)'/><ellipse cx='16' cy='20' rx='11' ry='8' fill='%23ffc61a'/><path d='M12 12.600v14.800M18 12.300v15.400' stroke='%23331b2e' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <header id="hud">
+    <p id="bees" aria-label="Bees"><i aria-hidden="true"></i><b></b></p>
+    <div id="middle">
+      <div id="way" role="progressbar" aria-label="Stage" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+      <div id="honey" role="progressbar" aria-label="Honey" aria-valuemin="0" aria-valuemax="100"><i></i><span>Honey</span></div>
+    </div>
+    <button id="pauseButton" aria-label="Pause"><i></i><i></i></button>
+  </header>
+  <div id="pops" aria-hidden="true"></div>
+  <p id="say" role="status"></p>
+  <button id="shape" aria-label="Change shape"><svg viewBox="0 0 60 60" aria-hidden="true"><g class="asCloud"><circle cx="30" cy="30" r="5"/><circle cx="17" cy="23" r="5"/><circle cx="43" cy="23" r="5"/><circle cx="14" cy="38" r="5"/><circle cx="46" cy="38" r="5"/><circle cx="30" cy="14" r="5"/><circle cx="30" cy="46" r="5"/></g><g class="asLine"><circle cx="30" cy="8" r="5"/><circle cx="30" cy="22" r="5"/><circle cx="30" cy="36" r="5"/><circle cx="30" cy="50" r="5"/></g></svg><span></span></button>
+</main>
+<div id="noScene" hidden><h1>Bee Line</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="home" aria-labelledby="homeTitle">
+  <h1 id="homeTitle">Bee Line</h1>
+  <p>Lead your swarm through a garden full of trouble. Spread out in a cloud, or squeeze into a line.</p>
+  <button id="goOn" class="main" hidden></button>
+  <h2 id="newTitle">Pick a season</h2>
+  <div id="seasons"></div>
+  <p id="sure" hidden>This ends the journey you are on. <button id="yes">Start a new one</button> <button id="no">Keep it</button></p>
+  <div class="row last"><button id="menuButton">How to play</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="pick" aria-labelledby="pickTitle">
+  <h2 id="pickTitle"></h2>
+  <p id="pickText"></p>
+  <div id="perks"></div>
+</dialog>
+<dialog id="end" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <p id="endScore"></p>
+  <button id="again" class="main"></button>
+  <button id="toHome">Back to the start</button>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle"></h2><button id="closeMenu">Back</button></header>
+  <div class="row"><button id="sound"></button><button id="leave">Leave this journey for later</button></div>
+  <div id="mine"></div>
+  <h3>How to play</h3>
+  <ul>
+    <li class="touch">Drag anywhere to fly. Tap, or press the round button, to change shape.</li>
+    <li class="keys">The swarm follows the mouse, and a click changes its shape. Or use the arrows or WASD, and Space. Esc pauses.</li>
+    <li><b>Cloud:</b> wide. Wakes the bees that sleep in blossoms, and stops wide rows of ants.</li>
+    <li><b>Line:</b> thin. Slips through gaps, gets every bee through a hoop, and its pollen goes through armour. The tail follows exactly where the head went.</li>
+    <li>For a moment after you change shape, nothing can touch the swarm.</li>
+    <li>Bees are lost one by one, when they touch something. The journey ends without bees.</li>
+    <li>Ants that get past you eat your honey. The journey also ends when the jar is empty.</li>
+    <li>There are nine stages, with a boss at the end of every third. The journey is saved after each stage.</li>
+  </ul>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight,
+    DynamicDrawUsage, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry,
+    TorusGeometry, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    AdditiveBlending, BoxGeometry, BufferAttribute, CanvasTexture, Color, ConeGeometry, CylinderGeometry, DirectionalLight,
+    DynamicDrawUsage, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RepeatWrapping, SRGBColorSpace, Scene, SphereGeometry,
+    TorusGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
