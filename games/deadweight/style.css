@@ -40,7 +40,7 @@ h1 { font-size: 3rem; line-height: .95; letter-spacing: -.01em; text-transform: 
 .marks li.won { background: var(--sea); border-color: var(--sea); color: #fff; }
 #shipBest { text-align: center; font-weight: 600; }
 #ahead { font-size: .92rem; color: var(--soft); text-align: center; }
-a[data-all-games] { color: var(--soft); font-size: .92rem; justify-self: center; padding: .3rem; }
+a[data-all-games] { color: var(--soft); font-size: .92rem; justify-self: center; padding: .7rem; }
 #doneWhat { font-size: 1.3rem; }
 #done h2 { font-size: 3.6rem; line-height: .9; color: var(--rhubarb); font-variant-numeric: lining-nums tabular-nums; }
 #doneBest { font-weight: 600; }

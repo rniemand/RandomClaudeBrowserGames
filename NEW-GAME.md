@@ -129,7 +129,7 @@ For three.js, copy the `<script type="importmap">` and the module after it from 
 
 ## What every game has
 
-- **A way out:** a link to `../../index.html` with `data-all-games`. Publishing hides it, except on a home screen, where it is the only way out.
+- **A way out:** a link to `../../index.html` with `data-all-games`. On a home screen, and with a controller, it is the only way out. Publishing hides it in copies that are not on the site.
 - **Full screen:** `<button data-full-screen hidden>Full screen</button>` beside that link, in the style of its neighbours, and in the pause menu. `shared/full-screen.js` does the rest and keeps it hidden where there is no such thing.
 - **A controller map:** one `usePad()` at the end of `main.js`.
 - **Sound off:** a switch that is remembered.

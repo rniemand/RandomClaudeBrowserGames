@@ -40,6 +40,7 @@ for (const { src } of manifest.icons) need(has(src), `manifest.json: ${src} does
 need(manifest.icons.some(i => i.purpose === 'maskable'), 'manifest.json: no maskable icon for Android');
 need(has('app', 'icon-180.png') && page.includes('href="app/icon-180.png"'), 'index.html: no home screen icon for iPad');
 need(page.includes("register('sw.js')") && has('sw.js'), 'index.html: does not register sw.js');
+need(page.includes("'shared/pad.js', ...tiles") && page.includes('usePad(') && read('sw.js').includes("'shared/pad.js'"), 'index.html and sw.js: no controller on the landing page, or not offline');
 for (const slug of games) need(has('dist', slug, 'index.html') && read('dist', slug, 'index.html').includes('../../index.html'), `${slug}: no link back to the landing page, so an installed player is stuck in it`);
 for (const slug of games.filter(slug => has('dist', slug, 'index.html'))) {
   const file = read('dist', slug, 'index.html');

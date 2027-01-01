@@ -43,7 +43,7 @@ These files share globals with the game, so a game that declares one of their na
 
 ## Changing one
 
-1. Find who uses it: `git grep "shared/pad.js" -- games`.
+1. Find who uses it: `git grep "shared/pad.js" -- games`. The landing page uses `pad.js` too, straight from here, so a change to it reaches players at once.
 2. Run `node shared/tools/check.mjs`.
 3. Run each of those games' own checks, and play them.
 4. Publish them, then `npm run check`.

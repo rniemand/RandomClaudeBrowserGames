@@ -13,6 +13,7 @@ button:disabled { opacity: .55; cursor: default; }
 .main { background: var(--go); }
 :focus-visible { outline: 4px solid #ffe08a; outline-offset: 2px; }
 a { color: inherit; font-weight: 700; }
+a[data-all-games] { display: inline-block; padding: 10px 6px; white-space: nowrap; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 /* ---- the house ---- */

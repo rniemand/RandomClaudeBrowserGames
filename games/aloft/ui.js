@@ -899,5 +899,5 @@ usePad({
   x: ['Space', 'Ring the bell'],
   y: ['KeyW', 'Call the whale'],
   b: ['Escape', 'Put down'],
-  start: null,
+  start: ['[data-tab=stars]', 'Stars and settings'],
 });

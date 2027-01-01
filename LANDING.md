@@ -51,9 +51,13 @@ When a game is removed, remove its tile and icon too.
 - No scripts, and no links to outside files.
 - Keep icons in `icons/`, not in game folders. `time-clicker/Update-TimeClicker.ps1` deletes everything in its folder except itself.
 
+## Controller
+
+The end of the script loads `shared/pad.js` and calls `usePad()`. The whole page counts as a menu. It starts at the first thing shown that has `data-first`, which the script gives to every tile and to "Play again". The page still works if that file is missing. See `CONTROLLER.md`.
+
 ## Rules
 
-- Keep the page self-contained: no frameworks, CDNs, web fonts or trackers.
+- Keep the page self-contained: no frameworks, CDNs, web fonts or trackers. The only script it loads is `shared/pad.js`.
 - Tiles must stay plain links in the HTML, so the page works without JavaScript.
 - Do not link to `.md` or `.ps1` files: the server answers 404 for them.
 - All games share one origin, and so one `localStorage`. The landing page uses only the keys `games-home:last` and `games-home:recent`, and `games-home:group` in `sessionStorage`. Never clear storage: it holds players' saves.
@@ -65,9 +69,9 @@ The site can be put on a home screen (on an iPad: Share, then Add to Home Screen
 
 - `manifest.json` and `app/icon-*.png` make it an app. An iPad needs a PNG icon without transparency. Android cuts `icon-maskable-512.png` into a circle or another shape, so keep everything on it within 200 px of the middle.
 - The Install button appears when the browser sends `beforeinstallprompt`. That needs https (or localhost) and does not happen when the site is installed already. On Android, a browser that sends nothing gets a line of text after four seconds.
-- Keep `display` in the manifest at `standalone`: the games look for that to show their way back.
+- Keep `display` in the manifest at `standalone`: the Full screen buttons look for that to hide.
 - **Installed, the landing page saves every tile that opens `dist/`**, about 20 MB, and says how far it is. Each time it opens online it asks the server which files changed. In an ordinary browser tab only the pages that are opened get saved.
-- `sw.js` answers with the newest file when online, and with the saved one when offline or after four seconds of waiting. It handles only the landing page, `dist/`, `icons/`, `app/` and `manifest.json`. TimeClicker looks after itself.
+- `sw.js` answers with the newest file when online, and with the saved one when offline or after four seconds of waiting. It handles only the landing page, `dist/`, `icons/`, `app/`, `manifest.json` and `shared/pad.js`. TimeClicker looks after itself.
 - The cache is called `games-offline`, in both `sw.js` and `index.html`. Never delete other caches: TimeClicker shares the address.
 - Never rename or move `sw.js` or `manifest.json`. Installed copies look for them there.
 - An iPad keeps the installed app's saves apart from Safari's, so progress made in Safari does not move across.

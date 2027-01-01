@@ -38,7 +38,7 @@ h1 { font-size: 2.6rem; line-height: 1; letter-spacing: -.01em; }
 #card h2 { font-size: 1.7rem; line-height: 1.1; color: var(--blue); }
 #valleyBest { font-weight: 700; }
 #ahead { font-size: .94rem; color: var(--soft); text-align: center; }
-a[data-all-games] { color: var(--soft); font-size: .94rem; justify-self: center; padding: .3rem; }
+a[data-all-games] { color: var(--soft); font-size: .94rem; justify-self: center; padding: .7rem; }
 #done h2 { font-size: 2rem; line-height: 1.05; }
 #doneStars { font-size: 3rem; line-height: 1; color: #e8a200; letter-spacing: .06em; }
 #doneList { display: grid; grid-template-columns: repeat(4, auto); border-block: 2px solid var(--line); padding: .4rem 0; }

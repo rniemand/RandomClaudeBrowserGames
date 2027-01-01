@@ -121,7 +121,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - Every game has a `publish.mjs` that builds `dist/<slug>/index.html` in the root, one self-contained file. Commit it whenever the game changes.
 - Every game has a `<button data-full-screen hidden>` in its menus and a controller map, `usePad()`, at the end of its main script. `npm run check` looks for both.
 - Never use the browser's `confirm()` or `prompt()` in a new game: a controller cannot answer them.
-- Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file unless the site is installed on a home screen. There it is the only way out of a game, so every game needs it.
+- Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which shows it in the published file only at its place on the site, `dist/<slug>/`, and not in a copy elsewhere. On a home screen, and with a controller, it is the only way out of a game. So every game needs it in its menus, where a controller can get to it.
 
 ## Running
 

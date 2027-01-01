@@ -112,7 +112,7 @@ dialog h2:focus-visible { outline: none; box-shadow: none; }
 dialog h3 { margin: 14px 0 6px; }
 dialog ul { margin: 0 0 .6em; padding-left: 20px; }
 dialog li { margin-bottom: 5px; }
-dialog a { display: block; margin-top: 12px; color: inherit; text-align: center; }
+dialog a { display: block; margin-top: 4px; padding: 10px; color: inherit; text-align: center; }
 .stack { display: grid; gap: 8px; }
 .stack button:not(.go), #yardBox > button { min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; font-weight: 600; }
 #storyText { font: 18px/1.5 Georgia, serif; }

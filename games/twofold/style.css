@@ -17,6 +17,7 @@ button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 20px; bor
 button:hover { background: #fff0b0; }
 :focus-visible { outline: 3px solid var(--chalk); outline-offset: 3px; }
 a { color: inherit; }
+a[data-all-games] { display: inline-block; padding: 10px 6px; white-space: nowrap; }
 kbd { display: inline-block; min-width: 1.6em; margin: 0 1px; padding: 0 5px; border-radius: 3px; background: var(--deep); color: var(--chalk); font: inherit; font-size: .85em; text-align: center; }
 
 main { height: 100dvh; display: flex; align-items: center; justify-content: center; gap: clamp(20px, 6vw, 80px); padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
@@ -25,7 +26,7 @@ h1 { font-size: 60px; line-height: 1; letter-spacing: -.04em; }
 dl { display: flex; gap: 32px; }
 dt { font-weight: 600; }
 dd { font-size: 34px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
-#acts { display: flex; align-items: center; gap: 20px; }
+#acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } #acts button { white-space: nowrap; }
 
 /* --cell and --gap are shares of the board, which is a square. */
 #board { position: relative; flex: none; width: min(640px, 100dvh - 32px, 100vw - 32px); aspect-ratio: 1; container-type: size; cursor: grab; }

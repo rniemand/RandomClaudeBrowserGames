@@ -1,20 +1,23 @@
 # Controllers
 
-Every game can be played with a game controller. `shared/pad.js` turns it into the keys and presses that a game knows already.
+The landing page and every game work with a game controller. `shared/pad.js` turns it into the keys and presses that a game knows already.
 
 ## Playing
 
-1. Plug in the controller and open a game.
+1. Plug in the controller and open the landing page or a game.
 2. **Press any button.** Browsers do not show a controller to a page before that. A list of what each button does appears for a few seconds. The View button (Back, Select) shows it again.
-3. In menus, a yellow ring shows what A will press. The stick or the arrows move it, B goes back.
-4. Games made for a mouse show a yellow cursor, moved with a stick. A presses. The arrows jump from button to button.
+3. On the landing page, the stick chooses a game, A plays it and Menu (Start) picks one at random.
+4. In menus, a yellow ring shows what A will press. The stick or the arrows move it, B goes back.
+5. **All games**, in the menu or on the title page of every game, goes back to the landing page.
+6. Games made for a mouse show a yellow cursor, moved with a stick. A presses. The arrows jump from button to button.
 
 With two controllers, A Million Candles and Dust Bunnies give one to each player.
 
 A controller cannot do everything:
 
 - **Sound and full screen** may need one press with the mouse, a key or a finger first. Browsers only trust those.
-- **The landing page** does not know controllers yet. Open the game with the mouse.
+- **The search box** on the landing page needs a keyboard.
+- **TimeClicker** comes from another repo and does not know controllers.
 - **Angle of Repose** asks with the browser's own box before it erases or imports a save. Answer that with the mouse.
 
 ## Steam Controller

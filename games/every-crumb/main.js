@@ -779,5 +779,5 @@ usePad({
   lb: ['last #tabs [data-tab]', 'Tab before'],
   rb: ['next #tabs [data-tab]', 'Next tab'],
   b: null,
-  start: null,
+  start: ['#tabs [data-tab=more]', 'More'],
 });

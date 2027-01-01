@@ -1010,4 +1010,4 @@
 })();
 
 // ---- controller ----
-usePad({ b: ['Escape', 'Put the tool away'], start: null });
+usePad({ b: ['Escape', 'Put the tool away'], start: ['#helpbtn', 'Help'] });

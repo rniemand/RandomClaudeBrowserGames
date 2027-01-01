@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(root)) return;
   const path = url.pathname.slice(root.length).replace(/(^|\/)index\.html$/, '$1');
   // Everything else is left alone, TimeClicker above all: it has its own offline copy.
-  if (path !== '' && path !== 'manifest.json' && !/^(dist|icons|app)\//.test(path)) return;
+  if (path !== '' && path !== 'manifest.json' && path !== 'shared/pad.js' && !/^(dist|icons|app)\//.test(path)) return;
   const key = url.origin + root + path;
   const fresh = (async () => {
     const answer = await fetch(e.request);
