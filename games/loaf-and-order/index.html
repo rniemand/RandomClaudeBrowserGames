@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loaf and Order</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232c4f9a'/><ellipse cx='16' cy='20' rx='12' ry='9' fill='%23e0a052'/><path d='M7 11h18l-2-5H9z' fill='%23131f45'/><path d='M5 11h22v3H5z' fill='%23ffd25e'/><circle cx='12' cy='20' r='2' fill='%232a1a20'/><circle cx='20' cy='20' r='2' fill='%232a1a20'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad" aria-hidden="true"></div>
+  <div id="pops" aria-hidden="true"></div>
+  <header id="hud">
+    <div id="order" role="img"><i></i><span></span></div>
+    <div id="top">
+      <button id="menuButton" aria-label="Menu"><i></i><i></i></button>
+      <b id="coins" class="coin"></b>
+      <span id="where"></span>
+      <div id="shiftBar"><i></i></div>
+      <button id="speed" aria-label="Speed"></button>
+    </div>
+    <div id="boss" hidden><b></b><span><i></i></span></div>
+  </header>
+  <div id="specials"></div>
+  <div id="tray"></div>
+  <div id="bottom">
+    <p id="hint"></p>
+    <div id="toolCard" hidden><b></b> <span></span><button id="lift">Take it off</button></div>
+    <div id="ready" class="row"><button id="setUp">Set up for me</button><button id="begin" class="main">Start</button></div>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+<div id="noScene" hidden><h1>Loaf and Order</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" class="over" aria-labelledby="startTitle">
+  <h1 id="startTitle">Loaf and Order</h1>
+  <p>Every night the dough rises. Then it gets up, and makes a run for it! Put your kitchen on the rim of the tin and bake it before it gets out.</p>
+  <h2>Who is baking?</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+
+<dialog id="kitchen" aria-labelledby="kitchenTitle">
+  <header><h2 id="kitchenTitle">The kitchen</h2><span class="grow"></span><b id="purse" class="coin"></b><b id="stars" class="star"></b><button id="kitchenMenu" aria-label="Menu" class="bars"><i></i><i></i></button></header>
+  <div class="tabs" role="tablist"><button role="tab" id="tabRecipes" aria-controls="recipes">Recipes</button><button role="tab" id="tabTins" aria-controls="tins">Tins</button><button role="tab" id="tabFinds" aria-controls="finds">Finds <span id="findCount"></span></button><button role="tab" id="tabMedals" aria-controls="medals">Medals <span id="medalCount"></span></button></div>
+  <section id="recipes" role="tabpanel" aria-labelledby="tabRecipes"><div id="tree"><div id="branches"></div></div><div id="detail"></div></section>
+  <section id="tins" class="scroll" role="tabpanel" aria-labelledby="tabTins"></section>
+  <section id="finds" class="scroll" role="tabpanel" aria-labelledby="tabFinds"></section>
+  <section id="medals" class="scroll" role="tabpanel" aria-labelledby="tabMedals"></section>
+  <footer><span id="next"></span><button id="bake" class="main">Bake!</button></footer>
+</dialog>
+
+<dialog id="end" class="over" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2>
+  <p id="endText"></p>
+  <p id="endPay" class="coin"></p>
+  <ul id="endNews"></ul>
+  <button id="softer" hidden>Switch to Gentle</button>
+  <div class="row"><button id="endKitchen"></button><button id="endAgain"></button></div>
+</dialog>
+
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><span class="grow"></span><button id="closeMenu" class="main">Back</button></header>
+  <div class="scroll">
+    <div class="row"><button id="sound"></button><button id="full">Full screen</button><button id="leave">Close the shop early</button></div>
+    <h3>How hard?</h3>
+    <div id="moods"></div>
+    <p class="small">You can change this at any time. It counts from the next shift.</p>
+    <h3>How to play</h3>
+    <ul class="how">
+      <li><b>Put tools on the rim.</b> Press a tool, then a place on the rim. Press one that stands there to move it or take it off.</li>
+      <li><b>Press the buns</b> to bake them yourself. Keep your finger down and slide to go on poking.</li>
+      <li><b>Keep them off the boards.</b> Every bun that gets out costs order. When it is all gone, the shift is over, but you keep every coin.</li>
+      <li><b>Spend coins on recipes</b> between shifts. Each one opens more.</li>
+      <li><b>Stars:</b> one for finishing a stage, another if no bun got out. They buy master recipes: press a tool in the tree.</li>
+      <li class="keys">Keys: Space starts, 1 to 4 are the specials, F changes the speed, P or Esc opens this menu.</li>
+    </ul>
+    <h3>Who is who</h3><div id="who"></div>
+    <p id="tally" class="small"></p>
+    <div class="row last"><button id="toStart">Change player</button><button id="wipe">Start this player again</button><a href="../../index.html" data-all-games>All games</a></div>
+    <p id="sure" class="note" hidden>This throws away everything of this player. Are you sure? <button id="wipeYes">Throw it away</button> <button id="wipeNo" class="main">Keep it</button></p>
+  </div>
+</dialog>
+<dialog id="won" class="over" aria-labelledby="wonTitle">
+  <h1 id="wonTitle">The law of the loaf</h1>
+  <p>The Upper Crust is toast, the last tin is quiet, and the whole street smells of fresh bread. That is the gang rounded up!</p>
+  <p id="wonText"></p>
+  <button id="wonOn" class="main">Keep baking</button>
+</dialog>
+<dialog id="elsewhere" class="over" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This player was opened in another tab or window, so the game stopped here to keep the save safe.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PCFShadowMap, Path, PerspectiveCamera, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene, Shape, ShapeGeometry,
+    SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Mesh, MeshBasicMaterial,
+    MeshLambertMaterial, Object3D, PCFShadowMap, Path, PerspectiveCamera, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene, Shape, ShapeGeometry,
+    SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+    mergeGeometries,
+  };
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="data.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

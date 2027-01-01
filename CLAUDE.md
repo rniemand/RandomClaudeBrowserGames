@@ -41,6 +41,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Knight Mail | `games/knight-mail` | Endless runner with close combat: jump, slide and strike, choose roads, wear kit | `sim.js` | `node games/knight-mail/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
 | Last One Spinning | `games/last-one-spinning` | Incremental about battling spinning tops | `sim.js` | `node games/last-one-spinning/tools/balance.mjs` |
+| Loaf and Order | `games/loaf-and-order` | Incremental tower defense for children: kitchen tools on the rim of a tin bake crowds of runaway buns | `sim.js`, `data.js` | `node games/loaf-and-order/tools/balance.mjs` |
 | Long Haul | `games/long-haul` | Trading by airship between floating towns, before winter comes | `sim.js`, `text.js` | `node games/long-haul/tools/balance.mjs` |
 | Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |
 | Mulch Ado | `games/mulch-ado` | Incremental horde shredder: thump undead vegetables flat, sweep them into the blades, breed them, hold the gate | `sim.js` | `node games/mulch-ado/tools/balance.mjs` |
@@ -76,7 +77,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight and Rubble and Squeak use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak and Loaf and Order use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|
