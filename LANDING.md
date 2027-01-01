@@ -4,6 +4,13 @@
 
 `npm run check` confirms that tiles, icons and published games match.
 
+## How it looks
+
+- **Every game is a small landscape.** A tile has a pale sky and a hill in the game's main colour, and the icon stands on the hill. All of it comes from `--bg` and `--fg`, so a new tile needs no CSS.
+- **The stage** fills the top with the game played last and up to three before it, or the newest games for a new player. The script fills it from the tiles (`put()`, `mark()`). With pale text its hill is darker instead of its sky paler, because there is text in the sky too (`.pale` is for dark text).
+- **"Pick one for me"** runs the stage through the games for about two seconds, then opens the one it stops at. With reduced motion it opens the game at once.
+- The groups and the search box stick to the top. Using one scrolls the list up to it. On a phone only the groups stick.
+
 ## Adding a game
 
 1. **Learn what the game is.** Read its notes and open it in a browser. Use the title the game shows, not the folder name: `browser-wars` is called Embermarch.
@@ -19,24 +26,21 @@
           <h2>Game title</h2>
           <p class="kind">Idle city builder</p>
           <p>What you do and what makes it interesting.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 ```
 
 - `href` is relative, points to the published file's folder and ends in `/`. It must not start with `games/`, which the server cannot find.
-- `--bg` is a main colour from the game itself. `--fg` is the text colour, with a contrast of at least 4.5:1 against `--bg`. Make `--bg` clearly different from the neighbouring tiles.
+- `--bg` is a main colour from the game itself. `--fg` is the text colour, with a contrast of at least 4.5:1 against `--bg`. Both must be written as `#rrggbb`: the script reads them. Make `--bg` clearly different from the neighbouring tiles.
 - `data-group` decides which filter buttons show the game: `idle`, `puzzle`, `action` or `strategy` (which includes building games). Use two, separated by a space, if both fit. Put `kids` in front for a game made for children, as in `kids puzzle`: only for games built for them, not every game a child could play.
 - `.kind` is the genre in two to four words.
 - The description is one or two short sentences, about 100 characters at most. Say what the player does, in plain words. Only claim what you have seen in the game.
-- If the game cannot be played by touch, add this after the Play span: `<span>Needs a mouse and keyboard</span>`. Keep the words "Needs a mouse": the "Pick one for me" button uses them to skip the game on touch screens.
+- If the game cannot be played by touch, add this after the description: `<div class="foot"><span>Needs a mouse and keyboard</span></div>`. Keep the words "Needs a mouse": the "Pick one for me" button uses them to skip the game on touch screens.
 - Leave `alt=""` on the icon. The title beside it already names the game.
 
 The search box looks in the title, the genre, the description and the groups of each tile, so a new tile needs nothing more. It works together with the filter button that is pressed.
 
-On touch screens and narrow ones the tiles become a grid: two across on a phone, where the description is hidden, and three or more on a tablet. The whole tile is the button there, so the Play label is hidden.
-
-The row of filters stays at the top while scrolling. "Play again" shows the last few games played, up to four, and is built by the script from their tiles.
+The whole tile is the button. Phones show two across, with the genre instead of the description. Tablets show three, and wide screens four or five.
 
 The layout adapts to any number of tiles, so no CSS changes are needed. Keep the filter to a few broad groups: only add a button when several games fit none of the existing ones.
 
@@ -45,7 +49,7 @@ When a game is removed, remove its tile and icon too.
 ## Icons
 
 - SVG with `viewBox="0 0 200 200"` and a **transparent background**: the tile supplies the colour.
-- Draw an object from the game, in flat solid shapes with a lighter and a darker side. No text, outlines or gradients. It must still read at 104 px, its size on phones.
+- Draw an object from the game, in flat solid shapes with a lighter and a darker side. No text, outlines or gradients. It must still read at 50 px, its size on the stage's small buttons, and look good at 420 px, where it stands on the stage. Let it rest near the bottom of the viewBox, because it stands on a hill with a shadow under it.
 - Keep all artwork inside the viewBox, including while it moves.
 - One slow, small looping animation is welcome. Put it in a `<style>` inside the SVG, and copy the `prefers-reduced-motion` rule from an existing icon.
 - No scripts, and no links to outside files.
@@ -53,7 +57,7 @@ When a game is removed, remove its tile and icon too.
 
 ## Controller
 
-The end of the script loads `shared/pad.js` and calls `usePad()`. The whole page counts as a menu. It starts at the first thing shown that has `data-first`, which the script gives to every tile and to "Play again". The page still works if that file is missing. See `CONTROLLER.md`.
+The end of the script loads `shared/pad.js` and calls `usePad()`. The whole page counts as a menu. It starts at the first thing shown that has `data-first`, which the stage's Play button and every tile have. The page still works if that file is missing. See `CONTROLLER.md`.
 
 ## Rules
 

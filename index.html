@@ -12,140 +12,177 @@
 <link rel="apple-touch-icon" href="app/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Games">
 <style>
-:root { color-scheme: light dark; --page: #f1f3f1; --ink: #17211f; --soft: #52605c; --line: #c3ccc8; }
-@media (prefers-color-scheme: dark) { :root { --page: #151a19; --ink: #eef2ef; --soft: #a3b0ab; --line: #3b4643; } }
-* { box-sizing: border-box; }
-html { scroll-padding-top: 84px; }
-body { -webkit-tap-highlight-color: transparent; margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
-
-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
-h1 { margin: 0; font-size: clamp(44px, 8vw, 76px); line-height: 1; font-weight: 800; letter-spacing: -.03em; }
-header p { margin: 8px 0 0; color: var(--soft); max-width: 46ch; }
-header .do { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
+:root { color-scheme: light dark; --page: #ffffff; --ink: #16191f; --soft: #555c68; --line: #c9ced6; --side: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right)); --bar: 72px; }
+@media (prefers-color-scheme: dark) { :root { --page: #121419; --ink: #f1f2f5; --soft: #a5acb9; --line: #3d434e; } }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: calc(var(--bar) + 16px); }
+body { -webkit-tap-highlight-color: transparent; margin: 0; background: var(--page); color: var(--ink); font: 17px/1.45 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { font-family: ui-rounded, "Segoe UI Variable Display", "Avenir Next", "Segoe UI", system-ui, sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+ul { list-style: none; }
+a { color: inherit; }
+button { font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
-button { touch-action: manipulation; }
-#pick, #install { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 20px; cursor: pointer; }
-#pick:hover, #install:hover { border-color: var(--ink); }
-#install { background: var(--ink); border-color: var(--ink); color: var(--page); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Every game is a small landscape: a pale sky, and a hill of its main colour that carries the
+   text. Each game sets --bg and --fg inline, and everything else derives from those two. */
+.stage, .tile { position: relative; overflow: hidden; background: var(--bg); background: color-mix(in srgb, var(--bg), #fff 14%); color: var(--fg); }
+.stage::before, .tile::before { content: ""; position: absolute; inset: var(--hill) -25% 0; border-radius: 50% 50% 0 0 / var(--curve) var(--curve) 0 0; background: var(--bg); }
+.stage > *, .tile > * { position: relative; }
+
+/* The stage: the game played last, or the newest one. Filled by the script. */
+.stage { --hill: 62%; --curve: 90px; --bg: #1d625c; --fg: #f4faf8; padding: max(20px, env(safe-area-inset-top)) var(--side) 36px; transition: background-color .2s; }
+/* It has text in its sky too. So with pale text the sky keeps the main colour, and the hill is darker. */
+.stage:not(.pale) { background: var(--bg); }
+.stage:not(.pale)::before { background: color-mix(in srgb, var(--bg), #000 20%); }
+.top, .show, .about, .shelf, .credit { max-width: 1360px; margin-inline: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: 30px; }
+#pick { min-height: 48px; padding: 0 20px; border: 2px solid currentColor; border-radius: 24px; background: none; color: inherit; }
 #pick:disabled { opacity: .5; cursor: default; }
+.show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 24px; min-height: min(440px, 54vh); }
+.show .why { font-weight: 700; }
+.show h2 { margin: 6px 0 12px; font-size: clamp(44px, 6.4vw, 92px); text-wrap: balance; }
+.show .what { max-width: 36ch; font-size: 20px; line-height: 1.4; }
+.show .go { display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; min-height: 64px; padding: 0 36px 0 30px; border-radius: 32px; background: var(--fg); color: var(--bg); font-size: 24px; font-weight: 800; text-decoration: none; }
+.show .go::before { content: ""; border: solid transparent; border-width: 11px 0 11px 18px; border-left-color: currentColor; border-radius: 3px; }
+.art { display: grid; justify-items: center; }
+.art img { grid-area: 1 / 1; width: min(100%, 420px, 52vh); height: auto; aspect-ratio: 1; }
+.art::before { content: ""; grid-area: 1 / 1; align-self: end; width: min(70%, 290px); height: 34px; margin-bottom: 4%; border-radius: 50%; background: #0000002e; }
+.art img.land { animation: land .5s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes land { from { transform: translateY(-40px) scale(.94, 1.06); } 55% { transform: scale(1.05, .95); transform-origin: bottom; } }
+.more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.more a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 4px 18px 4px 8px; border-radius: 18px; background: var(--bg); color: var(--fg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--fg), transparent 70%); font-weight: 700; text-decoration: none; }
+.more img { width: 50px; height: 50px; }
 
-/* Stays in reach while the games scroll by. Its background covers them up to the edges of the page. */
-.filter { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; margin: 0 -16px 12px; padding: max(8px, env(safe-area-inset-top)) 16px 8px; background: var(--page); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+/* The search box and the groups stay in reach while the games scroll by. */
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) max(var(--side), calc((100% - 1360px) / 2)) 12px; background: var(--page); }
+.filter { flex: 1; display: flex; gap: 4px; margin: -4px; padding: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .filter::-webkit-scrollbar { display: none; }
-#search { flex: 1 1 200px; min-width: 0; -webkit-appearance: none; appearance: none; font: inherit; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 14px; }
+.filter button { flex: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: none; color: var(--soft); }
+.filter button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+#search { flex: 0 1 280px; -webkit-appearance: none; appearance: none; min-height: 48px; padding: 0 20px; border: 2px solid var(--line); border-radius: 24px; background: none; color: var(--ink); font: inherit; }
 #search::placeholder { color: var(--soft); opacity: 1; }
-#none { margin: 0; color: var(--soft); }
+
+main { min-height: 100vh; padding: 0 var(--side) 40px; }
+#none { padding: 12px 0; color: var(--soft); }
 #none:empty { display: none; }
-.filter button { flex: none; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: none; border: 2px solid var(--line); border-radius: 12px; min-height: 48px; padding: 0 16px; cursor: pointer; }
-.filter button:hover { border-color: var(--ink); }
-.filter button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
-
-/* The last few games played, for one press. */
-.again { margin: 0 0 20px; }
-.again h2 { margin: 0 0 8px; font-size: 18px; }
-.again ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.again a { display: flex; align-items: center; gap: 12px; min-height: 80px; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--bg); color: var(--fg); font-size: 18px; font-weight: 700; line-height: 1.15; text-decoration: none; }
-.again img { flex: none; width: 60px; height: 60px; }
-.again span { min-width: 0; overflow-wrap: break-word; }
-
-/* Tiles stretch to fill each row, so any number of games looks deliberate. */
-.games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
-.games li { flex: 1 1 320px; min-width: 0; container-type: inline-size; display: flex; }
-
-/* Each game sets --bg and --fg inline. Everything else on the tile derives from those two. */
-.tile { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 20px 24px 24px; border-radius: 20px; background: var(--bg); color: var(--fg); text-decoration: none; }
-.tile img { display: block; width: 200px; height: 200px; margin: 0 auto 16px; transition: transform .25s ease-out; }
-.tile .body { flex: 1; display: flex; flex-direction: column; align-items: start; }
-.tile h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 750; letter-spacing: -.015em; }
-.tile p { margin: 8px 0 0; }
-.tile .kind { margin-top: 4px; font-size: 15px; font-weight: 600; }
-.tile .foot { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; }
-.tile .play { padding: 8px 20px; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700; }
-.tile.last .play::after { content: " again"; }
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 16px; }
+.games li { display: flex; animation: come .25s ease-out; }
+@keyframes come { from { opacity: 0; transform: scale(.95); } }
+.tile { --hill: 118px; --curve: 34px; flex: 1; display: flex; flex-direction: column; padding: 16px 20px 22px; border-radius: 22px; text-decoration: none; }
+.tile::before { transition: transform .25s ease-out; }
+.tile img { display: block; width: 148px; height: 148px; margin: 0 auto 10px; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 90%; }
+.tile h2 { font-size: 23px; line-height: 1.12; }
+.tile p { margin-top: 6px; font-size: 15.5px; line-height: 1.38; }
+.tile .kind { display: none; }
+.tile .foot { margin-top: 10px; font-size: 15px; font-weight: 700; }
 /* A press shows at once. Holding a tile must not start a menu, a selection or a drag. */
-.tile, .again a { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .12s ease-out; }
-.tile:active, .again a:active, button:active { transform: scale(.96); }
-@media (hover: hover) { .tile:hover img { transform: scale(1.07); } }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tile, .more a, .go { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .12s ease-out; }
+.tile:active, .more a:active, .go:active, button:active { transform: scale(.96); }
+.tile:is(.pad-ring, :focus-visible) img { transform: translateY(-4px) rotate(-4deg) scale(1.1); }
+@media (hover: hover) {
+  .tile:hover img { transform: translateY(-4px) rotate(-4deg) scale(1.1); }
+  .tile:hover::before { transform: translateY(8px); }
+  .filter button:not([aria-pressed="true"]):hover { color: var(--ink); background: color-mix(in srgb, var(--ink), transparent 91%); }
+  #pick:hover { background: var(--fg); color: var(--bg); }
+  .go:hover, .more a:hover { transform: scale(1.04); }
+}
 
-footer { margin-top: 20px; }
-.credit { display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: 20px; background: #d97757; color: #1f1410; }
+.about { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 32px; color: var(--soft); }
+#install { min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: var(--ink); color: var(--page); }
+footer { position: relative; overflow: hidden; padding: 56px var(--side) max(36px, env(safe-area-inset-bottom)); color: #1f1410; }
+footer::before { content: ""; position: absolute; inset: 0 -25%; border-radius: 50% 50% 0 0 / 46px 46px 0 0; background: #d97757; }
+.credit { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .credit svg { flex: none; width: 72px; height: 72px; }
-.credit h2 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 750; letter-spacing: -.015em; }
-.credit p { margin: 4px 0 0; }
-footer a { display: inline-block; padding: 10px 0; color: var(--soft); text-underline-offset: 3px; }
-footer a:hover { color: var(--ink); }
+.credit div { flex: 1 1 260px; }
+.credit h2 { font-size: 26px; }
+.credit p { margin-top: 4px; }
+.credit a { padding: 12px 0; font-weight: 700; text-underline-offset: 3px; }
 
-/* A tile with room to spare puts its picture beside the text. */
-@container (min-width: 480px) {
-  .tile { flex-direction: row; align-items: center; gap: 24px; }
-  .tile img { margin: 0; flex: none; }
-  .tile .body { align-self: stretch; }
+@media (max-width: 999px) {
+  .more li:nth-child(3) { display: none; }
+  .filter button { padding: 0 14px; }
+  #search { flex-basis: 190px; }
+  .games { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .tile { padding-inline: 16px; }
 }
-
-/* Touch screens and small ones: the whole tile is the button, and more of them fit. */
-@media (max-width: 699px), (pointer: coarse) {
-  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-  .games li { container-type: normal; }
-  .tile { flex-direction: column; align-items: stretch; gap: 0; padding: 16px; }
-  .tile img { width: 136px; height: 136px; margin: 0 auto 12px; }
-  .tile h2 { font-size: 23px; }
-  .tile p { font-size: 16px; line-height: 1.35; }
-  .tile .play { display: none; }
-  .tile .foot:not(:has(:nth-child(2))) { display: none; }
-  .tile .foot { padding-top: 10px; }
-}
-@media (max-width: 899px) { .again ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .again li:nth-child(4) { display: none; } }
 @media (max-width: 699px) {
-  .wrap { padding-top: 28px; }
-  header { margin-bottom: 20px; }
-  h1 { font-size: 44px; }
-  header .do { flex: 1 1 100%; }
-  header .do button { flex: 1 1 auto; }
-  #search { flex-basis: 100%; }
+  /* The search box scrolls away, the groups stay. */
+  .bar { --over: calc(12px + 48px); flex-direction: column-reverse; align-items: stretch; gap: 12px; top: calc(-1 * var(--over) + env(safe-area-inset-top)); padding-top: 12px; }
+  .filter { flex: none; margin: -4px calc(-4px - var(--side)); padding: 4px calc(4px + var(--side)); }
+  #search { flex: none; width: 100%; }
+  .stage { --hill: 210px; --curve: 44px; padding-bottom: 24px; }
+  h1 { font-size: 26px; }
+  .show { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 0; text-align: center; }
+  .art { order: -1; margin-top: 4px; }
+  .art img { width: 190px; }
+  .art::before { width: 130px; height: 18px; }
+  .show h2 { font-size: 42px; margin: 2px 0 8px; }
+  .show .what { margin-inline: auto; font-size: 18px; }
+  .show .go { margin-top: 16px; min-width: min(100%, 280px); justify-content: center; }
+  .more { justify-content: center; margin-top: 16px; }
+  .more a { width: 64px; height: 64px; padding: 6px; justify-content: center; }
+  .more li:nth-child(3) { display: block; }
+  .more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .tile { padding: 14px 12px; text-align: center; }
-  .tile .body { align-items: center; }
-  .tile img { width: 112px; height: 112px; max-width: 100%; margin-bottom: 8px; }
-  .tile h2 { font-size: 20px; overflow-wrap: anywhere; }
-  .tile .kind { font-size: 15px; }
-  .tile p:not(.kind) { display: none; }
-  .again ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .again li:nth-child(3) { display: none; }
-  .again a { gap: 8px; padding: 8px; font-size: 16px; }
-  .again img { width: 52px; height: 52px; }
+  .tile { --hill: 92px; --curve: 20px; padding: 12px 10px 16px; text-align: center; }
+  .tile img { width: 116px; height: 116px; margin-bottom: 8px; }
+  .tile h2 { font-size: 20px; overflow-wrap: break-word; }
+  .tile p { display: none; }
+  .tile .kind { display: block; margin-top: 4px; font-size: 15px; line-height: 1.25; }
 }
-@media (prefers-reduced-motion: reduce) { .tile img, .tile, .again a { transition: none; } .tile:active, .again a:active, button:active { transform: none; opacity: .8; } }
+/* A phone on its side. */
+@media (min-width: 700px) and (max-height: 480px) {
+  .stage { padding-top: 12px; padding-bottom: 20px; }
+  .show { min-height: 0; }
+  .show h2 { font-size: 40px; margin: 2px 0 6px; }
+  .show .what { font-size: 17px; }
+  .show .go { margin-top: 12px; min-height: 52px; font-size: 20px; }
+  .more { margin-top: 14px; }
+  .art img { width: min(100%, 210px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before { animation: none !important; transition: none !important; }
+  .tile:active, .more a:active, .go:active, button:active { transform: none; opacity: .8; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="stage">
+  <div class="top">
+    <h1>Games</h1>
+    <button id="pick" type="button" hidden>Pick one for me</button>
+  </div>
+  <!-- Filled by the script. -->
+  <section class="show" aria-labelledby="showTitle" hidden>
     <div>
-      <h1>Games</h1>
-      <p>Play right here in your browser. Your progress is saved on this device.</p>
-      <p id="offline" role="status" hidden></p>
+      <p class="why"></p>
+      <h2 id="showTitle"></h2>
+      <p class="what"></p>
+      <a class="go" data-first>Play</a>
+      <ul class="more" aria-label="More games"></ul>
     </div>
-    <div class="do">
-      <button id="install" type="button" hidden>Install</button>
-      <button id="pick" type="button" hidden>Pick one for me</button>
-      <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search" hidden>
-    </div>
-  </header>
+    <div class="art"><img alt="" width="200" height="200"></div>
+  </section>
+</header>
 
-  <main>
-    <!-- Filled by the script. -->
-    <section class="again" aria-labelledby="againTitle" hidden><h2 id="againTitle">Play again</h2><ul></ul></section>
-    <!-- Shown by the script. Each value matches a word in the data-group of the <li>s below. -->
-    <div class="filter" role="group" aria-label="Find a game" hidden>
-      <button type="button" value="" aria-pressed="true">All</button>
-      <button type="button" value="kids" aria-pressed="false">Kids</button>
-      <button type="button" value="idle" aria-pressed="false">Idle</button>
-      <button type="button" value="puzzle" aria-pressed="false">Puzzle</button>
-      <button type="button" value="action" aria-pressed="false">Action</button>
-      <button type="button" value="strategy" aria-pressed="false">Strategy</button>
-    </div>
+<!-- Shown by the script. Each value matches a word in the data-group of the <li>s below. -->
+<div class="bar" hidden>
+  <div class="filter" role="group" aria-label="Find a game">
+    <button type="button" value="" aria-pressed="true">All</button>
+    <button type="button" value="kids" aria-pressed="false">Kids</button>
+    <button type="button" value="idle" aria-pressed="false">Idle</button>
+    <button type="button" value="puzzle" aria-pressed="false">Puzzle</button>
+    <button type="button" value="action" aria-pressed="false">Action</button>
+    <button type="button" value="strategy" aria-pressed="false">Strategy</button>
+  </div>
+  <input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
+</div>
+
+<main>
+  <div class="shelf">
     <p id="none" role="status"></p>
 
     <!-- One <li> per game, newest first. See LANDING.md for how to add one. -->
@@ -156,7 +193,6 @@ footer a:hover { color: var(--ink); }
           <h2>The Last Straw</h2>
           <p class="kind">Haystack digging incremental</p>
           <p>Dig through giant haystacks for lost needles, with a rake, a pig and a tornado in a jar.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle"><a class="tile" href="dist/snow-problem/" style="--bg:#1d625c;--fg:#f4faf8">
@@ -165,7 +201,6 @@ footer a:hover { color: var(--ink); }
           <h2>Snow Problem</h2>
           <p class="kind">Snow shovelling incremental</p>
           <p>Shovel your own front walk, then the street, the highway and the airport.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle"><a class="tile" href="dist/knock-knock/" style="--bg:#f0bb4b;--fg:#17292e">
@@ -174,7 +209,6 @@ footer a:hover { color: var(--ink); }
           <h2>Knock Knock</h2>
           <p class="kind">Incremental wall smasher</p>
           <p>Punch through twelve walls to get to the party. There is a joke behind every one.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle strategy"><a class="tile" href="dist/loaf-and-order/" style="--bg:#26509c;--fg:#fff3dc">
@@ -183,7 +217,6 @@ footer a:hover { color: var(--ink); }
           <h2>Loaf and Order</h2>
           <p class="kind">Crowd-baking tower defense</p>
           <p>The dough is making a run for it! Put toasters on the rim and bake it first.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle"><a class="tile" href="dist/on-a-roll/" style="--bg:#4d2f1c;--fg:#f6f3da">
@@ -192,7 +225,6 @@ footer a:hover { color: var(--ink); }
           <h2>On a Roll</h2>
           <p class="kind">Planet carpet incremental</p>
           <p>The Moon wants a carpet. Roll up the ground, from your back garden to the whole world.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle strategy"><a class="tile" href="dist/rubble-and-squeak/" style="--bg:#2f4d1c;--fg:#fff3d0">
@@ -201,7 +233,6 @@ footer a:hover { color: var(--ink); }
           <h2>Rubble and Squeak</h2>
           <p class="kind">First-person town builder</p>
           <p>A football flattened the mouse town. Sort the bricks and build it up again, piece by piece.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids action"><a class="tile" href="dist/fare-fight/" style="--bg:#14507a;--fg:#fff6d8">
@@ -210,7 +241,6 @@ footer a:hover { color: var(--ink); }
           <h2>Fare Fight</h2>
           <p class="kind">School bus roguelike</p>
           <p>Lost property wants its seat back. Guard the bus, build your kit and get everybody to school.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids action"><a class="tile" href="dist/rest-in-paint/" style="--bg:#33285f;--fg:#ffeef8">
@@ -219,7 +249,6 @@ footer a:hover { color: var(--ink); }
           <h2>Rest in Paint</h2>
           <p class="kind">First-person zombie painter</p>
           <p>A sleepy horde wants a hug. Cover them in paint until they nod off, wave after wave.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle"><a class="tile" href="dist/can-do/" style="--bg:#8f1d1a;--fg:#fff4d6">
@@ -228,7 +257,6 @@ footer a:hover { color: var(--ink); }
           <h2>Can Do</h2>
           <p class="kind">First-person can crusher</p>
           <p>Grab cans, pull the lever and sell them flat, until a mountain of a billion is gone.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="idle"><a class="tile" href="dist/face-the-music/" style="--bg:#ffc02e;--fg:#141a3d">
@@ -237,7 +265,6 @@ footer a:hover { color: var(--ink); }
           <h2>Face the Music</h2>
           <p class="kind">Incremental monster basher</p>
           <p>Beat your drum in time, hire a marching band, and drive out the creatures that go shush.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="puzzle"><a class="tile" href="dist/streets-ahead/" style="--bg:#17407f;--fg:#fffbea">
@@ -246,7 +273,6 @@ footer a:hover { color: var(--ink); }
           <h2>Streets Ahead</h2>
           <p class="kind">Street-laying puzzle</p>
           <p>A brass band is on the march. Lay the streets in front of it, piece by piece, before it gets there.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="action"><a class="tile" href="dist/knight-mail/" style="--bg:#8f1d5e;--fg:#fff6e0">
@@ -255,7 +281,6 @@ footer a:hover { color: var(--ink); }
           <h2>Knight Mail</h2>
           <p class="kind">Endless runner</p>
           <p>Jump, slide and strike to get the post through. Send arrows back and duel Sir Render.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="idle action"><a class="tile" href="dist/mulch-ado/" style="--bg:#b8420a;--fg:#fff4dc">
@@ -264,7 +289,6 @@ footer a:hover { color: var(--ink); }
           <h2>Mulch Ado</h2>
           <p class="kind">Incremental horde shredder</p>
           <p>Undead vegetables want your lettuces. Thump them flat and sweep them into a giant shredder.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="action"><a class="tile" href="dist/bee-line/" style="--bg:#1f6b45;--fg:#fff3c4">
@@ -273,7 +297,6 @@ footer a:hover { color: var(--ink); }
           <h2>Bee Line</h2>
           <p class="kind">Swarm shooter</p>
           <p>Lead a swarm through a giant garden. Spread into a cloud, or squeeze into a line.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="action"><a class="tile" href="dist/as-advertised/" style="--bg:#3a2d52;--fg:#ffe9a8">
@@ -282,7 +305,6 @@ footer a:hover { color: var(--ink); }
           <h2>As Advertised</h2>
           <p class="kind">Crowd shooter</p>
           <p>The game from those adverts, for real: grab +99 signs and mow down a thousand skeletons.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -292,7 +314,6 @@ footer a:hover { color: var(--ink); }
           <h2>Dead Ringer</h2>
           <p class="kind">Action role-playing game</p>
           <p>Fight down through eight floors of the restless dead, find better gear, and stop the bell.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -302,7 +323,6 @@ footer a:hover { color: var(--ink); }
           <h2>Well Preserved</h2>
           <p class="kind">Jam factory and tower defense</p>
           <p>Run belts of fruit and jam past your towers. Sell what they leave, and fling the rest at the pests.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -312,7 +332,6 @@ footer a:hover { color: var(--ink); }
           <h2>Running Late</h2>
           <p class="kind">Train survival builder</p>
           <p>Build a home on a train, room by room, and keep up with the last evening on Earth.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -322,7 +341,6 @@ footer a:hover { color: var(--ink); }
           <h2>A Million Candles</h2>
           <p class="kind">Candle-pulling game for one or two</p>
           <p>A dragon is a million today. Pull every candle off his cakes, with ever sillier machines.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -332,7 +350,6 @@ footer a:hover { color: var(--ink); }
           <h2>Dust Bunnies</h2>
           <p class="kind">Moon-sweeping game for one or two</p>
           <p>Sweep dusty moons with ever sillier machines, and find out what is hiding underneath.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -342,7 +359,6 @@ footer a:hover { color: var(--ink); }
           <h2>Do As I Say</h2>
           <p class="kind">Coding puzzles for ages 8 to 12</p>
           <p>Program a robot butler who does exactly what you say. Not what you meant. What you said.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -352,7 +368,6 @@ footer a:hover { color: var(--ink); }
           <h2>Goat Boat</h2>
           <p class="kind">Spelling game for ages 8 to 12</p>
           <p>Change one letter and a goat is a boat. Help a queue of odd customers with your wand.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -362,7 +377,6 @@ footer a:hover { color: var(--ink); }
           <h2>Fright Switch</h2>
           <p class="kind">Circuit puzzles for ages 8 to 12</p>
           <p>Wire up a haunted house with batteries, switches and spoons, then let the visitors in.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids idle"><a class="tile" href="dist/kitted-out/" style="--bg:#ffd23f;--fg:#1b2c3f">
@@ -371,7 +385,6 @@ footer a:hover { color: var(--ink); }
           <h2>Kitted Out</h2>
           <p class="kind">Idle skin collector for ages 8 to 12</p>
           <p>Bop piñatas, collect skins, and turn cardboard costumes into legendary ones.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="kids puzzle"><a class="tile" href="dist/fussy-eaters/" style="--bg:#6a3fc4;--fg:#ffffff">
@@ -380,7 +393,6 @@ footer a:hover { color: var(--ink); }
           <h2>Fussy Eaters</h2>
           <p class="kind">Number game for ages 8 to 11</p>
           <p>Feed monsters exactly the right amount, and fly your café round the world on their burps.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="idle"><a class="tile" href="dist/high-and-dry/" style="--bg:#0b5570;--fg:#fff3d8">
@@ -389,7 +401,6 @@ footer a:hover { color: var(--ink); }
           <h2>High and Dry</h2>
           <p class="kind">3D idle city raiser</p>
           <p>Raise a drowned city out of the sea, street by street, and choose what gets built on each one.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
       <li data-group="idle"><a class="tile" href="dist/bone-idle/" style="--bg:#ff5a43;--fg:#10242c">
@@ -398,7 +409,6 @@ footer a:hover { color: var(--ink); }
           <h2>Bone Idle</h2>
           <p class="kind">Idle museum of fake beasts</p>
           <p>Build prehistoric beasts from ducks, forks and bicycles, and stop before the Professor objects.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -408,7 +418,6 @@ footer a:hover { color: var(--ink); }
           <h2>AI Slop Incremental</h2>
           <p class="kind">Idle data centre builder</p>
           <p>Post pictures nobody asked for, and spend the money on chips, racks and power to make more.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -418,7 +427,6 @@ footer a:hover { color: var(--ink); }
           <h2>Twofold</h2>
           <p class="kind">2048 puzzle</p>
           <p>Slide paper tiles around the grid. Two alike fold into one, all the way up to 2048.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -428,7 +436,6 @@ footer a:hover { color: var(--ink); }
           <h2>Long Haul</h2>
           <p class="kind">Airship trading</p>
           <p>Buy low and sell high between floating towns, and pay off your airship before winter.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -438,7 +445,6 @@ footer a:hover { color: var(--ink); }
           <h2>All Ships</h2>
           <p class="kind">Lighthouse pinball</p>
           <p>Keep the ball in play around a lighthouse and make the shots that bring eight ships home.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -448,7 +454,6 @@ footer a:hover { color: var(--ink); }
           <h2>Last One Spinning</h2>
           <p class="kind">Incremental top battler</p>
           <p>Launch a tin top, knock its rivals out of the bowl and spend the marbles you win on better parts.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -458,7 +463,6 @@ footer a:hover { color: var(--ink); }
           <h2>Hexwright</h2>
           <p class="kind">Turn-based tactics</p>
           <p>Three witches shove the creatures of the wood into wells, hedges and each other to save a village.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -468,7 +472,6 @@ footer a:hover { color: var(--ink); }
           <h2>Attractive Nuisance</h2>
           <p class="kind">Idle magnet fishing</p>
           <p>Sweep a magnet through a canal and land the junk that sticks before the line gives way.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -478,7 +481,6 @@ footer a:hover { color: var(--ink); }
           <h2>Looks Good to Me</h2>
           <p class="kind">Idle code review game</p>
           <p>You are an AI. Strike out the bad lines, merge the rest, and spend the thanks on copies of you.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -488,7 +490,6 @@ footer a:hover { color: var(--ink); }
           <h2>Branch Line</h2>
           <p class="kind">Railway signalling game</p>
           <p>Set the points and hold the signals to get every train to the right station on time.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -498,7 +499,6 @@ footer a:hover { color: var(--ink); }
           <h2>Nightshift</h2>
           <p class="kind">Stealth heist game</p>
           <p>Rob a museum as a cat: dodge the guards' torches, grab the exhibit and slip back out.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -508,7 +508,6 @@ footer a:hover { color: var(--ink); }
           <h2>Deadweight</h2>
           <p class="kind">Cargo-stacking game</p>
           <p>Swing cargo aboard and stack it high, then keep the ship upright through a storm.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -518,7 +517,6 @@ footer a:hover { color: var(--ink); }
           <h2>Switchback</h2>
           <p class="kind">Downhill cart racer</p>
           <p>Steer a goat's soapbox cart down winding roads, sliding round tight bends to beat the clock.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -528,7 +526,6 @@ footer a:hover { color: var(--ink); }
           <h2>Drystone</h2>
           <p class="kind">Block-building sandbox</p>
           <p>Walk a small island of moor and birch, dig into it, and build with stone, planks and glass.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -538,7 +535,6 @@ footer a:hover { color: var(--ink); }
           <h2>Hearsay</h2>
           <p class="kind">Logic deduction puzzle</p>
           <p>Read what each villager says about the others, work out who is lying and accuse them.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -548,7 +544,6 @@ footer a:hover { color: var(--ink); }
           <h2>Lamplighter</h2>
           <p class="kind">Daily light puzzle</p>
           <p>Bend one ray of sunset with mirrors and prisms to light every lantern. A new town every day.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -558,7 +553,6 @@ footer a:hover { color: var(--ink); }
           <h2>Undertow</h2>
           <p class="kind">Dice-rolling roguelike</p>
           <p>Take a small submarine down a trench. Your crew are dice: roll them, then put them to work.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -568,7 +562,6 @@ footer a:hover { color: var(--ink); }
           <h2>Counterpane</h2>
           <p class="kind">Tower defence</p>
           <p>Set out bedside things on a quilt to stop bad dreams from reaching the pillow before morning.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -578,7 +571,6 @@ footer a:hover { color: var(--ink); }
           <h2>Every Crumb</h2>
           <p class="kind">Idle ant colony</p>
           <p>Lead ants to food, dig out their nest and eat your way from a doorstep towards the whole world.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -588,7 +580,6 @@ footer a:hover { color: var(--ink); }
           <h2>Clearfell</h2>
           <p class="kind">Idle lumberjack game</p>
           <p>Swing an axe, hire woodcutters and fell every tree on a tiny globe.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -598,7 +589,6 @@ footer a:hover { color: var(--ink); }
           <h2>Crabwise</h2>
           <p class="kind">Crowd shooter</p>
           <p>Walk the causeway, gather a crew and steer their fire to keep the crabs off the town.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -608,7 +598,7 @@ footer a:hover { color: var(--ink); }
           <h2>Embermarch</h2>
           <p class="kind">Real-time strategy</p>
           <p>Gather gold, raise an army and burn the enemy out. Two campaigns, one per side, plus skirmishes.</p>
-          <div class="foot"><span class="play">Play</span><span>Needs a mouse and keyboard</span></div>
+          <div class="foot"><span>Needs a mouse and keyboard</span></div>
         </div>
       </a></li>
 
@@ -618,7 +608,6 @@ footer a:hover { color: var(--ink); }
           <h2>Aloft</h2>
           <p class="kind">Idle city builder</p>
           <p>Build a city on a chained island, then raise enough sails to break it free and fly.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -628,7 +617,6 @@ footer a:hover { color: var(--ink); }
           <h2>Angle of Repose</h2>
           <p class="kind">Idle puzzle</p>
           <p>Drop sand grain by grain until it slips. One long slide pays far more than many short ones.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -638,7 +626,6 @@ footer a:hover { color: var(--ink); }
           <h2>Syzygy</h2>
           <p class="kind">Idle rhythm game</p>
           <p>Tune the orbits of up to eight worlds so they line up, then strike the star on the beat.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
@@ -648,24 +635,28 @@ footer a:hover { color: var(--ink); }
           <h2>TimeClicker</h2>
           <p class="kind">Idle clicker</p>
           <p>Make time, one click at a time, from a single Planck time all the way to an eon.</p>
-          <div class="foot"><span class="play">Play</span></div>
         </div>
       </a></li>
 
     </ul>
-  </main>
+  </div>
+  <div class="about">
+    <p>Your progress is saved on this device.</p>
+    <p id="offline" role="status" hidden></p>
+    <button id="install" type="button" hidden>Install</button>
+  </div>
+</main>
 
-  <footer>
-    <div class="credit">
-      <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="20" width="64" height="38" rx="19" fill="#1f1410"/><path d="M22 31v16M14 39h16" stroke="#fbeee6" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="44" r="4.500" fill="#fbeee6"/><circle cx="55" cy="35" r="4.500" fill="#fbeee6"/><path d="M36 20q0-10 10-12" fill="none" stroke="#1f1410" stroke-width="4" stroke-linecap="round"/></svg>
-      <div>
-        <h2>Made by Claude</h2>
-        <p>Designed, coded and drawn by Claude, an AI from Anthropic, from ideas and requests by people.</p>
-      </div>
+<footer>
+  <div class="credit">
+    <svg viewBox="0 0 72 72" aria-hidden="true"><rect x="4" y="20" width="64" height="38" rx="19" fill="#1f1410"/><path d="M22 31v16M14 39h16" stroke="#fbeee6" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="44" r="4.500" fill="#fbeee6"/><circle cx="55" cy="35" r="4.500" fill="#fbeee6"/><path d="M36 20q0-10 10-12" fill="none" stroke="#1f1410" stroke-width="4" stroke-linecap="round"/></svg>
+    <div>
+      <h2>Made by Claude</h2>
+      <p>Designed, coded and drawn by Claude, an AI from Anthropic, from ideas and requests by people.</p>
     </div>
     <a href="https://github.com/rniemand/RandomClaudeBrowserGames">Source code on GitHub</a>
-  </footer>
-</div>
+  </div>
+</footer>
 
 <script>
 // Extras only: the page is plain links and works without this script.
@@ -678,26 +669,46 @@ footer a:hover { color: var(--ink); }
   const wanted = lost && tiles.find(t => name(t.getAttribute('href')) === lost[2]);
   const found = wanted && lost[1] + wanted.getAttribute('href');
   if (found && found !== location.pathname) { location.replace(found); return; }
+  const stage = document.querySelector('.stage'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const part = css => stage.querySelector(css);
+  // Puts a tile's game on the stage.
+  const put = (t, why) => {
+    stage.style.cssText = t.style.cssText;
+    const light = colour => parseInt(colour.slice(3, 5), 16); // Green says enough about how light a colour is.
+    stage.classList.toggle('pale', light(t.style.getPropertyValue('--fg')) < light(t.style.getPropertyValue('--bg')));
+    part('.why').textContent = why;
+    part('.show h2').textContent = t.querySelector('h2').textContent;
+    part('.what').textContent = t.querySelector('p:not(.kind)').textContent;
+    const art = part('.art img'), go = part('.go');
+    art.src = t.querySelector('img').getAttribute('src');
+    art.classList.remove('land');
+    go.href = t.getAttribute('href');
+    go.setAttribute('aria-label', `Play ${t.querySelector('h2').textContent}`);
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = t.style.getPropertyValue('--bg');
+  };
   const mark = () => {
     let last = null;
     try { last = localStorage.getItem(KEY); } catch { /* storage blocked */ }
     for (const t of tiles) t.classList.toggle('last', name(t.getAttribute('href')) === name(last));
-    again.querySelector('ul').replaceChildren(...recent().slice(0, 4).map(href => {
-      const t = tiles.find(x => x.getAttribute('href') === href), li = document.createElement('li'), a = document.createElement('a'), text = document.createElement('span');
+    // A new player sees the newest games instead.
+    const before = recent(), list = (before.length ? before.map(href => tiles.find(t => t.getAttribute('href') === href)) : tiles).slice(0, 4);
+    put(list[0], before.length ? 'Play again' : 'Newest game');
+    part('.art img').classList.add('land');
+    part('.more').replaceChildren(...list.slice(1).map(t => {
+      const href = t.getAttribute('href'), li = document.createElement('li'), a = document.createElement('a'), text = document.createElement('span');
       a.href = href;
-      a.dataset.first = '';
       a.draggable = false;
       a.style.cssText = t.style.cssText;
       text.textContent = t.querySelector('h2').textContent;
-      const img = t.querySelector('img').cloneNode();
-      a.append(img, text);
+      a.append(t.querySelector('img').cloneNode(), text);
       a.addEventListener('click', () => played(href));
       li.append(a);
       return li;
     }));
-    showAgain();
+    part('.show').hidden = false;
   };
-  const again = document.querySelector('.again');
+  part('.go').draggable = part('.art img').draggable = false;
+  part('.go').addEventListener('click', () => played(part('.go').getAttribute('href')));
   // The games played last, newest first. Only those that still have a tile.
   const recent = () => {
     try {
@@ -714,21 +725,18 @@ footer a:hover { color: var(--ink); }
     t.dataset.first = ''; // Where a controller starts: the first of these that is shown.
     t.addEventListener('click', () => played(t.getAttribute('href')));
   }
-  const filter = document.querySelector('.filter'), choices = [...filter.querySelectorAll('button')];
+  const bar = document.querySelector('.bar'), filter = document.querySelector('.filter'), choices = [...filter.querySelectorAll('button')];
   const search = document.getElementById('search');
   // Small letters without accents, so that "pinata" finds "piñata".
   const plain = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   // Everything on a tile can be searched, and its groups too.
   const texts = new Map(tiles.map(t => [t, plain([t.parentElement.dataset.group, ...[...t.querySelectorAll('h2, p')].map(e => e.textContent)].join(' '))]));
   let group = '';
-  // In the way while somebody looks for something else.
-  const showAgain = () => { again.hidden = group !== '' || search.value.trim() !== '' || !again.querySelector('li'); };
   const show = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     for (const t of tiles) t.parentElement.hidden = (group !== '' && !(t.parentElement.dataset.group || '').split(' ').includes(group)) || !words.every(w => texts.get(t).includes(w));
     const none = tiles.every(t => t.parentElement.hidden);
     pick.disabled = none;
-    showAgain();
     document.getElementById('none').textContent = !none ? '' : group ? 'No games found here. Press All to search every game.' : 'No games found. Try another word.';
   };
   const choose = b => {
@@ -739,28 +747,43 @@ footer a:hover { color: var(--ink); }
   for (const b of choices) b.addEventListener('click', () => {
     choose(b);
     try { sessionStorage.setItem('games-home:group', group); } catch { /* storage blocked */ }
-    // The row can scroll sideways, and the list below may have become much shorter.
+    // The row can scroll sideways.
     filter.scrollTo({ left: b.offsetLeft - (filter.clientWidth - b.offsetWidth) / 2 });
-    const top = document.querySelector('main').getBoundingClientRect().top + scrollY;
-    if (scrollY > top) scrollTo(0, top);
+    toShelf();
   });
-  search.addEventListener('input', show);
+  // The list below may have become much shorter, and the stage is in the way of it.
+  const toShelf = () => scrollTo({ top: stage.offsetHeight, behavior: calm.matches ? 'auto' : 'smooth' });
+  search.addEventListener('input', () => { show(); setTimeout(() => scrollTo(0, stage.offsetHeight)); }); // At once, and after the browser's own scrolling to the cursor.
   search.addEventListener('keydown', e => { if (e.key === 'Enter') search.blur(); }); // Puts the keyboard of a tablet away.
-  filter.hidden = pick.hidden = search.hidden = false;
+  bar.hidden = pick.hidden = false;
   // Coming back from a game keeps the group that was chosen.
   try {
     const before = choices.find(c => c.value && c.value === sessionStorage.getItem('games-home:group'));
     if (before) { choose(before); filter.scrollLeft = before.offsetLeft - (filter.clientWidth - before.offsetWidth) / 2; }
   } catch { /* storage blocked */ }
+  let roll = 0;
   pick.addEventListener('click', () => {
+    if (roll) return;
     // On a touch screen, skip games whose tile says they need a mouse.
     const touch = matchMedia('(hover: none)').matches;
     const shown = tiles.filter(t => !t.parentElement.hidden);
     const pool = shown.filter(t => !t.classList.contains('last') && !(touch && /needs a mouse/i.test(t.textContent)));
-    const from = pool.length ? pool : shown;
-    from[Math.floor(Math.random() * from.length)].click();
+    const from = pool.length ? pool : shown, any = list => list[Math.floor(Math.random() * list.length)], chosen = any(from);
+    if (calm.matches) return chosen.click();
+    // The stage runs through the games, slower and slower, and opens the one it stops at.
+    scrollTo(0, 0);
+    let n = 0;
+    const next = () => {
+      const stop = ++n > 11;
+      put(stop ? chosen : any(from), stop ? 'Here we go' : 'How about');
+      if (stop) part('.art img').classList.add('land');
+      roll = setTimeout(stop ? () => chosen.click() : next, stop ? 900 : 50 + n * n * 1.6);
+    };
+    next();
   });
-  addEventListener('pageshow', mark); // also runs on Back, so the mark is never stale
+  addEventListener('pagehide', () => { clearTimeout(roll); roll = 0; });
+  mark();
+  addEventListener('pageshow', e => { if (e.persisted) mark(); }); // Back shows the page as it was left.
 
   // A game controller. See CONTROLLER.md. Loaded from here, so that the page works without it.
   const pad = document.createElement('script');
