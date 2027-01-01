@@ -51,6 +51,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Rest in Paint | `games/rest-in-paint` | First-person shooter for children: paint a sleepy zombie horde, with upgrades, presents and an ascension | `sim.js` | `node games/rest-in-paint/tools/balance.mjs` |
 | Rubble and Squeak | `games/rubble-and-squeak` | First-person building for children: a mouse sorts heaps of bricks and puts a town back up, with helpers, tools and seasons | `sim.js`, `plans.js` | `node games/rubble-and-squeak/tools/balance.mjs` |
 | Running Late | `games/running-late` | Survival builder: a train that is a home keeps up with a moving evening | `sim.js`, `text.js` | `node games/running-late/tools/balance.mjs` |
+| Snow Problem | `games/snow-problem` | 3D incremental for children: shovel snow off front walks, then streets, highways and an airport, with bigger machines and friends who help | `sim.js` | `node games/snow-problem/tools/balance.mjs` |
 | Streets Ahead | `games/streets-ahead` | Lay the streets in front of a marching band, piece by piece: season, daily town and tour, on the clock or not | `sim.js`, `levels.js`, `player.js` | `node games/streets-ahead/tools/balance.mjs` |
 | Switchback | `games/switchback` | Weekly downhill racer in a soapbox cart | `sim.js` | `node games/switchback/tools/balance.mjs` |
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
@@ -78,7 +79,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order and Knock Knock use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Knock Knock and Snow Problem use it. The 13 other games above came first and keep their own copies.
 
 | File | What it offers |
 |---|---|

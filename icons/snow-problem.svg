@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <style>
+    .toss { animation: toss 3.6s ease-in-out infinite; }
+    @keyframes toss { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @media (prefers-reduced-motion: reduce) { .toss { animation: none; } }
+  </style>
+  <path d="M8 176q14-44 52-46 20-34 56-28 42 2 52 38 20 6 24 36z" fill="#ffffff"/>
+  <path d="M8 176q14-44 52-46-18 20-10 46zM116 102q42 2 52 38 20 6 24 36h-44q4-46-32-74z" fill="#c3d8e8"/>
+  <path d="M143 20l12 7-47 82-12-7z" fill="#c99a62"/>
+  <path d="M149 23.500l6 3.500-47 82-6-3.500z" fill="#9a6f3f"/>
+  <path d="M130 10q3-6 9-3l29 17q6 3 3 9l-3 5q-3 5-9 2l-29-17q-6-3-3-8z" fill="#3a4652"/>
+  <path d="M168 24q6 3 3 9l-3 5q-3 5-9 2l-14.500-8.500 9-16z" fill="#25303a"/>
+  <path d="M66 78l76 44-12 42q-14 14-36 2l-34-20q-20-12-10-34z" fill="#e2483a"/>
+  <path d="M104 100l38 22-12 42q-14 14-36 2l-8-5z" fill="#b02d22"/>
+  <path d="M66 78l76 44-4 8-76-44z" fill="#f47a68"/>
+  <path d="M30 176q10-26 36-24 16-16 38-4 26-8 36 14 14 2 18 14z" fill="#ffffff"/>
+  <path d="M104 148q26-8 36 14 14 2 18 14h-44q4-16-10-28z" fill="#d9e7f1"/>
+  <g class="toss">
+    <path d="M30 62l14-8 14 8v15l-14 8-14-8z" fill="#ffffff"/><path d="M44 70l14-8v15l-14 8z" fill="#c3d8e8"/>
+    <path d="M66 32l10-6 10 6v11l-10 6-10-6z" fill="#ffffff"/><path d="M76 38l10-6v11l-10 6z" fill="#c3d8e8"/>
+    <path d="M20 30l7-4 7 4v8l-7 4-7-4z" fill="#ffffff"/><path d="M27 34l7-4v8l-7 4z" fill="#c3d8e8"/>
+  </g>
+</svg>

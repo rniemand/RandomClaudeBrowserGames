@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snow Problem</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d4e7a'/><path d='M3 29q4-9 13-9t13 9z' fill='%23fff'/><path d='M21 2l3 2-9 13-3-2z' fill='%23c99a62'/><path d='M7 12l12 8-3 6q-9 1-13-6z' fill='%23d9372c'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"><div id="stick" aria-hidden="true"><i></i></div></div>
+  <header id="hud">
+    <p id="money" aria-label="Money"><b id="moneyText">$0</b></p>
+    <div id="job">
+      <p id="jobName"></p>
+      <p id="bar" role="progressbar" aria-label="Snow cleared" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></p>
+      <p id="clock"><span id="stars" role="img"></span><span id="left"></span></p>
+    </div>
+    <nav>
+      <button id="shopButton"><span>Shop</span><b id="ready" hidden></b></button>
+      <button id="viewButton" aria-label="Change the view" aria-pressed="false"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M2 12q10-12 20 0q-10 12-20 0z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/></svg></button>
+      <button id="fullButton" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+      <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
+    </nav>
+  </header>
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div id="toast" role="status"><img alt="" width="72" height="72"><p></p></div>
+  <div id="pops" aria-hidden="true"></div>
+  <p id="spot" hidden aria-hidden="true"><i></i></p>
+  <div id="foot">
+    <p id="mug" hidden><img alt=""><span><i></i></span></p>
+    <button id="act"><i id="load"></i><span id="actText"></span><small id="actMore"></small></button>
+  </div>
+</main>
+<div id="noScene" hidden><h1>Snow Problem</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Snow Problem</h1>
+  <p>It snowed all night. You have a little shovel, a warm coat and big plans: first the front walk, then the whole airport.</p>
+  <h2>Who is shovelling?</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="jobs" aria-labelledby="jobsTitle">
+  <header><h2 id="jobsTitle">Jobs</h2><p class="purse"></p><button id="jobsShop">Shop</button><button id="jobsMenu">Menu</button><button class="close main" id="jobsClose">Back</button></header>
+  <p id="winter" hidden></p>
+  <div id="places"></div>
+</dialog>
+<dialog id="shop" class="side" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><p class="purse"></p><button class="close main">Done</button></header>
+  <h3>Your next machine</h3>
+  <div id="machine" class="cards"></div>
+  <h3>For every machine</h3>
+  <div id="ups" class="cards"></div>
+</dialog>
+<dialog id="menu" class="side" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Done</button></header>
+  <div class="row"><button id="toJobs">All jobs</button><button id="again">Start this job again</button><button id="sound"></button><button id="toStart">Change player</button></div>
+  <h3>How to play</h3>
+  <ul class="how">
+    <li class="touch">Put a thumb anywhere on the snow and push it up to go. Push sideways to turn, and straight down to back up.</li>
+    <li class="keys">Arrows or WASD drive. Space throws the snow. B opens the shop, V changes the view. Dragging with the mouse steers too.</li>
+    <li>Push until your shovel is full, then press Throw near a snowbank. A green ring shows where it will land.</li>
+    <li>Full loads in a row pay more and more: up to half as much again. Bumping into things ends the row.</li>
+    <li>Full loads also fill your mug. Hot chocolate makes you quick, wide and strong for a while.</li>
+    <li>Catch the golden snowflakes.</li>
+    <li>Ice is under the snow here and there. Go over it a few times. It pays double.</li>
+    <li>Nobody loses. Being quick earns more stars, and stars earn tips.</li>
+  </ul>
+  <h3 id="findsTitle"></h3>
+  <p>Something is lost under the snow in every kind of place. Each thing you find adds a twentieth to your pay, for ever.</p>
+  <ul id="finds"></ul>
+  <h3>So far</h3>
+  <p id="stats"></p>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Throw this game away</button></div>
+  <p id="sure" hidden>This throws away the money, machines and stars of this player. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
+</dialog>
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle"></h2>
+  <p id="doneStars" role="img"></p>
+  <p id="doneTime"></p>
+  <ul id="donePay"></ul>
+  <div class="row"><button id="doneNext" class="main"></button><button id="doneAgain">Do it again</button><button id="doneShop">Shop</button><button id="doneJobs">All jobs</button></div>
+</dialog>
+<dialog id="won" aria-labelledby="wonTitle">
+  <h2 id="wonTitle">Santa is in the air!</h2>
+  <p>From one front walk to the longest runway at the North Pole. Every road is clear, and everybody can get home for Christmas.</p>
+  <p id="wonStats"></p>
+  <p>Oh. It is snowing again. A new winter has the same jobs, double pay and a little less time. You keep your machines and everything you found.</p>
+  <div class="row"><button id="newWinter" class="main">Bring on the snow</button><button class="close">Not yet</button></div>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
+    DataTexture, DirectionalLight, DodecahedronGeometry, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, Fog, Group, InstancedMesh, LatheGeometry,
+    LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
+    RepeatWrapping, RingGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry,
+    DataTexture, DirectionalLight, DodecahedronGeometry, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, Fog, Group, InstancedMesh, LatheGeometry,
+    LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
+    RepeatWrapping, RingGeometry, Scene, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer,
+  };
+  Object.assign(globalThis, { mergeGeometries, RoundedBoxGeometry });
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="materials.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
