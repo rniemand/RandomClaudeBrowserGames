@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marginalia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f0e2bf'/><rect x='4' y='4' width='24' height='24' rx='2' fill='%23b5382a'/><path d='M8 24V9l8 9 8-9v15' fill='none' stroke='%23f0c85a' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <h1>Marginalia</h1>
+  <nav><button id="toBook">The book</button><button id="toDay">Today</button><button id="toWords">Words</button><button id="menuButton">Menu</button></nav>
+</header>
+<main>
+  <section id="leaf" aria-label="The page">
+    <div id="words"><span id="initial" aria-hidden="true"></span><h2 id="title"></h2><p id="text"></p></div>
+    <ul id="goals" aria-label="What the page asks for"></ul>
+    <div id="margin"><p id="empty">The margin is empty.</p><div id="things" role="img"></div><div id="ground" aria-hidden="true"></div></div>
+    <div id="seal" hidden aria-hidden="true"></div>
+  </section>
+  <section id="desk" aria-label="Your letters">
+    <p id="say" role="status"></p>
+    <div id="word" role="group" aria-label="Your word. Press a letter to take it out."></div>
+    <div id="tray" role="group" aria-label="Letters"></div>
+    <div id="acts"><button id="undo">Take back</button><button id="mix">Mix</button><button id="hint">Help</button><button id="write" class="main">Write it</button></div>
+    <div id="end" hidden><p id="endText"></p><div class="row"><button id="again">Once more</button><button id="next" class="main">Next leaf</button></div></div>
+    <p id="count"></p>
+  </section>
+</main>
+
+<dialog id="menu" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Menu</h2>
+  <p>Spell words with the letters. They come alive in the margin, the newest acts first, and the page asks for something to happen.<span class="keys"> Type the letters, Enter writes the word, and Backspace takes a letter out.</span></p>
+  <div class="stack"><button class="close main">Write on</button><button id="sound"></button><button id="toFree">A loose scrap</button><button data-full-screen hidden>Full screen</button><button id="reset">Start again</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+  <header><h2 id="bookTitle">The book</h2><button class="close main">Close</button></header>
+  <p id="bookText"></p>
+  <div id="leaves" class="scroll" tabindex="0" role="group" aria-label="Leaves"></div>
+</dialog>
+<dialog id="wordbook" aria-labelledby="wordsTitle">
+  <header><h2 id="wordsTitle">Words</h2><button class="close main">Close</button></header>
+  <div id="about" role="status"></div>
+  <div id="cards" class="scroll" tabindex="0" role="group" aria-label="All words"></div>
+</dialog>
+<dialog id="sure" aria-labelledby="sureTitle">
+  <h2 id="sureTitle">Start again?</h2>
+  <p>All your seals, leaves and words will be gone.</p>
+  <div class="row"><button id="yes">Yes, start again</button><button class="close main">No, keep them</button></div>
+</dialog>
+
+<script defer src="../../shared/basics.js"></script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
+<script defer src="words.js"></script>
+<script defer src="pages.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

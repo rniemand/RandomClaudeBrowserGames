@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Snow Problem and The Last Straw were asked for later.
 
-The first seven, Hexwright and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven, Hexwright, Marginalia and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -50,7 +50,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [Snow Problem](games/snow-problem) | 3D incremental about shovelling snow, from a front walk to an airport, for children | Large | ✅ Built |
 | [The Last Straw](games/last-straw) | First-person incremental about needles in haystacks, for children | Large | ✅ Built |
 | [Knock Knock](games/knock-knock) | First-person incremental about punching through the walls of a hotel, for children | Medium | ✅ Built |
-| Marginalia | Word game | Medium | ⬜ Not started |
+| [Marginalia](games/marginalia) | Word game | Medium | ✅ Built |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | [Streets Ahead](games/streets-ahead) | Laying streets in front of a parade, against the clock or not | Medium | ✅ Built |
 | Murmuration | Music and flow | Small | ⬜ Not started |
@@ -193,12 +193,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Marginalia: a word game
 
-**Status:** ⬜ Not started
-
-- **Play:** you are a monk with a tray of letter tiles. The words you spell come alive in the margin of a manuscript: FOX eats HEN, RAIN puts out FIRE. Each page asks for something to happen.
-- **Why come back:** one page a day, the same for everyone, plus an endless book and a bestiary of every word found.
-- **Main problem:** the word list. A few hundred words need effects worth finding, and a real word that does nothing must still feel fair. Give words kinds (animal, weather, tool) so that most effects come from rules, not one by one.
-- **Size:** medium. Mostly writing and drawing, so it may not need three.js.
+**Status:** ✅ Built. See [its notes](games/marginalia/CLAUDE.md).
 
 ## Long Haul: trading and travel
 

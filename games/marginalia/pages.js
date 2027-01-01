@@ -1,0 +1,41 @@
+// The written pages of the book: title, text, what stands in the margin (* is fed or asleep), goals, one shortest way, letters.
+// After changing a page or the words, run tools/trays.mjs to get the letters, and tools/balance.mjs to check that the way is shortest.
+const PAGES = [
+  ['A small fire', 'Somebody left a candle too near the page. Spell a word that would help.', 'FIRE', 'gone FIRE', 'RAIN', 'NAINTRI'],
+  ['The quiet hen', 'This hen has strutted here for three hundred years, and the abbot is tired of it.', 'HEN', 'gone HEN', 'FOX', 'MMDFBXO'],
+  ['Breakfast', 'What you ask for cannot always be spelled. But a hen that is fed leaves something.', 'HEN', 'have EGG', 'CORN', 'RBCMNFO'],
+  ['The gardener’s page', 'Things grow here, if they get what they need.', 'SEED', 'have FLOWER', 'POND', 'NWPODEM'],
+  ['What knights fear', 'Nobody knows why, but in the margins of old books knights always lose to one small animal.', 'KNIGHT', 'gone KNIGHT', 'SNAIL', 'NLAILES'],
+  ['Who comes last, acts first', 'The dragon is hungry. But whoever arrives gets the first move.', 'DRAGON', 'gone DRAGON, have KNIGHT', 'KNIGHT', 'HGKINATID'],
+  ['Rabbit season', 'In the margins it is not the hound that does the chasing.', 'HOUND', 'gone HOUND', 'HARE', 'EHRBTIPAD'],
+  ['A full stomach', 'Whoever has eaten falls asleep, and eats no more. Mind the order.', 'FOX', 'have FOX, have HEN', 'RAT HEN', 'RHENSARUT'],
+  ['The pink pig', 'Some words change the last thing that came. The little hand points at it.', 'PIG', 'PINK PIG', 'PINK', 'APNMWIKGK'],
+  ['Cat and fox', 'Beasts only eat what is smaller than they are. So how big is a cat?', 'FOX', 'gone FOX, full CAT', 'CAT BIG', 'BRICTCAGA'],
+  ['Ashes', 'The oak has to go, and no fire may be left behind.', 'OAK', 'have ASH, gone FIRE', 'FIRE RAIN', 'ADNEBFRAI'],
+  ['Rain and shine', 'The sky in this corner is empty. The abbot wants all seven colours.', '', 'have RAINBOW', 'RAIN SUN', 'IAURNSHAR'],
+  ['A sudden prince', 'The king would like to be young again. There is a way, but it is slimy.', 'KING', 'have PRINCE, gone KING', 'WITCH KISS', 'KWHSCTIPS'],
+  ['Full moon', 'An honest man by day. By night he is something else, and hungry.', 'MAN', 'full WOLF', 'MOON LAMB', 'MNONCLOBA'],
+  ['The locked chest', 'It is full of something. Somebody would like to have it.', 'CHEST', 'full THIEF', 'KEY THIEF', 'TAIHKEYTF'],
+  ['Daily bread', 'The boy will not eat wheat as it is.', 'WHEAT', 'full BOY', 'OVEN BOY', 'AEVYERBON'],
+  ['The cat’s supper', 'The cat drinks only one thing, and it does not come from a well.', 'COW', 'full CAT, have COW', 'HAY CAT', 'ITHBACYHR'],
+  ['A troll in the wall', 'Trolls do not like daylight. Masons do not mind trolls, afterwards.', 'TROLL', 'have TOWER', 'SUN MASON', 'TTSUONMLA'],
+  ['A roof', 'From one tree, and two words.', 'PINE', 'have HUT', 'AXE BUILDER', 'XBULRAFEID'],
+  ['Wake up', 'The wolf sleeps beside the sheep, and that is peace. It is not what the page asks for.', 'WOLF* SHEEP', 'gone SHEEP', 'BELL', 'TUMLLEBLH'],
+  ['The lion and the lamb', 'They shall lie down together. Music helps.', 'LION', 'have LION, have LAMB', 'HARP LAMB', 'RWDLHPAMB'],
+  ['Three birds', 'None of them may be eaten.', 'HAWK', '3 bird', 'RAT HEN DOVE', 'DLHVOTERNA'],
+  ['A safe road', 'The knight would pass, if it were not for you know what.', 'SNAIL', 'have KNIGHT', 'SALT KNIGHT', 'LTNGKIAPHS'],
+  ['From the egg', 'The fox wants something that runs. There is only an egg.', 'EGG', 'full FOX, have SUN', 'SUN FOX', 'UNDSFOXSL'],
+  ['A winter coat', 'The sheep is ready. The tailor is waiting.', 'SHEEP', 'have COAT, have SHEEP', 'HAY TAILOR', 'LYOARIBTH'],
+  ['Elephant on the page', 'It stands on the text. It has to go, but the flower stays.', 'ELEPHANT ROSE', 'gone ELEPHANT, have ROSE', 'MOUSE', 'HOECUUHSM'],
+  ['One green goat', 'The abbot did say a green goat. And he wants the oak gone.', 'OAK GOAT', 'GREEN GOAT, gone OAK', 'GREEN AXE', 'ANXEEEBRG'],
+  ['The haunted inn', 'The ghost has to leave the inn, and a guest must be fed there.', 'GHOST INN CORN', 'gone GHOST, full GIRL, have INN', 'BELL OVEN GIRL', 'RIOLNVDBGEL'],
+  ['Frost', 'All the water here is soft. Make it hard, and then make it tea.', 'LAKE', 'have PUDDLE, gone LAKE', 'FROST SALT', 'FTOSASRLH'],
+  ['The last written page', 'From here on the book writes itself. First a coronation: a ring, a new prince, and no thief to spoil it.', 'CHEST KING', 'have RING, have PRINCE, gone KING', 'KEY SMITH WITCH KISS', 'KHWYTYMCSEIS'],
+];
+// For the pages without end.
+const LEAF_LINES = [
+  'The monk who began this page went to lunch.', 'There is a wine stain here in the shape of a goose.', 'In the corner somebody has written: my hand is cold.',
+  'This leaf smells faintly of cheese.', 'A cat has walked over this one.', 'The text is about taxes. The margin need not be.',
+  'The abbot has underlined something, and then crossed out the line.', 'Here the scribe changed his pen.', 'Somebody has practised the letter G, eleven times.',
+  'The page before this one is missing. Nobody will say why.', 'In the margin: thank heaven, it will soon be dark.', 'A beetle was pressed here in the year 1287.',
+];
