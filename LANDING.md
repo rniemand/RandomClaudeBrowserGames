@@ -82,7 +82,7 @@ The site can be put on a home screen (on an iPad: Share, then Add to Home Screen
 
 ## TimeClicker
 
-`time-clicker/` is built in a separate private repo. It stays in the root because its installed app and offline copy belong to that address. Git tracks only its updater script; `README.md` says how to install the rest.
+`time-clicker/` is built in a separate private repo. It has no tile on the landing page since January 2027, but still works at its own address. It stays in the root because its installed app and offline copy belong to that address. Git tracks only its updater script; `README.md` says how to install the rest.
 
 ## Check before finishing
 

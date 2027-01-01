@@ -31,8 +31,7 @@ for (const { href, icon } of tiles) {
   need(hrefs.indexOf(href) === hrefs.lastIndexOf(href), `${slug}: more than one tile`);
   need(icon === `icons/${slug}.svg` && has(icon), `${slug}: its icon should be icons/${slug}.svg`);
   if (has(href, 'index.html')) continue;
-  if (slug === 'time-clicker') console.log('Note: TimeClicker is not installed here. Run time-clicker/Update-TimeClicker.ps1 to add it.');
-  else need(games.includes(slug), `${slug}: its tile opens ${href}, which does not exist`);
+  need(games.includes(slug), `${slug}: its tile opens ${href}, which does not exist`);
 }
 // What makes the site installable and playable offline.
 const manifest = JSON.parse(read('manifest.json'));
