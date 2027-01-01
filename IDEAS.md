@@ -47,6 +47,7 @@ The first seven, Hexwright and Long Haul are built. The second batch, from Hexwr
 | [On a Roll](games/on-a-roll) | 3D incremental about rolling up the planet as a carpet, for children | Medium | ✅ Built |
 | [Rubble and Squeak](games/rubble-and-squeak) | First-person building: a mouse puts its town back up brick by brick, for children | Large | ✅ Built |
 | [Loaf and Order](games/loaf-and-order) | Incremental tower defense against crowds of runaway buns, for children | Large | ✅ Built |
+| [Knock Knock](games/knock-knock) | First-person incremental about punching through the walls of a hotel, for children | Medium | ✅ Built |
 | Marginalia | Word game | Medium | ⬜ Not started |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | [Streets Ahead](games/streets-ahead) | Laying streets in front of a parade, against the clock or not | Medium | ✅ Built |
@@ -175,6 +176,10 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 ## Loaf and Order: runaway buns, for children
 
 **Status:** ✅ Built. See [its notes](games/loaf-and-order/CLAUDE.md).
+
+## Knock Knock: twelve walls to a party, for children
+
+**Status:** ✅ Built. See [its notes](games/knock-knock/CLAUDE.md).
 
 ## Marginalia: a word game
 
