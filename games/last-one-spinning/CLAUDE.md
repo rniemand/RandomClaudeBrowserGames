@@ -12,7 +12,7 @@ Built in December 2026, when the user asked for an incremental about battling Be
 - `main.js`: input, panels, dialogs, saving, time away, main loop. `advance(seconds)` moves the game on by hand, for tests.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No three.js or other library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No three.js or other library.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, light and notes.
 
@@ -56,6 +56,11 @@ Learned while tuning:
 - The purse must grow more slowly than the parts needed for the next round, or there is never a reason to hand down.
 - Lunges aim where the other top will be. Aimed at where it is, they miss everything that circles.
 - Later champions fall in a row, a few minutes apart, once a hand-down breaks the wall before them. Players then stop at rounds 79 and 159, before the moon.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

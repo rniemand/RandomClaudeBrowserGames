@@ -32,6 +32,13 @@ Controls: click a tile, or arrows with Enter or Space; 1–5 choose a monument; 
 - Trickle slides pay half. Trickle, springs and crumbling all wait while a slide runs.
 - `value(s)` multiplies every bonus to glass, so put a new one there.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root. It cannot answer the browser's own `confirm()`, which erasing and importing use.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `angle-of-repose`, plus `angle-of-repose-mute`. Saves every 10 s and when the page is hidden.

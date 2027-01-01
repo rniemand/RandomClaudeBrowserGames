@@ -11,7 +11,7 @@ Built in December 2026 on request. The rules are deliberately the well-known one
 - `style.css`: all the looks, including the slide, the colours (`.v2` to `.v1024`, `.big` from 2048 on) and the layouts.
 - `tools/check.mjs`: checks of the rules and saves.
 
-From `shared/` it uses `save.js`, `page.js` and, in the check, `random.js` and `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `random.js` and `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -25,6 +25,11 @@ These are classic scripts sharing globals, so top-level names must not clash.
 - A new game asks first if there is something to lose. The safe answer has the focus.
 
 `draw()` rebuilds all tiles after every move. Before that, `move()` slides the old ones for `SLIDE_MS`, which must match the transition in `style.css`. The next move does not wait: it finishes the last one at once.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

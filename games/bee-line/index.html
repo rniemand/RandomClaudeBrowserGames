@@ -32,7 +32,7 @@
   <h2 id="newTitle">Pick a season</h2>
   <div id="seasons"></div>
   <p id="sure" hidden>This ends the journey you are on. <button id="yes">Start a new one</button> <button id="no">Keep it</button></p>
-  <div class="row last"><button id="menuButton">How to play</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row last"><button id="menuButton">How to play</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="pick" aria-labelledby="pickTitle">
   <h2 id="pickTitle"></h2>
@@ -48,7 +48,7 @@
 </dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle"></h2><button id="closeMenu">Back</button></header>
-  <div class="row"><button id="sound"></button><button id="leave">Leave this journey for later</button></div>
+  <div class="row"><button id="sound"></button><button data-full-screen hidden>Full screen</button><button id="leave">Leave this journey for later</button></div>
   <div id="mine"></div>
   <h3>How to play</h3>
   <ul>
@@ -89,6 +89,8 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

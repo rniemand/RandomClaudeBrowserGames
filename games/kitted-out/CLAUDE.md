@@ -14,7 +14,7 @@ Built in December 2026 on request ("an idle\incremental game about collecting sk
 - `style.css`: the looks, movements and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js` and, only in the check, `random.js` and `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `random.js` and `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -47,6 +47,8 @@ Time away counts at a quarter of the speed, for up to 8 hours and 20 parcels.
 
 - **Mouse and touch:** press or hold the stage. Press a skin to wear it, take it off, or upgrade it when it is yellow.
 - **Keys:** Space or Enter, held, bops while no button has the focus.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

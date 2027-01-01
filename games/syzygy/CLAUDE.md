@@ -28,6 +28,13 @@ The game advances in whole beats. `Sim.step(s)` plays one and returns what happe
 
 Controls: click the star or Space to strike, click a world or 1–8 to hold it, C for a comet, D for the downbeat relic.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `syzygy`. Saves every 10 s and when the page is hidden. The mute setting is part of the save.

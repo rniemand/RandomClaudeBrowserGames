@@ -12,7 +12,7 @@ Built in December 2026 on request: a variant of As Advertised with more to do fo
 - `sound.js`: the sounds and a small tune. `main.js`: input, hints, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `flight.step()` pushes to `flight.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -37,6 +37,8 @@ Simulated players without second tries, journeys won: usual about 100% in spring
 - **Touch:** drag anywhere to fly in all directions. A tap, a second finger or the round button changes shape.
 - **Mouse:** the swarm follows it, and a click changes shape.
 - **Keys:** arrows or WASD, Space, and Esc or P to pause.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

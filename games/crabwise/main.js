@@ -385,3 +385,13 @@ drawTitle();
 drawSound();
 resize();
 requestAnimationFrame(frame);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'run' && !document.querySelector('dialog[open]'),
+  left: ['sides', 'Scuttle'],
+  right: null,
+  a: ['Space', 'Foghorn'],
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

@@ -1087,3 +1087,11 @@
   } else if (s.draft) showDraft();
   requestAnimationFrame(frame);
 })();
+
+// ---- controller ----
+usePad({
+  x: ['Space', 'Strike'],
+  y: ['KeyC', 'Catch a comet'],
+  b: null,
+  start: null,
+});

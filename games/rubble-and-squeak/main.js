@@ -1,6 +1,6 @@
 // The page of Rubble and Squeak: fingers, mouse and keys, the plan, the toolbox, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`rubble-and-squeak-${n}`));
+const SLOTS = saveSlots('rubble-and-squeak');
 const settingsSlot = new SaveSlot('rubble-and-squeak');
 const stored = settingsSlot.read() ?? {}, coarse = matchMedia('(pointer: coarse)').matches;
 const settings = { sound: stored.sound !== false, turn: stored.turn >= 0.4 && stored.turn <= 2 ? stored.turn : 1 };
@@ -8,23 +8,14 @@ const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let sim = new Sim(), slot = null, stopped = false, world = null, fingers = coarse, sinceSave = 0, later = 0, then = null, aim = null;
+let sim = new Sim(), world = null, fingers = coarse, sinceSave = 0, later = 0, then = null, aim = null;
 const number = n => Math.floor(n).toLocaleString('en');
 const playing = () => !!slot && !stopped && !dialogOpen();
 
 // ---- saving ----
 const save = () => { if (slot && !stopped) slot.write(sim.save()); sinceSave = 0; };
 const saveSettings = () => settingsSlot.write(settings);
-addEventListener('storage', e => {
-  if (!slot || stopped || e.key !== slot.key) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  document.exitPointerLock?.();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); pause(); } });
+guardSave(save, { hide: () => pause(), stop: () => document.exitPointerLock?.() });
 
 // ---- messages ----
 let toastFor = 0;
@@ -197,21 +188,13 @@ $('turn').oninput = () => { settings.turn = Number($('turn').value); saveSetting
 $('home').onclick = () => { sim.goHome(); $('menu').close(); };
 $('ballBack').onclick = () => { $('menu').close(); openWon(); };
 $('toStart').onclick = () => { $('menu').close(); showStart(); };
-$('reset').onclick = () => { $('sure').hidden = false; $('no').focus(); };
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => { slot.write(new Sim().save()); $('menu').close(); open(slot); };
-for (const b of document.querySelectorAll('dialog .close')) b.onclick = () => b.closest('dialog').close();
+askFirst(() => { slot.write(new Sim().save()); $('menu').close(); open(slot); });
+closeButtons();
 for (const id of ['menu', 'box', 'plan']) $(id).addEventListener('close', resume);
-for (const id of ['start', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'elsewhere');
 $('job').onclick = openPlan;
 $('shopButton').onclick = openBox;
 $('menuButton').onclick = openMenu;
-const goFull = document.documentElement.requestFullscreen ?? document.documentElement.webkitRequestFullscreen;
-$('full').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('full').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(document.documentElement);
-};
 
 // ---- the start ----
 function open(which) {
@@ -230,13 +213,14 @@ function showStart() {
   slot = null;
   later = 0;
   document.exitPointerLock?.();
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const d = s.read(), b = element('button', {}, `Builder ${i + 1}`);
-    if (d) { const was = new Sim(d); b.append(element('small', { textContent: `${SEASONS[was.season % 4]}, ${was.done} of ${SITES.length} buildings, ${plural(was.stats.laid, 'piece')} laid` })); } else b.append(element('small', { textContent: 'New game' }));
-    b.onclick = () => open(s);
-    return b;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, {
+    name: 'Builder',
+    open,
+    about(data) {
+      const was = new Sim(data);
+      return `${SEASONS[was.season % 4]}, ${was.done} of ${SITES.length} buildings, ${plural(was.stats.laid, 'piece')} laid`;
+    },
+  });
 }
 
 // ---- working: a press, and going on while it is held ----
@@ -527,3 +511,18 @@ if (world) {
     if (!document.hidden && playing() && (warm += dt) > 3) world.pace(dt);
   });
 }
+
+// ---- controller ----
+usePad({
+  play: playing,
+  left: [(x, y) => { stick = [x, y]; free = true; }, 'Walk'],
+  right: [(x, y, dt) => { free = true; sim.look(x * dt * 2.4 * settings.turn, y * dt * 1.6 * settings.turn); }, 'Look around'],
+  rt: ['KeyE', 'Pick up and build'],
+  x: 'KeyE',
+  a: ['Space', 'Jump'],
+  b: ['KeyQ', 'Drop'],
+  y: ['KeyR', 'Whistle'],
+  lb: ['KeyT', 'Toolbox'],
+  rb: ['KeyB', 'Plan'],
+  start: ['KeyP', 'Menu'],
+});

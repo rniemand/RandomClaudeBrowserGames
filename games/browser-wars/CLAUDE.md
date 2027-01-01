@@ -34,6 +34,13 @@ Browser side:
 - **New unit or building:** add it to `data.js`, give it a model in `UM` or `BM` in `models.js`, and check it in the gallery. March types start with `m_`, Cinderborn with `c_`; `world.type(player, role)` picks the right one.
 - **New mission:** add an object to the campaign's list with `make(difficulty)`, which builds a map and world and sets `w.script`, called every half second. End it with `w.finish(win, reason)`. Give it a `w.testPlan` so the scripted player can play it. Missions open in list order, and progress is stored by mission `id`.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `src/main.js`. See `CONTROLLER.md` in the root. It works the menus while a `.shade` is on the page.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 `localStorage` key `embermarch.v1`: missions won with their best difficulty, the chosen difficulty and settings. Missions cannot be saved part-way.

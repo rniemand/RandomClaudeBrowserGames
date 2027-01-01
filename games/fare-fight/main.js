@@ -1,12 +1,12 @@
 // The page of Fare Fight: fingers and keys, the depot, the shop, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`fare-fight-${n}`)), settingsSlot = new SaveSlot('fare-fight');
+const SLOTS = saveSlots('fare-fight'), settingsSlot = new SaveSlot('fare-fight');
 const kept = settingsSlot.read() ?? {}, settings = { sound: kept.sound !== false, numbers: kept.numbers !== false };
 const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let world = null, marks = null, slot = null, profile = new Profile(), run = new Run(), stopped = false;
+let world = null, marks = null, profile = new Profile(), run = new Run();
 // `out` is true from leaving on a trip until the depot is shown again. `later` counts down to `then`.
 let out = false, later = 0, then = null;
 const RARE = ['', 'Handy', 'Useful', 'Splendid', 'Legendary'];
@@ -18,22 +18,13 @@ const pic = id => {
   return el;
 };
 const show = id => { if (!$(id).open) $(id).showModal(); const s = $(id).querySelector('.scroll'); if (s) s.scrollTop = 0; };
-const shut = () => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); };
 
 // ---- saving ----
 const save = () => { if (slot && !stopped) slot.write(profile.save()); };
 const saveSettings = () => settingsSlot.write(settings);
-addEventListener('storage', e => {
-  if (!slot || stopped || e.key !== slot.key) return;
-  stopped = true;
-  shut();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); pause(); } });
+guardSave(save, { hide: () => pause() });
 // Escape must not skip a choice.
-for (const id of ['start', 'garage', 'level', 'parcel', 'shop', 'end', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'garage', 'level', 'parcel', 'shop', 'end', 'elsewhere');
 
 // ---- words ----
 const TIPS = {
@@ -227,7 +218,7 @@ $('next').onclick = depart;
 function depart() {
   if (!profile.depart()) return;
   save();
-  shut();
+  closeAll();
   quiet();
   release();
   out = true;
@@ -244,7 +235,7 @@ function endList() {
 }
 let endBack = null, endOther = null;
 function showEnd({ stars, news }, title, text) {
-  shut();
+  closeAll();
   write('endTitle', title);
   write('endText', text);
   endList();
@@ -258,7 +249,7 @@ function showEnd({ stars, news }, title, text) {
   show('end');
 }
 function showWon() {
-  shut();
+  closeAll();
   sound.play('won');
   write('endTitle', 'You reached the school!');
   write('endText', `${run.aboard} children, one bus, and nobody late. ${run.route + 1 < ROUTES.length ? `The ${ROUTES[run.route + 1].name} route is open now.` : 'That was the hardest route there is.'} You can finish here, or do some overtime for more stars. In overtime it only gets harder.`);
@@ -278,7 +269,7 @@ $('endMore').onclick = () => endOther();
 // ---- the depot ----
 let tab = 'Crew', pick = profile.last;
 function showGarage() {
-  shut();
+  closeAll();
   quiet();
   out = false;
   later = 0;
@@ -362,26 +353,27 @@ $('help').onclick = () => openMenu();
 // ---- the start ----
 function showStart() {
   save();
-  shut();
+  closeAll();
   slot = null;
   out = false;
   profile = new Profile();
   pick = { ...profile.last };
   park();
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const d = s.read(), b = element('button', {}, `Player ${i + 1}`);
-    if (d) { const p = new Profile(d); b.append(element('small', { textContent: p.run ? `At stop ${p.run.stop}` : p.totals.far ? `Best: stop ${p.totals.far}` : 'Just started' }), element('small', { textContent: `${plural(p.badges.length, 'badge')}` })); } else b.append(element('small', { textContent: 'New' }));
-    b.onclick = () => openSlot(s);
-    return b;
-  }));
-  show('start');
+  showPlayers(SLOTS, {
+    open: openSlot,
+    fresh: 'New',
+    about(data) {
+      const p = new Profile(data);
+      return [p.run ? `At stop ${p.run.stop}` : p.totals.far ? `Best: stop ${p.totals.far}` : 'Just started', plural(p.badges.length, 'badge')];
+    },
+  });
 }
 function openSlot(s) {
   slot = s;
   profile = new Profile(slot.read() ?? {});
   save();
   // A new player drives off at once.
-  if (!profile.totals.runs) { shut(); pick = { ...profile.last }; begin(pick); } else showGarage();
+  if (!profile.totals.runs) { closeAll(); pick = { ...profile.last }; begin(pick); } else showGarage();
 }
 
 // ---- the menu ----
@@ -425,12 +417,6 @@ $('quitYes').onclick = () => { const { stop } = run, done = profile.finish(); sa
 $('wipe').onclick = () => { $('wipeSure').hidden = false; $('wipeSure').scrollIntoView({ block: 'nearest' }); };
 $('wipeNo').onclick = () => { $('wipeSure').hidden = true; };
 $('wipeYes').onclick = () => { slot.write(new Profile().save()); profile = new Profile(); showStart(); };
-const goFull = document.documentElement.requestFullscreen ?? document.documentElement.webkitRequestFullscreen;
-$('full').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('full').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(document.documentElement);
-};
 $('foes').replaceChildren(...Object.entries({
   sock: 'Goes for the bus, and there are always more.', mitten: 'Quick. Runs after you.', lunchbox: 'Slow and tough. Goes for the bus.', shoe: 'Shivers, then dashes at you.', umbrella: 'Keeps its distance and spits rain. Hide behind the bus.',
   clock: 'Goes off three seconds after it gets to the bus.', book: 'Flies. Glue and banana skins do nothing to it.', backpack: 'Full of mittens.', wallet: 'Runs away with a lot of tickets.',
@@ -556,3 +542,12 @@ if (world) {
   showStart();
   runLoop(dt => { world.pace(dt); tick(dt); });
 }
+
+// ---- controller ----
+usePad({
+  play: playing,
+  left: [(x, y) => { stick = [x, y]; }, 'Walk'],
+  right: null,
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

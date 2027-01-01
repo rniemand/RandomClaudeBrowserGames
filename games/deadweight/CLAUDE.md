@@ -14,7 +14,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `main.js`: input, menus, lessons, saving, main loop.
 - `tools/balance.mjs`: checks the physics, plays simulated voyages, tests saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. The world is flat: `x` is right, `y` is up, water is at 0, and angles grow anticlockwise. Drawing adds depth.
 
@@ -69,6 +69,11 @@ Mean score over all ships, from 8 voyages each, with everything unlocked:
 A learner with only the first cargo scores about 600 and always comes home, so the first voyages are gentle on purpose. The ships were first far too stiff: nothing capsized, and loading everything was always right.
 
 **Changing `CARGO`, `PIECES`, `STORM`, `SHIPS`, `makeManifest()` or `makeStorm()` changes every daily voyage, today's included**, while old scores stay. Add new cargo knowing this.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

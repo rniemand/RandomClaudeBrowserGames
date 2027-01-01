@@ -1,26 +1,14 @@
 // The page of The Last Straw: fingers, mouse and keys, the shop, the list of haystacks, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`last-straw-${n}`));
+const SLOTS = saveSlots('last-straw');
 const settings = new SaveSlot('last-straw');
 const choice = settings.read() ?? {};
 const sound = new Sound();
 sound.on = choice.sound !== false;
 sound.listen();
 
-let sim = new Sim(), slot = null, saveIn = 10, stopped = false, world = null, pics = {}, told = {}, foundIn = 0, end = false;
+let sim = new Sim(), saveIn = 10, world = null, pics = {}, foundIn = 0, end = false;
 const coarse = matchMedia('(pointer: coarse)');
-
-// ---- numbers ----
-const short = n => {
-  for (const [size, word] of [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']]) if (n >= size) return `${(Math.floor(n / size * 100) / 100).toLocaleString('en', { maximumFractionDigits: n >= size * 100 ? 0 : n >= size * 10 ? 1 : 2 })} ${word}`;
-  return Math.floor(n).toLocaleString('en');
-};
-// Narrow places get a letter: $1.25m.
-const tiny = n => short(n).replace(/ (\w)\w+$/, (_, letter) => ({ t: 'tn', b: 'bn', m: 'm' })[letter]);
-const span = seconds => {
-  const m = Math.floor(seconds / 60);
-  return m < 60 ? plural(m, 'minute') : `${plural(Math.floor(m / 60), 'hour')} and ${plural(m % 60, 'minute')}`;
-};
 
 // ---- saving ----
 const save = () => {
@@ -30,7 +18,7 @@ function open(which) {
   slot = which;
   const data = slot.read();
   sim = new Sim(data ?? {});
-  told = {};
+  forget();
   quiet();
   $('start').close();
   world.reset(sim);
@@ -45,79 +33,30 @@ function showStart() {
   save();
   slot = null;
   letGo();
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const data = s.read();
-    let text = 'New game';
-    if (data) {
+  showPlayers(SLOTS, {
+    open,
+    about(data) {
       const old = new Sim(data);
-      text = `${old.round ? `Harvest ${old.round + 1}, ` : ''}${plural(old.needles.filter(Boolean).length, 'needle')}, $${tiny(old.money)}`;
-    }
-    const button = element('button', {}, `Player ${i + 1}`, element('small', {}, text));
-    button.onclick = () => open(s);
-    return button;
-  }));
-  $('start').showModal();
+      return `${old.round ? `Harvest ${old.round + 1}, ` : ''}${plural(old.needles.filter(Boolean).length, 'needle')}, $${tiny(old.money)}`;
+    },
+  });
 }
-addEventListener('storage', e => {
-  if (!slot || e.key !== slot.key || stopped) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  letGo();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  save();
-  letGo();
-});
+guardSave(save, { hide: () => letGo(), stop: () => letGo() });
 
 // ---- messages ----
-let toastFor = 0, waiting = [];
-// `html` is only ever text from this game. News waits for the message before it. Answers to a press come `now`.
-function toast(html, picture, seconds = 4, now = false) {
-  if (toastFor > 0 && !now) {
-    waiting.push([html, picture, seconds]);
-    return;
-  }
-  const box = $('toast'), img = box.querySelector('img');
-  box.querySelector('p').innerHTML = html;
-  if (picture) img.src = picture;
-  else img.removeAttribute('src');
-  box.classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => {
-  waiting = [];
-  toastFor = 0;
-  $('toast').classList.remove('on');
-};
-// Something said only once in a sitting.
-const once1 = (id, ...rest) => {
-  if (told[id]) return;
-  told[id] = true;
-  toast(...rest);
-};
-function pop(text, big = '') {
-  const b = element('b', { textContent: text, className: big });
-  b.style.left = `${50 + (Math.random() - 0.5) * 14}%`;
-  b.style.top = big ? '34%' : '45%';
-  b.onanimationend = () => b.remove();
-  $('pops').append(b);
-  // A hidden page never ends an animation.
-  while ($('pops').children.length > 5) $('pops').firstChild.remove();
-}
+// There is time here to read each one to the end.
+messages.hurry = Infinity;
+const pop = (text, big = '') => popUp(text, big, `${50 + (Math.random() - 0.5) * 14}%`, big ? '34%' : '45%');
 function happen(e) {
   world.happen(e, sim);
   if (['buy', 'jump', 'land', 'itch', 'sneeze', 'sniff', 'egg', 'find', 'wake', 'glint', 'cleared', 'needle'].includes(e.type)) sound.play(e.type);
   if (e.type === 'dig' && e.who === 'you') {
     sound.play('dig', sim.tool);
-    once1('slide', 'Hay slides into every hole. To get deep down, dig wide!', null, 5);
+    sayOnce('slide', 'Hay slides into every hole. To get deep down, dig wide!', null, 5);
   }
   if (e.type === 'egg') {
     pop(`Golden egg! +$${tiny(e.pay)}`, 'gold');
-    once1('egg', '<b>A golden egg!</b>The hens say they know nothing about it.', pics.egg, 4);
+    sayOnce('egg', '<b>A golden egg!</b>The hens say they know nothing about it.', pics.egg, 4);
   }
   if (e.type === 'find') {
     const [, name, text] = STACKS[Math.floor(e.i / 3)].finds[e.i % 3];
@@ -126,10 +65,10 @@ function happen(e) {
   if (e.type === 'wake') toast(`<b>You woke ${HELPERS[e.id].kind}: ${HELPERS[e.id].name}!</b>${HELPERS[e.id].wakes}`, pics[e.id], 7);
   if (e.type === 'itch') {
     pop('Ah... aah...', 'gold');
-    once1('itch', '<b>Your nose itches!</b>All this hay. Press the button and let it out.', pics.pepper, 5);
+    sayOnce('itch', '<b>Your nose itches!</b>All this hay. Press the button and let it out.', pics.pepper, 5);
   }
   if (e.type === 'sneeze') pop('ACHOOO!', 'huge');
-  if (e.type === 'sniff') once1('sniff', '<b>“It is in this ring!”</b>Hamlet is quite sure. The next ring will be smaller.', pics.pig, 5, true);
+  if (e.type === 'sniff') sayOnce('sniff', '<b>“It is in this ring!”</b>Hamlet is quite sure. The next ring will be smaller.', pics.pig, 5, true);
   if (e.type === 'glint') toast(`<b>Something shines!</b>${sim.n === 7 ? 'That is a very large needle. Go and get it.' : 'Is that... a needle? Go and get it!'}`, pics[`n${sim.n}`], 5, true);
   if (e.type === 'needle') {
     letGo();
@@ -148,7 +87,7 @@ function happen(e) {
 
 // ---- from heap to heap ----
 function go(n) {
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  closeAll();
   if (!sim.begin(n)) return;
   sim.events.length = 0;
   foundIn = 0;
@@ -285,30 +224,19 @@ function openMenu() {
 $('menuButton').onclick = openMenu;
 $('toHeaps').onclick = () => { $('menu').close(); showHeaps(); };
 $('toStart').onclick = () => { $('menu').close(); showStart(); };
-$('reset').onclick = () => {
-  $('sure').hidden = false;
-  $('sure').scrollIntoView();
-};
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => {
+askFirst(() => {
   slot.write({});
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  closeAll();
   open(slot);
-};
-for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close();
+});
+closeButtons();
 // A press beside the shop or the menu closes it.
 for (const id of ['shop', 'menu']) $(id).addEventListener('pointerdown', e => {
   if (e.target === $(id) && e.clientX < $(id).getBoundingClientRect().left) $(id).close();
 });
-for (const id of ['start', 'elsewhere', 'found']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'elsewhere', 'found');
 
 // An installed app and an iPhone have no full screen.
-const root = document.documentElement, goFull = root.requestFullscreen ?? root.webkitRequestFullscreen;
-$('fullButton').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('fullButton').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(root)?.catch?.(() => {});
-};
 
 // ---- fingers and the mouse ----
 // The first finger at the lower left walks. Any other finger looks when it slides, and digs where it is when it stays.
@@ -486,12 +414,8 @@ function hud(dt) {
   const ready = ['tool', ...Object.keys(UPS), ...Object.keys(HELPERS)].filter(id => sim.canBuy(id)).length;
   $('ready').hidden = !ready;
   write('ready', String(ready));
-  if (sim.canBuy('tool') && sim.tool === 0) once1('tool', '<b>You can buy a rake!</b>Open the shop, at the top right.', pics.t1, 5);
-  if ((toastFor -= dt) <= 0) {
-    const [news] = waiting.splice(0, 1);
-    if (news) toast(...news);
-    else $('toast').classList.remove('on');
-  }
+  if (sim.canBuy('tool') && sim.tool === 0) sayOnce('tool', '<b>You can buy a rake!</b>Open the shop, at the top right.', pics.t1, 5);
+  messageTick(dt);
   write('jobName', sim.over ? sim.place.name : `Find ${sim.place.needle.replace(/^The/, 'the')}`);
   const left = sim.cleared ? 'Not one straw left' : `${plural(sim.left, 'straw')} to go`, done = sim.cleared ? 1 : sim.done;
   $('bar').firstChild.style.transform = `scaleX(${done.toFixed(3)})`;
@@ -570,3 +494,19 @@ if (world) {
     last = now;
   });
 }
+
+// ---- controller ----
+usePad({
+  play: () => slot && !stopped && !dialogOpen(),
+  // A mouse left at the edge of the picture would go on turning the view.
+  left: [(x, y) => { go2 = [x, y]; mouse.over = false; }, 'Walk'],
+  right: [(x, y, dt) => { turn(x * dt, y * dt, 2.4); looked = 0; mouse.over = false; }, 'Look around'],
+  a: ['KeyE', 'Hold to dig'],
+  rt: 'KeyE',
+  b: ['Space', 'Jump'],
+  x: ['KeyF', 'Sneeze'],
+  y: ['KeyQ', 'Sniff'],
+  lb: ['KeyB', 'Shop'],
+  rb: ['KeyN', 'Next haystack'],
+  start: ['#menuButton', 'Menu'],
+});

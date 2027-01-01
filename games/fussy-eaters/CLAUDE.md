@@ -14,7 +14,7 @@ Built in December 2026 on request ("a fun math game for kids between the ages 8-
 - `style.css`: the looks and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -59,6 +59,8 @@ A shift has six guests. The last one is extra hungry: one level harder, double c
 - After Serve or Help the focus goes back to the food or to Serve, so that keys do what the hint says.
 - **Mouse and touch:** press food, drag on the tray or press − and +, press the number pad. A mouse that only rests on something does nothing.
 - Typed numbers may use a comma as the decimal point. In whole-number problems a comma is ignored.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

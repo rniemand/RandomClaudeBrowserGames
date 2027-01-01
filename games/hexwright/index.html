@@ -35,7 +35,7 @@
     <button id="resume" class="go"></button>
     <button id="begin" class="go"></button>
     <p id="record"></p>
-    <div class="row"><button data-help class="plain">How to play</button><button data-sound class="plain"></button><a href="../../index.html" data-all-games>All games</a></div>
+    <div class="row"><button data-help class="plain">How to play</button><button data-sound class="plain"></button><button data-full-screen hidden class="plain">Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
   </div>
 
   <div id="fight" hidden>
@@ -70,6 +70,7 @@
     <button id="carryOn" class="go" autofocus>Carry on</button>
     <button data-help class="plain">How to play</button>
     <button data-sound class="plain"></button>
+    <button data-full-screen hidden class="plain">Full screen</button>
     <button id="quit" class="plain">Title screen</button>
   </div>
   <p>Your run is saved after every step.</p>
@@ -121,6 +122,8 @@
   };
   globalThis.mergeGeometries = mergeGeometries;
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

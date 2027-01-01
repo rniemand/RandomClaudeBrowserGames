@@ -602,3 +602,12 @@ function tick(dt) {
 sound.listen();
 start();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  x: ['KeyG', 'Put it on show'],
+  y: ['KeyH', 'Publish it'],
+  lb: ['last #tabs [data-open]', 'Tab before'],
+  rb: ['next #tabs [data-open]', 'Next tab'],
+  start: ['#menu', 'Menu'],
+});

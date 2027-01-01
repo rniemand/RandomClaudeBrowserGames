@@ -12,7 +12,7 @@ Built in December 2026 on request, for an adult to play until Railborn (Steam, p
 - `sound.js`: the sounds. `main.js`: fingers, keys, drawer, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures, words and sound.
 
@@ -40,6 +40,8 @@ The careful player is near perfect at marking salvage, so real players should do
 
 - **Mouse or touch:** press or drag over lumps to mark them, press a room to open it. While building, drag to look along the train, wheel or pinch to zoom.
 - **Keys:** 1 to 5 or W and S for speed, Space pause, F faster time, B build, M map, A and D points, E marks the next lump, Esc.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

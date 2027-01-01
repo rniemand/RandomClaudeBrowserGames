@@ -37,6 +37,7 @@
       <button id="go" class="go"></button>
       <button id="other" class="plain wide"></button>
       <div class="row"><button id="roadsOpen" class="plain">All roads</button><button id="paintOpen" class="plain">Paint</button><button data-help class="plain">How to drive</button><button data-sound class="plain"></button></div>
+      <button data-full-screen hidden class="plain">Full screen</button>
       <a href="../../index.html" data-all-games>All games</a>
     </div>
     <div id="done" hidden>
@@ -59,6 +60,7 @@
     <button data-rival class="plain"></button>
     <button data-help class="plain">How to drive</button>
     <button data-sound class="plain"></button>
+    <button data-full-screen hidden class="plain">Full screen</button>
     <button id="quit" class="plain">Title screen</button>
   </div>
 </dialog>
@@ -126,6 +128,8 @@
     SRGBColorSpace, Vector3, WebGLRenderer,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="models.js"></script>
 <script defer src="world.js"></script>

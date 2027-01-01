@@ -280,3 +280,12 @@ if (world) {
   title();
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  play: () => playing() && !dialogOpen(),
+  left: ['sides', 'Move'],
+  right: null,
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

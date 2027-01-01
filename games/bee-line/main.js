@@ -385,3 +385,13 @@ if (world) {
   home();
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  play: canFly,
+  left: ['wasd', 'Fly'],
+  right: null,
+  a: ['Space', 'Change shape'],
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

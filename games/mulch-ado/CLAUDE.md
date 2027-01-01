@@ -16,7 +16,7 @@ Built in December 2026 on request: a game like [ShredDead](https://store.steampo
 - `panel.js`: the panel with its five tabs. `main.js`: input, hints, dialogs, flying numbers, saving, loop. `sound.js`, `style.css`.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -40,6 +40,8 @@ These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, 
 
 - **Touch:** hold to thump, drag to sweep. **Mouse:** the same, and the circle follows the pointer.
 - **Keys:** arrows or WASD, Space to press, 1 to 4 for tricks, U upgrades, B bell, Esc or P pause.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

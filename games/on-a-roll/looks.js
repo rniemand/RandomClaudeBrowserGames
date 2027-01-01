@@ -1,28 +1,8 @@
 // What the ground looks like from above: one picture for each place, worked out here and never loaded.
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const once = make => { let made; return () => (made ??= make()); };
 
 // ---- noise that repeats without seams, from 0 to 1 ----
-const GRAIN = 512;
-function cloudy(fx, fy, octaves, seed) {
-  const { fraction } = dice(seed), out = new Float32Array(GRAIN * GRAIN);
-  let loud = 1, least = Infinity, most = -Infinity;
-  for (let o = 0; o < octaves; o++, fx *= 2, fy *= 2, loud *= 0.55) {
-    const grid = Float32Array.from({ length: fx * fy }, () => fraction());
-    for (let y = 0; y < GRAIN; y++) {
-      const v = y / GRAIN * fy, y0 = Math.floor(v), ty = (v - y0) ** 2 * (3 - 2 * (v - y0)), a = y0 % fy * fx, b = (y0 + 1) % fy * fx;
-      for (let x = 0; x < GRAIN; x++) {
-        const u = x / GRAIN * fx, x0 = Math.floor(u), tx = (u - x0) ** 2 * (3 - 2 * (u - x0)), l = x0 % fx, r = (x0 + 1) % fx;
-        const top = grid[a + l] + (grid[a + r] - grid[a + l]) * tx, low = grid[b + l] + (grid[b + r] - grid[b + l]) * tx;
-        out[y * GRAIN + x] += (top + (low - top) * ty) * loud;
-      }
-    }
-  }
-  for (const v of out) { least = Math.min(least, v); most = Math.max(most, v); }
-  return out.map(v => (v - least) / (most - least));
-}
+const GRAIN = 512, { cloudy } = grainOf(GRAIN, 0.55);
 const FINE = cloudy(32, 32, 4, 11), BROAD = cloudy(4, 4, 6, 12), STRAND = cloudy(64, 8, 3, 13);
 const pick = (noise, x, y) => noise[((Math.floor(y) % GRAIN + GRAIN) % GRAIN) * GRAIN + (Math.floor(x) % GRAIN + GRAIN) % GRAIN];
 const silk = (noise, x, y) => {
@@ -53,7 +33,7 @@ const grainMap = once(() => drawn(GRAIN, (x, y, o) => { const i = y * GRAIN + x;
 
 // ---- helpers for the painters below. `o` is the colour, from 0 to 255. ----
 const set = (o, r, g, b, k = 1) => { o[0] = r * k; o[1] = g * k; o[2] = b * k; };
-const mix = (o, r, g, b, t) => { o[0] += (r - o[0]) * t; o[1] += (g - o[1]) * t; o[2] += (b - o[2]) * t; };
+const blend = (o, r, g, b, t) => { o[0] += (r - o[0]) * t; o[1] += (g - o[1]) * t; o[2] += (b - o[2]) * t; };
 const times = (o, k) => { o[0] *= k; o[1] *= k; o[2] *= k; };
 // Fields as seen from the air: leaning squares, each with a crop, and hedges between them.
 const CROPS = [[122, 140, 62], [104, 130, 56], [142, 146, 76], [92, 118, 52], [150, 138, 84], [114, 134, 70], [132, 116, 74]];
@@ -63,7 +43,7 @@ function fields(o, x, z, size, hedge) {
   const rows = 0.95 + 0.07 * Math.sin(lean * size * 14 * (0.7 + h));
   set(o, ...crop, rows * (0.86 + pick(FINE, x * 24, z * 24) * 0.26));
   const edge = Math.min(u - i, i + 1 - u, (v - j) * 0.72, (j + 1 - v) * 0.72) * size;
-  mix(o, 52, 68, 32, smooth(hedge, hedge * 0.45, edge) * 0.85);
+  blend(o, 52, 68, 32, smooth(hedge, hedge * 0.45, edge) * 0.85);
 }
 // A winding line where the noise is at one half: a road or a track.
 const winding = (x, z, scale, width) => smooth(width, width * 0.55, Math.abs(silk(BROAD, x * scale + 90, z * scale + 40) - 0.5));
@@ -89,24 +69,24 @@ const PAINTERS = [
   (o, x, z, a, b, f, g) => {
     set(o, 90 + g * 26, 112 + g * 22, 50 + g * 8, 0.76 + f * 0.42);
     const c = smooth(-0.03, 0.03, a + (f - 0.5) * 0.05);
-    mix(o, 66, 98, 50, c * 0.9);
+    blend(o, 66, 98, 50, c * 0.9);
     const h = blot(x, z, 3.2, 0.62 * c);
-    if (h > 0) mix(o, 236, h < 0.16 ? 196 : 230, 220, near(0.2));
+    if (h > 0) blend(o, 236, h < 0.16 ? 196 : 230, 220, near(0.2));
     const s = smooth(-0.012, 0.012, b), k = smooth(0.25, 0.75, pick(FINE, x * 47, z * 47));
-    if (s) mix(o, 128 + k * 60, 122 + k * 56, 110 + k * 48, s * (0.7 + 0.3 * f));
+    if (s) blend(o, 128 + k * 60, 122 + k * 56, 110 + k * 48, s * (0.7 + 0.3 * f));
   },
   // Long grass, wild flowers and ponds.
   (o, x, z, a, b, f, g) => {
     set(o, 104 + g * 38, 122 + g * 24, 48 + g * 12, 0.74 + f * 0.44);
     const h = blot(x, z, 3, 0.85 * smooth(-0.03, 0.03, a));
-    if (h > 0) { const p = [[206, 44, 30], [236, 196, 48], [92, 98, 196], [238, 234, 226]][Math.floor(h * 97) % 4]; mix(o, ...p, near(0.27)); }
-    mix(o, 116, 98, 62, smooth(-0.05, 0, b) * 0.8);
+    if (h > 0) { const p = [[206, 44, 30], [236, 196, 48], [92, 98, 196], [238, 234, 226]][Math.floor(h * 97) % 4]; blend(o, ...p, near(0.27)); }
+    blend(o, 116, 98, 62, smooth(-0.05, 0, b) * 0.8);
     if (b > 0) water(o, b, x, z, 52, 88, 92);
   },
   // Greens, lanes, gardens in rows and a cobbled square.
   (o, x, z, a, b, f, g) => {
     set(o, 92 + g * 30, 118 + g * 22, 52 + g * 8, 0.8 + f * 0.36);
-    mix(o, 168, 148, 112, winding(x, z, 9, 0.03) * 0.9);
+    blend(o, 168, 148, 112, winding(x, z, 9, 0.03) * 0.9);
     const c = smooth(-0.006, 0.006, a), row = Math.sin((x * 0.9 + z * 0.4) * 11);
     if (c) { set(o, ...(row > 0.1 ? [86, 124 + speck(Math.floor(x), 3) * 30, 46] : [112, 82, 56]), 0.82 + f * 0.34); }
     if (b > -0.006) {
@@ -119,7 +99,7 @@ const PAINTERS = [
     fields(o, x, z, 5, 0.16);
     const c = smooth(-0.006, 0.006, a);
     if (c) { set(o, 206, 170, 82, (0.84 + f * 0.24) * (0.94 + 0.08 * Math.sin((x * 0.8 - z * 0.6) * 9))); }
-    mix(o, 74, 96, 46, smooth(-0.03, -0.012, b) * 0.8);
+    blend(o, 74, 96, 46, smooth(-0.03, -0.012, b) * 0.8);
     if (b > -0.012) water(o, b + 0.012, x, z, 62, 104, 118, 0.4);
     times(o, 0.94 + g * 0.14);
   },
@@ -128,32 +108,32 @@ const PAINTERS = [
     fields(o, x, z, 2.3, 0.09);
     const c = smooth(-0.006, 0.006, a);
     if (c) set(o, 132, 104, 164, (0.8 + f * 0.24) * (0.92 + 0.12 * Math.sin((x * 0.5 + z * 0.86) * 13)));
-    mix(o, 196, 188, 170, winding(x, z, 6, 0.012) * 0.9);
-    mix(o, 88, 104, 56, smooth(-0.03, 0, b) * 0.7);
+    blend(o, 196, 188, 170, winding(x, z, 6, 0.012) * 0.9);
+    blend(o, 88, 104, 56, smooth(-0.03, 0, b) * 0.7);
     if (b > 0) water(o, b, x, z, 48, 88, 112);
     times(o, 0.9 + g * 0.2);
   },
   // Plains, dark forest and bare mountains, with the light from one side.
   (o, x, z, a, b, f, g) => {
     fields(o, x, z, 0.9, 0.05);
-    mix(o, 126 + g * 26, 130 + g * 14, 74, 0.55);
+    blend(o, 126 + g * 26, 130 + g * 14, 74, 0.55);
     const c = smooth(-0.03, 0.01, a + (f - 0.5) * 0.06);
-    mix(o, 44 + f * 26, 70 + f * 30, 36 + f * 12, c * 0.94);
-    mix(o, 92, 136, 158, winding(x + 70, z, 5, 0.008));
+    blend(o, 44 + f * 26, 70 + f * 30, 36 + f * 12, c * 0.94);
+    blend(o, 92, 136, 158, winding(x + 70, z, 5, 0.008));
     const m = smooth(-0.05, 0.02, b + (f - 0.5) * 0.05), light = hilly(x, z, 22);
-    if (m) { mix(o, 130, 120, 106, m); times(o, 1 + clamp(light, -0.4, 0.4) * m); mix(o, 236, 240, 244, smooth(0.05, 0.12, b + (f - 0.5) * 0.08)); }
+    if (m) { blend(o, 130, 120, 106, m); times(o, 1 + clamp(light, -0.4, 0.4) * m); blend(o, 236, 240, 244, smooth(0.05, 0.12, b + (f - 0.5) * 0.08)); }
   },
   // Dry plains, jungle and ice, as from a satellite.
   (o, x, z, a, b, f, g) => {
     set(o, 176 + g * 28, 150 + g * 14, 98 + g * 6, 0.86 + f * 0.24);
-    mix(o, 116, 124, 66, smooth(0.35, 0.7, silk(BROAD, x * 5 + 200, z * 5)) * 0.8);
+    blend(o, 116, 124, 66, smooth(0.35, 0.7, silk(BROAD, x * 5 + 200, z * 5)) * 0.8);
     const c = smooth(-0.05, 0.02, a + (f - 0.5) * 0.08);
-    mix(o, 40 + f * 24, 80 + f * 24, 38, c * 0.95);
-    mix(o, 58, 96, 116, winding(x, z + 30, 6, 0.009));
+    blend(o, 40 + f * 24, 80 + f * 24, 38, c * 0.95);
+    blend(o, 58, 96, 116, winding(x, z + 30, 6, 0.009));
     times(o, 1 + clamp(hilly(x, z, 12), -0.25, 0.25));
     const i = smooth(-0.02, 0.012, b + (f - 0.5) * 0.05);
-    mix(o, 232, 240, 246, i);
-    if (i) mix(o, 150, 192, 214, i * smooth(0.56, 0.75, f) * 0.7);
+    blend(o, 232, 240, 246, i);
+    if (i) blend(o, 150, 192, 214, i * smooth(0.56, 0.75, f) * 0.7);
   },
   // Seas, land and ice caps.
   (o, x, z, a, b, f, g) => {
@@ -163,7 +143,7 @@ const PAINTERS = [
       const dry = silk(BROAD, x * 6 + 31, z * 6 + 12);
       set(o, 74 + dry * 118, 102 + dry * 50, 50 + dry * 46, (0.84 + f * 0.26) * (1 + clamp(hilly(x, z, 14), -0.3, 0.3)));
     }
-    mix(o, 238, 244, 248, smooth(-0.02, 0.02, b + (f - 0.5) * 0.16));
+    blend(o, 238, 244, 248, smooth(-0.02, 0.02, b + (f - 0.5) * 0.16));
   },
 ];
 
@@ -193,7 +173,7 @@ function underPicture(kind) {
   if (kind === 7) return drawn(GRAIN, (x, y, o) => {
     const s = (x / GRAIN * 4) % 1, f = pick(STRAND, y * 3, x * 3), line = smooth(0.24, 0.26, Math.abs(s - 0.5));
     set(o, 238 - line * 124, 226 - line * 72, 210 + line * 6, 0.86 + f * 0.16);
-    mix(o, 206, 72, 84, smooth(0.035, 0.02, Math.abs(Math.abs(s - 0.5) - 0.12)));
+    blend(o, 206, 72, 84, smooth(0.035, 0.02, Math.abs(Math.abs(s - 0.5) - 0.12)));
   }, { repeat: true });
   const [light, dark, stony] = UNDER[kind];
   return drawn(GRAIN, (x, y, o) => {

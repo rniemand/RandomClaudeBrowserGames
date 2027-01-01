@@ -1,25 +1,12 @@
 // The page of Knock Knock: fingers, mouse and keys, the shop, jokes, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`knock-knock-${n}`));
+const SLOTS = saveSlots('knock-knock');
 const settings = new SaveSlot('knock-knock');
 const sound = new Sound();
 sound.on = settings.read()?.sound !== false;
 sound.listen();
 
-let sim = new Sim(), slot = null, saveIn = 10, stopped = false, world = null, pics = {}, party = 0, jokeIn = null;
-
-// ---- numbers ----
-const WORDS = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
-const short = n => {
-  for (const [size, word] of WORDS) if (n >= size) return `${(Math.floor(n / size * 100) / 100).toLocaleString('en', { maximumFractionDigits: n >= size * 100 ? 0 : n >= size * 10 ? 1 : 2 })} ${word}`;
-  return Math.floor(n).toLocaleString('en');
-};
-// Narrow places get a letter: $1.25m.
-const tiny = n => short(n).replace(/ (\w)\w+$/, (_, letter) => ({ q: 'qd', t: 'tn', b: 'bn', m: 'm' })[letter]);
-const span = seconds => {
-  const m = Math.floor(seconds / 60);
-  return m < 60 ? plural(m, 'minute') : `${plural(Math.floor(m / 60), 'hour')} and ${plural(m % 60, 'minute')}`;
-};
+let sim = new Sim(), saveIn = 10, world = null, pics = {}, party = 0, jokeIn = null;
 
 // ---- saving ----
 const save = () => {
@@ -45,51 +32,12 @@ function showStart() {
   party = 0;
   jokeIn = null;
   tell(null);
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const data = s.read(), game = data && new Sim(data), button = element('button', {}, `Player ${i + 1}`, element('small', {}, game ? `${plural(game.wall, 'wall')} broken, $${short(game.money)}` : 'New game'));
-    button.onclick = () => open(s);
-    return button;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, { open, about: data => { const old = new Sim(data); return `${plural(old.wall, 'wall')} broken, $${short(old.money)}`; } });
 }
-addEventListener('storage', e => {
-  if (!slot || e.key !== slot.key || stopped) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); letGo(); } });
+guardSave(save, { hide: () => letGo() });
 
 // ---- messages ----
-let toastFor = 0, waiting = [];
-// `html` is only ever text from this game. News waits for the message before it. Answers to a press come `now`.
-function toast(html, image, seconds = 4, now = false) {
-  if (toastFor > 0 && !now) {
-    waiting.push([html, image, seconds]);
-    toastFor = Math.min(toastFor, 2.5);
-    return;
-  }
-  const box = $('toast'), img = box.querySelector('img');
-  box.querySelector('p').innerHTML = html;
-  if (image) img.src = image;
-  else img.removeAttribute('src');
-  box.classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => {
-  waiting = [];
-  toastFor = 0;
-  $('toast').classList.remove('on');
-};
-function pop(text, big = false) {
-  const b = element('b', { textContent: text, className: big ? 'big' : '' });
-  b.onanimationend = () => b.remove();
-  $('pops').append(b);
-  // A hidden page never ends an animation.
-  while ($('pops').children.length > 6) $('pops').firstChild.remove();
-}
+const pop = (text, big = false) => popUp(text, big ? 'big' : '');
 
 // ---- knock, knock ----
 // The player asks the questions. `then` comes after the laugh.
@@ -281,31 +229,17 @@ $('toStart').onclick = () => {
   $('menu').close();
   showStart();
 };
-$('reset').onclick = () => {
-  $('sure').hidden = false;
-  $('sure').scrollIntoView();
-};
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => {
+askFirst(() => {
   slot.write({});
   $('menu').close();
   open(slot);
-};
-for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close();
+});
+closeButtons();
 // A press beside the shop or the menu closes it.
 for (const id of ['shop', 'menu']) $(id).addEventListener('pointerdown', e => {
   if (e.target === $(id) && e.clientX < $(id).getBoundingClientRect().left) $(id).close();
 });
-for (const id of ['start', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
-
-// ---- full screen ----
-// An installed app and an iPhone have no such thing.
-const root = document.documentElement, goFull = root.requestFullscreen ?? root.webkitRequestFullscreen;
-$('fullButton').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('fullButton').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(root)?.catch?.(() => {});
-};
+keepOpen('start', 'elsewhere');
 
 // ---- fingers and the mouse ----
 const pad = $('pad');
@@ -408,11 +342,7 @@ function hud(dt) {
     purse = 0;
     purseIn = 1;
   }
-  if ((toastFor -= dt) <= 0) {
-    const [news] = waiting.splice(0, 1);
-    if (news) toast(...news);
-    else $('toast').classList.remove('on');
-  }
+  messageTick(dt);
 }
 function tick(dt) {
   if (slot && !stopped) {
@@ -464,3 +394,16 @@ if (world) {
     last = now;
   });
 }
+
+// ---- controller ----
+usePad({
+  play: () => slot && !stopped && !dialogOpen(),
+  a: ['press', 'Hold to hit'],
+  rt: 'press',
+  x: ['Space', 'Wallop'],
+  y: ['Enter', 'Answer, and climb through'],
+  lb: [on => on && sim.take((sim.tool + TOOLS.length - 1) % TOOLS.length), 'Tool before'],
+  rb: [on => on && sim.take((sim.tool + 1) % TOOLS.length), 'Next tool'],
+  b: ['#shopButton', 'Shop'],
+  start: ['#menuButton', 'Menu'],
+});

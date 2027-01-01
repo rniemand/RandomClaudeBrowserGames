@@ -41,6 +41,7 @@
   <nav>
     <button id="openHarbour" class="plate">Harbour <span id="purse"></span></button>
     <button class="plate" data-sound></button>
+    <button data-full-screen hidden class="plate">Full screen</button>
     <a class="plate" data-all-games href="../../index.html">All games</a>
   </nav>
 </main>
@@ -53,7 +54,7 @@
 <dialog id="pauseBox" aria-labelledby="pauseTitle">
   <h2 id="pauseTitle">Paused</h2>
   <ul id="taken"></ul>
-  <div class="row"><button id="resume" class="go">Carry on</button><button class="plate" data-sound></button><button id="quit" class="plate">End the run</button></div>
+  <div class="row"><button id="resume" class="go">Carry on</button><button class="plate" data-sound></button><button class="plate" data-full-screen hidden>Full screen</button><button id="quit" class="plate">End the run</button></div>
 </dialog>
 
 <dialog id="overBox" aria-labelledby="overTitle">
@@ -84,6 +85,8 @@
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   Object.assign(globalThis, { THREE, mergeGeometries });
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="world.js"></script>
 <script defer src="sound.js"></script>

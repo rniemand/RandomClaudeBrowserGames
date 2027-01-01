@@ -35,7 +35,7 @@
   <p>The post must get through. Jump, slide and strike your way down the road, all night long.</p>
   <p id="record"></p>
   <button id="go" class="main">Run</button>
-  <div class="row"><button class="toShop">Kit</button><button id="helpButton">How to play</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button class="toShop">Kit</button><button id="helpButton">How to play</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="end" aria-labelledby="endTitle">
   <h2 id="endTitle"></h2>
@@ -53,7 +53,7 @@
 </dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle"></h2><button id="closeMenu">Back</button></header>
-  <div class="row"><button id="sound"></button><button id="leave">End this run</button></div>
+  <div class="row"><button id="sound"></button><button data-full-screen hidden>Full screen</button><button id="leave">End this run</button></div>
   <h3>How to play</h3>
   <ul>
     <li class="touch">Use the three buttons. Or swipe up to jump, swipe down to slide and tap to strike.</li>
@@ -68,6 +68,8 @@
   </ul>
 </dialog>
 
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

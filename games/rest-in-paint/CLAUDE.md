@@ -12,7 +12,7 @@ Built in December 2026 on request: a first-person zombie horde game for PC and i
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `numbers.js`, `textures.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -46,6 +46,8 @@ Zombies grow by 1.32 a wave and coins by 1.115. If nobody gets stuck, dawn has n
 - **Touch:** left thumb walks, right thumb looks, and the big button fires and looks as well. "Fire by itself" is on for touch at first. Aim is helped more for fingers (`sim.assist`).
 - **Mouse and keys:** the mouse is taken while playing (pointer lock). Where a page may not do that, the bare pointer turns the view (`free`). WASD, Space, R, Q or right button for a bomb, 1 to 6 or the wheel for blasters, P for the menu.
 - Letting the mouse go (Escape) opens the menu.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root. While the right stick is used the aim is helped as much as for fingers (`padAt`).
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

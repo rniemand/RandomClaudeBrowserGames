@@ -573,3 +573,11 @@ function tick(dt) {
 sound.listen();
 start();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  lb: ['last [data-open]', 'Tab before'],
+  rb: ['next [data-open]', 'Next tab'],
+  x: ['KeyB', 'How many to buy'],
+  start: ['#menu', 'Menu'],
+});

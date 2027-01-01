@@ -54,6 +54,13 @@ The rules settle a whole turn at once and push `events`, each with a `now` copy 
 - Marigold is the easiest for a keen player, but her thin hull is less forgiving of mistakes.
 - With `VERBOSE=1`, a station seen in many wins is not always strong: rare ones are often picked by players already doing well.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `undertow-save`: `{ version, sound, boat, rank, ranks, reached, deepest, dives, wins, helped, run }`. `run` is `Game.s` and is null when no dive is in progress. It includes the random seed, so reloading cannot change a roll.

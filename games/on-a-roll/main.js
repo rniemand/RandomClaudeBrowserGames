@@ -1,12 +1,12 @@
 // The page of On a Roll: fingers, mouse and keys, the shop, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`on-a-roll-${n}`));
+const SLOTS = saveSlots('on-a-roll');
 const settings = new SaveSlot('on-a-roll');
 const sound = new Sound();
 sound.on = settings.read()?.sound !== false;
 sound.listen();
 
-let sim = new Sim(), slot = null, saveIn = 10, stopped = false, hiddenAt = 0, world = null, pics = {};
+let sim = new Sim(), saveIn = 10, world = null, pics = {};
 
 // ---- numbers ----
 const WORDS = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion', 'septillion', 'octillion'];
@@ -59,54 +59,12 @@ function showStart() {
   save();
   slot = null;
   ending = 0;
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const data = s.read(), old = data && new Sim(data);
-    const button = element('button', {}, `Player ${i + 1}`, element('small', {}, old ? `${PLACES[old.kind].name}, ${Math.floor(old.progress * 100)}%` : 'New game'));
-    button.onclick = () => open(s);
-    return button;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, { open, about: data => { const old = new Sim(data); return `${PLACES[old.kind].name}, ${Math.floor(old.progress * 100)}%`; } });
 }
-addEventListener('storage', e => {
-  if (!slot || e.key !== slot.key || stopped) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    letGo();
-    save();
-    hiddenAt = Date.now();
-  } else if (hiddenAt && slot && !stopped) {
-    welcome((Date.now() - hiddenAt) / 1000);
-    hiddenAt = 0;
-  }
-});
+guardSave(save, { hide: () => letGo(), show: welcome });
 
 // ---- messages ----
-let toastFor = 0, waiting = [], ending = 0;
-// `html` is only ever text from this game. News waits for the message before it. Answers to a press come `now`.
-function toast(html, picture, seconds = 4, now = false) {
-  if (toastFor > 0 && !now) {
-    waiting.push([html, picture, seconds]);
-    toastFor = Math.min(toastFor, 2.5);
-    return;
-  }
-  const box = $('toast'), img = box.querySelector('img');
-  box.querySelector('p').innerHTML = html;
-  if (picture) img.src = picture;
-  else img.removeAttribute('src');
-  box.classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => {
-  waiting = [];
-  toastFor = 0;
-  $('toast').classList.remove('on');
-};
+let ending = 0;
 function pop(text, x, z, gold = false) {
   const p = world.spot(x, z, 1.4), b = element('b', { textContent: text, className: gold ? 'gold' : '' });
   b.onanimationend = () => b.remove();
@@ -275,32 +233,21 @@ $('toStart').onclick = () => {
   $('menu').close();
   showStart();
 };
-$('reset').onclick = () => {
-  $('sure').hidden = false;
-  $('sure').scrollIntoView();
-};
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => {
+askFirst(() => {
   slot.write({});
   $('menu').close();
   open(slot);
-};
-for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close();
+});
+closeButtons();
 // A press beside the shop or the menu closes it.
 for (const id of ['shop', 'menu']) $(id).addEventListener('pointerdown', e => {
   if (e.target === $(id) && e.clientX < $(id).getBoundingClientRect().left) $(id).close();
 });
-for (const id of ['start', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'elsewhere');
 // So that Space goes on being the big button after the shop was opened with the mouse.
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => document.activeElement?.blur?.());
 
 // An installed app and an iPhone have no full screen.
-const root = document.documentElement, goFull = root.requestFullscreen ?? root.webkitRequestFullscreen;
-$('fullButton').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('fullButton').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(root)?.catch?.(() => {});
-};
 
 // ---- the big button ----
 const act = $('act');
@@ -444,11 +391,7 @@ function hud(dt) {
   const buys = Object.keys(UPS).filter(id => sim.canBuy(id)).length;
   $('ready').hidden = !buys;
   write('ready', String(buys));
-  if ((toastFor -= dt) <= 0) {
-    const [news] = waiting.splice(0, 1);
-    if (news) toast(...news);
-    else $('toast').classList.remove('on');
-  }
+  messageTick(dt);
 }
 // Shows how to drag, until the first roll and the first trip are done.
 let showT = 0;
@@ -533,3 +476,14 @@ if (world) {
     last = now;
   });
 }
+
+// ---- controller ----
+usePad({
+  play: () => slot && !stopped && !dialogOpen(),
+  a: ['press', 'Hold and move to roll'],
+  right: ['wasd', 'Look around'],
+  x: ['Space', 'The big button'],
+  y: ['#shopButton', 'Shop'],
+  b: null,
+  start: ['#menuButton', 'Menu'],
+});

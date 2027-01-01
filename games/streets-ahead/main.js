@@ -739,3 +739,14 @@ document.addEventListener('visibilitychange', () => {
 
 showHome();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => !!game && !dialogOpen(),
+  left: ['arrows', 'Choose a place'],
+  right: null,
+  a: ['Enter', 'Lay the piece'],
+  y: ['KeyQ', 'Quick march'],
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

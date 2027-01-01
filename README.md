@@ -16,6 +16,8 @@ To play a game from its source, open <http://localhost:8080/games/aloft/> (or an
 
 To install the site on an iPad, open it in Safari, press Share, then Add to Home Screen. On Android, open it in Chrome and press Install at the top of the page, or Install in the browser's menu. Open it once from the home screen while online and wait until it says that all games are ready to play offline.
 
+Every game can go full screen in a desktop browser, with the button in its menu, and can be played with a controller (see `CONTROLLER.md`).
+
 ## Publishing
 
 Each game has a script that builds it into one self-contained, minified file, with three.js included:
@@ -59,10 +61,19 @@ dist/<slug>/      The published game, which the site serves
 manifest.json, sw.js, app/   What makes the site installable and playable offline
 time-clicker/     TimeClicker, built in another repo. Only its updater script is in git
 tools/            The build shared by every publish script, and the check of the site
-shared/           Helpers for new games: chance, saving, sound, page, 3D shapes, check scripts
+shared/           Helpers for games: chance, saving, players, sound, page, messages, controller, 3D, check scripts
 ```
 
+## Guides
+
+- [NEW-GAME.md](NEW-GAME.md): making a game, from idea to published
+- [shared/README.md](shared/README.md): the helpers, by what you want to do
+- [CONTROLLER.md](CONTROLLER.md): playing with a controller, the Steam Controller, and giving a game its map
+- [LANDING.md](LANDING.md): the landing page, tiles and icons
+
 ## Adding a game
+
+`NEW-GAME.md` has all of this in more detail.
 
 1. Create `games/<slug>/index.html`, plus any scripts, styles and assets it needs. Use the helpers in `shared/` where they fit; the top of each file explains how.
 2. Copy `publish.mjs` from another game and add a `publish:<slug>` script to `package.json`.

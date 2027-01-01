@@ -15,7 +15,7 @@ Built in December 2026 on request ("similar to the old Windows Pipe Dream game")
 - `style.css`: looks and layouts.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, only in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -71,6 +71,8 @@ These players plan better than people do. How hard it feels to people is not kno
 - **Mouse and touch:** a piece is laid when the press ends. Slide to another cell first, or off the board to change your mind.
 - **Keys:** arrows or WASD and Enter or Space, Q quick march, P or Escape pause, R start again, M sound.
 - Pausing on the clock hides the board, so that nobody plans while it stands still.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

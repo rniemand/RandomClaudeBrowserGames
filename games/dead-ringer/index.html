@@ -35,7 +35,7 @@
   <h1 id="titleName">Dead Ringer</h1>
   <p class="lead">Sixty years ago the chapel bell of Low Tolling sank into the earth. Last week it began to ring again, and everyone buried within earshot got up.</p>
   <div id="slots"></div>
-  <div class="row"><button id="soundTitle"></button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="soundTitle"></button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="choose" aria-labelledby="chooseTitle"><header><h2 id="chooseTitle">Who goes down?</h2><button class="close">Back</button></header><div id="chooseMode" class="modes"></div><div id="classes"></div></dialog>
 <dialog id="bag" aria-labelledby="bagTitle"><header><h2 id="bagTitle"></h2><strong id="purse"></strong><button class="close">Close</button></header><p id="bagSay"></p><div id="bagNews"></div><div id="bagBody"><div id="doll"></div><div id="holds"></div><div id="detail"></div></div></dialog>
@@ -45,7 +45,7 @@
 <dialog id="pot" aria-labelledby="potTitle"><header><h2 id="potTitle">The Melting Pot</h2><strong id="potCount"></strong><button class="close">Close</button></header><p class="lead">Melt a legendary item and its power stays with you. Two powers can burn at once, besides what you wear.</p><div id="potBody"></div></dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle">Menu</h2><button class="close">Back to the game</button></header>
-  <div class="row"><button id="sound"></button><button id="music"></button><button id="shake"></button><button id="plain"></button><button id="findsButton">Legendary finds</button><button id="toTitle">Title page</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="sound"></button><button id="music"></button><button id="shake"></button><button id="plain"></button><button id="findsButton">Legendary finds</button><button id="toTitle">Title page</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
   <h3>How hard it is</h3>
   <div id="menuMode" class="modes"></div>
   <h3>How it works</h3>
@@ -103,6 +103,8 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

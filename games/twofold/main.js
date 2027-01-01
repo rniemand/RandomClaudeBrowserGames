@@ -157,3 +157,14 @@ addEventListener('storage', e => e.key === slot.key && e.newValue && load());
 
 for (let i = 0; i < SIZE * SIZE; i++) $('board').append(place(element('div', { className: 'spot' }), i));
 load();
+
+// ---- controller ----
+usePad({
+  left: ['arrows', 'Fold'],
+  right: ['cursor', 'Move the cursor'],
+  dpad: 'arrows',
+  a: ['press', 'Press what is under it'],
+  y: ['KeyN', 'New game'],
+  b: null,
+  start: null,
+});

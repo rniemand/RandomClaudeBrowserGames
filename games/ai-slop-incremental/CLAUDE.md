@@ -13,7 +13,7 @@ The user asked for it in December 2026: a game with this title about building a 
 - `main.js`: input, shop, dialogs, tips, saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and `tools/rules.mjs`. No three.js.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and `tools/rules.mjs`. No three.js.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, notes and pictures.
 
@@ -55,6 +55,11 @@ Learned while tuning:
 - Training uses the cube root of its share of the compute, so that a small share is already worth having.
 - Judge a purchase at the best clock speed (`peak`), not at the present one. In steps of 10% many useful things seemed to add nothing, so `peak` uses finer steps. The shop shows the same figure.
 - Being a little short of power at the best speed is normal. The brown-out warning shows only below 97% and off the best speed.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

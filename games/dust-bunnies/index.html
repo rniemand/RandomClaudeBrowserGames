@@ -30,6 +30,7 @@
   <div id="count" role="group" aria-label="How many bunnies"><button data-count="1">One bunny</button><button data-count="2">Two bunnies, one screen</button></div>
   <h2>Pick a game</h2>
   <div id="slots"></div>
+  <button data-full-screen hidden>Full screen</button>
   <a href="../../index.html" data-all-games>All games</a>
 </dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
@@ -62,7 +63,7 @@
     <li>Two presents with hats are buried on each of the first seven moons.</li>
     <li class="keys">Keys: arrows or WASD to run, Space to hop. With two bunnies: WASD and Space, and arrows and Enter.</li>
   </ul>
-  <div class="row"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+  <div class="row"><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
   <p id="sure" hidden>This throws away the moons, coins and hats of this game. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
 </dialog>
 <dialog id="elsewhere" aria-labelledby="elsewhereTitle">
@@ -96,6 +97,8 @@
     Vector3, WebGLRenderer,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

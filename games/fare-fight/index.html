@@ -33,6 +33,7 @@
   <p>Everything ever left behind on the school bus has woken up, and it wants its seat back. You are the driver. Nobody rides without a ticket!</p>
   <h2>Who is playing?</h2>
   <div id="slots"></div>
+  <button data-full-screen hidden>Full screen</button>
   <a href="../../index.html" data-all-games>All games</a>
 </dialog>
 
@@ -90,7 +91,7 @@
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle"></h2><span class="grow"></span><button class="close main" id="closeMenu"></button></header>
   <div class="scroll">
-    <div class="row"><button id="sound"></button><button id="numbers"></button><button id="gentle"></button><button id="full">Full screen</button></div>
+    <div class="row"><button id="sound"></button><button id="numbers"></button><button id="gentle"></button><button data-full-screen hidden>Full screen</button></div>
     <p id="gentleText"></p>
     <h3>How to play</h3>
     <ul class="how">
@@ -143,10 +144,13 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>
 <script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/players.js"></script>
 <script defer src="../../shared/scene.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="models.js"></script>

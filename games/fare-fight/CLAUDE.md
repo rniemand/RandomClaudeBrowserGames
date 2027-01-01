@@ -12,7 +12,7 @@ Built in December 2026 on request: in the manner of Brotato and Vampire Survivor
 - `sound.js`: the sounds. `main.js`: thumb stick, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check. `tools/pilot.js`: the simulated players. `tools/try.js`: for a browser's console, its header says how.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `run` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -56,6 +56,8 @@ A keen player with everything reaches the school on the later routes in 80, 60, 
 - **Touch:** a finger anywhere on the field makes a thumb stick there (`#pad`). One thumb is enough: never add a button that must be held as well.
 - **Keys:** WASD or arrows, P or Escape for the menu.
 - Hiding the page saves and opens the menu.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

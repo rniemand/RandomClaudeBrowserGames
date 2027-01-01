@@ -32,6 +32,13 @@ Turning and zooming: drag the sky, use two fingers, the right mouse button or th
 - Tree toughness grows 14× per world and price 3.5×. Acorns per world grow 1.8×.
 - Measured pace with `balance.mjs`: a keen player clears world 1 in about 2 minutes, world 4 in about 11 and world 8 in about 1.8 hours. Ten minutes twice a day clears world 1 in about 2 minutes and is on the second lap by day 1.5.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `clearfell-save`, version `SAVE_VERSION`. Saves every 10 s and when the page is hidden.

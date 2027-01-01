@@ -61,6 +61,7 @@
         <button id="sound" class="plain"></button>
         <button id="saves" class="plain">Export or import save</button>
         <button id="reset" class="plain">Start over</button>
+        <button data-full-screen hidden class="plain">Full screen</button>
         <a class="plain" data-all-games href="../../index.html">All games</a>
       </div>
       <p class="note">Hold on the forest to swing. Hold near the edge and the globe turns that way. Drag the sky or use two fingers<span class="keys">, the right mouse button or the arrow keys</span> to turn it, and <span class="keys">scroll or </span>pinch to zoom. The game saves by itself in this browser.</p>
@@ -120,6 +121,8 @@
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
   Object.assign(globalThis, { THREE, mergeGeometries });
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="world.js"></script>
 <script defer src="sound.js"></script>

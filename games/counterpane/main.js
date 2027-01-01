@@ -600,3 +600,14 @@ new ResizeObserver(() => world.resize()).observe($('stage'));
 drawSound();
 toTitle();
 requestAnimationFrame(frame);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'play' && !paused(),
+  x: ['Space', 'Start the wave'],
+  y: ['KeyF', 'Speed'],
+  lb: ['KeyT', 'What it aims at'],
+  rb: ['KeyX', 'Give it back'],
+  b: ['Escape', 'Put down'],
+  start: ['KeyP', 'Menu'],
+});

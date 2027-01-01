@@ -436,3 +436,17 @@ if (world) {
   home(away);
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  left: ['wasd', 'Move the hand'],
+  right: ['cursor', 'Move the cursor'],
+  rt: ['press', 'Press what is under it'],
+  a: ['Space', 'Thump'],
+  x: ['Digit1', 'Trick 1'],
+  y: ['Digit2', 'Trick 2'],
+  b: ['Digit3', 'Trick 3'],
+  lb: ['Digit4', 'Trick 4'],
+  rb: ['KeyU', 'Upgrades'],
+  start: ['KeyP', 'Menu'],
+});

@@ -339,3 +339,14 @@ function tick(dt) {
 
 toTitle();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'play' && !dialogOpen(),
+  left: ['wasd', 'Walk'],
+  right: null,
+  a: ['Space', 'Swipe'],
+  rt: ['ShiftLeft', 'Run'],
+  b: 'ShiftLeft',
+  start: ['KeyP', 'Menu'],
+});

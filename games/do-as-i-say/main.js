@@ -451,3 +451,6 @@ document.querySelectorAll('.soundButton').forEach(b => {
 let last = 1;
 try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
 choosePlayer([1, 2, 3].includes(last) ? last : 1);
+
+// ---- controller ----
+usePad({ x: ['#go', 'Go'], y: ['#help', 'Help'], b: ['Backspace', 'Take off the last block'], start: null });

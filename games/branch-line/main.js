@@ -292,3 +292,11 @@ function tick(dt) {
 
 toTitle();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'play' && !dialogOpen(),
+  x: ['KeyF', 'Faster'],
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

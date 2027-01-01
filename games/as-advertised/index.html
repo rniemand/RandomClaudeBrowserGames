@@ -53,7 +53,7 @@
     <li>The boss comes last. Move out of the red circles.</li>
     <li class="keys">Keys: A and D or the arrows to move, Esc to pause.</li>
   </ul>
-  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start over</button></div>
+  <div class="row last"><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Start over</button></div>
   <p id="sure" hidden>This throws away your levels, coins and upgrades. Are you sure? <button id="yes">Yes, start over</button> <button id="no">No, keep them</button></p>
 </dialog>
 
@@ -83,6 +83,8 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

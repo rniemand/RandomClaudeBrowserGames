@@ -93,6 +93,43 @@ else {
   check(slot.read() === null && slot.write({ best: 10 }, () => {}) === false && slot.keepDamaged('x') === false, 'Blocked storage stops the game');
   console.log('Saving: damaged, blocked, full and merged saves are all handled.');
 
+  // ---------------------------------------------------------------- numbers as words
+
+  const { short, tiny, letters, span, clock } = loadRules(import.meta.url, '../page.js', '../numbers.js');
+  for (const [got, wanted] of [
+    [short(0), '0'], [short(999999.9), '999,999'], [short(1e6), '1 million'], [short(1239999), '1.23 million'], [short(45.69e9), '45.6 billion'], [short(789.9e12), '789 trillion'], [short(2.5e15), '2.5 quadrillion'],
+    [tiny(950), '950'], [tiny(1.25e6), '1.25m'], [tiny(3e9), '3bn'], [tiny(4e12), '4tn'], [tiny(5e15), '5qd'],
+    [letters(9999), '9,999'], [letters(12345), '12.3k'], [letters(999999), '999k'], [letters(1e6), '1m'], [letters(5e18), '5,000qd'],
+    [span(59), '0 minutes'], [span(60), '1 minute'], [span(4000), '1 hour and 6 minutes'], [clock(75.9), '1:15'], [clock(3600), '60:00'],
+  ]) check(got === wanted, `A number reads "${got}" and not "${wanted}"`);
+  console.log('Numbers: written as they should be, and never rounded up.');
+
+  // ---------------------------------------------------------------- pictures
+
+  const { clamp, smooth, mix, grainOf } = loadRules(import.meta.url, '../random.js', '../textures.js');
+  check(clamp(2) === 1 && clamp(-3, -2, 2) === -2 && smooth(0, 2, 1) === 0.5 && smooth(1, 0, 1) === 0 && mix(2, 4, 0.5) === 3, 'clamp(), smooth() or mix() is wrong');
+  const noise = grainOf(64).cloudy(4, 8, 3, 5);
+  check(noise.length === 4096 && Math.min(...noise) === 0 && Math.max(...noise) === 1 && same([...noise], [...grainOf(64).cloudy(4, 8, 3, 5)]), 'Noise leaves 0 to 1, or is not the same twice');
+  const across = Array.from({ length: 64 }, (_, y) => [Math.abs(noise[y * 64] - noise[y * 64 + 63]), Math.abs(noise[y * 64 + 31] - noise[y * 64 + 32])]);
+  check(Math.max(...across.map(s => s[0])) < 2 * Math.max(...across.map(s => s[1])) + 0.1, 'Noise has a seam');
+  console.log('Pictures: noise repeats without a seam.');
+
+  // ---------------------------------------------------------------- the controller
+
+  const { padStick, padNext } = loadRules(import.meta.url, '../pad.js');
+  check(same(padStick(0.1, 0.1), [0, 0]), 'A stick at rest moves something');
+  check(Math.abs(Math.hypot(...padStick(1, 1)) - 1) < 1e-9 && Math.abs(padStick(1, 0)[0] - 1) < 1e-9 && padStick(0, -0.5)[1] < 0, 'A stick pushed all the way is not 1, or points the wrong way');
+  const box = (left, top, width = 100, height = 40) => ({ left, top, right: left + width, bottom: top + height });
+  //   0 1
+  //   2       a wide one below
+  //   3 4
+  const boxes = [box(0, 0), box(120, 0), box(0, 60, 220), box(0, 120), box(120, 120)];
+  for (const [from, x, y, to] of [[0, 1, 0, 1], [1, -1, 0, 0], [0, 0, 1, 2], [1, 0, 1, 2], [2, 0, -1, 0], [3, 1, 0, 4], [4, 0, -1, 2], [0, 0, -1, -1], [0, -1, 0, -1], [3, 0, 1, -1]]) {
+    const got = padNext(boxes[from], boxes, x, y);
+    check(got === to, `From button ${from} the controller goes to ${got} and not ${to}`);
+  }
+  console.log('Controller: sticks and the way through a menu are right.');
+
   // ---------------------------------------------------------------- sound, as far as it goes without hearing it
 
   // Stands in for the browser's sound. It checks the numbers it is given and counts what is played.

@@ -13,7 +13,7 @@ Built in December 2026 on request, for an iPad and a browser. The owner asked fo
 - `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check. `tools/pilot.js`: the simulated players. `tools/try.js`: helpers for a browser's console.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `numbers.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `shift.step()` pushes to `shift.events`, and `happen()` in `main.js` and `world.js` turns them into sound and pictures.
 
@@ -59,6 +59,8 @@ Simulated players, minutes of play when each tin was finished (not counting time
 - **Touch:** press a tool and then the rim, or drag it there. Press a tool on the rim to move it or take it off.
 - **Mouse** the same. **Keys:** Space starts, 1 to 4 are the specials (the flour bomb lands where the mouse is), F changes the speed, P or Esc opens the menu.
 - During a shift a press on a bun counts for the bun, even close to a tool (`onBun`). Without that, a finger on a phone keeps picking tools up.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 
@@ -82,7 +84,7 @@ When testing in a browser, remove only this game's keys. All games at the same a
 
 ## Checks
 
-- `node games/loaf-and-order/tools/balance.mjs` from the root (about 20 seconds): rules, saves, damaged saves, that every bun finds its way out of every tin, that every ringleader can be beaten, and twelve simulated games. Add `x` to see every stage.
+- `node games/loaf-and-order/tools/balance.mjs` from the root (about 20 seconds, and on its own: it stops by the clock, so beside other heavy work a player seems to get stuck): rules, saves, damaged saves, that every bun finds its way out of every tin, that every ringleader can be beaten, and twelve simulated games. Add `x` to see every stage.
 - `npm run publish:loaf-and-order`, then play at 1280×800, 1024×768, 744×1133, 375×812 and 740×360.
 - In the console, load `tools/try.js` as its first lines say. `earned(40)` goes to where a usual player stands after 40 minutes. It **replaces the player's save**. `handle()` then tries placing, moving and lifting tools and two specials, and returns what went wrong.
 

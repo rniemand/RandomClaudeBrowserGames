@@ -13,7 +13,7 @@ Built in December 2026 on request, for the owner's children, on an iPad and in a
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `textures.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -43,6 +43,8 @@ Moles must stay helpers: if they do most of the work, there is no reason to touc
 - **Touch:** one finger rolls, two fingers look around.
 - **Mouse and keys:** drag to roll. WASD or arrows look around, Space is the big button, B opens the shop.
 - `lift` in `main.js` passes the last position on before it lets go. Without that, a flick shorter than a frame does nothing.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

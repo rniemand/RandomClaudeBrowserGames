@@ -221,6 +221,8 @@ function dressed(cls) {
 function showChoose() {
   $('classes').replaceChildren(...CLASS_IDS.map(id => {
     const b = element('button', {}, world.portrait(dressed(id), 220, 200), element('span', {}, element('b', {}, CLASSES[id].name), element('small', {}, CLASSES[id].about)));
+    // Where a controller begins, rather than on how hard it is.
+    b.dataset.first = '';
     b.onclick = () => { $('choose').close(); start(slot, Object.assign(newHero(id), { mode: chosen })); };
     return b;
   }));
@@ -420,10 +422,14 @@ function goHome() {
 }
 // Turns what is held into orders, before every step.
 let noFor = 0;
+let lean = [0, 0], byPad = false; // from a controller
+addEventListener('pointermove', e => { if (e.isTrusted && (e.movementX || e.movementY)) byPad = false; });
 function order(dt) {
-  const { me } = sim, touch = touching();
+  const { me } = sim, touch = touching() || byPad;
   let x = 0, y = 0;
   if (finger.on) { x = finger.dx / 50; y = finger.dy / 50; }
+  x += lean[0];
+  y += lean[1];
   x += (keys.has('d') || keys.has('arrowright')) - (keys.has('a') || keys.has('arrowleft'));
   y += (keys.has('s') || keys.has('arrowdown')) - (keys.has('w') || keys.has('arrowup'));
   const n = Math.max(1, Math.hypot(x, y));
@@ -993,3 +999,24 @@ if (world) {
   showTitle();
   runLoop(tick);
 }
+
+// ---- controller ----
+// With a controller, blows and skills go to the nearest foe, as they do on a touch screen.
+usePad({
+  play: () => playing && !dialogOpen(),
+  left: [(x, y) => { lean = [x, y]; byPad = true; }, 'Walk'],
+  right: null,
+  a: [on => { byPad = true; keys[on ? 'add' : 'delete'](' '); }, 'Strike'],
+  x: ['Digit1', 'Skill 1'],
+  y: ['Digit2', 'Skill 2'],
+  b: ['Digit3', 'Skill 3'],
+  rb: ['Digit4', 'Skill 4'],
+  rt: ['Digit5', 'Skill 5'],
+  lb: ['KeyQ', 'Drink'],
+  lt: ['KeyE', 'Use or pick up'],
+  dup: ['KeyT', 'Go home'],
+  ddown: ['KeyM', 'Map'],
+  dleft: ['KeyI', 'Bag'],
+  dright: ['KeyK', 'Skills'],
+  start: ['#menuButton', 'Menu'],
+});

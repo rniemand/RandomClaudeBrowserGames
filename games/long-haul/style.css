@@ -114,7 +114,7 @@ dialog ul { margin: 0 0 .6em; padding-left: 20px; }
 dialog li { margin-bottom: 5px; }
 dialog a { display: block; margin-top: 12px; color: inherit; text-align: center; }
 .stack { display: grid; gap: 8px; }
-.stack button:not(.go) { min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; font-weight: 600; }
+.stack button:not(.go), #yardBox > button { min-height: 46px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; font-weight: 600; }
 #storyText { font: 18px/1.5 Georgia, serif; }
 #storyGift:empty, #endMore:empty { display: none; }
 #storyGift { padding: 10px 14px; background: #ffe3a1; border-radius: 7px; font-weight: 600; }

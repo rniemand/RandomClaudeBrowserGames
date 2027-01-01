@@ -32,6 +32,13 @@ Controls: mouse to look, left button digs, right button builds, wheel or 1 to 9 
 - `World.set()` works light out again in the 17 by 17 columns around a change, then marks as `dirty` only the chunks that look different. `View.refresh()` redraws those.
 - In Node on the development computer, most changes take about 1 ms, the slowest about 4 ms, and the whole world about 100 ms.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `drystone-save`: `{ version, maker, seed, edits, at, look, slot }`. Only one world is kept.

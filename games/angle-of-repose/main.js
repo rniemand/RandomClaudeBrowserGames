@@ -1008,3 +1008,6 @@
   }; // for tinkering from the console
   requestAnimationFrame(frame);
 })();
+
+// ---- controller ----
+usePad({ b: ['Escape', 'Put the tool away'], start: null });

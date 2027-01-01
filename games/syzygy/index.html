@@ -34,6 +34,7 @@
     <div class="foot">
       <button class="ghost" data-act="relics">Relics</button><button class="ghost" id="auto" data-act="auto" hidden></button>
       <button class="ghost" id="mute" data-act="mute"></button><button class="ghost" data-act="rules">How to play</button><button class="ghost" data-act="reset">Erase save</button>
+      <button data-full-screen hidden class="ghost">Full screen</button>
       <a class="ghost" data-all-games href="../../index.html">All games</a>
     </div>
   </aside>
@@ -66,6 +67,8 @@
   import * as THREE from 'three';
   globalThis.THREE = THREE;
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="main.js"></script>
 </body>

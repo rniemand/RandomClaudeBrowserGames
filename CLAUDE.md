@@ -60,6 +60,8 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
 | Well Preserved | `games/well-preserved` | Jam factory and tower defense: belts of fruit and jam feed the towers and the stall | `sim.js` | `node games/well-preserved/tools/balance.mjs` |
 
+**Making a new game? Read `NEW-GAME.md` first.** It has the order of work, a start to copy and what earlier games taught us.
+
 Games still to build are described in `IDEAS.md`, with a status for each. Update the status when a game is started and when it is built.
 
 - If a request does not say which game it means and the context does not settle it, ask.
@@ -80,7 +82,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how. Deadweight, Nightshift, Branch Line, Looks Good to Me, Attractive Nuisance, Hexwright, Last One Spinning, All Ships, Long Haul, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Knock Knock, Snow Problem and The Last Straw use it. The 13 other games above came first and keep their own copies.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how, and `shared/README.md` lists them by what you want to do. Every game uses `full-screen.js` and `pad.js`. Aloft, Angle of Repose, Clearfell, Counterpane, Crabwise, Embermarch, Drystone, Every Crumb, Hearsay, Lamplighter, Switchback, Syzygy and Undertow came first, use only those two, and keep their own copies of the rest.
 
 | File | What it offers |
 |---|---|
@@ -88,6 +90,12 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 | `shared/save.js` | `SaveSlot`: reads and writes a save, keeps a copy of a damaged one, merges with other tabs, copes with blocked storage |
 | `shared/sound.js` | `Synth`: synthesised tones and noise, started by the first press. A game's `Sound` extends it |
 | `shared/page.js` | `$`, `write()`, `element()`, `plural()`, `dialogOpen()`, `runLoop()` |
+| `shared/players.js` | Three players with a save each, saving when the page is left, stopping when another tab takes over, and asking before starting over |
+| `shared/messages.js` | `toast()` news that waits its turn, and `popUp()` words |
+| `shared/numbers.js` | `short()`, `tiny()`, `letters()`, `span()`, `clock()`: numbers and times as words |
+| `shared/textures.js` | three.js textures and seamless noise, and `clamp()`, `smooth()`, `mix()`, `once()` |
+| `shared/full-screen.js` | Makes any `<button data-full-screen hidden>` work |
+| `shared/pad.js` | `usePad()`: a game controller, in the game and in its menus. See `CONTROLLER.md` |
 | `shared/scene.js` | three.js: `paint()`, `put()`, `part()`, `fitView()` and basic shapes |
 | `shared/tools/rules.mjs` | For a game's check script in Node: `loadRules()`, `check()`, `spread()` over threads |
 
@@ -111,6 +119,8 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - Use classic scripts rather than local ES modules. Mark them `defer` when they need a library, so they run after the inline module that sets its global (see `games/syzygy/index.html`).
 - Exception: `games/browser-wars` (Embermarch) uses ES modules, so its source needs a web server. Run `npm test` there after changing it.
 - Every game has a `publish.mjs` that builds `dist/<slug>/index.html` in the root, one self-contained file. Commit it whenever the game changes.
+- Every game has a `<button data-full-screen hidden>` in its menus and a controller map, `usePad()`, at the end of its main script. `npm run check` looks for both.
+- Never use the browser's `confirm()` or `prompt()` in a new game: a controller cannot answer them.
 - Each game links back to the landing page (`../../index.html`). Give that link the `data-all-games` attribute, which hides it in the published file unless the site is installed on a home screen. There it is the only way out of a game, so every game needs it.
 
 ## Running

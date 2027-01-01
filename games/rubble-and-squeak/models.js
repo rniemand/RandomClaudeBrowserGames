@@ -14,48 +14,13 @@ const YEAR = [
 ];
 
 const mixed = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
-const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---- noise that repeats without seams, from 0 to 1 ----
-const GRAIN = 256;
-function cloudy(fx, fy, octaves, seed) {
-  const { fraction } = dice(seed), out = new Float32Array(GRAIN * GRAIN);
-  let loud = 1, least = Infinity, most = -Infinity;
-  for (let o = 0; o < octaves; o++, fx *= 2, fy *= 2, loud *= 0.55) {
-    const grid = Float32Array.from({ length: fx * fy }, () => fraction());
-    for (let y = 0; y < GRAIN; y++) {
-      const v = y / GRAIN * fy, y0 = Math.floor(v), ty = smooth(0, 1, v - y0), a = y0 % fy * fx, b = (y0 + 1) % fy * fx;
-      for (let x = 0; x < GRAIN; x++) {
-        const u = x / GRAIN * fx, x0 = Math.floor(u), tx = smooth(0, 1, u - x0), l = x0 % fx, r = (x0 + 1) % fx;
-        const top = grid[a + l] + (grid[a + r] - grid[a + l]) * tx, low = grid[b + l] + (grid[b + r] - grid[b + l]) * tx;
-        out[y * GRAIN + x] += (top + (low - top) * ty) * loud;
-      }
-    }
-  }
-  for (const v of out) { least = Math.min(least, v); most = Math.max(most, v); }
-  return out.map(v => (v - least) / (most - least));
-}
+const GRAIN = 256, grain = grainOf(GRAIN, 0.55), { cloudy } = grain;
 const FINE = cloudy(32, 32, 3, 5), BROAD = cloudy(4, 4, 6, 6), STREAKS = cloudy(3, 64, 3, 7);
 
-const picture = (w, h, draw, { data = false, repeat = 0 } = {}) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(canvas);
-  if (!data) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.setScalar(repeat); }
-  return t;
-};
-const pixels = (each, options) => picture(GRAIN, GRAIN, c => {
-  const image = c.createImageData(GRAIN, GRAIN);
-  for (let i = 0; i < GRAIN * GRAIN; i++) {
-    const v = each(i, i % GRAIN, Math.floor(i / GRAIN)), [r, g, b] = Array.isArray(v) ? v : [v, v, v];
-    image.data.set([r * 255, g * 255, b * 255, 255], i * 4);
-  }
-  c.putImageData(image, 0, 0);
-}, options);
+const picture = (w, h, draw, options) => canvasTexture(w, h, draw, { sharp: 4, ...options });
+const pixels = (each, options) => grain.pixels(each, { sharp: 4, ...options });
 // Baked clay: pits and pale specks.
 const pit = i => smooth(0.7, 0.8, FINE[(i * 5 + 77) % FINE.length]), speck = i => smooth(0.8, 0.88, FINE[i]);
 const CLAY = pixels(i => 0.82 + BROAD[i] * 0.14 + FINE[i] * 0.08 - pit(i) * 0.26 + speck(i) * 0.08, { repeat: 1.7 });

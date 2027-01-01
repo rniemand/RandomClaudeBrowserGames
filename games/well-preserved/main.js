@@ -787,3 +787,17 @@ if (world) {
   showStart();
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  play: () => started && !dialogOpen(),
+  right: ['arrows', 'Move the view'],
+  lt: ['Minus', 'Further away'],
+  rt: ['Equal', 'Closer'],
+  x: ['Space', 'Play or stop'],
+  y: ['KeyF', 'Speed'],
+  lb: ['KeyZ', 'Undo'],
+  rb: ['KeyX', 'Rub out'],
+  b: ['Escape', 'Put down'],
+  start: ['#menuButton', 'Menu'],
+});

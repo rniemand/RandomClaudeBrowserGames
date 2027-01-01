@@ -12,7 +12,7 @@ Built in December 2026 on request, from screenshots of an advert. The idea is a 
 - `sound.js`: the sounds. `main.js`: input, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check, and the tuning.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `run.step()` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -37,6 +37,9 @@ Simulated players win most levels in one or two tries, and a level takes 20 to 7
 ## Controls
 
 Drag anywhere, or A and D, or the arrows. Esc or P pauses.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

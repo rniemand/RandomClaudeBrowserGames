@@ -11,7 +11,7 @@ Built in December 2026 on request: "a simple endless runner with some basic comb
 - `sound.js`: the sounds and a small tune. `main.js`: input, hints, dialogs, shop, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals. `run.step()` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -45,6 +45,8 @@ Median run of simulated players without kit: beginner about 100 m, casual 250 m 
 - **Touch:** three buttons, or swipe up, swipe down and tap. One finger can swipe up and then down.
 - **Mouse:** click strikes, right-click jumps, scrolling down slides. The buttons work too.
 - **Keys:** arrow up, W or Space; arrow down or S; arrow right, D or X; Esc or P pauses.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

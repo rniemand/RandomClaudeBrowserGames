@@ -1,37 +1,12 @@
 // What everything looks like: surfaces, the street, zombies, blasters. Every picture is worked out here, none is loaded.
 
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, v) => { const t = within((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 // ---- noise that repeats without seams, from 0 to 1 ----
-const GRAIN = 256;
-function cloudy(fx, fy, octaves, seed) {
-  const { fraction } = dice(seed), out = new Float32Array(GRAIN * GRAIN);
-  let loud = 1, least = Infinity, most = -Infinity;
-  for (let o = 0; o < octaves; o++, fx *= 2, fy *= 2, loud *= 0.55) {
-    const grid = Float32Array.from({ length: fx * fy }, () => fraction());
-    for (let i = 0; i < out.length; i++) {
-      const u = i % GRAIN / GRAIN * fx, v = Math.floor(i / GRAIN) / GRAIN * fy, x = Math.floor(u), y = Math.floor(v);
-      const tx = smooth(0, 1, u - x), ty = smooth(0, 1, v - y), r = (x + 1) % fx, a = y * fx, b = (y + 1) % fy * fx;
-      out[i] += mix(mix(grid[a + x], grid[a + r], tx), mix(grid[b + x], grid[b + r], tx), ty) * loud;
-    }
-  }
-  for (const v of out) { least = Math.min(least, v); most = Math.max(most, v); }
-  return out.map(v => (v - least) / (most - least));
-}
+const GRAIN = 256, { cloudy } = grainOf(GRAIN, 0.55);
 const FINE = cloudy(32, 32, 3, 1), BROAD = cloudy(4, 4, 6, 2), STREAK = cloudy(4, 64, 3, 3);
 
-function picture(w, h, draw, { data = false, repeat = true } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(canvas);
-  if (!data) t.colorSpace = THREE.SRGBColorSpace;
-  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
-  return t;
-}
+// Most of these cover a surface again and again. Whoever makes one says how often.
+const picture = (w, h, draw, { data = false, repeat = true } = {}) => canvasTexture(w, h, draw, { data, repeat: repeat ? 1 : 0 });
 // Dirt over a drawing: darkens and lightens it by the noise.
 const weather = (c, w, h, noise, by) => {
   const small = document.createElement('canvas');
@@ -79,7 +54,6 @@ const snowy = material => {
 };
 
 // ---- surfaces of the town ----
-const once = make => { let made; return () => (made ??= make()); };
 const cobbles = once(() => surface((c, w, h, bump, { fraction }) => {
   c.fillStyle = bump ? grey(40) : '#4a443e';
   c.fillRect(0, 0, w, h);

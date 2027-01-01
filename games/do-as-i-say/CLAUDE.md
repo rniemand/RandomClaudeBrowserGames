@@ -14,7 +14,7 @@ Built in December 2026 on request ("1 more kids game same age group"). Coding wa
 - `style.css`: the looks and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js` and, only in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -54,6 +54,8 @@ Add it to `LEVELS` and keep six to a chapter. The check runs the answer in every
 
 - **Mouse and touch:** a press on a block below adds it at the purple mark. A press on a block in the program puts the mark behind it, or inside it if it holds others. The small arrow at the end of a loop puts the mark after the loop.
 - **Keys:** arrows add forward, left, right and (down) do it. Backspace takes the last one off. Tab and Enter work too.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

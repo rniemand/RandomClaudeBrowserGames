@@ -14,7 +14,7 @@ Built in December 2026 on request ("1 more kids game"). Spelling was chosen beca
 - `style.css`: the looks and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js` and, only in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -45,6 +45,8 @@ A word needs a clue without the word in it, a drawing in `PICTURES`, and another
 
 - **Mouse and touch:** press a letter or gap, then a letter below.
 - **Keys:** the arrows choose a letter, a letter key changes it, Backspace takes the chosen one away once that is allowed. Tab and Enter work too.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

@@ -1,6 +1,6 @@
 // The page of Rest in Paint: fingers, mouse and keys, the shop, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`rest-in-paint-${n}`));
+const SLOTS = saveSlots('rest-in-paint');
 const settingsSlot = new SaveSlot('rest-in-paint');
 const stored = settingsSlot.read() ?? {}, coarse = matchMedia('(pointer: coarse)').matches;
 const settings = { sound: stored.sound !== false, auto: typeof stored.auto === 'boolean' ? stored.auto : coarse, turn: stored.turn >= 0.4 && stored.turn <= 2 ? stored.turn : 1 };
@@ -8,14 +8,8 @@ const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let sim = new Sim(), slot = null, stopped = false, world = null, fingers = coarse, later = 0, then = null, sinceSave = 0;
+let sim = new Sim(), world = null, fingers = coarse, later = 0, then = null, sinceSave = 0;
 
-const LETTERS = ['', 'k', 'm', 'bn', 'tn', 'qd'];
-const short = n => {
-  if (n < 10000) return Math.floor(n).toLocaleString('en');
-  const step = Math.min(Math.floor(Math.log10(n) / 3), LETTERS.length - 1), v = n / 1000 ** step;
-  return `${v >= 100 ? Math.floor(v).toLocaleString('en') : (Math.floor(v * 10) / 10)}${LETTERS[step]}`;
-};
 const playing = () => slot && !stopped && !dialogOpen() && sim.phase === 'fight';
 
 // ---- saving ----
@@ -23,21 +17,8 @@ const save = () => {
   if (slot && !stopped) slot.write(sim.save());
 };
 const saveSettings = () => settingsSlot.write(settings);
-addEventListener('storage', e => {
-  if (!slot || stopped || e.key !== slot.key) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  document.exitPointerLock?.();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-$('elsewhere').addEventListener('cancel', e => e.preventDefault());
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  save();
-  pause();
-});
+guardSave(save, { hide: () => pause(), stop: () => document.exitPointerLock?.() });
+keepOpen('start', 'gift', 'camp', 'elsewhere');
 
 // ---- messages ----
 let toastFor = 0;
@@ -53,7 +34,7 @@ const quiet = () => { waiting.length = 0; toastFor = 0; $('toast').classList.rem
 function pop(e) {
   const at = world.onScreen(e.x, e.y + 0.3, e.z);
   if (!at) return;
-  const b = element('b', { textContent: `+${short(e.pay)}`, className: e.head ? 'head' : '' });
+  const b = element('b', { textContent: `+${letters(e.pay)}`, className: e.head ? 'head' : '' });
   b.style.left = `${at[0] * 100}%`;
   b.style.top = `${at[1] * 100}%`;
   b.onanimationend = () => b.remove();
@@ -97,7 +78,7 @@ function happen(e) {
   if (e.type === 'pick') {
     sound.play(e.kind === 'rainbow' ? 'rainbow' : 'coin');
     if (e.kind === 'rainbow') toast('<b>Rainbow paint!</b>It never runs out. Go!', 1.6);
-    if (e.kind === 'purse') toast(`<b>+${short(e.pay)}</b>Found some coins`, 1.3);
+    if (e.kind === 'purse') toast(`<b>+${letters(e.pay)}</b>Found some coins`, 1.3);
   }
   if (e.type === 'wave') {
     sound.play('wave');
@@ -108,7 +89,7 @@ function happen(e) {
   if (e.type === 'medal') { sound.play('medal'); toast(`<b>${e.medal.name}</b>Medal won: +${plural(e.medal.suns, 'sun')}`, 2.6); }
   if (e.type === 'clear') {
     sound.play('clear');
-    toast(`<b>Wave ${e.wave} is asleep!</b>+${short(e.bonus)} coins${e.clean ? '. Not one hug!' : ''}`, 2.4);
+    toast(`<b>Wave ${e.wave} is asleep!</b>+${letters(e.bonus)} coins${e.clean ? '. Not one hug!' : ''}`, 2.4);
     save();
     later = 2.6;
     then = () => { if (e.grand) { $('won').showModal(); $('won').onclose = afterWave; } else afterWave(); };
@@ -136,7 +117,6 @@ function openGift() {
   }));
   $('gift').showModal();
 }
-$('gift').addEventListener('cancel', e => e.preventDefault());
 
 let tab = 'Shop';
 const cards = {}, pics = {};
@@ -173,14 +153,14 @@ const flushQuietly = () => {
   sim.events.length = 0;
 };
 function showCamp() {
-  write('campCoins', short(sim.coins));
-  write('campSuns', short(sim.suns));
+  write('campCoins', letters(sim.coins));
+  write('campSuns', letters(sim.suns));
   write('campMedals', `${sim.medals.length}/${MEDALS.length}`);
   for (const t of ['Shop', 'Suns', 'Medals']) {
     $(`tab${t}`).setAttribute('aria-selected', t === tab);
     $(t.toLowerCase()).hidden = t !== tab;
   }
-  const { cost } = { cost: (b, price, kind, can) => { b.cost.className = `cost ${kind}`; b.cost.textContent = price === Infinity ? 'Full' : short(price); if (price === Infinity) b.cost.className = 'cost'; b.disabled = !can; } };
+  const { cost } = { cost: (b, price, kind, can) => { b.cost.className = `cost ${kind}`; b.cost.textContent = price === Infinity ? 'Full' : letters(price); if (price === Infinity) b.cost.className = 'cost'; b.disabled = !can; } };
   for (const g of GUNS) {
     const b = cards[g.id], own = sim.guns.includes(g.id);
     if (own) { b.cost.className = 'cost'; b.cost.textContent = sim.gun === g.id ? 'In hand' : 'Yours'; b.disabled = false; } else cost(b, g.cost, 'coin', sim.canBuy(g.id));
@@ -200,7 +180,7 @@ function showCamp() {
   write('next', `${sim.tired ? 'Try' : 'Start'} wave ${sim.wave}`);
   $('medalList').replaceChildren(...MEDALS.map(m => {
     const got = sim.medals.includes(m.id), [n, need] = m.of(sim);
-    return element('li', { className: got ? 'got' : '' }, element('b', { textContent: m.name }), ` ${got ? '✓' : ''}`, element('small', { textContent: `${m.text}. ${got ? 'Won' : `${short(Math.min(n, need))} of ${short(need)}`}, ${plural(m.suns, 'sun')}` }));
+    return element('li', { className: got ? 'got' : '' }, element('b', { textContent: m.name }), ` ${got ? '✓' : ''}`, element('small', { textContent: `${m.text}. ${got ? 'Won' : `${letters(Math.min(n, need))} of ${letters(need)}`}, ${plural(m.suns, 'sun')}` }));
   }));
 }
 function openCamp(title, text) {
@@ -216,7 +196,6 @@ function openCamp(title, text) {
   document.querySelector('#camp .scroll').scrollTop = 0;
 }
 for (const t of ['Shop', 'Suns', 'Medals']) $(`tab${t}`).onclick = () => { tab = t; showCamp(); };
-$('camp').addEventListener('cancel', e => e.preventDefault());
 $('next').onclick = () => {
   $('camp').close();
   quiet();
@@ -258,15 +237,15 @@ function showStart() {
   document.exitPointerLock?.();
   sim = new Sim();
   world.reset(sim);
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const d = s.read(), b = element('button', {}, `Game ${i + 1}`);
-    if (d) { const was = new Sim(d); b.append(element('small', { textContent: `Wave ${was.wave}, best ${was.best}. ${plural(was.stats.kills, 'zombie')} asleep${was.dawns ? `, ${plural(was.dawns, 'sunrise')}` : ''}` })); } else b.append(element('small', { textContent: 'New game' }));
-    b.onclick = () => open(s);
-    return b;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, {
+    name: 'Game',
+    open,
+    about(data) {
+      const was = new Sim(data);
+      return `Wave ${was.wave}, best ${was.best}. ${plural(was.stats.kills, 'zombie')} asleep${was.dawns ? `, ${plural(was.dawns, 'sunrise')}` : ''}`;
+    },
+  });
 }
-$('start').addEventListener('cancel', e => e.preventDefault());
 
 // ---- the menu ----
 function pause() {
@@ -298,26 +277,18 @@ $('sound').onclick = () => { settings.sound = !settings.sound; sound.setOn(setti
 $('auto').onclick = () => { settings.auto = !settings.auto; saveSettings(); showMenu(); };
 $('turn').oninput = () => { settings.turn = Number($('turn').value); saveSettings(); };
 $('toStart').onclick = () => { $('menu').close(); later = 0; showStart(); };
-$('reset').onclick = () => { $('sure').hidden = false; $('no').focus(); };
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => {
+askFirst(() => {
   const { mood } = sim;
   slot.write(new Sim({ mood }).save());
   $('menu').close();
   open(slot);
-};
-for (const b of document.querySelectorAll('dialog .close')) b.onclick = () => b.closest('dialog').close();
+});
+closeButtons();
 $('menu').addEventListener('close', () => { if (playing()) lock(); });
-const goFull = document.documentElement.requestFullscreen ?? document.documentElement.webkitRequestFullscreen;
-$('full').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('full').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(document.documentElement);
-};
 
 // ---- mouse ----
 const canvas = $('scene'), pad = $('pad');
-let locked = false, free = false, mouseFire = false, autoFire = false, buttonFire = false;
+let locked = false, free = false, mouseFire = false, autoFire = false, buttonFire = false, padAt = -1e9;
 // Some places do not let a page take the mouse. Then the bare pointer turns the view.
 const unlocked = () => { free = true; };
 function lock() {
@@ -456,7 +427,7 @@ function steer(dt) {
   const turn = on('ArrowRight') - on('ArrowLeft');
   if (turn) sim.look(turn * dt * 2.4 * settings.turn, 0);
   // Fingers get more help than a mouse.
-  sim.assist = fingers ? 0.05 : 0.014;
+  sim.assist = fingers || performance.now() - padAt < 4000 ? 0.05 : 0.014;
   const target = sim.aim(sim.assist);
   autoFire = settings.auto && !!target && target.far < 36;
   $('cross').classList.toggle('aim', !!target);
@@ -473,7 +444,7 @@ function hud() {
     $('hearts').replaceChildren(...Array.from({ length: sim.maxHearts }, (_, i) => element('i', { className: i < me.hearts ? '' : 'off' })), ...Array.from({ length: fight ? sim.bubbles : 0 }, () => element('i', { className: 'wrap' })));
     $('hearts').setAttribute('aria-label', `${me.hearts} of ${sim.maxHearts} hearts`);
   }
-  write('coins', short(sim.coins));
+  write('coins', letters(sim.coins));
   write('waveText', `Wave ${sim.phase === 'clear' ? sim.wave - 1 : sim.wave}`);
   const left = sim.left;
   write('leftText', fight ? `${left} still up` : '');
@@ -561,3 +532,21 @@ if (world) {
   showStart();
   runLoop(dt => { world.pace(dt); tick(dt); });
 }
+
+// ---- controller ----
+usePad({
+  play: playing,
+  left: [(x, y) => { stick = [x, y]; free = true; }, 'Walk'],
+  right: [(x, y, dt) => {
+    free = true;
+    padAt = performance.now();
+    sim.look(x * dt * 2.6 * settings.turn, y * dt * 1.7 * settings.turn);
+  }, 'Look around'],
+  rt: ['KeyF', 'Squirt'],
+  a: ['Space', 'Jump'],
+  x: ['KeyR', 'Fill up'],
+  b: ['KeyQ', 'Paint bomb'],
+  lb: [on => on && sim.cycle(-1), 'Squirter before'],
+  rb: [on => on && sim.cycle(1), 'Next squirter'],
+  start: ['KeyP', 'Menu'],
+});

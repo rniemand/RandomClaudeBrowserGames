@@ -71,6 +71,7 @@
     <button id="resume" class="go">Back to the boat</button>
     <button id="menuHelp" class="plain">How to play</button>
     <button data-sound class="plain"></button>
+    <button data-full-screen hidden class="plain">Full screen</button>
     <button id="toTitle" class="plain">Title screen</button>
     <button id="giveUp" class="plain">Give up this dive</button>
   </div>
@@ -105,6 +106,8 @@
     Scene, SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="models.js"></script>
 <script defer src="world.js"></script>

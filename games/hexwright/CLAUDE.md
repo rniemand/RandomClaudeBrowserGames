@@ -14,7 +14,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `main.js`: input, panel, saving, main loop.
 - `tools/balance.mjs`: tests each rule, checks that every turn can be saved, and plays runs at several skills.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. **Two functions with the same name do not cause an error: the later one silently wins.** The check looks for this.
 
@@ -60,6 +60,11 @@ Share of 40 runs won (20 for perfect play), with the first three witches, from t
 | Perfect play | 0 and 5 | 100% |
 
 With 40 runs a result can move by about 15 points. Other trios do about as well as the first.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

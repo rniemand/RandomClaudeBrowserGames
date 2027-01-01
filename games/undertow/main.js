@@ -526,7 +526,7 @@ function drawTitle() {
   }).join('');
   const ranks = open ? `<div id="rank"><button class="plain" data-do="easier" aria-label="Easier" ${save.rank ? '' : 'disabled'}>−</button><span>Rank ${save.rank}: ${RANKS[save.rank]}</span><button class="plain" data-do="harder" aria-label="Harder" ${save.rank < open ? '' : 'disabled'}>+</button></div>` : '';
   $('panel').innerHTML = `<div class="cards">${boats}</div>${ranks}
-    <div class="row">${save.run ? `<button class="go" data-do="resume">Carry on<small>${BOATS[save.run.boat].name}, ${ZONES[save.run.zone].name}</small></button>` : ''}<button class="${save.run ? 'plain' : 'go'}" data-do="start">${save.run ? 'New dive' : 'Dive'}</button><button class="plain" data-do="help">How to play</button><button class="plain" data-sound></button><a class="plain" data-all-games href="../../index.html">All games</a></div>`;
+    <div class="row">${save.run ? `<button class="go" data-do="resume">Carry on<small>${BOATS[save.run.boat].name}, ${ZONES[save.run.zone].name}</small></button>` : ''}<button class="${save.run ? 'plain' : 'go'}" data-do="start">${save.run ? 'New dive' : 'Dive'}</button><button class="plain" data-do="help">How to play</button><button class="plain" data-sound></button><button class="plain" data-full-screen hidden>Full screen</button><a class="plain" data-all-games href="../../index.html">All games</a></div>`;
   drawSound();
 }
 function drawSound() {
@@ -719,3 +719,13 @@ new ResizeObserver(() => world.resize()).observe($('stage'));
 drawSound();
 toTitle();
 requestAnimationFrame(frame);
+
+// ---- controller ----
+usePad({
+  play: () => screen !== 'title' && !document.querySelector('dialog[open]'),
+  x: ['KeyR', 'Roll again'],
+  y: ['Enter', 'End the turn'],
+  lb: ['KeyA', 'Aim at the next one'],
+  b: ['Escape', 'Put the die back'],
+  start: ['#menu', 'Menu'],
+});

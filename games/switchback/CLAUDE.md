@@ -57,6 +57,13 @@ From `balance.mjs 60`. Times are the middle one of 64 roads, against the baker's
 
 The baker takes about 80 to 95 seconds on a weekly road. Two things were tuned on purpose. Full lock with the brake held settles into a steady slide (`CART.widest`), because keys have no half lock and it used to swing wide and stall. A neat slide feels only half its tyre drag (`CART.scrub`), or sliding was never worth it.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `switchback-save`: `{ version, sound, swap, paint, rival, roads }`. `roads` maps an id to `{ mark, time, splits, medal, runs, ghost }`.

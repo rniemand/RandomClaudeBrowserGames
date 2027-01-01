@@ -696,3 +696,14 @@ if (world) {
   start();
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  right: ['arrows', 'Turn the view'],
+  x: ['Space', 'Hold to heave'],
+  y: ['KeyC', 'Call a manta'],
+  b: ['KeyB', 'How many to buy'],
+  lb: ['last #tabs [data-open]', 'Tab before'],
+  rb: ['next #tabs [data-open]', 'Next tab'],
+  start: ['#menu', 'Menu'],
+});

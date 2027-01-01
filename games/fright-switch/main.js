@@ -460,3 +460,6 @@ window.addEventListener('pagehide', () => {
 let last = 1;
 try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
 choosePlayer([1, 2, 3].includes(last) ? last : 1);
+
+// ---- controller ----
+usePad({ x: ['#go', 'Let them in'], y: ['#help', 'Help'], b: null, start: null });

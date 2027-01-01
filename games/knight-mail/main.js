@@ -311,3 +311,14 @@ function show() {
 addEventListener('resize', () => world.resize());
 home();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: playing,
+  left: ['arrows', 'Up jumps, down slides, right strikes'],
+  right: null,
+  a: ['KeyW', 'Jump'],
+  b: ['KeyS', 'Slide'],
+  x: ['KeyD', 'Strike'],
+  start: ['KeyP', 'Menu'],
+});

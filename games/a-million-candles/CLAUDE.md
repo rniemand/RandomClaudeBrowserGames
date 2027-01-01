@@ -14,7 +14,7 @@ Built in December 2026 on request: a game like Quadrillion Carrots (Steam) for t
 - `sound.js`: the sounds. `main.js`: fingers, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -46,6 +46,8 @@ Players themselves should pull more than any one helper does, or it stops being 
 
 - **Touch:** a finger anywhere on a player's half steers, with the stick appearing under it. A quick tap, a second finger or the Pie button throws a pie.
 - **Keys:** arrows or WASD, Space throws. With two players: WASD and Space, and arrows and Enter.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root. Two controllers play the two players.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

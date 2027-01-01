@@ -12,7 +12,7 @@ Built in December 2026 on request, for iPad and desktop: inspired by the kind of
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `textures.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -37,6 +37,8 @@ Simulated players who build without a break finish the first town in 21 minutes 
 - **Touch:** the left thumb walks (lower left of the screen), a drag anywhere else looks. A tap works on whatever is under the finger. A finger held still keeps working and can be led along a wall. The big button works on the middle of the view and can be dragged to look.
 - **Mouse and keys:** the mouse is taken while playing (pointer lock). Where a page may not do that, the bare pointer turns the view (`free`). Hold the button to go on, right button or Q puts back. WASD or arrows, Space, E, R for the whistle, T toolbox, B plan, P menu, 1 to 6 for the wanted kinds.
 - Letting the mouse go (Escape) opens the menu.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

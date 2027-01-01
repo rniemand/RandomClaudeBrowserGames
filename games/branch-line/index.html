@@ -40,6 +40,7 @@
       <button id="late" class="plain"></button>
       <p id="ahead"></p>
       <div class="row"><button id="engineOpen" class="plain">Engines</button><button data-help class="plain">How to play</button><button data-sound class="plain"></button></div>
+      <button data-full-screen hidden class="plain">Full screen</button>
       <a href="../../index.html" data-all-games>All games</a>
     </div>
     <div id="done" hidden>
@@ -63,6 +64,7 @@
     <button id="restart" class="plain">Start this shift again</button>
     <button data-help class="plain">How to play</button>
     <button data-sound class="plain"></button>
+    <button data-full-screen hidden class="plain">Full screen</button>
     <button id="quit" class="plain">All valleys</button>
   </div>
 </dialog>
@@ -115,6 +117,8 @@
   };
   globalThis.mergeGeometries = mergeGeometries;
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

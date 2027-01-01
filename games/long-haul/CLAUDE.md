@@ -13,7 +13,7 @@ Built in December 2026 from `IDEAS.md`.
 - `main.js`: input, panels, dialogs, saving, the flight animation. `tick(seconds)` moves it on by hand, for tests.
 - `tools/balance.mjs`: checks of the rules and saves, and simulated players.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No three.js or other library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No three.js or other library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -53,6 +53,11 @@ Learned while tuning:
 
 - Prices that slid 2% a crate and recovered faster let a good player finish by day 25. The slide is what makes a mixed cargo and a changing route worthwhile.
 - Filling the hold with one good is the main way to lose.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

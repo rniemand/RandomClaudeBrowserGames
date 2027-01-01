@@ -771,3 +771,16 @@ function tick(dt) {
 sound.listen();
 start();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => sim?.phase !== 'between' && !dialogOpen(),
+  left: ['wasd', 'Swing the magnet'],
+  right: ['cursor', 'Move the cursor'],
+  rt: ['press', 'Press what is under it'],
+  a: ['Space', 'Set off the coil'],
+  b: ['KeyL', 'Let go'],
+  lb: ['last [data-open]', 'Tab before'],
+  rb: ['next [data-open]', 'Next tab'],
+  start: ['#menu', 'Menu'],
+});

@@ -56,7 +56,7 @@
   <h1 id="startTitle">Face the Music</h1>
   <div id="startArt"></div>
   <p>The Hush wants the whole world quiet. You have a drum. Gather a marching band, wake up street after street, and make the things that go shush face the music.</p>
-  <div class="ends"><button class="main close">Strike up</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="ends"><button class="main close">Strike up</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="note" aria-labelledby="noteTitle">
   <div id="noteArt"></div>
@@ -85,7 +85,7 @@
   <div class="keys"><h3>Keys</h3><p>Space: drum. 1 to 6: skills. Left and right: streets. S: stay or go on. B: how many levels. Q, W, E: tabs. Esc: menu.</p></div>
   <h3>So far</h3>
   <p id="stats"></p>
-  <div class="ends"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start again from nothing</button></div>
+  <div class="ends"><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Start again from nothing</button></div>
   <p id="sure" hidden>This throws away everything, roses and rumours too. Are you sure? <button id="yes">Yes, throw it away</button> <button id="no">No, keep it</button></p>
 </dialog>
 <dialog id="elsewhere" aria-labelledby="elsewhereTitle">
@@ -94,6 +94,8 @@
   <button class="main" id="here">Play here instead</button>
 </dialog>
 
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

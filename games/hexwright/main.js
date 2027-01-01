@@ -552,3 +552,12 @@ function tick(dt) {
 
 toTitle();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'fight' && !dialogOpen(),
+  x: ['Enter', 'End the turn'],
+  y: ['KeyC', 'Ask the crow'],
+  b: ['KeyZ', 'Take back'],
+  start: ['Escape', 'Menu'],
+});

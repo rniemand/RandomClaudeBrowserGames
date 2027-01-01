@@ -32,6 +32,7 @@
   <p>The Moon has been bare for four billion years, and her feet are cold. She has ordered a carpet. The only one big enough is the ground you are standing on.</p>
   <h2>Pick a game</h2>
   <div id="slots"></div>
+  <button data-full-screen hidden>Full screen</button>
   <a href="../../index.html" data-all-games>All games</a>
 </dialog>
 <dialog id="shop" class="side" aria-labelledby="shopTitle">
@@ -44,7 +45,7 @@
 </dialog>
 <dialog id="menu" class="side" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle">Menu</h2><button class="close main">Done</button></header>
-  <div class="row"><button id="sound"></button><button id="fullButton" hidden>Full screen</button><button id="toStart">Change player</button></div>
+  <div class="row"><button id="sound"></button><button data-full-screen hidden>Full screen</button><button id="toStart">Change player</button></div>
   <h3>So far</h3>
   <p id="stats"></p>
   <ol id="places"></ol>
@@ -101,10 +102,15 @@
   };
   globalThis.mergeGeometries = mergeGeometries;
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>
 <script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/players.js"></script>
+<script defer src="../../shared/messages.js"></script>
+<script defer src="../../shared/textures.js"></script>
 <script defer src="../../shared/scene.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="looks.js"></script>

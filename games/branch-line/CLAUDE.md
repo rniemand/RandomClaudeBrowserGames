@@ -16,7 +16,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/balance.mjs`: checks layouts, tips, warnings, saves and difficulty.
 - `tools/draw.mjs`: draws all the track plans as one page, for designing a layout.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. A map is 28 by 15 units. `x` is right and `y` is down (`z` when drawn). On an upright screen the camera turns, so the map lies on its side.
 
@@ -51,6 +51,11 @@ Average trains on time over 10 days for each skill, from the check:
 A novice works a lever every 2.2 s and overlooks a quarter of what matters, a sharp one every 0.5 s. They never overtake.
 
 **Adding or changing a valley:** look at it with `tools/draw.mjs`, then run the check. Every signal needs standing room for the longest train that comes there, levers must be 2 units apart for fingers, and there can be at most 12. `day` picks one of many timetables; try a few until the check is happy.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

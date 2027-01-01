@@ -531,3 +531,6 @@ addEventListener('keydown', e => {
 });
 
 showFront();
+
+// ---- controller ----
+usePad({ x: ['#serve', 'Serve'], y: ['#help', 'Help'], b: null, start: null });

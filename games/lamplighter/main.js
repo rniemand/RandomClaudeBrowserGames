@@ -279,7 +279,7 @@ function drawTitle() {
   $('panel').innerHTML = `<div class="ways">
     <button class="go" data-do="today"><b>${result ? 'See tonight’s town' : begun ? 'Carry on with tonight’s town' : 'Light tonight’s town'}</b><small>${longDay(today)}, ${game.town.word.toLowerCase()}</small></button>
     <button class="plain" data-do="road"><b>${save.road === 1 ? 'Start the road' : 'Follow the road'}</b><small>Town ${save.road.toLocaleString()}, ${specFor(`road-${save.road}`).word.toLowerCase()}</small></button>
-    </div><div class="tabs"><button class="quiet" data-do="almanac">Almanac</button><button class="quiet" data-do="help">How to play</button><button class="quiet" data-sound></button><a class="quiet" href="../../index.html" data-all-games>All games</a></div>`;
+    </div><div class="tabs"><button class="quiet" data-do="almanac">Almanac</button><button class="quiet" data-do="help">How to play</button><button class="quiet" data-sound></button><button class="quiet" data-full-screen hidden>Full screen</button><a class="quiet" href="../../index.html" data-all-games>All games</a></div>`;
   drawSound();
 }
 function drawEnd() {
@@ -471,3 +471,14 @@ new ResizeObserver(layout).observe($('stage'));
 
 drawSound();
 toTitle().then(() => requestAnimationFrame(frame));
+
+// ---- controller ----
+usePad({
+  play: () => playing() && !document.querySelector('dialog[open]'),
+  a: ['press', 'Stand, turn and pick up'],
+  x: ['Digit1', 'Mirror'],
+  y: ['Digit2', 'Prism'],
+  b: ['KeyZ', 'Undo'],
+  lb: ['KeyH', 'Hint'],
+  start: ['#menu', 'Menu'],
+});

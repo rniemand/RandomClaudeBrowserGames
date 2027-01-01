@@ -13,7 +13,7 @@ The user asked for it in December 2026: an incremental about being an AI merging
 - `main.js`: input, panels, dialogs, the page between projects (`showSchool`), saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the text and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and `tools/rules.mjs`. No three.js.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and `tools/rules.mjs`. No three.js.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, notes and pictures.
 
@@ -58,6 +58,11 @@ Learned while tuning:
 - Reading by hand must not grow with `fx.hand` directly, or it outruns every copy. It counts as a few seconds of the copies' work, times the root of `fx.hand`.
 - Boosts of the same name start over instead of stacking. When Launch party stacked, one release set off the next.
 - The growth of `expected()` decides how hard a new generation starts. At 5 per generation the first project took hours; 3.5 with some inherited lessons (`INHERIT`) works.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

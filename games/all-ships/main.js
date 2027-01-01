@@ -265,3 +265,19 @@ listShips();
 listScores('startScores');
 $('startBox').showModal();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => playing && !dialogOpen(),
+  lb: ['KeyZ', 'Left flipper'],
+  rb: ['Slash', 'Right flipper'],
+  lt: 'KeyZ',
+  rt: 'Slash',
+  a: ['Space', 'Hold and let go to launch'],
+  x: [on => on && game.nudge(), 'Nudge the table'],
+  start: ['KeyP', 'Menu'],
+  left: null,
+  right: null,
+  dpad: null,
+  b: null,
+});

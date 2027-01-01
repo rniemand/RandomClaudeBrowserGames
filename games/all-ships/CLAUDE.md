@@ -12,7 +12,7 @@ Built in December 2026. The user picked pinball from a short list and left the d
 - `main.js`: input, the board, dialogs, saving, main loop. `advance(seconds)` moves the game on by hand, for tests.
 - `tools/balance.mjs`: checks the table and the rules, then simulated players.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash. The game pushes to `game.events`, and `hear()` in `main.js` turns them into sound, light and news.
 
@@ -37,6 +37,9 @@ These are classic scripts sharing globals, so top-level names must not clash. Th
 Esc or P pauses, M is sound. The mouse's position never matters, so it cannot work against the keys. Shift is left out on purpose: pressing it five times opens Sticky Keys on Windows. Losing the window's focus lets go of everything, and hiding the page pauses.
 
 In a low window (740×360) the table is drawn larger than fits and follows the lowest ball.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Physics
 

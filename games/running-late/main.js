@@ -765,3 +765,15 @@ if (world) {
   showTitle();
   runLoop(tick);
 }
+
+// ---- controller ----
+usePad({
+  play: () => playing && !dialogOpen(),
+  x: [on => on && setPause(!paused), 'Pause'],
+  y: ['#buildButton', 'Build'],
+  lb: [on => on && notch(sim.s.notch - 1), 'Slower'],
+  rb: [on => on && notch(sim.s.notch + 1), 'Faster'],
+  lt: [on => on && sideways(-1), 'Points left'],
+  rt: [on => on && sideways(1), 'Points right'],
+  b: ['Escape', 'Put down'],
+});

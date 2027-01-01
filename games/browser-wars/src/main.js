@@ -163,7 +163,7 @@ function title() {
     return n >= N ? 'Complete. Replay any mission' : n ? `Next: ${c.missions[nextIn(c)].name}` : c.tag;
   };
   h(
-    `<div class="shade"><h1 class="logo">Embermarch</h1><p class="tag">Raise a hall, hold the road, and put out the fire at the end of it.</p><div class="menu">${CAMPAIGNS.map((c, i) => `<button data-c="${i}">Campaign: ${c.name}<small>${camp(c)}</small></button>`).join('')}<button id="s">Skirmish<small>One map, one opponent, either side</small></button><button id="k">How to play</button><button id="o">Settings</button><button id="g" data-all-games>All games</button></div></div>`,
+    `<div class="shade"><h1 class="logo">Embermarch</h1><p class="tag">Raise a hall, hold the road, and put out the fire at the end of it.</p><div class="menu">${CAMPAIGNS.map((c, i) => `<button data-c="${i}">Campaign: ${c.name}<small>${camp(c)}</small></button>`).join('')}<button id="s">Skirmish<small>One map, one opponent, either side</small></button><button id="k">How to play</button><button id="o">Settings</button><button data-full-screen hidden>Full screen</button><button id="g" data-all-games>All games</button></div></div>`,
     {
       '[data-c]': e => campaign(+e.dataset.c),
       '#s': skirmish,
@@ -343,3 +343,15 @@ document.addEventListener('visibilitychange', () => {
 window.embermarch = { game, render, audio, begin, save }; // handy in the console
 title();
 requestAnimationFrame(loop);
+
+// ---- controller ----
+usePad({
+  // The title, the campaigns and the pause menu are all shades over the map.
+  play: () => !document.querySelector('.shade'),
+  a: ['press', 'Choose'],
+  x: ['menu press', 'Send there'],
+  right: ['arrows', 'Move the view'],
+  b: ['Escape', 'Let go'],
+  y: ['#idle', 'Find an idle worker'],
+  start: ['F10', 'Menu'],
+});

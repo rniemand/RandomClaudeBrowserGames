@@ -1,6 +1,6 @@
 // The page of Loaf and Order: fingers, mouse and keys, dialogs, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`loaf-and-order-${n}`));
+const SLOTS = saveSlots('loaf-and-order');
 const settingsSlot = new SaveSlot('loaf-and-order');
 const stored = settingsSlot.read() ?? {};
 const settings = { sound: stored.sound !== false, speed: [1, 2, 3].includes(stored.speed) ? stored.speed : 1 };
@@ -8,19 +8,12 @@ const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let world = null, bakery = new Bakery(), shift = null, slot = null, stopped = false;
+let world = null, bakery = new Bakery(), shift = null;
 let night = false;                // overtime is chosen
 let hold = {};                    // { type, spot, tool } in hand, or { tool } chosen, or { special, ring }
 let press = null, last = null;    // the finger on the tin, and where the pointer was seen last
 let notes = 0, notesFor = 0, later = 0, then = null;
 
-const LETTERS = ['', 'k', 'm', 'bn', 'tn', 'qd'];
-const short = n => {
-  if (n < 10000) return Math.floor(n).toLocaleString('en');
-  const step = Math.min(Math.floor(Math.log10(n) / 3), LETTERS.length - 1), v = n / 1000 ** step;
-  return `${v >= 100 ? Math.floor(v).toLocaleString('en') : Math.floor(v * 10) / 10}${LETTERS[step]}`;
-};
-const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const stageName = (stage, over) => `${TINS[Math.floor(stage / STAGES)].name} ${over ? 'overtime' : stage % STAGES + 1}`;
 
 const GLYPHS = {
@@ -39,16 +32,8 @@ const picture = (id, size = '') => element('img', { src: world.pics[id], alt: ''
 // ---- saving ----
 const save = () => { if (slot && !stopped) slot.write(bakery.save()); };
 const saveSettings = () => settingsSlot.write(settings);
-addEventListener('storage', e => {
-  if (!slot || stopped || e.key !== slot.key) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (shift?.phase === 'bake' && !dialogOpen()) openMenu(); } });
-for (const id of ['start', 'kitchen', 'end', 'won', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+guardSave(save, { hide: () => { if (shift?.phase === 'bake' && !dialogOpen()) openMenu(); } });
+keepOpen('start', 'kitchen', 'end', 'won', 'elsewhere');
 
 // ---- messages ----
 let toastFor = 0;
@@ -76,7 +61,7 @@ function happen(e) {
     notesFor = 0.35;
     sound.play(e.gold ? 'gold' : 'baked', notes);
     // Many golden buns at once share one number, or the numbers would hide the tin.
-    if (e.gold) { goldPay += e.pay; if (goldFor <= 0) { pop(`+${short(goldPay)}`, e.x, 0, e.z); goldPay = 0; goldFor = 0.4; } }
+    if (e.gold) { goldPay += e.pay; if (goldFor <= 0) { pop(`+${letters(goldPay)}`, e.x, 0, e.z); goldPay = 0; goldFor = 0.4; } }
   } else if (e.type === 'fire') { if (e.tool.type !== 'torch') sound.play(e.tool.type); } else if (e.type === 'splat') sound.play('splat');
   else if (e.type === 'poke') sound.play('poke', e.n);
   else if (e.type === 'special') sound.play(e.id);
@@ -286,7 +271,7 @@ function showHud() {
   const text = `Order ${Math.max(0, Math.ceil(s.order))}${s.guard ? ` + ${s.guard}` : ''}`;
   if (o.lastElementChild.textContent !== text) o.lastElementChild.textContent = text;
   $('game').classList.toggle('idle', !slot);
-  write('coins', short(bakery.coins + (s.phase === 'bake' ? s.coins : 0)));
+  write('coins', letters(bakery.coins + (s.phase === 'bake' ? s.coins : 0)));
   write('where', stageName(s.stage, s.overtime) + (s.overtime ? ` ${clock(s.time)}` : ''));
   write('speed', `${settings.speed}×`);
   write('hint', hint());
@@ -329,9 +314,9 @@ function showEnd() {
   const s = shift, won = s.phase === 'won', left = !won && s.order > 0, grand = s.first && s.stage === LAST_STAGE;
   write('endTitle', won ? (s.out ? 'Shift done!' : 'Not one got out!') : left ? 'Shop closed early' : s.overtime ? 'What a night!' : 'Out of order!');
   write('endText', s.overtime ? `You lasted ${clock(s.time)} and baked ${plural(s.baked, 'bun')}.${s.record ? ' A new record!' : ` Your best is ${clock(bakery.overtime[s.tin])}.`}` : `${plural(s.baked, 'bun')} baked, ${s.out.toLocaleString('en')} got out.${won || left ? '' : ' You keep every coin, and next time the dough is a little softer.'}`);
-  write('endPay', `+${short(s.pay)}`);
+  write('endPay', `+${letters(s.pay)}`);
   const news = [];
-  if (s.extra) news.push(element('li', {}, `${short(s.extra)} of that for finishing`));
+  if (s.extra) news.push(element('li', {}, `${letters(s.extra)} of that for finishing`));
   if (s.stars - s.medals.length > 0) news.push(element('li', { className: 'star' }, plural(s.stars - s.medals.length, 'new star')));
   for (const id of s.found) { const f = FINDS.find(q => q.id === id); news.push(element('li', {}, picture(`find-${id}`), ` ${f.name}: ${f.text.toLowerCase()}`)); }
   for (const m of s.medals) news.push(element('li', { className: 'star' }, `Medal: ${m.name}`));
@@ -394,7 +379,7 @@ function showTree() {
     n.className = `node ${seen}${full ? ' full' : ''}${can ? ' can' : ''}${chosen === id ? ' on' : ''}${r.max === 1 && (r.count || r.special || id === 'toaster') ? ' tool' : ''}`;
     if (near !== n.near) { n.near = near; n.replaceChildren(near ? '?' : n.face()); if (!near) n.append(n.note); }
     n.setAttribute('aria-label', near ? 'Not open yet' : r.name);
-    n.note.textContent = full ? (r.max === 1 ? '✓' : 'Full') : short(bakery.cost(id));
+    n.note.textContent = full ? (r.max === 1 ? '✓' : 'Full') : letters(bakery.cost(id));
   }
   showDetail();
 }
@@ -412,7 +397,7 @@ function showDetail() {
       return b;
     })));
   }
-  if (have < r.max) { const b = element('button', { className: 'main coin', disabled: !bakery.canBuy(id) }, `${short(bakery.cost(id))}`); b.setAttribute('aria-label', `Buy for ${bakery.cost(id)} coins`); b.onclick = () => buy(id); parts.push(b); }
+  if (have < r.max) { const b = element('button', { className: 'main coin', disabled: !bakery.canBuy(id) }, `${letters(bakery.cost(id))}`); b.setAttribute('aria-label', `Buy for ${bakery.cost(id)} coins`); b.onclick = () => buy(id); parts.push(b); }
   box.replaceChildren(...parts);
 }
 function showTins() {
@@ -442,11 +427,11 @@ function showFinds() {
 function showMedals() {
   $('medals').replaceChildren(element('p', {}, 'Every medal brings a star.'), element('ul', {}, ...MEDALS.map(m => {
     const got = bakery.medals.includes(m.id), [n, need] = m.of(bakery);
-    return element('li', { className: got ? 'got' : '' }, element('b', {}, `${m.name}${got ? ' ✓' : ''}`), element('small', {}, `${m.text}${got ? '' : `: ${short(Math.min(n, need))} of ${short(need)}`}`));
+    return element('li', { className: got ? 'got' : '' }, element('b', {}, `${m.name}${got ? ' ✓' : ''}`), element('small', {}, `${m.text}${got ? '' : `: ${letters(Math.min(n, need))} of ${letters(need)}`}`));
   })));
 }
 function showKitchen() {
-  write('purse', short(bakery.coins));
+  write('purse', letters(bakery.coins));
   write('stars', String(bakery.starsLeft));
   write('findCount', `${bakery.finds.length}/${FINDS.length}`);
   write('medalCount', `${bakery.medals.length}/${MEDALS.length}`);
@@ -482,12 +467,14 @@ function showStart() {
   shift = new Shift(bakery, 0, { seed: 3 });
   buildTray();
   fit();
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const d = s.read(), was = d && new Bakery(d), b = element('button', {}, `Baker ${i + 1}`, element('small', {}, was ? `${stageName(was.open)}, ${short(was.stats.baked)} buns, ${plural(was.starsEver, 'star')}` : 'New game'));
-    b.onclick = () => open(s);
-    return b;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, {
+    name: 'Baker',
+    open,
+    about(data) {
+      const was = new Bakery(data);
+      return `${stageName(was.open)}, ${letters(was.stats.baked)} buns, ${plural(was.starsEver, 'star')}`;
+    },
+  });
 }
 function openMenu() {
   if ($('menu').open) return;
@@ -523,9 +510,6 @@ $('toStart').onclick = () => { $('menu').close(); if ($('kitchen').open) $('kitc
 $('wipe').onclick = () => { $('sure').hidden = false; $('wipeNo').focus(); };
 $('wipeNo').onclick = () => { $('sure').hidden = true; };
 $('wipeYes').onclick = () => { slot.write(new Bakery({ mood: bakery.mood }).save()); $('menu').close(); if ($('kitchen').open) $('kitchen').close(); later = 0; open(slot); };
-const goFull = document.documentElement.requestFullscreen ?? document.documentElement.webkitRequestFullscreen;
-$('full').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('full').onclick = () => { if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document); else goFull.call(document.documentElement); };
 
 // ---- the loop ----
 // Tests call this by hand, with any dt.
@@ -548,3 +532,12 @@ function tick(dt) {
 }
 try { world = new World($('scene')); } catch (e) { console.error(e); $('game').hidden = true; $('noScene').hidden = false; }
 if (world) { buildTree(); showStart(); runLoop(dt => { tick(dt); if (!dialogOpen()) world.pace(dt); }); }
+
+// ---- controller ----
+usePad({
+  play: () => !!shift && !dialogOpen(),
+  x: ['Space', 'Start'],
+  y: ['KeyF', 'Speed'],
+  b: ['Escape', 'Put down'],
+  start: ['KeyP', 'Menu'],
+});

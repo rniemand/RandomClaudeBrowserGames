@@ -14,7 +14,7 @@ Built in December 2026 on request ("1 more educational game for kids", topic fre
 - `style.css`: the looks and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js` and, only in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 
@@ -56,6 +56,8 @@ Add it to `ROOMS` and keep five to a floor. The check insists that the answer wo
 
 - **Mouse and touch:** draw wire from nail to nail, or press a gap. A press takes your own piece off. A battery first turns round. A switch opens and closes, and comes off with the third press.
 - **Keys:** Tab goes through the gaps and parts, Enter or Space presses.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

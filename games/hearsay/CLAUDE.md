@@ -60,6 +60,13 @@ Only whole-number chance is used, so every browser makes the same case. **Any ch
 
 "Heard" is how many people's words the reasoning needed. "Guess" is the chance of guessing right. The slowest case took about 0.1 s to make on a desktop computer.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `hearsay-save`: `{ version, sound, met, book, goes, open }`. `book` maps a case number to its best `{ wrong, hints }`. `goes` counts fresh starts and is part of the seed. `open` maps a case number to `{ go, ...Game.s }`. `met` lists lessons seen.

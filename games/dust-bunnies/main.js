@@ -439,3 +439,16 @@ if (world) {
   showStart();
   runLoop(tick);
 }
+
+// ---- controller ----
+// Two controllers play the two of them, and one plays the first.
+const padFor = i => ({
+  play: () => playing && !dialogOpen(),
+  left: [(x, y) => sim?.steer(two() ? i : 0, x, -y), 'Roll'],
+  a: [on => on && sim.hop(two() ? i : 0), 'Hop'],
+  x: ['#shopButton', 'Shop'],
+  start: ['#menuButton', 'Menu'],
+  b: null,
+  right: null,
+});
+usePad(padFor(0), padFor(1));

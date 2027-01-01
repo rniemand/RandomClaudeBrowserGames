@@ -13,7 +13,7 @@ Built in January 2027 on request, for the owner's children, for iPad and web bro
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -44,6 +44,8 @@ Simulated players who never stop to look about need, for all eight needles: drea
 
 - **Touch:** the big button digs in the middle of the view and can be dragged to look. A finger held on the hay digs there and can be led along. On the floor it walks there. A slide looks. The ring at the lower left walks.
 - **Mouse and keys:** the mouse is taken while playing (pointer lock). Where a page may not do that, the pointer digs where it is and turns the view near the edges (`mouse.free`). WASD or arrows, Space jumps, E digs, F sneezes, Q sniffs, B shop, N next haystack, P or Escape menu.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

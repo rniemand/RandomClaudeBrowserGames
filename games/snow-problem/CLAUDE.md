@@ -13,7 +13,7 @@ Built in December 2026 and January 2027 on request, for the owner's children: "t
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, map, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 
@@ -49,6 +49,8 @@ Simulated children, minutes for all thirty jobs: dreamy about 185, usual about 1
 - **Mouse and keys:** WASD or arrows, Space throws, B opens the shop, V changes the view. Dragging with the mouse steers too.
 - The eye button changes between the child's own eyes and a view from behind.
 - The clock stands still in dialogs. The button throws when the finger goes down.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

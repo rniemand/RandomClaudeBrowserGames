@@ -45,6 +45,13 @@ Pace from `balance.mjs`; results vary a little between runs:
 
 When the game was built, the same active player needed 23.5 hours without ever sending out a queen. Real people will be slower than all of these.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `every-crumb-save`, holding `{ game, saved, tab, next, state }`; `state` comes from `Sim.save()`. Saves every 10 s and when the page is hidden.

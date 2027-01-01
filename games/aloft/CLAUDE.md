@@ -27,6 +27,13 @@ The state is one plain object `S`, saved as it is. `Sim.compute(S)` works out ev
 
 Controls: click to build or select, drag to turn, wheel to zoom, Space for the bell, W for the whale, U to upgrade, 1–9 for buildings, 0 for land, arrows and Enter for tiles, Esc or right-click to cancel.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `ui.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `aloft1`, plus `aloft-muted`. Saves every 10 s and when the page is hidden.

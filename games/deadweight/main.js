@@ -418,3 +418,15 @@ function tick(dt) {
 
 toTitle();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  play: () => screen === 'play' && !dialogOpen(),
+  left: ['sides', 'Move, or shift the ballast'],
+  right: null,
+  a: ['Space', 'Drop'],
+  x: ['KeyW', 'Turn it'],
+  y: ['KeyS', 'Swap it'],
+  b: ['KeyC', 'Cast off'],
+  start: ['KeyP', 'Menu'],
+});

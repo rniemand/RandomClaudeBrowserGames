@@ -545,3 +545,12 @@ window.addEventListener('pagehide', store);
 
 showStart();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  x: ['Space', 'Bop'],
+  lb: ['last #tabs [data-tab]', 'Tab before'],
+  rb: ['next #tabs [data-tab]', 'Next tab'],
+  b: null,
+  start: ['#menuButton', 'Menu'],
+});

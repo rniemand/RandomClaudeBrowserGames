@@ -1,43 +1,12 @@
 // What things are made of. Every picture is worked out here, none is loaded.
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const css = (hex, light = 1) => `rgb(${[16, 8, 0].map(s => Math.round(clamp((hex >> s & 255) * light, 0, 255))).join()})`;
 
 // Noise that repeats without seams, from 0 to 1, 256 by 256.
-const GRAIN = 256;
-function cloudy(fx, fy, octaves, seed) {
-  const { fraction } = dice(seed), out = new Float32Array(GRAIN * GRAIN);
-  let loud = 1, least = Infinity, most = -Infinity;
-  for (let o = 0; o < octaves; o++, fx *= 2, fy *= 2, loud *= 0.5) {
-    const grid = Float32Array.from({ length: fx * fy }, () => fraction());
-    for (let y = 0; y < GRAIN; y++) {
-      const v = y / GRAIN * fy, y0 = Math.floor(v), ty = (v - y0) ** 2 * (3 - 2 * (v - y0)), a = y0 % fy * fx, b = (y0 + 1) % fy * fx;
-      for (let x = 0; x < GRAIN; x++) {
-        const u = x / GRAIN * fx, x0 = Math.floor(u), tx = (u - x0) ** 2 * (3 - 2 * (u - x0)), l = x0 % fx, r = (x0 + 1) % fx;
-        const top = grid[a + l] + (grid[a + r] - grid[a + l]) * tx, low = grid[b + l] + (grid[b + r] - grid[b + l]) * tx;
-        out[y * GRAIN + x] += (top + (low - top) * ty) * loud;
-      }
-    }
-  }
-  for (const v of out) { least = Math.min(least, v); most = Math.max(most, v); }
-  return out.map(v => (v - least) / (most - least));
-}
+const GRAIN = 256, { cloudy } = grainOf(GRAIN);
 const FINE = cloudy(32, 32, 3, 11), BROAD = cloudy(4, 4, 5, 12), STREAKS = cloudy(2, 64, 3, 13);
 
-function picture(w, h, draw, repeat) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(canvas);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(...repeat);
-  }
-  return t;
-}
+const picture = (w, h, draw, repeat) => canvasTexture(w, h, draw, { repeat });
 // Noise as a stamp, to lay over a drawing: dark where the noise is low.
 const stamps = new Map();
 function stamp(noise, strength) {

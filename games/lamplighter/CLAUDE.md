@@ -54,6 +54,13 @@ Results from `balance.mjs 25`. "Fiddler" is a simulated player changing things a
 
 The slowest puzzle took under half a second to make. The page makes it in slices to stay responsive.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `lamplighter-save`: `{ version, sound, helped, met, road, days, open }`. `days` maps a date to `{ secs, moves, hints, late }`. `road` is the next town. `open` maps an id to `Game.s`; about 12 are kept.

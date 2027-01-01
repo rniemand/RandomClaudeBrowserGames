@@ -13,7 +13,7 @@ Built in December 2026 on request: a game that plays like Clicker Heroes, with r
 - `main.js`: the page, input, hints, dialogs, saving, loop. `style.css`.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `HEARD` in `main.js` turns them into sound and pictures.
 
@@ -53,6 +53,8 @@ From `balance.mjs`. Real people have not been measured and will be slower.
 
 - **Touch and mouse:** press the street. Everything else is a button.
 - **Keys:** Space or Enter drums, 1 to 6 skills, left and right streets, S stay or go on, B how many levels, Q W E tabs, Esc menu. A button pressed by hand loses the focus, so that Space drums again.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

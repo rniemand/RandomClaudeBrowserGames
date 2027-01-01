@@ -780,3 +780,13 @@ function tick(dt) {
 sound.listen();
 start();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  x: ['Enter', 'Merge'],
+  y: ['KeyR', 'Release'],
+  lb: ['last #tabs [data-open]', 'Tab before'],
+  rb: ['next #tabs [data-open]', 'Next tab'],
+  b: null,
+  start: ['#menu', 'Menu'],
+});

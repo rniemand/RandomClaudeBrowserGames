@@ -352,3 +352,17 @@ if (view) {
   view.resize();
   requestAnimationFrame(now => { last = now; loop(now); });
 }
+
+// ---- controller ----
+usePad({
+  play: () => playing,
+  left: ['wasd', 'Walk'],
+  right: [(x, y, dt) => turn(x * dt, y * dt, 2.6), 'Look around'],
+  a: ['Space', 'Jump'],
+  lt: ['KeyQ', 'Dig'],
+  rt: ['KeyE', 'Build'],
+  lb: [on => on && choose((slot + $('hotbar').children.length - 1) % $('hotbar').children.length), 'Block before'],
+  rb: [on => on && choose((slot + 1) % $('hotbar').children.length), 'Next block'],
+  b: null,
+  start: ['Escape', 'Menu'],
+});

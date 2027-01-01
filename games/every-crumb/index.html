@@ -86,6 +86,7 @@
         <button id="instinct" class="flat" hidden></button>
         <button id="saves" class="flat">Export or import save</button>
         <button id="reset" class="flat">Start over</button>
+        <button data-full-screen hidden class="flat">Full screen</button>
         <a class="flat" data-all-games href="../../index.html">All games</a>
       </div>
       <p class="note">Tap food to lay a scent on it. Tap soil to dig. Drag to look around, scroll or pinch to zoom, and drag with two fingers or the right button to move across. The game saves by itself in this browser, and the colony keeps working while you are away.</p>
@@ -166,6 +167,8 @@
   };
   Object.assign(globalThis, { THREE, mergeGeometries });
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="models.js"></script>
 <script defer src="world.js"></script>

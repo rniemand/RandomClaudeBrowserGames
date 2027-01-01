@@ -31,7 +31,7 @@
   <p class="lead">Pick fruit, boil jam, and run it past your towers on belts. Every jar is either sold at the stall or flung at whatever comes out of the mist.</p>
   <div id="resume"></div>
   <div id="gardens"></div>
-  <div class="row"><button id="daily"></button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="daily"></button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="draft" aria-labelledby="draftTitle"><h2 id="draftTitle"></h2><p id="draftText"></p><div id="cards"></div></dialog>
 <dialog id="end" aria-labelledby="endTitle"><h2 id="endTitle"></h2><p id="endText"></p><ul id="ribbons"></ul><p id="tally"></p><div class="row"><button id="again" class="main"></button><button id="toStart">All gardens</button></div></dialog>
@@ -56,7 +56,7 @@
   <ul id="held"></ul>
   <h3>Prizes</h3>
   <p>Each garden has three ribbons: for winning, for winning with 15 jars or more on the shelf, and for being quick. Winning also opens the next garden and a spicier version of the same one.</p>
-  <div class="row"><button id="quit">Leave this season</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="quit">Leave this season</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
   <p id="sure" hidden>This ends the season for good. Are you sure? <button id="yes">Yes, leave</button> <button id="no" class="main">No, keep it</button></p>
 </dialog>
 <dialog id="who" aria-labelledby="whoTitle"><h2 id="whoTitle"></h2><div id="whoBody"></div><button class="close main">Good to know</button></dialog>
@@ -86,6 +86,8 @@
     ShapeGeometry, Sphere, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3, WebGLRenderer, mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

@@ -31,6 +31,7 @@
   <div id="count" role="group" aria-label="How many players"><button data-count="1">One player</button><button data-count="2">Two players, one screen</button></div>
   <h2>Pick a game</h2>
   <div id="slots"></div>
+  <button data-full-screen hidden>Full screen</button>
   <a href="../../index.html" data-all-games>All games</a>
 </dialog>
 <dialog id="shop" aria-labelledby="shopTitle">
@@ -69,7 +70,7 @@
     <li>Two guests are lost on each of the first ten cakes. Find one, and you can play as them.</li>
     <li class="keys">Keys: arrows or WASD to run, Space for a pie. With two players: WASD and Space, and arrows and Enter.</li>
   </ul>
-  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
+  <div class="row last"><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Start this game again</button></div>
   <p id="sure" hidden>This throws away the cakes, coins and guests of this game. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
 </dialog>
 <dialog id="elsewhere" aria-labelledby="elsewhereTitle">
@@ -103,6 +104,8 @@
     SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

@@ -1,25 +1,12 @@
 // The page of Can Do: fingers, mouse and keys, the shop, saving, and the loop.
 
-const SLOTS = [1, 2, 3].map(n => new SaveSlot(`can-do-${n}`));
+const SLOTS = saveSlots('can-do');
 const settings = new SaveSlot('can-do');
 const sound = new Sound();
 sound.on = settings.read()?.sound !== false;
 sound.listen();
 
-let sim = new Sim(), slot = null, saveIn = 10, stopped = false, hiddenAt = 0, world = null, pics = {};
-
-// ---- numbers ----
-const WORDS = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
-const short = n => {
-  for (const [size, word] of WORDS) if (n >= size) return `${(Math.floor(n / size * 100) / 100).toLocaleString('en', { maximumFractionDigits: n >= size * 100 ? 0 : n >= size * 10 ? 1 : 2 })} ${word}`;
-  return Math.floor(n).toLocaleString('en');
-};
-// Narrow places get a letter: $1.25m.
-const tiny = n => short(n).replace(/ (\w)\w+$/, (_, letter) => ({ q: 'qd', t: 'tn', b: 'bn', m: 'm' })[letter]);
-const span = seconds => {
-  const m = Math.floor(seconds / 60);
-  return m < 60 ? plural(m, 'minute') : `${plural(Math.floor(m / 60), 'hour')} and ${plural(m % 60, 'minute')}`;
-};
+let sim = new Sim(), saveIn = 10, world = null, pics = {};
 
 // ---- saving ----
 const save = () => {
@@ -48,62 +35,13 @@ function showStart() {
   slot = null;
   // Leaving during the finale must not bring its message up here.
   party = 0;
-  $('slots').replaceChildren(...SLOTS.map((s, i) => {
-    const data = s.read(), button = element('button', {}, `Player ${i + 1}`, element('small', {}, data ? `${short(new Sim(data).crushed)} cans crushed` : 'New game'));
-    button.onclick = () => open(s);
-    return button;
-  }));
-  $('start').showModal();
+  showPlayers(SLOTS, { open, about: data => `${short(new Sim(data).crushed)} cans crushed` });
 }
-addEventListener('storage', e => {
-  if (!slot || e.key !== slot.key || stopped) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    save();
-    letGo();
-    hiddenAt = Date.now();
-  } else if (hiddenAt && slot && !stopped) {
-    welcome((Date.now() - hiddenAt) / 1000);
-    hiddenAt = 0;
-  }
-});
+guardSave(save, { hide: () => letGo(), show: welcome });
 
 // ---- messages ----
-let toastFor = 0, party = 0, waiting = [];
-// `html` is only ever text from this game. News waits for the message before it. Answers to a press come `now`.
-function toast(html, picture, seconds = 4, now = false) {
-  if (toastFor > 0 && !now) {
-    waiting.push([html, picture, seconds]);
-    toastFor = Math.min(toastFor, 2.5);
-    return;
-  }
-  const box = $('toast'), img = box.querySelector('img');
-  box.querySelector('p').innerHTML = html;
-  if (picture) img.src = picture;
-  else img.removeAttribute('src');
-  box.classList.add('on');
-  toastFor = seconds;
-}
-function pop(text, gold = false) {
-  const b = element('b', { textContent: text, className: gold ? 'gold' : '' });
-  b.style.left = `${50 + (Math.random() - 0.5) * 12}%`;
-  b.style.top = `${gold ? 38 : 48}%`;
-  b.onanimationend = () => b.remove();
-  $('pops').append(b);
-  // A hidden page never ends an animation.
-  while ($('pops').children.length > 6) $('pops').firstChild.remove();
-}
-const quiet = () => {
-  waiting = [];
-  toastFor = 0;
-  $('toast').classList.remove('on');
-};
+let party = 0;
+const pop = (text, gold = false) => popUp(text, gold ? 'gold' : '', `${50 + (Math.random() - 0.5) * 12}%`, `${gold ? 38 : 48}%`);
 const lastCan = () => {
   quiet();
   toast('<b>One can left!</b>Every machine has stopped. This one is yours.', pics.shine, 12);
@@ -254,32 +192,17 @@ $('toStart').onclick = () => {
   $('menu').close();
   showStart();
 };
-$('reset').onclick = () => {
-  $('sure').hidden = false;
-  $('sure').scrollIntoView();
-};
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => {
+askFirst(() => {
   slot.write({});
   $('menu').close();
   open(slot);
-};
-for (const b of document.querySelectorAll('.close')) b.onclick = () => b.closest('dialog').close();
+});
+closeButtons();
 // A press beside the shop or the menu closes it.
 for (const id of ['shop', 'menu']) $(id).addEventListener('pointerdown', e => {
   if (e.target === $(id) && e.clientX < $(id).getBoundingClientRect().left) $(id).close();
 });
-$('start').addEventListener('cancel', e => e.preventDefault());
-$('elsewhere').addEventListener('cancel', e => e.preventDefault());
-
-// ---- full screen ----
-// An installed app and an iPhone have no such thing.
-const root = document.documentElement, goFull = root.requestFullscreen ?? root.webkitRequestFullscreen;
-$('fullButton').hidden = !goFull || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled) || matchMedia('(display-mode: standalone)').matches;
-$('fullButton').onclick = () => {
-  if (document.fullscreenElement ?? document.webkitFullscreenElement) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
-  else goFull.call(root)?.catch?.(() => {});
-};
+keepOpen('start', 'elsewhere');
 
 // ---- fingers and the mouse ----
 const pad = $('pad'), act = $('act'), pointers = new Map(), keys = new Set();
@@ -451,11 +374,7 @@ function hud(dt) {
   const ready = [...Object.keys(UPS), ...Object.keys(HELPERS)].filter(id => sim.shown(id) && sim.canBuy(id)).length;
   $('ready').hidden = !ready;
   write('ready', String(ready));
-  if ((toastFor -= dt) <= 0) {
-    const [news] = waiting.splice(0, 1);
-    if (news) toast(...news);
-    else $('toast').classList.remove('on');
-  }
+  messageTick(dt);
 }
 function tick(dt) {
   const paused = !slot || stopped || party > 0 || $('won').open;
@@ -509,3 +428,15 @@ if (world) {
     last = now;
   });
 }
+
+// ---- controller ----
+usePad({
+  play: () => slot && !stopped && !dialogOpen(),
+  left: [(x, y) => sim.walk(x, y), 'Walk'],
+  right: [(x, y, dt) => sim.look(-x * dt * 2.4, -y * dt * 1.6), 'Look around'],
+  a: ['Space', 'Crush cans'],
+  x: ['#shopButton', 'Shop'],
+  y: ['#spot', 'Turn to the golden can'],
+  b: null,
+  start: ['#menuButton', 'Menu'],
+});

@@ -511,3 +511,16 @@ function tick(dt) {
 sound.listen();
 start();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  left: ['wasd', 'Steer'],
+  right: ['cursor', 'Move the cursor'],
+  rt: ['press', 'Press what is under it'],
+  a: ['Space', 'Launch and lunge'],
+  y: ['KeyC', 'Climb'],
+  lb: ['last #tabs [data-open]', 'Tab before'],
+  rb: ['next #tabs [data-open]', 'Next tab'],
+  b: null,
+  start: ['#menu', 'Menu'],
+});

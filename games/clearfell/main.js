@@ -748,3 +748,14 @@ openTab('supplies');
 setMany(1);
 resize();
 requestAnimationFrame(frame);
+
+// ---- controller ----
+usePad({
+  right: ['wasd', 'Move the view'],
+  lt: [on => on && zoom(0.8), 'Further away'],
+  rt: [on => on && zoom(1.25), 'Closer'],
+  y: ['KeyG', 'Gale'],
+  lb: ['last #tabs [data-tab]', 'Tab before'],
+  rb: ['next #tabs [data-tab]', 'Next tab'],
+  start: null,
+});

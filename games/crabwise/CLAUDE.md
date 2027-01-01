@@ -45,6 +45,13 @@ Median wave reached, from `balance.mjs 10`:
 
 Two things were tuned on purpose. Crew growth is held back by gate charging, because runaway crews made every run end on a boss. A wreck hits at most 3 people plus 12% of the crew, because one used to wipe out everybody.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 `localStorage` key `crabwise`: pearls, best distance, best wave, harbour levels and sound. Nothing is saved during a run, and there is no export, import or reset. Old saves are laid over the defaults, so new fields are safe, but values are not checked.

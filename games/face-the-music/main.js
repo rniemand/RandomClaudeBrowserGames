@@ -703,3 +703,13 @@ if (usable) comeBack();
 else $('start').showModal();
 store();
 runLoop(tick);
+
+// ---- controller ----
+usePad({
+  x: ['Space', 'Drum'],
+  y: ['KeyS', 'Stay or go on'],
+  lb: ['last #tabs [data-tab]', 'Tab before'],
+  rb: ['next #tabs [data-tab]', 'Next tab'],
+  b: null,
+  start: ['#menuButton', 'Menu'],
+});

@@ -39,6 +39,7 @@
   <p>Every night the dough rises. Then it gets up, and makes a run for it! Put your kitchen on the rim of the tin and bake it before it gets out.</p>
   <h2>Who is baking?</h2>
   <div id="slots"></div>
+  <button data-full-screen hidden>Full screen</button>
   <a href="../../index.html" data-all-games>All games</a>
 </dialog>
 
@@ -64,7 +65,7 @@
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle">Menu</h2><span class="grow"></span><button id="closeMenu" class="main">Back</button></header>
   <div class="scroll">
-    <div class="row"><button id="sound"></button><button id="full">Full screen</button><button id="leave">Close the shop early</button></div>
+    <div class="row"><button id="sound"></button><button data-full-screen hidden>Full screen</button><button id="leave">Close the shop early</button></div>
     <h3>How hard?</h3>
     <div id="moods"></div>
     <p class="small">You can change this at any time. It counts from the next shift.</p>
@@ -121,10 +122,14 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>
 <script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/players.js"></script>
+<script defer src="../../shared/numbers.js"></script>
 <script defer src="../../shared/scene.js"></script>
 <script defer src="data.js"></script>
 <script defer src="sim.js"></script>

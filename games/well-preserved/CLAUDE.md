@@ -17,7 +17,7 @@ Players of the original like the belts, the exploring and the look. They dislike
 - `sound.js`: the sounds. `main.js`: fingers, keys, dock, panel, dialogs, tips, saving, loop. `style.css`: layout.
 - `tools/player.mjs`: simulated players. `tools/balance.mjs`: the check. `tools/demo.js`: jumps to a late stage in the browser (see Checks).
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals, `shared/` included. `sim.step()` pushes to `sim.events`, and `hear()` in `main.js` turns them into pictures and sound.
 
@@ -39,6 +39,8 @@ There are no modes to get stuck in, and nothing ever needs turning.
 
 - **Touch:** drag from a picker, pan, blender or belt to lay a belt. From the middle of a belt it branches, straight across another it makes a bridge, and dragging back shortens it. Dragging grass moves the view. Two fingers always move and zoom, and call off a belt that was begun. A thing in the dock can be pressed and then placed, or dragged straight out. While placing, a bubble shows above the finger and the view slides at the edge. Pressing a thing opens its panel.
 - **Mouse and keys:** the same, with the wheel to zoom and the right button to move the view. 1 to 7, X, Z, Space, F, arrows or WASD, + and −, Esc.
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Balance
 

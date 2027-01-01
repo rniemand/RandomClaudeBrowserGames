@@ -14,7 +14,7 @@ The user asked for it in December 2026: "an epic 3d idle/incremental game where 
 - `main.js`: input, cards, shop, dialogs, saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js` and `tools/rules.mjs`. three.js comes from jsdelivr, with bloom from its addons.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`. three.js comes from jsdelivr, with bloom from its addons.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, effects and notes.
 
@@ -61,6 +61,11 @@ Learned while tuning:
 - Measured at 1280x800 on an RTX 5070 Ti: 1 to 2.3 ms a frame at full quality for all stages, 3 ms at 4K.
 - Reduced motion stops the camera from turning by itself and from shaking.
 - `world.covered` moves the city up, out from under the cards.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

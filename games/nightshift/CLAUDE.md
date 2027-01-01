@@ -15,7 +15,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/route.mjs`: finds the quickest clean way through a floor, and walks it in the real game.
 - `tools/balance.mjs`: checks floors, senses and saves.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. A tile is one metre. `x` is right and `y` is down the map (`z` when drawn). Angles are from `atan2(y, x)`, so 90 degrees is down.
 
@@ -53,6 +53,11 @@ Controls: arrows or WASD, Shift to run, Space to swipe, R to start again, Esc, M
 The route finder keeps a margin from the light but reacts perfectly, so its times are not a person's. It never breaks a vase, hides on a plinth or fools a guard, so a floor that it cannot solve may still be possible; the check insists anyway.
 
 **Adding a floor:** draw it in `floors.js`, add its exhibit to `LOOT` and its colours to `FLOORING` in `models.js`, then run the check. It also makes sure that nobody can see a cat waiting at the window. The last coat needs every badge, so raise its `need` by 3.
+
+## Controls
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
 ## Saving
 

@@ -348,3 +348,6 @@ document.querySelectorAll('.voiceButton').forEach(b => {
 let last = 1;
 try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
 choosePlayer([1, 2, 3].includes(last) ? last : 1);
+
+// ---- controller ----
+usePad({ x: ['#give', 'Hand it over'], y: ['#help', 'Help'], b: null, start: null });

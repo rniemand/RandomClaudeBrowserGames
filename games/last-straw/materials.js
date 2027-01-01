@@ -1,55 +1,11 @@
 // What things are made of, the hay, and the skies. Every picture is worked out here, none is loaded.
 
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const mix = (a, b, k) => a + (b - a) * k;
 
 // ---- noise that repeats without seams, from 0 to 1 ----
-const GRAIN = 256;
-function cloudy(fx, fy, octaves, seed) {
-  const { fraction } = dice(seed), out = new Float32Array(GRAIN * GRAIN);
-  let loud = 1, least = Infinity, most = -Infinity;
-  for (let o = 0; o < octaves; o++, fx *= 2, fy *= 2, loud *= 0.5) {
-    const grid = Float32Array.from({ length: fx * fy }, () => fraction());
-    for (let y = 0; y < GRAIN; y++) {
-      const v = y / GRAIN * fy, y0 = Math.floor(v), ty = (v - y0) ** 2 * (3 - 2 * (v - y0)), a = y0 % fy * fx, b = (y0 + 1) % fy * fx;
-      for (let x = 0; x < GRAIN; x++) {
-        const u = x / GRAIN * fx, x0 = Math.floor(u), tx = (u - x0) ** 2 * (3 - 2 * (u - x0)), l = x0 % fx, r = (x0 + 1) % fx;
-        out[y * GRAIN + x] += mix(mix(grid[a + l], grid[a + r], tx), mix(grid[b + l], grid[b + r], tx), ty) * loud;
-      }
-    }
-  }
-  for (const v of out) { least = Math.min(least, v); most = Math.max(most, v); }
-  return out.map(v => (v - least) / (most - least));
-}
+const GRAIN = 256, { cloudy, pixels } = grainOf(GRAIN);
 const FINE = cloudy(32, 32, 3, 11), BROAD = cloudy(4, 4, 6, 12), STREAKS = cloudy(4, 64, 3, 13);
 
-function canvasTexture(w, h, draw, { data = false, repeat = 0 } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(canvas);
-  if (!data) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  if (repeat) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.setScalar(repeat);
-  }
-  return t;
-}
-// `each(i, x, y)` gives a colour as [r, g, b] from 0 to 1.
-const pixels = (each, options) => canvasTexture(GRAIN, GRAIN, c => {
-  const image = c.createImageData(GRAIN, GRAIN);
-  for (let i = 0; i < GRAIN * GRAIN; i++) {
-    const [r, g, b] = each(i, i % GRAIN, Math.floor(i / GRAIN));
-    image.data.set([r * 255, g * 255, b * 255, 255], i * 4);
-  }
-  c.putImageData(image, 0, 0);
-}, options);
-
 // ---- surfaces. They are shared: never change one, clone it ----
-const once = make => { let made; return () => (made ??= make()); };
 const grainMap = once(() => pixels(i => [FINE[i], FINE[i], FINE[i]], { data: true, repeat: 2 }));
 const woodMap = once(() => pixels(i => { const v = 0.55 + STREAKS[i] * 0.3 + BROAD[i] * 0.15; return [v, v * 0.97, v * 0.93]; }, { repeat: 1 }));
 // Upright boards with a dark gap between them.

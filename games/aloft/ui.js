@@ -391,7 +391,7 @@
               .map(x => item('disabled', 'plain done', x.n, S.sealed[x.id] ? 'Sealed' : 'Open', x.reward))
               .join('')
           : '') +
-        `<h3>Settings</h3><div class="row"><button data-do="mute">Sound ${muted ? 'off' : 'on'}</button>${Sim.perk(S, 'foreman') ? `<button data-do="foreman">Foreman ${S.foremanOn ? 'on' : 'off'}</button>` : ''}<button data-do="reset">Erase everything</button><a data-all-games href="../../index.html">All games</a></div>`,
+        `<h3>Settings</h3><div class="row"><button data-do="mute">Sound ${muted ? 'off' : 'on'}</button>${Sim.perk(S, 'foreman') ? `<button data-do="foreman">Foreman ${S.foremanOn ? 'on' : 'off'}</button>` : ''}<button data-do="reset">Erase everything</button><button data-full-screen hidden>Full screen</button><a data-all-games href="../../index.html">All games</a></div>`,
     );
   }
 
@@ -891,3 +891,13 @@
     refresh,
   }; // for poking at in the console
 })();
+
+// ---- controller ----
+usePad({
+  lb: ['last [data-tab]', 'Tab before'],
+  rb: ['next [data-tab]', 'Next tab'],
+  x: ['Space', 'Ring the bell'],
+  y: ['KeyW', 'Call the whale'],
+  b: ['Escape', 'Put down'],
+  start: null,
+});

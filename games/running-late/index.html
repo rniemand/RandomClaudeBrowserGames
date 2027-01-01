@@ -52,13 +52,13 @@
   <p id="engineAbout"></p>
   <div id="delays"><button id="delayLess" aria-label="Fewer delays">−</button><p id="delayText"></p><button id="delayMore" aria-label="More delays">+</button></div>
   <p id="sure" hidden>This ends the journey you are on.</p>
-  <div class="row"><button id="go" class="main">Set off</button><button id="bookButton">The book</button><button id="soundTitle"></button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="go" class="main">Set off</button><button id="bookButton">The book</button><button id="soundTitle"></button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
 </dialog>
 <dialog id="stop" aria-labelledby="stopTitle"><p id="stopKind"></p><h2 id="stopTitle"></h2><p id="stopText"></p><div id="stopBody"></div><div class="row" id="stopFoot"></div></dialog>
 <dialog id="map" aria-labelledby="mapTitle"><header><h2 id="mapTitle">The line</h2><button class="close main">Close</button></header><div id="mapBox"></div><p id="mapInfo"></p></dialog>
 <dialog id="menu" aria-labelledby="menuTitle">
   <header><h2 id="menuTitle">Menu</h2><button class="close main">Back to the train</button></header>
-  <div class="row"><button id="sound"></button><button id="menuBook">The book</button><button id="toTitle">Title page</button><a href="../../index.html" data-all-games>All games</a></div>
+  <div class="row"><button id="sound"></button><button id="menuBook">The book</button><button id="toTitle">Title page</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
   <h3>How it works</h3>
   <ul>
     <li><b>Keep up with the evening.</b> Steady is about as fast as it moves. Go brisk to get ahead of it, and spend what you gain at stops. If the bar at the top runs into the night or the day, the journey is over.</li>
@@ -103,6 +103,8 @@
     mergeGeometries,
   };
 </script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>

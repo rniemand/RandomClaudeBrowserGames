@@ -500,3 +500,15 @@ drawButtons();
 // Someone new starts on the learning road.
 choose(Object.keys(save.roads).length ? week : 'proving');
 requestAnimationFrame(frame);
+
+// ---- controller ----
+usePad({
+  play: () => driving() && !paused(),
+  left: ['sides', 'Steer'],
+  right: null,
+  a: ['KeyS', 'Brake'],
+  lt: 'KeyS',
+  y: ['KeyR', 'Start again'],
+  b: null,
+  start: ['KeyP', 'Menu'],
+});

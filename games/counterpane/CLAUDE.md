@@ -47,6 +47,13 @@ Controls: pick a thing then a patch, or a patch then a thing. With a finger, sli
 - The Night Mare in the last wave takes all 30 winks if it gets through. That is on purpose: with a smaller loss, players using a single thing could win by leaking it.
 - Median results are close to all winks or none, so few simulated games end in between.
 
+## Controls
+
+From `shared/` it uses only `full-screen.js` and `pad.js`.
+
+- **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
+- **Full screen:** a button in the menus, hidden where the browser cannot do it.
+
 ## Saving
 
 - `localStorage` key `counterpane-save`: `{ version, sound, speed, stars, best, seen, run }`. `run` comes from `Game.save()` and is null when no night is in progress.

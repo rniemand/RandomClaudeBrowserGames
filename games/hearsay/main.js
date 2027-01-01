@@ -451,3 +451,12 @@ merge(found);
 if (found) { sound.on = save.sound = found.sound !== false; }
 $('line').innerHTML = [[1, ['hat']], [0, []], [6, ['scarf']], [11, ['specs']], [4, ['hat', 'scarf']]].map(([who, traits]) => `<span class="face">${face(who, traits)}</span>`).join('');
 showTitle();
+
+// ---- controller ----
+usePad({
+  play: () => !!game && !document.querySelector('dialog[open]'),
+  x: ['KeyS', 'Suppose'],
+  y: ['KeyH', 'Hint'],
+  b: ['KeyZ', 'Undo'],
+  start: ['#menu', 'Menu'],
+});
