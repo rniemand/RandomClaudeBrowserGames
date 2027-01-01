@@ -14,7 +14,7 @@ Built in December 2026 on request ("1 more educational game for kids", topic fre
 - `style.css`: the looks and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 

@@ -2,7 +2,7 @@
 // Used by balance.mjs. Time goes in slices of 0.1 s; the cat goes from the middle of one tile to that of the next.
 import { loadRules } from '../../../shared/tools/rules.mjs';
 
-export const rules = loadRules(import.meta.url, '../floors.js', '../sim.js');
+export const rules = loadRules(import.meta.url, '../../../shared/basics.js', '../floors.js', '../sim.js');
 const { Night, TILES, TICK, CAT, GUARD, CAMERA } = rules;
 const SLICE = 6; // steps
 const AROUND = [[0, 0], [0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]]; // light that just passes a corner must count

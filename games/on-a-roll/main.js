@@ -18,19 +18,14 @@ const say = (n, words, gap) => {
   const v = n / 1000 ** i;
   return `${(Math.floor(v * 100) / 100).toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)}${gap}${words[i]}`;
 };
-const short = n => say(n, WORDS, ' '), tiny = n => say(n, SMALL, '');
+const inWords = n => say(n, WORDS, ' '), inShort = n => say(n, SMALL, '');
 // The first two digits that are not zero, however many zeros come before them.
 const percent = share => {
   const v = share * 100;
   if (v >= 99.999) return '100%';
-  return `${v > 10 ? v.toFixed(0) : v > 0 ? v.toFixed(Math.min(20, Math.max(1, Math.ceil(-Math.log10(v)) + 1))) : 0}%`;
-};
-const span = seconds => {
-  const m = Math.floor(seconds / 60);
-  return m < 60 ? plural(m, 'minute') : `${plural(Math.floor(m / 60), 'hour')} and ${plural(m % 60, 'minute')}`;
+  return `${v > 10 ? v.toFixed(0) : v > 0 ? v.toFixed(clamp(Math.ceil(-Math.log10(v)) + 1, 1, 20)) : 0}%`;
 };
 const small = name => name.replace(/^(The|Your)\b/, word => word.toLowerCase());
-const upper = name => name[0].toUpperCase() + name.slice(1);
 
 // ---- saving ----
 const save = () => {
@@ -38,7 +33,7 @@ const save = () => {
 };
 const welcome = seconds => {
   const got = sim.away(seconds);
-  if (got) toast(`<b>Welcome back!</b>Your moles rolled up another ${Math.max(1, Math.round(got.cells / TOTAL * 100))}% and made $${short(got.money)}.`, pics.moles, 6);
+  if (got) toast(`<b>Welcome back!</b>Your moles rolled up another ${Math.max(1, Math.round(got.cells / TOTAL * 100))}% and made $${inWords(got.money)}.`, pics.moles, 6);
 };
 function open(which) {
   slot = which;
@@ -88,7 +83,7 @@ function happen(e) {
   if (e.type === 'roll') {
     sound.play(e.perfect ? 'perfect' : 'roll');
     perfectRow = e.perfect ? perfectRow + 1 : 0;
-    if (e.cells > 5) pop(e.perfect ? `Perfect! $${tiny(e.value)}` : `$${tiny(e.value)}`, e.x, e.z, e.perfect);
+    if (e.cells > 5) pop(e.perfect ? `Perfect! $${inShort(e.value)}` : `$${inShort(e.value)}`, e.x, e.z, e.perfect);
   }
   if (e.type === 'laid') {
     sound.play('lay', 1 - sim.load.cells / loadWas);
@@ -110,7 +105,7 @@ function happen(e) {
   }
   if (e.type === 'empty') {
     sound.play('empty');
-    pop(`+$${tiny(paid)}`, ...paidAt, true);
+    pop(`+$${inShort(paid)}`, ...paidAt, true);
     paid = 0;
   }
   if (e.type === 'home') save();
@@ -139,7 +134,7 @@ function finished() {
   const { kind } = sim, last = kind === PLACES.length - 1, next = PLACES[(kind + 1) % PLACES.length];
   $('doneTitle').textContent = last ? (sim.planet ? 'Another whole planet!' : 'The whole wide world!') : `${PLACES[kind].name} is rolled up!`;
   if (last) {
-    $('doneText').textContent = `You rolled up an entire planet, and it turns out to have been wearing pyjamas all along. ${upper(sim.customer)} has warm feet at last. It took you ${span(sim.time)}.`;
+    $('doneText').textContent = `You rolled up an entire planet, and it turns out to have been wearing pyjamas all along. ${capital(sim.customer)} has warm feet at last. It took you ${span(sim.time)}.`;
     $('doneShare').textContent = `Now ${CUSTOMERS[(sim.planet + 1) % CUSTOMERS.length]} has seen the carpet, and would like one too. Luckily there is another planet next door.`;
     $('onward').textContent = 'To the next planet';
   } else {
@@ -157,7 +152,7 @@ $('onward').onclick = () => {
     world.place(sim, true);
     sound.play('zoom');
     save();
-    toast(`<b>${PLACES[sim.kind].name}</b>${upper(PLACES[sim.kind].machine)} ${PLACES[sim.kind].machine.endsWith('s') ? 'are' : 'is'} ready.`, pics[`machine${sim.kind}`], 5, true);
+    toast(`<b>${PLACES[sim.kind].name}</b>${capital(PLACES[sim.kind].machine)} ${PLACES[sim.kind].machine.endsWith('s') ? 'are' : 'is'} ready.`, pics[`machine${sim.kind}`], 5, true);
   });
 };
 $('done').addEventListener('cancel', e => e.preventDefault());
@@ -169,9 +164,7 @@ function card(id) {
   const buy = () => {
     if (!sim.buy(id)) return false;
     // Starts the little jump again each time.
-    button.classList.remove('bought');
-    void button.offsetWidth;
-    button.classList.add('bought');
+    replay(button, 'bought');
     showShop();
     return true;
   };
@@ -183,7 +176,7 @@ function card(id) {
   return button;
 }
 function showShop() {
-  document.querySelector('.purse').textContent = `$${tiny(sim.money)}`;
+  document.querySelector('.purse').textContent = `$${inShort(sim.money)}`;
   for (const id in UPS) {
     const c = cards[id], up = UPS[id], cost = sim.cost(id), can = sim.canBuy(id), state = `${sim.ups[id]} ${can} ${cost}`;
     c.hidden = !sim.shown(id);
@@ -192,7 +185,7 @@ function showShop() {
     const [, name, text, price] = c.children;
     name.textContent = up.most > 1 && sim.ups[id] ? `${up.name} ${sim.ups[id]}` : up.name;
     text.textContent = up.text;
-    price.textContent = cost === null ? (up.most > 1 ? 'Full' : 'Here') : `$${tiny(cost)}`;
+    price.textContent = cost === null ? (up.most > 1 ? 'Full' : 'Here') : `$${inShort(cost)}`;
     c.classList.toggle('max', cost === null);
     c.setAttribute('aria-disabled', !can);
   }
@@ -200,7 +193,7 @@ function showShop() {
 function openShop() {
   letGo();
   const p = PLACES[sim.kind];
-  $('machineTitle').textContent = upper(p.machine);
+  $('machineTitle').textContent = capital(p.machine);
   $('machineNote').textContent = `Only for ${small(p.name)}. The next place needs something bigger.`;
   showShop();
   $('shop').showModal();
@@ -280,7 +273,7 @@ const spotOf = e => {
 };
 pad.addEventListener('pointerdown', e => {
   if (e.button || !slot || behind || ending || stopped) return;
-  try { pad.setPointerCapture(e.pointerId); } catch { /* A made-up pointer in a test. */ }
+  grab(pad, e.pointerId);
   const p = spotOf(e);
   pointers.set(e.pointerId, p);
   pad.classList.add('busy');
@@ -374,7 +367,7 @@ function drawFace() {
 }
 const laid = () => (sim.progress > 0 ? Math.max(1, Math.floor(sim.progress * 100)) : 0);
 function hud(dt) {
-  write('moneyText', `$${short(sim.money)}`);
+  write('moneyText', `$${inWords(sim.money)}`);
   write('placeName', sim.moon ? `On ${sim.customer}` : PLACES[sim.kind].name);
   write('barText', `${laid()}% laid`);
   $('bar').firstChild.style.transform = `scaleX(${sim.progress.toFixed(3)})`;

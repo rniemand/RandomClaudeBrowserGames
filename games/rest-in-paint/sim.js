@@ -132,11 +132,9 @@ const BLOCKED = Uint8Array.from({ length: GRID.w * GRID.d }, (_, i) => {
 });
 const AROUND = [[1, 0, 5], [-1, 0, 5], [0, 1, 5], [0, -1, 5], [1, 1, 7], [1, -1, 7], [-1, 1, 7], [-1, -1, 7]];
 
-const within = (v, low, high) => Math.max(low, Math.min(high, v));
-const whole = (v, low, high, or = low) => (Number.isFinite(v) ? Math.floor(within(v, low, high)) : or);
 const turnTo = (from, to, most) => {
   const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-  return from + within(d, -most, most);
+  return from + clamp(d, -most, most);
 };
 
 class Sim {
@@ -144,15 +142,15 @@ class Sim {
     this.random = random;
     this.events = [];
     this.time = 0;
-    const levels = (from, table) => Object.fromEntries(Object.keys(table).map(id => [id, whole(from?.[id], 0, table[id].max)]));
-    this.wave = whole(data.wave, 1, 999);
-    this.top = Math.max(this.wave, whole(data.top, 1, 999)); // Furthest wave since the last dawn.
-    this.best = Math.max(this.top, whole(data.best, 1, 999));
-    this.coins = whole(data.coins, 0, 1e300);
-    this.suns = whole(data.suns, 0, 1e6);
-    this.dawns = whole(data.dawns, 0, 1e6);
+    const levels = (from, table) => Object.fromEntries(Object.keys(table).map(id => [id, wholeIn(from?.[id], 0, table[id].max)]));
+    this.wave = wholeIn(data.wave, 1, 999);
+    this.top = Math.max(this.wave, wholeIn(data.top, 1, 999)); // Furthest wave since the last dawn.
+    this.best = Math.max(this.top, wholeIn(data.best, 1, 999));
+    this.coins = wholeIn(data.coins, 0, 1e300);
+    this.suns = wholeIn(data.suns, 0, 1e6);
+    this.dawns = wholeIn(data.dawns, 0, 1e6);
     this.won = data.won === true;
-    this.tired = whole(data.tired, 0, 6);
+    this.tired = wholeIn(data.tired, 0, 6);
     this.ups = levels(data.ups, UPS);
     this.perks = levels(data.perks, PERKS);
     this.ever = levels(data.ever, SUNS);
@@ -161,7 +159,7 @@ class Sim {
     this.gun = this.guns.includes(data.gun) ? data.gun : 'dabber';
     this.mood = Object.hasOwn(MOODS, data.mood) ? data.mood : 'usual';
     this.medals = MEDALS.map(m => m.id).filter(id => Array.isArray(data.medals) && data.medals.includes(id));
-    this.stats = Object.fromEntries(['kills', 'heads', 'clean', 'bombed', 'combo', 'buckets', 'time'].map(k => [k, whole(data.stats?.[k], 0, 1e12)]));
+    this.stats = Object.fromEntries(['kills', 'heads', 'clean', 'bombed', 'combo', 'buckets', 'time'].map(k => [k, wholeIn(data.stats?.[k], 0, 1e12)]));
     const gift = Array.isArray(data.gift) ? data.gift.filter(id => Object.hasOwn(PERKS, id) && this.perks[id] < PERKS[id].max) : [];
     this.gift = gift.length ? [...new Set(gift)].slice(0, 5) : null;
     this.me = { x: 3.2, y: 0, z: -1, vx: 0, vz: 0, vy: 0, yaw: 0.1, pitch: 0, hearts: 0, safe: 0 };
@@ -360,7 +358,7 @@ class Sim {
   push(who, r) {
     for (const s of SOLIDS) {
       if ((who.y ?? 0) >= s.h - 0.05) continue;
-      const nx = within(who.x, s.x - s.w / 2, s.x + s.w / 2), nz = within(who.z, s.z - s.d / 2, s.z + s.d / 2);
+      const nx = clamp(who.x, s.x - s.w / 2, s.x + s.w / 2), nz = clamp(who.z, s.z - s.d / 2, s.z + s.d / 2);
       const dx = who.x - nx, dz = who.z - nz, d = Math.hypot(dx, dz);
       if (d >= r) continue;
       if (d > 1e-6) { who.x = nx + dx / d * r; who.z = nz + dz / d * r; }
@@ -376,7 +374,7 @@ class Sim {
   // ---- the player ----
   look(dx, dy) {
     this.me.yaw -= dx;
-    this.me.pitch = within(this.me.pitch - dy, -1.35, 1.35);
+    this.me.pitch = clamp(this.me.pitch - dy, -1.35, 1.35);
   }
   jump() { if (this.phase !== 'down' && this.me.y <= this.floor() + 0.01) { this.me.vy = 5.4; this.events.push({ type: 'jump' }); } }
   // The top of whatever the player stands on.
@@ -414,7 +412,7 @@ class Sim {
       for (const up of [1.6, 1.15]) {
         const dx = q.x + q.vx * lead - x, dy = up * q.scale - eye, dz = q.z + q.vz * lead - z, d = Math.hypot(dx, dy, dz) || 1;
         // Close by, a zombie fills more of the view.
-        const off = Math.max(0, Math.acos(within((dx * fx + dy * fy + dz * fz) / d, -1, 1)) - (up > 1.5 ? 0.12 : 0.26) * q.scale / d);
+        const off = Math.max(0, Math.acos(clamp((dx * fx + dy * fy + dz * fz) / d, -1, 1)) - (up > 1.5 ? 0.12 : 0.26) * q.scale / d);
         if (off < limit && (!best || off < best.off - 0.002) && this.clear(x, z, q.x, q.z, Math.min(eye, up * q.scale))) best = { zombie: q, dir: [dx / d, dy / d, dz / d], off, far: d };
       }
     }
@@ -468,8 +466,8 @@ class Sim {
     if (me.y <= floor) { me.y = floor; me.vy = 0; }
     this.push(me, 0.38);
     // The player stays in the street.
-    me.x = within(me.x, -11.6, 11.6);
-    me.z = within(me.z, -43.4, 10.6);
+    me.x = clamp(me.x, -11.6, 11.6);
+    me.z = clamp(me.z, -43.4, 10.6);
   }
   hug(from) {
     const { me } = this;
@@ -507,7 +505,7 @@ class Sim {
       return;
     }
     q.hp -= dmg;
-    q.paint = within(1 - q.hp / q.max, q.paint, 1);
+    q.paint = clamp(1 - q.hp / q.max, q.paint, 1);
     if (q.hp > 0) return;
     q.state = 'down';
     q.t = 0;
@@ -527,7 +525,7 @@ class Sim {
     }
     const roll = this.random(), rainbow = 0.018 * (1 + this.perks.party);
     const kind = q === this.boss || roll < rainbow ? 'rainbow' : roll < rainbow + 0.03 ? 'purse' : roll < rainbow + 0.075 && this.me.hearts < this.maxHearts ? 'heart' : null;
-    if (kind) this.drops.push({ kind, x: within(q.x, -11, 11), z: within(q.z, -42, 10), life: 20 });
+    if (kind) this.drops.push({ kind, x: clamp(q.x, -11, 11), z: clamp(q.z, -42, 10), life: 20 });
     if (q === this.boss) this.boss = null;
   }
   heal() {
@@ -644,7 +642,7 @@ class Sim {
   }
   lob(q, spread = 0) {
     const { me } = this, r = this.random, x = q.x + Math.sin(q.yaw) * 0.4, z = q.z + Math.cos(q.yaw) * 0.4, y = 1.7 * q.scale;
-    const tx = me.x + (r() - 0.5) * spread, tz = me.z + (r() - 0.5) * spread, t = within(Math.hypot(tx - x, tz - z) / 9, 0.7, 2);
+    const tx = me.x + (r() - 0.5) * spread, tz = me.z + (r() - 0.5) * spread, t = clamp(Math.hypot(tx - x, tz - z) / 9, 0.7, 2);
     this.lobs.push({ x, y, z, vx: (tx - x) / t, vz: (tz - z) / t, vy: (1.1 - y) / t + 4.5 * t, life: 1, pie: q.kind === 'boss' });
     this.events.push({ type: 'lob', x, z });
   }

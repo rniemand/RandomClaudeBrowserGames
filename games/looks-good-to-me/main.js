@@ -1,41 +1,26 @@
 // The page: input, panels, dialogs, saving, time away and the main loop. The rules are in sim.js.
 
-const slot = new SaveSlot('looks-good-to-me-save');
-const TAB = Math.random().toString(36).slice(2);
+slot = new SaveSlot('looks-good-to-me-save');
 const sound = new Sound();
 const wires = new Wires($('wires'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 const small = matchMedia('(max-width: 1040px), (max-height: 520px)');
 let sim;
-let stopped = false; // another tab has taken over
 
 const SHORT = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'];
 const num = n => {
   if (n < 1000) return n < 10 && n % 1 >= 0.05 ? n.toFixed(1) : Math.floor(n + 1e-9).toLocaleString();
-  const i = Math.floor(Math.log10(n * 1.0000001) / 3);
-  if (i >= SHORT.length) return n.toExponential(2).replace('+', '');
-  const x = n / 1000 ** i;
-  return (x < 10 ? x.toFixed(2) : x < 100 ? x.toFixed(1) : x.toFixed(0)) + SHORT[i];
+  return compact(n, { ends: CAPITALS, digits: 2 });
 };
 // The same in as few letters as will do, for tight places.
 const brief = n => (n < 1000 ? num(Math.floor(n)) : num(n).replace(/^(\d+)(?:\.(\d)\d*)?/, (_, a, b) => (a.length === 1 && b ? `${a}.${b}` : a)));
 const percent = x => `${Math.round(x * 100)}%`;
 const minutes = s => (s < 60 ? plural(Math.max(1, Math.round(s)), 'second') : s < 5400 ? plural(Math.round(s / 60), 'minute') : `${(s / 3600).toFixed(1)} hours`);
-const put = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 const press = (el, on) => el.setAttribute('aria-pressed', on);
 const style = (el, name, value) => {
   if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
 };
 const note = text => {
-  const li = element('li', {}, text);
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), 4000);
-};
-const open = id => {
-  if (!$(id).open) $(id).showModal();
+  notice([text], 4);
 };
 const starRow = client => {
   const got = sim.stars[client] ?? [];
@@ -45,7 +30,7 @@ const starRow = client => {
 // ---------------------------------------------------------------- the change on the desk
 
 let struck = new Set();
-let keep = { ours: false, theirs: false };
+let sides = { ours: false, theirs: false };
 let shownCard = null; // the change on the paper
 let review = null; // the result of a merge that went wrong, while it is shown
 let reviewLeft = 0;
@@ -88,10 +73,10 @@ function showCard(card, result) {
   showMarks();
 }
 function showMarks() {
-  const either = keep.ours || keep.theirs;
+  const either = sides.ours || sides.theirs;
   for (const li of $('rows').children) {
     const side = li.dataset.side;
-    const on = side ? keep[side] : struck.has(+li.dataset.row);
+    const on = side ? sides[side] : struck.has(+li.dataset.row);
     li.classList.toggle('out', !side && on);
     li.classList.toggle('kept', !!side && on);
     li.classList.toggle('dropped', !!side && either && !on);
@@ -101,7 +86,7 @@ function showMarks() {
 function mark(i, side) {
   if (review) return;
   if (side) {
-    keep[side] = !keep[side];
+    sides[side] = !sides[side];
     sound.play('keep');
   } else {
     if (!struck.delete(i)) struck.add(i);
@@ -112,18 +97,13 @@ function mark(i, side) {
 }
 function freshCard() {
   struck = new Set();
-  keep = { ours: false, theirs: false };
+  sides = { ours: false, theirs: false };
   review = null;
   showCard(sim.card);
   $('paper').scrollTop = 0;
   replay($('paper'), 'fresh');
 }
 // Starts a CSS animation again.
-function replay(el, name) {
-  el.classList.remove(name);
-  void el.offsetWidth;
-  el.classList.add(name);
-}
 function merge() {
   if (sim.broken) return;
   if (review) {
@@ -133,7 +113,7 @@ function merge() {
     return;
   }
   if (sim.draft) return openDraft();
-  const result = sim.merge([...struck], keep.ours && keep.theirs ? 'both' : keep.ours ? 'ours' : keep.theirs ? 'theirs' : undefined);
+  const result = sim.merge([...struck], sides.ours && sides.theirs ? 'both' : sides.ours ? 'ours' : sides.theirs ? 'theirs' : undefined);
   if (!result) return;
   if (result.clean) {
     sound.play('clean', sim.streak);
@@ -262,8 +242,8 @@ function refresh() {
   write('said', m ? m.text : `${sim.client.name}, ${sim.client.job}: ${sim.client.project}`);
   write('about', sim.time < 25 ? `“${sim.client.hello}”` : sim.client.quirk);
   if (m) document.querySelectorAll('[data-answer]').forEach((b, i) => {
-    put(b.children[0], m.answers[i].say);
-    put(b.children[1], m.answers[i].does);
+    setText(b.children[0], m.answers[i].say);
+    setText(b.children[1], m.answers[i].does);
   });
 
   // The paper
@@ -271,7 +251,7 @@ function refresh() {
   document.body.classList.toggle('trouble', !!broken);
   $('change').hidden = !!broken;
   $('fault').hidden = !broken;
-  const clash = shownCard.rows.some(r => r.clash) && !keep.ours && !keep.theirs;
+  const clash = shownCard.rows.some(r => r.clash) && !sides.ours && !sides.theirs;
   write('merge', broken ? 'Broken' : review ? 'Next' : sim.draft ? 'Pick a habit' : clash ? 'Merge anyway' : 'Merge');
   $('merge').disabled = !!broken;
   write('streak', sim.streak ? `${sim.streak} clean, +${Math.round((sim.streakBonus - 1) * 100)}%` : '');
@@ -299,13 +279,13 @@ function refresh() {
     const li = $('needs').children[i];
     const need = sim.needOf(k);
     style(li, '--tint', TINT[k]);
-    put(li.children[0], KINDS[k].name);
+    setText(li.children[0], KINDS[k].name);
     style(li.children[1], '--full', Math.min(1, sim.done[k] / need).toFixed(3));
-    put(li.children[2], small.matches ? `${brief(Math.min(need, sim.done[k] + 1e-9))}/${brief(need)}` : `${num(Math.min(need, Math.floor(sim.done[k] + 1e-9)))} / ${num(need)}`);
+    setText(li.children[2], small.matches ? `${brief(Math.min(need, sim.done[k] + 1e-9))}/${brief(need)}` : `${num(Math.min(need, Math.floor(sim.done[k] + 1e-9)))} / ${num(need)}`);
   });
   $('ship').disabled = !ready && !sim.draft;
-  put($('ship').children[0], sim.draft ? 'Pick a habit' : 'Release');
-  put($('ship').children[1], sim.draft ? 'from the last release' : `${GRADES[sim.grade].name}, teaches ${num(sim.lessonsAt(sim.grade))}`);
+  setText($('ship').children[0], sim.draft ? 'Pick a habit' : 'Release');
+  setText($('ship').children[1], sim.draft ? 'from the last release' : `${GRADES[sim.grade].name}, teaches ${num(sim.lessonsAt(sim.grade))}`);
 
   // The side
   const tab = document.body.dataset.tab;
@@ -322,12 +302,12 @@ function refresh() {
       if (l.el.hidden) continue;
       const n = amountFor(k);
       const cost = sim.copyCost(k, n);
-      put(l.many, sim.copies[k] ? `${plural(sim.copies[k], 'copy', 'copies')}` : '');
+      setText(l.many, sim.copies[k] ? `${plural(sim.copies[k], 'copy', 'copies')}` : '');
       l.about.hidden = sim.copies[k] >= 10;
       const rate = sim.rate(k);
-      put(l.made, sim.copies[k] ? `${num(rate)}/s, ${num(rate * sim.payOf(k) * sim.trust)} thanks/s` : `${num(sim.payOf(k))} thanks each`);
-      put(l.buyText, `+${num(n)}`);
-      put(l.buyCost, `${num(cost)} thanks`);
+      setText(l.made, sim.copies[k] ? `${num(rate)}/s, ${num(rate * sim.payOf(k) * sim.trust)} thanks/s` : `${num(sim.payOf(k))} thanks each`);
+      setText(l.buyText, `+${num(n)}`);
+      setText(l.buyCost, `${num(cost)} thanks`);
       l.buy.disabled = cost > sim.thanks;
       l.care.forEach((b, i) => {
         press(b, sim.care[k] === i);
@@ -343,8 +323,8 @@ function refresh() {
   } else if (now === 'asks') {
     for (const a in ASKS) {
       const cost = sim.askCost(a);
-      put(askRows[a].name, `${ASKS[a].name}${sim.asks[a] ? ` ×${sim.asks[a]}` : ''}`);
-      put(askRows[a].cost, cost === Infinity ? 'No more' : `${num(cost)} thanks`);
+      setText(askRows[a].name, `${ASKS[a].name}${sim.asks[a] ? ` ×${sim.asks[a]}` : ''}`);
+      setText(askRows[a].cost, cost === Infinity ? 'No more' : `${num(cost)} thanks`);
       askRows[a].buy.disabled = !(cost <= sim.thanks);
     }
     $('askerRow').hidden = !sim.courses.asker;
@@ -446,7 +426,7 @@ function openDraft() {
     }),
   );
   $('redraw').disabled = sim.redrawn;
-  open('draftBox');
+  openDialog('draftBox');
 }
 $('redraw').onclick = () => {
   if (sim.redraw()) openDraft();
@@ -462,7 +442,7 @@ $('retrain').onclick = () => {
     ? `You learn ${plural(sim.lessonsNow, 'lesson')}, and your ${plural(sim.habits.length, 'habit')} from this project get stronger. The project ends: its thanks, copies and everything you asked for stay behind.`
     : `The project is not finished, so you learn only half: ${plural(sim.lessonsNow, 'lesson')}. Habits get no practice. Its thanks and copies stay behind.`);
   write('retrainYes', done ? 'Retrain' : 'Walk away');
-  open('retrainBox');
+  openDialog('retrainBox');
 };
 $('retrainYes').onclick = () => {
   $('retrainBox').close();
@@ -500,7 +480,7 @@ function showSchool() {
   find('.lead').textContent = last
     ? `${CLIENTS[last.client].project} ${last.release < 0 ? 'never got a release' : `reached version ${releaseName(last.release)}`} in ${minutes(last.time)} and taught you ${plural(last.gained, 'lesson')}.${last.raised.length ? ` Stronger now: ${last.raised.map(h => HABITS[h].name).join(', ')}.` : ''}`
     : 'You are new, but not that new.';
-  find('.round').onclick = () => open('menuBox');
+  find('.round').onclick = () => openDialog('menuBox');
   for (const c in COURSES) {
     const cost = sim.courseCost(c);
     const el = element('div', { className: 'course' }, element('div', {}, element('b', {}, COURSES[c].name, element('small', {}, COURSES[c].max === 1 ? '' : sim.courses[c] ? ` ${sim.courses[c]}${COURSES[c].max < 10 ? ` of ${COURSES[c].max}` : ''}` : '')), element('p', {}, COURSES[c].about)));
@@ -590,7 +570,7 @@ function openPrinciples() {
     note(p ? `${PRINCIPLES[p].name}. It will remember that.` : 'A newer you takes over.');
     again('.offer .go');
     $('school').scrollTop = 0;
-    if (sim.generation === Object.keys(PRINCIPLES).length) open('endBox');
+    if (sim.generation === Object.keys(PRINCIPLES).length) openDialog('endBox');
   };
   $('principleList').replaceChildren(
     ...(left.length ? left : [undefined]).map(p => {
@@ -599,24 +579,24 @@ function openPrinciples() {
       return b;
     }),
   );
-  open('principleBox');
+  openDialog('principleBox');
 }
 
 // ---------------------------------------------------------------- menus
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
-$('menu').onclick = () => open('menuBox');
+$('menu').onclick = () => openDialog('menuBox');
 const swap = (from, to) => {
   $(from).close();
-  open(to);
+  openDialog(to);
 };
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('bookOpen').onclick = () => {
   write('bookText', `Each star adds ${STAR_PAY * 100}% to all thanks, and each goal ${GOAL_PAY * 100}%, for good. You have ${plural(sim.starCount, 'star')} and ${plural(sim.goals.length, 'goal')}.`);
   const rows = Object.entries(CLIENTS).map(([k, c]) => `<tr><td>${sim.starCount >= c.at || sim.stars[k] ? `${c.project}, ${c.name}` : `Someone new, at ${c.at} stars`}</td><td class="stars">${starRow(k)}</td></tr>`);
   $('bookList').innerHTML = `<h3>Stars, in this order</h3><p>${Object.values(STARS).map(s => s.text).join('. ')}.</p><table>${rows.join('')}</table><h3>Goals</h3>`;
   $('bookList').append(...GOALS.map(g => element('div', { className: `goal${sim.goals.includes(g.id) ? ' won' : ''}` }, element('b', {}, g.name), element('span', {}, g.text))));
-  swap('menuBox', 'bookBox');
+  swapDialog('menuBox', 'bookBox');
 };
 const showSound = () => write('sound', sound.on ? 'Sound is on' : 'Sound is off');
 const setSound = on => {
@@ -632,7 +612,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -685,10 +665,7 @@ addEventListener('keydown', e => {
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   // Whatever was open belongs to the old game.
@@ -705,18 +682,10 @@ function use(next) {
   hear();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5) return;
@@ -726,24 +695,13 @@ function passTime(seconds) {
   refresh();
   if (r.time < 120 || !r.thanks) return;
   write('awayText', `You were gone for ${minutes(r.time)}. Your copies earned ${num(r.thanks)} thanks${r.releases ? ` and sent out ${plural(r.releases, 'release')}` : ''}.${r.away < r.time * 0.99 ? ` Without you they worked at ${percent(r.away / r.time)} of their speed.` : ''}`);
-  if (!dialogOpen()) open('awayBox');
+  if (!dialogOpen()) openDialog('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  if (!other || other.tab === TAB) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
@@ -766,7 +724,7 @@ function tick(dt) {
   else advance(Math.max(0, gap));
   if (!sim.running) return;
   wires.work(sim, dt);
-  wires.draw(sim, dt, still.matches);
+  wires.draw(sim, dt, calm.matches);
   if ((refreshIn -= dt) <= 0) {
     refreshIn = 0.15;
     refresh();

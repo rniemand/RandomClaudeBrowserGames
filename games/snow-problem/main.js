@@ -92,7 +92,7 @@ function go(n) {
   world.reset(sim);
   const { job } = sim.ground;
   toast(`<b>${job.name}</b>${job.text}`, pics[`m${job.p}`], n ? 4 : 3.5);
-  if (!sim.stars[0]) toast(matchMedia('(pointer: coarse)').matches ? '<b>Push the ring up to go.</b>Sideways turns. Push snow until the shovel is full.' : '<b>Arrow keys or WASD to go.</b>Push snow until the shovel is full, then press Space.', null, 8);
+  if (!sim.stars[0]) toast(coarse.matches ? '<b>Push the ring up to go.</b>Sideways turns. Push snow until the shovel is full.' : '<b>Arrow keys or WASD to go.</b>Push snow until the shovel is full, then press Space.', null, 8);
   save();
 }
 function showJobs() {
@@ -186,9 +186,7 @@ function card(id) {
   button.onclick = () => {
     if (!sim.buy(id)) return sound.play('no');
     // Starts the little jump again each time.
-    button.classList.remove('bought');
-    void button.offsetWidth;
-    button.classList.add('bought');
+    replay(button, 'bought');
     for (const e of sim.events.splice(0)) happen(e);
     showShop();
     save();
@@ -300,7 +298,7 @@ function letGo() {
 }
 pad.addEventListener('pointerdown', e => {
   if (e.button || !slot || finger) return;
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   const r = stick.offsetWidth / 2 || 66;
   // On the ring itself it stays where it is, otherwise it comes to the finger.
   const box = stick.getBoundingClientRect(), on = box.width && Math.hypot(e.clientX - box.left - r, e.clientY - box.top - r) < r;
@@ -316,7 +314,7 @@ function steer(e) {
   if (far > 1) [x, y] = [x / far, y / far];
   stick.firstChild.style.translate = `${x * finger.r * 0.7}px ${y * finger.r * 0.7}px`;
   // Most of the way out is full speed.
-  sim.steer(Math.max(-1, Math.min(1, x * 1.25)), Math.max(-1, Math.min(1, y * 1.25)));
+  sim.steer(clamp(x * 1.25, -1, 1), clamp(y * 1.25, -1, 1));
 }
 pad.addEventListener('pointermove', e => { if (finger?.id === e.pointerId) steer(e); });
 for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, e => { if (finger?.id === e.pointerId) rest(); });

@@ -1,28 +1,5 @@
 // Lamplighter: everything that stands in the town, built from simple shapes. One square is one unit wide.
 
-const paints = new Map();
-function paint(color, { glow = 0, flat = false, clear = 1 } = {}) {
-  const key = [color, glow, flat, clear].join();
-  if (!paints.has(key)) {
-    paints.set(key, new THREE.MeshLambertMaterial({
-      color, flatShading: flat, emissive: glow ? color : 0, emissiveIntensity: glow, transparent: clear < 1, opacity: clear, depthWrite: clear === 1,
-    }));
-  }
-  return paints.get(key);
-}
-function put(parent, geometry, material, [x = 0, y = 0, z = 0] = [], [sx = 1, sy = sx, sz = sx] = [], [rx = 0, ry = 0, rz = 0] = []) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.scale.set(sx, sy, sz);
-  mesh.rotation.set(rx, ry, rz);
-  mesh.castShadow = mesh.receiveShadow = !material.transparent;
-  parent.add(mesh);
-  return mesh;
-}
-const BOX = new THREE.BoxGeometry(1, 1, 1);
-const BALL = new THREE.SphereGeometry(1, 18, 12);
-const ROD = new THREE.CylinderGeometry(1, 1, 1, 14);
-const SPIKE = new THREE.ConeGeometry(1, 1, 10);
 const HIP = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4).translate(0, 0.5, 0);
 const HEAD = new THREE.CylinderGeometry(1, 0.68, 1, 4).rotateY(Math.PI / 4);
 const WEDGE = new THREE.CylinderGeometry(1, 1, 1, 3);
@@ -103,8 +80,8 @@ function buildPrism() {
   put(g, ROD, paint(0x3a3557), [0, 0.03, 0], [0.24, 0.06, 0.24]);
   put(g, ROD, paint(0xd6a445, { glow: 0.12 }), [0, 0.13, 0], [0.09, 0.18, 0.09]);
   put(g, WEDGE, paint(0xd6a445, { glow: 0.12 }), [0, 0.23, 0], [0.34, 0.05, 0.34]);
-  const glass = put(g, WEDGE, paint(0xbfe9f5, { glow: 0.4, flat: true, clear: 0.8 }), [0, BEAM_Y + 0.02, 0], [0.3, 0.52, 0.3]);
-  g.userData.glow = on => { glass.material = paint(on ? 0xfff1cc : 0xbfe9f5, { glow: on ? 0.8 : 0.4, flat: true, clear: 0.8 }); };
+  const glass = put(g, WEDGE, paint(0xbfe9f5, { glow: 0.4, flat: true, clear: 0.8, both: true }), [0, BEAM_Y + 0.02, 0], [0.3, 0.52, 0.3]);
+  g.userData.glow = on => { glass.material = paint(on ? 0xfff1cc : 0xbfe9f5, { glow: on ? 0.8 : 0.4, flat: true, clear: 0.8, both: true }); };
   return g;
 }
 

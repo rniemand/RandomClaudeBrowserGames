@@ -44,7 +44,6 @@ const parOf = i => way(JOBS[i].from, canOf(i), w => accepts(JOBS[i], w)).length;
 // Three stars for the shortest way, two with a few steps more. Being shown a step costs one.
 const starsFor = (moves, par, shown) => Math.max(1, (moves <= par ? 3 : moves <= par + 3 ? 2 : 1) - (shown ? 1 : 0));
 const withArticle = word => ({ OWL: 'an owl', SUN: 'the sun', RAIN: 'the rain', FOG: 'the fog' })[word] ?? `a ${word.toLowerCase()}`;
-const capital = text => text[0].toUpperCase() + text.slice(1);
 const answerTo = (job, word) => {
   const text = job.yes.replace('{thing}', word.toLowerCase());
   // A line written for one word does not suit another.

@@ -57,7 +57,6 @@ const ICONS = {
 const icon = k => `<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="${ICONS[k][0]}" fill-rule="evenodd" d="${ICONS[k][1]}"/></svg>`;
 const WHY = { fitting: 'Being fitted', broken: 'Broken', off: 'Switched off', frozen: 'Frozen. It needs warmth, or an earlier train', hot: 'Overheated. It needs cooling, or a later train', hands: 'Nobody free to work it', fuel: 'Out of fuel', water: 'Out of water', scrap: 'Out of scrap', full: 'Resting: the store is full', dark: 'No sun' };
 const BADGE = { broken: 'broken', frozen: 'frozen', hot: 'too hot', hands: 'no hands', fuel: 'no fuel', water: 'no water' };
-const cap1 = t => t[0].toUpperCase() + t.slice(1);
 const list = o => Object.entries(o).filter(([, n]) => n).map(([k, n]) => much(k, n)).join(', ') || 'nothing';
 const priceTag = (cost, tag = 'span') => `<${tag} class="price">${Object.entries(cost).filter(([, n]) => n).map(([k, n]) => `<span class="${sim.s[k] >= n ? '' : 'bad'}">${much(k, n)}</span>`).join(' · ')}</${tag}>`;
 const safe = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -196,7 +195,7 @@ const climateChips = c => {
   const say3 = (n, low, high, none) => (n >= 1 ? `${high}${n > 1 ? ` ${n}` : ''}` : n <= -1 ? `${low}${n < -1 ? ` ${-n}` : ''}` : none);
   return `<span>${say3(c.warm, 'Cold', 'Warm', 'Mild')}</span><span>${c.damp >= 1 ? 'Damp' : 'Dry'}</span><span>${c.light >= 1 ? 'Light' : 'Dark'}</span>`;
 };
-const wantChips = (id, c) => PLANT[id].wants.map(w => `<span class="${!c ? '' : sim.suits(w, c) ? 'yes' : 'no'}">${cap1(w)}</span>`).join('');
+const wantChips = (id, c) => PLANT[id].wants.map(w => `<span class="${!c ? '' : sim.suits(w, c) ? 'yes' : 'no'}">${capital(w)}</span>`).join('');
 const TABS = { rooms: 'Rooms', engine: 'Engine, cars', people: 'People', plants: 'Plants' };
 function drawDrawer() {
   if (!ui.open) return;
@@ -262,7 +261,7 @@ $('drawer').onclick = e => {
 };
 
 // ---- the bars around the picture ----
-$('stocks').innerHTML = GOODS.toSorted((a, b) => ['power', 'water', 'food', 'fuel', 'scrap', 'parts'].indexOf(a) - ['power', 'water', 'food', 'fuel', 'scrap', 'parts'].indexOf(b)).map(k => `<div class="stock" id="s-${k}" title="${cap1(k)}: what you have, the most you can hold, and the change per minute" style="--c:${ICONS[k][0]}">${icon(k)}<b><i style="font-style:normal"></i><span></span></b><em></em><u><i></i></u></div>`).join('');
+$('stocks').innerHTML = GOODS.toSorted((a, b) => ['power', 'water', 'food', 'fuel', 'scrap', 'parts'].indexOf(a) - ['power', 'water', 'food', 'fuel', 'scrap', 'parts'].indexOf(b)).map(k => `<div class="stock" id="s-${k}" title="${capital(k)}: what you have, the most you can hold, and the change per minute" style="--c:${ICONS[k][0]}">${icon(k)}<b><i style="font-style:normal"></i><span></span></b><em></em><u><i></i></u></div>`).join('');
 $('throttle').innerHTML = NOTCHES.map((n, i) => `<button data-notch="${i}">${n.name}</button>`).join('');
 $('throttle').onclick = e => { const n = e.target.closest('button')?.dataset.notch; if (n) notch(Number(n)); };
 function notch(n) {
@@ -292,7 +291,6 @@ $('points').onclick = e => {
   refresh();
 };
 // Sets text and classes only where something changed, since this runs several times a second.
-const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 let pointsKey = '';
 function refresh() {
   const { s } = sim;
@@ -306,9 +304,9 @@ function refresh() {
   $('late').className = s.eve < -20 || s.eve > 22 ? 'bad' : '';
   for (const k of GOODS) {
     const el = $(`s-${k}`), [, b, em, u] = el.children, n = sim.net(k), left = n < 0 ? s[k] / -n : 99;
-    set(b.firstChild, String(Math.floor(s[k])));
-    set(b.lastChild, ` / ${Math.round(sim.cap[k])}`);
-    set(em, Math.abs(n) < 0.5 ? '' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(0)}`);
+    setText(b.firstChild, String(Math.floor(s[k])));
+    setText(b.lastChild, ` / ${Math.round(sim.cap[k])}`);
+    setText(em, Math.abs(n) < 0.5 ? '' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(0)}`);
     u.firstChild.style.transform = `scaleX(${clamp(s[k] / sim.cap[k], 0, 1)})`;
     el.classList.toggle('low', !['scrap', 'parts'].includes(k) && (s[k] < 1 || left < 1));
   }
@@ -325,7 +323,7 @@ function refresh() {
     // Red: the batteries would be drained by it.
     b.classList.toggle('dear', sim.flow.make.power - sim.flow.use.power - sim.drag * (NOTCHES[i].v / 10) ** 1.4 < -0.5);
   });
-  set($('fast'), `${fast}×`);
+  setText($('fast'), `${fast}×`);
   $('stopBack').hidden = !(s.stop && stopHidden);
   $('clock').style.visibility = s.stop ? 'hidden' : '';
   const chill = s.eve < sim.frostAt ? clamp((sim.frostAt - s.eve) / 14, 0.15, 0.9) : 0, heat = s.eve > sim.heatAt ? clamp((s.eve - sim.heatAt) / 14, 0.15, 0.8) : 0;
@@ -342,12 +340,12 @@ function badges() {
     const [x, y] = roomAt(l.car, l.floor, l.col), p = world.toScreen(x, y + 1.1, 1.3);
     el.style.transform = `translate(${p.x}px, ${p.y}px)`;
     el.className = l.why;
-    set(el.firstChild, BADGE[l.why]);
+    setText(el.firstChild, BADGE[l.why]);
   });
 }
 
 // ---- a first journey ----
-const touch = matchMedia('(pointer: coarse)').matches;
+const touch = coarse.matches;
 const TIPS = [
   { when: () => sim.s.time > 1.5, done: () => sim.s.tally.grabs >= 3, text: 'Press the salvage beside the line. The arm picks up what you mark as it passes. You can drag over several.' },
   { when: () => sim.s.time > 14, done: () => sim.s.tally.built >= 1, text: 'You need more of everything. Press Build, choose a room and put it on the train. Time can be paused while you think.' },
@@ -364,12 +362,11 @@ function hints() {
   }
   const show = playing && !!t && !sim.s.stop && !ui.open && t.when();
   $('hint').hidden = !show;
-  if (show) set($('hint').firstElementChild, t.text);
+  if (show) setText($('hint').firstElementChild, t.text);
 }
 $('hintDone').onclick = () => { meta.tips++; storeMeta(); hints(); };
 
 // ---- stops ----
-function closeAll() { for (const d of document.querySelectorAll('dialog[open]')) d.close(); }
 function giveText(give) {
   const words = { person: 'a passenger', plant: 'a rare plant', print: 'plans for a room', page: 'a page' };
   return Object.entries(give ?? {}).map(([k, n]) => (words[k] ? (n > 1 ? 'two sets of plans' : words[k]) : much(k, sim.amount(k, n)))).join(', ');
@@ -388,7 +385,7 @@ function showStop() {
     write('stopText', event.text);
     event.options.forEach((o, i) => {
       const no = sim.blocked(o), min = sim.minutes(o), risky = s.eve - min <= sim.nightAt + 1;
-      const what = [`${minutes(min)}${risky ? ', and the night would have you' : ''}`, o.pay && `costs ${list(o.pay)}`, `gives ${giveText(o.give)}`, o.odds && `${Math.round(o.odds * 100)}% chance that it goes wrong`].filter(Boolean).map(cap1).join('. ');
+      const what = [`${minutes(min)}${risky ? ', and the night would have you' : ''}`, o.pay && `costs ${list(o.pay)}`, `gives ${giveText(o.give)}`, o.odds && `${Math.round(o.odds * 100)}% chance that it goes wrong`].filter(Boolean).map(capital).join('. ');
       const b = element('button', { className: 'option', disabled: !!no }, o.say, element('small', { className: risky ? 'bad' : '' }, `${what}.${no ? ` ${no}.` : ''}`));
       b.onclick = () => { sim.choose(i); drain(); store(); if (!sim.s.over) showStop(); };
       box.append(b);
@@ -635,7 +632,7 @@ const markAt = (x, y, on) => {
 };
 canvas.onpointerdown = e => {
   if (!playing || !world || e.button > 0) return;
-  canvas.setPointerCapture(e.pointerId);
+  grab(canvas, e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size > 1) {
     press = null;
@@ -665,7 +662,7 @@ canvas.onpointermove = e => {
 function hover(x, y) {
   let text = '';
   const item = world.mode === 'drive' && world.itemAt(sim, x, y, 34);
-  if (item) text = item.kind === 'rock' ? `Rock: ${plural(item.hp, 'charge')} to clear` : `${cap1(item.kind)}${item.big ? ', a big one' : ''}`;
+  if (item) text = item.kind === 'rock' ? `Rock: ${plural(item.hp, 'charge')} to clear` : `${capital(item.kind)}${item.big ? ', a big one' : ''}`;
   else if (ui.placing || ui.moving) {
     // What the rooms around it would do to it there.
     const place = world.placeAt(offers(), x, y), c = place && sim.climate(...place);
@@ -677,7 +674,7 @@ function hover(x, y) {
   $('tip').hidden = !text;
   canvas.style.cursor = text || (ui.placing && world.placeAt(offers(), x, y)) ? 'pointer' : 'default';
   if (!text) return;
-  set($('tip'), text);
+  setText($('tip'), text);
   $('tip').style.transform = `translate(${Math.min(x + 14, innerWidth - 200)}px, ${y + 16}px)`;
 }
 canvas.onpointerleave = () => { $('tip').hidden = true; };

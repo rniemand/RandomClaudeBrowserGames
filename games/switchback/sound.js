@@ -1,35 +1,12 @@
 // Switchback: sound, all synthesised. Nothing is loaded.
 
-class Sound {
-  constructor() {
-    this.on = true;
-  }
-  // Browsers only allow sound after a click or key press, so this is called from one.
-  start() {
-    if (this.ctx) {
-      if (this.on) this.ctx.resume();
-      return;
-    }
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (!Context || !this.on) return;
-    this.ctx = new Context();
-    const squash = this.ctx.createDynamicsCompressor();
-    squash.connect(this.ctx.destination);
-    this.out = this.ctx.createGain();
-    this.out.gain.value = 0.5;
-    this.out.connect(squash);
-    this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
-    const data = this.noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+class Sound extends Synth {
+  wire() {
     // Sounds that never stop, only grow louder and quieter.
     this.rumble = this.loop('lowpass', 160, 1);
     this.wind = this.loop('bandpass', 700, 0.6);
     this.scrape = this.loop('bandpass', 1500, 3);
     this.rustle = this.loop('highpass', 3200, 0.5);
-  }
-  setOn(on) {
-    this.on = on;
-    if (this.ctx) this.out.gain.setTargetAtTime(on ? 0.5 : 0, this.ctx.currentTime, 0.03);
   }
   loop(type, freq, q) {
     const src = this.ctx.createBufferSource();
@@ -50,43 +27,13 @@ class Sound {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const set = (part, volume, freq) => { part.gain.gain.setTargetAtTime(volume, now, 0.05); if (freq) part.filter.frequency.setTargetAtTime(freq, now, 0.05); };
-    const fast = cart ? limit(cart.speed / 30, 0, 1.2) : 0;
+    const fast = cart ? clamp(cart.speed / 30, 0, 1.2) : 0;
     const down = cart && !cart.air ? 1 : 0;
     set(this.rumble, down * fast * (cart?.verge ? 1.5 : 0.9), 90 + fast * 200);
     set(this.wind, fast * fast * 0.16, 400 + fast * 700);
-    const slide = cart && down && cart.speed > 4 ? limit((Math.abs(cart.slip) - 0.1) * 1.6, 0, 1) + (cart.brake ? 0.18 : 0) : 0;
+    const slide = cart && down && cart.speed > 4 ? clamp((Math.abs(cart.slip) - 0.1) * 1.6, 0, 1) + (cart.brake ? 0.18 : 0) : 0;
     set(this.scrape, slide * 0.26, 900 + slide * 700 + (cart?.level ?? 0) * 350);
     set(this.rustle, cart?.leafy && down ? 0.3 : 0);
-  }
-  tone(freq, { to = freq, at = 0, length = 0.12, volume = 0.2, shape = 'triangle' } = {}) {
-    const t = this.ctx.currentTime + at;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = shape;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + length);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(volume, t + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(this.out);
-    osc.start(t);
-    osc.stop(t + length + 0.02);
-  }
-  hiss({ freq = 1200, to = freq, at = 0, length = 0.1, volume = 0.2, q = 1, type = 'bandpass' } = {}) {
-    const t = this.ctx.currentTime + at;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noise;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = type;
-    filter.Q.value = q;
-    filter.frequency.setValueAtTime(freq, t);
-    filter.frequency.exponentialRampToValueAtTime(to, t + length);
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(volume, t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    src.connect(filter).connect(gain).connect(this.out);
-    src.start(t, Math.random());
-    src.stop(t + length + 0.02);
   }
   // A cowbell: two notes that do not agree.
   bell(freq, at = 0, volume = 0.14) {

@@ -27,9 +27,9 @@ class World {
     this.sun.shadow.normalBias = 0.06;
     this.scene.add(this.sky, this.sun, this.sun.target);
     this.sharp = Math.min(devicePixelRatio, 2);
-    this.slow = 0;
+    this.tooSlow = pacer();
     this.time = 0;
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calm = calm.matches;
     this.focus = { x: 0, z: 0 };
     this.near = 1; // How far the camera is, as a share of the usual distance.
     this.zoom = null;
@@ -201,7 +201,7 @@ class World {
     this.drum.map = soil;
     this.drum.needsUpdate = this.ends.needsUpdate = true;
     const mid = [[0x7f9a44], [0x8a9a48], [0x7c9a4a], [0x8a9a55], [0x90a060], [0x7a8a50], [0xb09a66], [0x3f6c9c]][kind][0], a = new THREE.Color(mid), b = new THREE.Color(look.cut), sRGB = c => { const h = c.getHex(); return [h >> 16, h >> 8 & 255, h & 255]; }, [ra, rb] = [sRGB(a), sRGB(b)];
-    this.spiral = drawn(128, (x, y, o) => {
+    this.spiral = sketched(128, (x, y, o) => {
       const dx = x - 63.5, dy = y - 63.5, r = Math.hypot(dx, dy) / 64, s = (r * 4.5 - Math.atan2(dy, dx) / 6.2832 + 9) % 1, k = 0.8 + pick(FINE, x * 3, y * 3) * 0.4;
       set(o, ...(s < 0.36 ? ra : rb), k);
     });
@@ -328,8 +328,7 @@ class World {
   // And the other way round, in pixels.
   spot(x, z, lift = 0) {
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
-    this.v.set(x, this.height(x, z) + lift, z).project(this.camera);
-    return { x: (this.v.x + 1) / 2 * w, y: (1 - this.v.y) / 2 * h };
+    return onScreen(this.v.set(x, this.height(x, z) + lift, z), this.camera, { w, h });
   }
   pan(dx, dz) {
     this.focus.x += dx;
@@ -348,9 +347,7 @@ class World {
   }
   // Lowers the quality step by step if the machine is slow.
   pace(dt) {
-    this.slow = Math.max(0, this.slow + (dt > 1 / 38 ? dt : -dt * 0.5));
-    if (this.slow < 2.5) return;
-    this.slow = 0;
+    if (!this.tooSlow(dt)) return;
     if (this.sharp > 1.3) this.sharp = Math.max(1.3, this.sharp - 0.35), this.resize();
     else if (this.thin > 0.5) this.thin = 0.5, this.grass.count = Math.floor(this.look.blades * this.thin);
     else if (this.sharp > 1) this.sharp = 1, this.resize();

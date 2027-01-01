@@ -3,8 +3,6 @@
 const slot = new SaveSlot('long-haul-save');
 const sound = new Sound();
 const chart = new Chart($('map'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 const DAY = 0.5; // seconds that a day in the air takes
 
 let save;
@@ -17,7 +15,6 @@ let flight = null; // { days, from, day, at }: the ship on its way. The run itse
 // ---------------------------------------------------------------- saving
 
 // { version, sound, helped, chapters: { who: n }, ships: { id: { level, wins, runs, best } }, run }
-const whole = (n, most = 1e6) => Number.isInteger(n) && n >= 0 && n <= most;
 function fresh() {
   return {
     version: 1, sound: true, helped: false, run: null,
@@ -27,10 +24,10 @@ function fresh() {
 }
 // Lasting results from stored data, each checked, keeping whichever got further.
 function takeResults(data) {
-  for (const k in CAST) if (whole(data.chapters?.[k], 4)) save.chapters[k] = Math.max(save.chapters[k], data.chapters[k]);
+  for (const k in CAST) if (isWhole(data.chapters?.[k], 0, 4)) save.chapters[k] = Math.max(save.chapters[k], data.chapters[k]);
   for (const k of SHIP_IDS) {
     const s = data.ships?.[k];
-    if (s && whole(s.level, 99) && whole(s.wins) && whole(s.runs) && whole(s.best, DAYS) && s.runs > save.ships[k].runs)
+    if (s && isWhole(s.level, 0, 99) && isWhole(s.wins, 0, 1e6) && isWhole(s.runs, 0, 1e6) && isWhole(s.best, 0, DAYS) && s.runs > save.ships[k].runs)
       save.ships[k] = { level: s.level, wins: s.wins, runs: s.runs, best: s.best };
   }
 }
@@ -39,7 +36,7 @@ function store() {
   slot.write(save, takeResults);
 }
 function start() {
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  closeAll();
   const stored = slot.read();
   save = fresh();
   let next = null;
@@ -76,12 +73,7 @@ addEventListener('storage', e => {
 
 const crowns = n => plural(n, 'crown');
 const list = goods => goods.map(g => GOODS[g].name.toLowerCase()).join(' and ');
-function note(title, text = '') {
-  const li = element('li', {}, element('b', {}, title), text);
-  $('news').append(li);
-  while ($('news').children.length > 3) $('news').firstChild.remove();
-  setTimeout(() => li.remove(), 6500);
-}
+const note = (title, text = '') => notice([element('b', {}, title), text], 6.5, { box: 'news', most: 3 });
 function rumourText(e) {
   const good = GOODS[e.good].name;
   const how = `${e.kind === 'short' ? 'dear' : 'cheap'} in ${run.towns[e.town].name}`;
@@ -142,7 +134,7 @@ function castOff() {
   if (!act('go', picked)) return;
   picked = -1;
   sound.play('go');
-  if (still.matches) return arrive();
+  if (calm.matches) return arrive();
   flight = { days, from, day, at: 0, money: before };
   // The rest of the page keeps showing the day of departure until the ship arrives.
   $('side').inert = true;
@@ -188,7 +180,7 @@ function finish() {
     s.wins++;
     s.best = Math.max(s.best, spare);
   }
-  s.level = Math.max(0, Math.min(99, level + (won ? 1 : -1)));
+  s.level = clamp(level + (won ? 1 : -1), 0, 99);
   store();
   refresh();
   sound.play(won ? 'won' : 'lost');
@@ -527,7 +519,7 @@ function tick(dt) {
       day = flight.day + flight.at;
     }
   }
-  chart.draw(run, { ship, day, picked, route: picked >= 0 && !flight ? run.route(picked) : null, flying: !!flight, dt, calm: still.matches });
+  chart.draw(run, { ship, day, picked, route: picked >= 0 && !flight ? run.route(picked) : null, flying: !!flight, dt, calm: calm.matches });
 }
 sound.listen();
 start();

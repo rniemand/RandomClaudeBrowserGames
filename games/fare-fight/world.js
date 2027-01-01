@@ -1,6 +1,5 @@
 // Draws a Run and never changes it. `World` holds the 3D scene, `Marks` the flat canvas over it with numbers and arrows.
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SHARDS = { sock: 0xe0483a, mitten: 0x37a08c, lunchbox: 0xf5a04a, shoe: 0x2f9ad0, umbrella: 0x9a7bd0, clock: 0xe9ac2c, book: 0xf5e9cc, backpack: 0x3a6fb0, wallet: 0x7fc46a, gymbag: 0x7fa354, accordion: 0xd8434c, flamingo: 0xff9cc4, box: 0xc79a62 };
 const SPLATS = { custard: 0xffd54a, glue: 0xf4f6f8, tuba: 0xffd46a };
 const SWEEPS = { sign: 0xff8a7a, rope: 0xfff0cc, horn: 0xd8f1ff, drum: 0xffb46a };
@@ -11,7 +10,6 @@ const THROWN = {
 };
 const FREE = { puff: 260, bit: 420, bolt: 90, ticket: 160, pea: 90 };
 const wash = new THREE.Color(), PLAIN = new THREE.Color(0xffffff), FLASH = new THREE.Color(3.2, 3, 2.8);
-const soft = t => t * t * (3 - 2 * t);
 
 // Many of each shape, drawn at once.
 class Stamps {
@@ -29,12 +27,7 @@ class Stamps {
     for (const id in this.kinds) {
       const m = this.kinds[id];
       m.visible = m.count > 0;
-      if (!m.visible) continue;
-      m.instanceMatrix.clearUpdateRanges();
-      m.instanceMatrix.addUpdateRange(0, m.count * 16);
-      m.instanceColor.clearUpdateRanges();
-      m.instanceColor.addUpdateRange(0, m.count * 3);
-      m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+      if (m.visible) drawMany(m, m.count);
     }
   }
   kind(id) {
@@ -365,7 +358,7 @@ class World {
       if (f.state === 'dash' || (f.state === 'charge' && f.w >= 0.9)) pitch = 0.3;
       if (f.state === 'up') y += Math.sin(clamp((f.w - 0.35) / 0.9, 0, 1) * Math.PI) * 4.4;
       if (f.stun > 0) { roll = Math.sin(time * 9) * 0.3; stamps.put('star', f.x + Math.cos(time * 5) * 0.3, 1.25 * k, f.z + Math.sin(time * 5) * 0.3, time * 5, 0, 0, 1.2); }
-      if (f.boss && f.age < 1) { const s = soft(clamp(f.age, 0.05, 1)); sx *= s; sy *= s; sz *= s; }
+      if (f.boss && f.age < 1) { const s = ease(clamp(f.age, 0.05, 1)); sx *= s; sy *= s; sz *= s; }
       stamps.put(f.kind, x, y, f.z, yaw, pitch, roll, sx, sy, sz, f.flash > 0 ? FLASH : f.slow > 0.2 ? wash.setRGB(0.75, 0.85, 1.15) : PLAIN);
       this.shade(f.x, f.z, f.size * 1.2);
       if (f.big || f.boss) this.lay('ring', f.x, f.z, f.size * 1.3, f.boss ? 0xff5a4a : 0xffa03a);
@@ -374,7 +367,7 @@ class World {
     }
     for (const g of this.ghosts) {
       g.t += dt / (g.runs ? 0.5 : 0.3);
-      const s = g.size * (1 - soft(Math.min(1, g.t)));
+      const s = g.size * (1 - ease(Math.min(1, g.t)));
       stamps.put(g.kind, g.x, 0.2 + g.t * (g.runs ? 0.2 : 1), g.z, g.t * 9, 0, 0, Math.max(0.01, s));
     }
     this.ghosts = this.ghosts.filter(g => g.t < 1);
@@ -457,7 +450,7 @@ class World {
     this.sweeps.forEach((s, i) => {
       s.t += dt / 0.26;
       const shape = this.arcShapes[s.arc] ??= new THREE.RingGeometry(0.2, 1, 30, 1, -Math.PI / 2 - s.arc, s.arc * 2).rotateX(-Math.PI / 2);
-      const m = this.arcs[i] ??= this.newArc(), k = Math.min(1, s.t), r = s.r * (s.grow ? 0.45 + 0.55 * soft(k) : 1);
+      const m = this.arcs[i] ??= this.newArc(), k = Math.min(1, s.t), r = s.r * (s.grow ? 0.45 + 0.55 * ease(k) : 1);
       m.geometry = shape;
       m.visible = true;
       m.position.set(s.x, 0.32, s.z);
@@ -491,8 +484,8 @@ class World {
   }
   // Where a place in the street is on the screen, in CSS pixels.
   onScreen(x, y, z) {
-    const p = this.point.set(x, y, z).project(this.camera);
-    return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.h];
+    const at = onScreen(this.point.set(x, y, z), this.camera, this);
+    return [at.x, at.y];
   }
 }
 

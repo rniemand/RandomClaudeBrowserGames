@@ -7,7 +7,7 @@ const DARK_RED = '#9c2320';
 const GLOW = '#ffd23e';
 const FOAM = '#a5d2d3';
 
-const mix = (a, b, t) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)).join()})`;
+const blend = (a, b, t) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)).join()})`;
 
 // Each ship in a box of 60 by 30, standing on y = 0: the hull, then blocks of [x, y, width, height, colour].
 const LOOKS = {
@@ -22,7 +22,7 @@ const LOOKS = {
 };
 function drawShip(c, id, x, y, size, lit, flat) {
   const { hull: [back, front, high], blocks, sail } = LOOKS[id];
-  const colours = [RED, SNOW, mix('#12263a', '#a5d2d3', 0.6)];
+  const colours = [RED, SNOW, blend('#12263a', '#a5d2d3', 0.6)];
   c.save();
   c.translate(x, y);
   c.scale(size, size);
@@ -156,12 +156,12 @@ class Art {
     c.save();
     c.clip();
     const sky = c.createLinearGradient(0, 0, 0, 480);
-    sky.addColorStop(0, mix('#24405a', '#3f6d94', dawn));
-    sky.addColorStop(1, mix('#4d7484', '#f0a583', dawn));
+    sky.addColorStop(0, blend('#24405a', '#3f6d94', dawn));
+    sky.addColorStop(1, blend('#4d7484', '#f0a583', dawn));
     c.fillStyle = sky;
     c.fillRect(0, 0, 540, 520);
     // Clouds, in flat shapes with a lighter top.
-    for (const [x, y, s] of [[90, 90, 1.1], [420, 130, 1.3], [250, 60, 0.9], [60, 330, 0.9], [470, 380, 1], [330, 340, 0.8], [170, 290, 0.8]]) for (const [colour, up] of [[mix('#6f93a0', '#f7cdb4', dawn), 7], [mix('#3b5d72', '#b9828a', dawn), 0]]) {
+    for (const [x, y, s] of [[90, 90, 1.1], [420, 130, 1.3], [250, 60, 0.9], [60, 330, 0.9], [470, 380, 1], [330, 340, 0.8], [170, 290, 0.8]]) for (const [colour, up] of [[blend('#6f93a0', '#f7cdb4', dawn), 7], [blend('#3b5d72', '#b9828a', dawn), 0]]) {
       c.fillStyle = colour;
       c.beginPath();
       for (const [dx, dy, r] of [[-44, 6, 20], [-16, -8, 28], [18, -2, 24], [46, 8, 17]]) c.moveTo(x + dx * s + r * s, y + (dy - up) * s), c.arc(x + dx * s, y + (dy - up) * s, r * s, 0, 7);
@@ -170,7 +170,7 @@ class Art {
     // The sea, in rows of waves.
     for (let i = 0; i < 12; i++) {
       const y = 500 + i * 40;
-      c.fillStyle = mix(mix('#2f7282', '#5d8fa0', dawn).replace(/rgb\((\d+),(\d+),(\d+)\)/, (_, ...v) => `#${v.slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`), '#0f3347', i / 11);
+      c.fillStyle = blend(blend('#2f7282', '#5d8fa0', dawn).replace(/rgb\((\d+),(\d+),(\d+)\)/, (_, ...v) => `#${v.slice(0, 3).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`), '#0f3347', i / 11);
       c.beginPath();
       c.moveTo(0, 960);
       for (let x = 0; x <= 540; x += 6) c.lineTo(x, y + Math.abs(Math.sin((x + i * 31) / 27)) * -9);

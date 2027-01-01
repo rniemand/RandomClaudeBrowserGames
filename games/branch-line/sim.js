@@ -58,7 +58,7 @@ class Line {
     for (let i = 0, k = 1; i <= n; i++) {
       const s = len * i / n;
       while (k < 200 && sums[k] < s) k++;
-      const t = Math.min(1, Math.max(0, (s - sums[k - 1]) / (sums[k] - sums[k - 1])));
+      const t = clamp((s - sums[k - 1]) / (sums[k] - sums[k - 1]));
       pts.push([fine[k - 1][0] + (fine[k][0] - fine[k - 1][0]) * t, fine[k - 1][1] + (fine[k][1] - fine[k - 1][1]) * t]);
     }
     const edge = { index: this.edges.length, from: p, to: q, len, pts, signals: { 1: null, [-1]: null } };
@@ -553,15 +553,15 @@ const opened = save => {
   while (n < VALLEYS.length && save.valleys[VALLEYS[n - 1].id]?.stars) n++;
   return n;
 };
-const whole = (n, most) => (Number.isInteger(n) && n > 0 ? Math.min(n, most) : 0);
+const count = (n, most) => Math.min(wholeOr(n, 0, Infinity), most);
 // Takes the better of what is saved and what is stored, checking every value.
 function takeResults(save, data) {
-  save.trains = Math.max(save.trains, whole(data.trains, 1e9));
+  save.trains = Math.max(save.trains, count(data.trains, 1e9));
   const stored = data.valleys && typeof data.valleys === 'object' ? data.valleys : {};
   for (const v of VALLEYS) {
     const was = Object.hasOwn(stored, v.id) ? stored[v.id] : null;
     if (!was || typeof was !== 'object') continue;
-    const stars = whole(was.stars, 3), onTime = whole(was.onTime, v.trains), overtime = whole(was.overtime, 1e6);
+    const stars = count(was.stars, 3), onTime = count(was.onTime, v.trains), overtime = count(was.overtime, 1e6);
     if (!stars) continue; // overtime needs a finished day
     const now = save.valleys[v.id] ??= { stars: 0, onTime: 0, overtime: 0 };
     now.stars = Math.max(now.stars, stars);

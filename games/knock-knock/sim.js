@@ -102,7 +102,6 @@ const RICH = 9e14;
 const GRAVITY = 11;
 const EMPTY = 0, BLOCK = 1, GOLD = 2, FIND = 3;
 
-const whole = (v, most = Number.MAX_SAFE_INTEGER) => (Number.isFinite(v) && v > 0 ? Math.min(most, Math.floor(v)) : 0);
 const NEXT_TO = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const at = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= WIDE || j >= HIGH || k >= DEEP ? -1 : (k * HIGH + j) * WIDE + i);
 const across = n => n % WIDE, up = n => Math.floor(n / WIDE) % HIGH, into = n => Math.floor(n / (WIDE * HIGH));
@@ -122,7 +121,7 @@ class Sim {
     this.ups = Object.fromEntries(Object.entries(UPS).map(([id, u]) => [id, whole(data.ups?.[id], u.most ?? 400)]));
     this.tools = Math.max(1, whole(data.tools, TOOLS.length)); // How many of them one has, in order.
     this.tool = whole(data.tool, this.tools - 1);
-    this.charge = Number.isFinite(data.charge) ? Math.max(0, Math.min(1, data.charge)) : 0;
+    this.charge = Number.isFinite(data.charge) ? clamp(data.charge) : 0;
     this.change = 0;
     this.held = false;
     this.ray = null; // { from: [x, y, z], to: a direction }

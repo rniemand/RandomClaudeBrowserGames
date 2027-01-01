@@ -37,7 +37,7 @@ const capped = (g, color, from) => {
 const shaded = (g, low, high) => {
   const p = g.attributes.position, c = g.attributes.color;
   for (let i = 0; i < p.count; i++) {
-    const k = 0.55 + 0.6 * Math.max(0, Math.min(1, (p.getY(i) - low) / (high - low)));
+    const k = 0.55 + 0.6 * clamp((p.getY(i) - low) / (high - low));
     c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k);
   }
   return g;

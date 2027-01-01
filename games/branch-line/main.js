@@ -23,7 +23,6 @@ let warned = 0;
 
 const playing = () => screen === 'play' && shift.phase === 'play' && !dialogOpen();
 const engineOf = id => ENGINES.find(e => e.id === id);
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
 // ---------------------------------------------------------------- screens
 
@@ -203,7 +202,7 @@ function drawDone() {
 // ---------------------------------------------------------------- input
 
 const touch = on => document.body.classList.toggle('touch', on);
-touch(matchMedia('(pointer: coarse)').matches);
+touch(coarse.matches);
 $('view').onpointerdown = e => {
   if (e.button || !playing()) return;
   touch(e.pointerType === 'touch');

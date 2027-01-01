@@ -207,7 +207,6 @@
   const TIDE_AT = 3e9;
   const OMEN_TIME = 90;
 
-  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const rnd = n => Math.floor(Math.random() * n);
 
   function freshRun(s) {
@@ -266,9 +265,8 @@
     // A slide cut off by saving leaves unstable tiles; they simply resume as a new slide on load.
     return JSON.stringify(keep);
   }
-  function load(text) {
-    const d = JSON.parse(text),
-      s = fresh();
+  function load(d) {
+    const s = fresh();
     if (
       !d ||
       d.v !== 1 ||
@@ -702,10 +700,7 @@
 
   function fmt(n) {
     if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : String(Math.floor(n));
-    const e = Math.floor(Math.log10(n) / 3 + 1e-9),
-      u = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'][e];
-    const v = n / 1000 ** e;
-    return u ? v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0) + u : n.toExponential(2).replace('+', '');
+    return compact(n, { ends: CAPITALS, digits: 2 });
   }
 
   const G = {
@@ -754,6 +749,5 @@
     away,
     fmt,
   };
-  if (typeof module !== 'undefined') module.exports = G;
-  else root.G = G;
+  root.G = G;
 })(this);

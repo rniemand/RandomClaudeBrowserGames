@@ -63,7 +63,6 @@ const DELAYS = [
 ];
 
 const much = (kind, n) => `${n} ${kind === 'parts' && n === 1 ? 'part' : kind}`;
-const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 const ADDS = new Set(['frost', 'heat', 'stop', 'mend', 'tough']); // These gifts add up. The others multiply.
 const PLANT = Object.fromEntries(PLANTS.map(p => [p.id, p]));
 const EVENT = Object.fromEntries(EVENTS.map(e => [e.id, e]));

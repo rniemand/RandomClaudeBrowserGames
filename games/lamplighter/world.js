@@ -2,7 +2,6 @@
 
 const SPEED = 24; // squares a second that the light travels when shown
 const OUTSIDE = 11; // how far beyond the wall the ray can be seen
-const mix = (a, b, t) => a + (b - a) * t;
 
 class World {
   constructor(canvas) {
@@ -22,7 +21,7 @@ class World {
     // A fixed set of lamps, since adding lights later would rebuild every material.
     this.lamps = Array.from({ length: 6 }, () => new THREE.PointLight(0xffb74f, 0, 3.6, 1.3));
     this.scene.add(this.sky, this.sun, this.sun.target, ...this.lamps);
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = calm;
     this.still = motion.matches;
     motion.addEventListener('change', () => { this.still = motion.matches; });
 

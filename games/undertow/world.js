@@ -5,8 +5,6 @@ const WATERS = [
   { top: 0x2b7590, mid: 0x154a68, low: 0x08233a, sky: 1.25, sun: 1.0, ground: 0x24465a },
   { top: 0x0e2a3e, mid: 0x081a29, low: 0x04090f, sky: 0.85, sun: 0.65, ground: 0x1b2833 },
 ];
-const mix = (a, b, t) => a + (b - a) * t;
-const ease = t => t * t * (3 - 2 * t);
 const BOAT_X = -3.9;
 
 class World {
@@ -19,7 +17,7 @@ class World {
     this.sun = new THREE.DirectionalLight(0xfff6dc, 1.5);
     this.sun.position.set(-3, 9, 7);
     this.scene.add(this.sky, this.sun);
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = calm;
     this.still = motion.matches;
     motion.addEventListener('change', () => { this.still = motion.matches; });
 
@@ -274,8 +272,8 @@ class World {
 
   // Where a point in the scene falls on the stage, in pixels.
   project(x, y) {
-    this.at.set(x, y, 0).project(this.camera);
-    return [((this.at.x + 1) / 2) * this.size.w, ((1 - this.at.y) / 2) * this.size.h];
+    const at = onScreen(this.at.set(x, y, 0), this.camera, this.size);
+    return [at.x, at.y];
   }
 
   draw(dt) {

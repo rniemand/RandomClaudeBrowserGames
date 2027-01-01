@@ -145,22 +145,17 @@ const LOOKS = {
   grass: c => Array.from({ length: 26 }, (_, i) => part(SPIKE, i % 2 ? c : lit(c, 0.8), [-0.85 + (i % 13) * 0.14, 0.95, i < 13 ? -0.45 : 0.05], [0.055, 0.6 + (i * 7 % 5) * 0.09, 0.04], [0, 0, Math.sin(i * 3) * 0.25])),
 };
 
-const cache = new Map();
-const once = (key, make) => {
-  if (!cache.has(key)) cache.set(key, make());
-  return cache.get(key);
-};
-const roomShape = id => once(`room ${id}`, () => {
+const roomShape = id => keep(`room ${id}`, () => {
   const { solid, glow } = MAKE[id]();
   const base = id === 'beans' || id === 'blades' ? [] : ROOMS[id].roof ? deck(id) : [...shell(id), ...(id === 'bunks' || id === 'parlour' || id === 'kitchen' ? [part(BOX, 0x3c3431, [0, 1.35, -CELL.d / 2 + 0.1], [0.72, 0.6, 0.03])] : [])];
   const shine = [...glow, ...(id === 'parlour' ? [window2(0.15, 1.35)] : [])];
   return { solid: merge([...base, ...solid]), glow: shine.length ? merge(shine) : null };
 });
-const plantShape = id => once(`plant ${id}`, () => merge(LOOKS[PLANT[id].look](PLANT[id].color)));
+const plantShape = id => keep(`plant ${id}`, () => merge(LOOKS[PLANT[id].look](PLANT[id].color)));
 
 // ---- people ----
 const COATS = [0xd8573a, 0x3f8fa8, 0xe0a83c, 0x7a5aa0, 0x5f9a58, 0xc25a86, 0x4a63a8, 0xb06a3a];
-const personShape = i => once(`person ${i % COATS.length}`, () => merge([
+const personShape = i => keep(`person ${i % COATS.length}`, () => merge([
   part(ROD, COATS[i % COATS.length], [0, 0.55, 0], [0.2, 0.62, 0.16]), part(BALL, [0xe8b48c, 0x8a5a3c, 0xc98a5c, 0x5f3d2a][i % 4], [0, 1.02, 0], [0.17]),
   part(ROD, 0x33303a, [-0.08, 0.16, 0], [0.07, 0.3, 0.07]), part(ROD, 0x33303a, [0.08, 0.16, 0], [0.07, 0.3, 0.07]),
   i % 3 ? part(ROD, lit(COATS[(i + 3) % COATS.length], 0.7), [0, 1.16, 0], [0.18, 0.1, 0.18]) : part(BALL, 0x4a2f22, [0, 1.1, -0.03], [0.175, 0.13, 0.17]),
@@ -168,7 +163,7 @@ const personShape = i => once(`person ${i % COATS.length}`, () => merge([
 
 // ---- the train ----
 const PAINT = { plain: [0xb8452f, 0xe9c46a], smoky: [0x34383f, 0xd8742c], glass: [0x3f8f6a, 0xe9f0d8], magpie: [0x23262e, 0xf0f0ea], late: [0x2f3f7a, 0xcfd8ff] };
-const engineShape = kind => once(`engine ${kind}`, () => {
+const engineShape = kind => keep(`engine ${kind}`, () => {
   const [body, trim] = PAINT[kind];
   // The front is at x = 0.
   return {
@@ -182,20 +177,20 @@ const engineShape = kind => once(`engine ${kind}`, () => {
     glow: merge([part(BOX, 0xffdf9a, [-6.4, 2.7, 1.33], [0.8, 0.75, 0.03]), part(BOX, 0xffdf9a, [-5.45, 2.7, 1.33], [0.8, 0.75, 0.03]), part(ROD, 0xfff4cc, [-0.62, 2.62, -0.15], [0.26, 0.2, 0.26], FLAT)]),
   };
 });
-const ploughShape = n => once(`plough ${n}`, () => merge([
+const ploughShape = n => keep(`plough ${n}`, () => merge([
   part(BOX, 0x8a8f98, [0.5, 0.75, 0.62], [0.12, 0.6 + n * 0.25, 1.5], [0, 0.55, 0]), part(BOX, 0x8a8f98, [0.5, 0.75, -0.62], [0.12, 0.6 + n * 0.25, 1.5], [0, -0.55, 0]),
   ...(n > 1 ? [part(BOX, 0xe0a83c, [0.58, 1.05, 0.62], [0.12, 0.12, 1.5], [0, 0.55, 0]), part(BOX, 0xe0a83c, [0.58, 1.05, -0.62], [0.12, 0.12, 1.5], [0, -0.55, 0])] : []),
 ]));
-const carShape = () => once('car', () => merge([
+const carShape = () => keep('car', () => merge([
   part(BOX, 0x4a3a30, [0, 1.0, 0], [COLS * CELL.w + 0.2, 0.22, 2.8]), part(BOX, 0x2a2a2e, [0, 0.78, 0], [COLS * CELL.w - 0.4, 0.26, 1.7]), part(BOX, 0x2a2a2e, [COLS * CELL.w / 2 + 0.45, 0.85, 0], [1, 0.14, 0.3]),
   ...[-2.5, 2.5].map(x => part(BOX, 0x3a3f47, [x, 0.62, 0], [1.9, 0.3, 2])),
 ]));
-const wheelShape = () => once('wheel', () => merge([part(ROD, 0x24262a, [0, 0, 0], [0.42, 0.16, 0.42], DEEPWISE), part(ROD, 0x9aa0a6, [0, 0, 0.06], [0.3, 0.1, 0.3], DEEPWISE), part(BOX, 0x24262a, [0, 0, 0.12], [0.56, 0.07, 0.03]), part(BOX, 0x24262a, [0, 0, 0.12], [0.07, 0.56, 0.03])]));
+const wheelShape = () => keep('wheel', () => merge([part(ROD, 0x24262a, [0, 0, 0], [0.42, 0.16, 0.42], DEEPWISE), part(ROD, 0x9aa0a6, [0, 0, 0.06], [0.3, 0.1, 0.3], DEEPWISE), part(BOX, 0x24262a, [0, 0, 0.12], [0.56, 0.07, 0.03]), part(BOX, 0x24262a, [0, 0, 0.12], [0.07, 0.56, 0.03])]));
 const DECK_Y = 1.1; // The floor of the first rooms.
 
 // ---- beside the line ----
 const TINT = { scrap: 0xe08a4a, parts: 0x6fb0ff, fuel: 0xffc93f, ice: 0x9fe8ff, food: 0x9be06a, rock: 0xff5a4a };
-const goodsShape = (kind, look) => once(`goods ${kind} ${look}`, () => merge({
+const goodsShape = (kind, look) => keep(`goods ${kind} ${look}`, () => merge({
   scrap: () => [part(BOX, 0x9a5a3a, [0, 0.3, 0], [1.1, 0.12, 0.8], [0.3, look, 0.2]), part(BOX, 0x7f868d, [0.25, 0.45, 0.1], [0.9, 0.1, 0.5], [-0.5, 1 + look, 0.4]), part(ROD, 0xb06a42, [-0.35, 0.35, 0.1], [0.36, 0.12, 0.36], [1.2, 0, 0.4]), pipe(0x8a4a30, [0.1, 0.6, -0.1], 1.3, 0.07, [0.6, 0, 0.9]), part(BOX, 0x6a4c3a, [-0.1, 0.16, -0.3], [0.7, 0.3, 0.4], [0, look * 2, 0])],
   parts: () => [part(BOX, 0x3f6fae, [0, 0.38, 0], [0.95, 0.68, 0.7]), part(BOX, 0x27456e, [0, 0.38, 0], [1, 0.12, 0.74]), part(BOX, 0xe9e2cc, [0, 0.74, 0], [0.98, 0.07, 0.73]), part(ROD, 0xc9a24b, [0.1, 0.84, 0], [0.24, 0.12, 0.24]), part(ROD, 0x9aa0a6, [0.1, 0.92, 0], [0.1, 0.1, 0.1])],
   fuel: () => (look ? [part(SPIKE, 0x26242a, [0, 0.35, 0], [0.75, 0.7, 0.65]), ...[0, 1, 2, 3, 4].map(i => part(ICO, i % 2 ? 0x3a3740 : 0x1d1b20, [Math.cos(i * 1.3) * 0.55, 0.2, Math.sin(i * 1.3) * 0.45], [0.24, 0.2, 0.22]))]
@@ -205,11 +200,11 @@ const goodsShape = (kind, look) => once(`goods ${kind} ${look}`, () => merge({
   rock: () => [part(ICO, 0x8a7a70, [0, 0.8, 0.1], [1.15, 1, 1.2], [look, look * 2, 0]), part(ICO, 0x6f625a, [0.7, 0.5, 0.8], [0.7, 0.6, 0.6]), part(ICO, 0x9a8a7e, [-0.4, 0.5, -0.9], [0.8, 0.6, 0.7])],
 }[kind]()));
 
-const platformShape = () => once('platform', () => merge([
+const platformShape = () => keep('platform', () => merge([
   part(BOX, 0x8f8478, [0, 0.5, -4.6], [26, 1, 4]), part(BOX, 0xe9e2cc, [0, 1.02, -2.75], [26, 0.05, 0.25]), ...[-9, -3, 3, 9].map(x => pipe(0x3a5a52, [x, 2.5, -4], 3, 0.1)),
   part(BOX, 0x3f7a6a, [0, 4.1, -4.2], [22, 0.16, 3.4], [0.12, 0, 0]), part(BOX, 0xa8694a, [0, 2.4, -6.2], [16, 2.8, 1.6]), part(BOX, 0x5a3f2c, [-6, 1.4, -4.6], [2.4, 0.12, 0.6]), part(BOX, 0x5a3f2c, [6, 1.4, -4.6], [2.4, 0.12, 0.6]), part(BOX, 0x26405a, [0, 3.2, -3.4], [4, 0.7, 0.1]),
 ]));
-const platformGlow = () => once('platform glow', () => merge([...[-9, -3, 3, 9].map(x => part(BALL, 0xffe2a8, [x, 3.7, -3.6], [0.2])), ...[-5, -1.7, 1.7, 5].map(x => part(BOX, 0xffcf80, [x, 2.5, -5.38], [1.3, 1.2, 0.05]))]));
+const platformGlow = () => keep('platform glow', () => merge([...[-9, -3, 3, 9].map(x => part(BALL, 0xffe2a8, [x, 3.7, -3.6], [0.2])), ...[-5, -1.7, 1.7, 5].map(x => part(BOX, 0xffcf80, [x, 2.5, -5.38], [1.3, 1.2, 0.05]))]));
 
 // ---- scenery ----
 // Each region has three stretches of country, drawn over and over. They repeat every WIDE.

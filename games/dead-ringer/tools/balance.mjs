@@ -2,10 +2,10 @@
 // Usage, from the root: node games/dead-ringer/tools/balance.mjs [games per class and player, 6 if left out]
 //        node games/dead-ringer/tools/balance.mjs trace reeve usual 3 2      prints one game floor by floor (class, player, seed, tolls)
 import { isDeepStrictEqual } from 'node:util';
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, spread, worker } from '../../../shared/tools/rules.mjs';
 import { PLAYERS, playToll } from './player.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../data.js', '../maps.js', '../items.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../data.js', '../maps.js', '../items.js', '../sim.js');
 const { Sound } = loadRules(import.meta.url, '../../../shared/sound.js', '../sound.js');
 const { MODES, NEWS, ARRIVE, COMPANIONS, canCome, addUpMate, DAY, LOST, TWISTS, GEMS, NIGHT, meltable, gemMod, hash, reviveItem, between, Sim, makeVillage, newHero, reviveHero, makeFloor, makeItem, FLOORS, FOES, CLASSES, LEGENDS, MODS, SLOTS, FLOOR, dice, compare, addUp } = R;
 
@@ -259,7 +259,6 @@ else {
   for (const [mode, kind] of [['gentle', 'careless'], ['gentle', 'usual'], ['grim', 'usual'], ['grim', 'careful']]) for (const cls of Object.keys(CLASSES)) for (let seed = 1; seed <= Math.ceil(n / 2); seed++) jobs.push({ cls, kind, seed, tolls: 1, mode });
   for (const mate of Object.keys(COMPANIONS)) for (const cls of Object.keys(CLASSES)) for (let seed = 1; seed <= Math.ceil(n / 2); seed++) jobs.push({ cls, kind: 'usual', seed, tolls: 1, nights: 20, mate });
   const results = await spread(import.meta.url, jobs);
-  const mean = list => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
   console.log('class     player    toll  minutes  deaths by floor                          level  boss s  legends  stuck');
   const table = {};
   for (const cls of Object.keys(CLASSES)) for (const kind of Object.keys(PLAYERS)) for (let toll = 1; toll <= 3; toll++) {

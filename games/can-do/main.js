@@ -92,9 +92,7 @@ function card(id) {
   const buy = () => {
     if (!sim.buy(id)) return false;
     // Starts the little jump again each time.
-    button.classList.remove('bought');
-    void button.offsetWidth;
-    button.classList.add('bought');
+    replay(button, 'bought');
     showShop();
     return true;
   };
@@ -221,7 +219,7 @@ const aim = e => {
 };
 pad.addEventListener('pointerdown', e => {
   if (e.button || !slot) return;
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   const ring = $('stick').getBoundingClientRect();
   const mid = [ring.left + ring.width / 2, ring.top + ring.height / 2];
   if (ring.width && ![...pointers.values()].some(p => p.stick) && Math.hypot(e.clientX - mid[0], e.clientY - mid[1]) < ring.width * 0.85) {
@@ -257,7 +255,7 @@ pad.addEventListener('pointermove', e => {
     pad.classList.add('turning');
   }
   if (p.moved) {
-    const k = 3.2 / Math.max(700, Math.min(innerWidth, 1400));
+    const k = 3.2 / clamp(innerWidth, 700, 1400);
     sim.look(-(e.clientX - p.x) * k, -(e.clientY - p.y) * k);
   }
   p.x = e.clientX;
@@ -287,7 +285,7 @@ for (const type of ['contextmenu', 'gesturestart']) document.addEventListener(ty
 
 act.addEventListener('pointerdown', e => {
   if (e.button || !slot) return;
-  act.setPointerCapture(e.pointerId);
+  grab(act, e.pointerId);
   act.classList.add('on');
   sim.press();
 });

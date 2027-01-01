@@ -6,9 +6,9 @@
 const bot = new Pilot('usual', Math.random);
 steer = () => bot.steer(run, 1 / 60);
 const go = seconds => { let i = 0; while (i++ < seconds * 60 && !dialogOpen()) tick(1 / 60); return [run.phase, run.stop, Math.round(run.time), run.foes.length, document.querySelector('dialog[open]')?.id]; };
-const onward = () => { shut(); bot.shop(run); depart(); };
+const onward = () => { closeAll(); bot.shop(run); depart(); };
 const jump = (stop, route = 0, seconds = 10, driver = 'gus', gear = 1) => {
-  shut();
+  closeAll();
   profile.run = run = new Run({ driver, route });
   const guns = dice(stop + route).shuffle(Object.keys(WEAPONS)).slice(0, run.slots);
   run.weapons = guns.map(id => ({ id, tier: Math.min(4, 1 + Math.floor(stop / 5)), dealt: 0 }));

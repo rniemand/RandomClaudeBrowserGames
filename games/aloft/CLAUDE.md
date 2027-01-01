@@ -29,7 +29,7 @@ Controls: click to build or select, drag to turn, wheel to zoom, Space for the b
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`.
 
 - **Controller:** the map is at the end of `ui.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
@@ -38,7 +38,7 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 
 - `localStorage` key `aloft1`, plus `aloft-muted`. Saves every 10 s and when the page is hidden.
 - `load()` checks only `v === 1` and `tiles`; it does not fill in missing fields. **A new field in `S` needs a default for old saves.**
-- An unreadable save is copied to `aloft1-broken`.
+- An unreadable save is copied to `aloft1-damaged`. Before January 2027 it was `aloft1-broken`, which may still be there.
 - Time away pays half income for up to 8 hours, in one lump (`Sim.offline`). A tab hidden for under 15 minutes is stepped in full, without whales or squalls.
 - There is no export or import.
 

@@ -13,7 +13,7 @@ Built in December 2026 on request, for an iPad and a browser. The owner asked fo
 - `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check. `tools/pilot.js`: the simulated players. `tools/try.js`: helpers for a browser's console.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `numbers.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `shift.step()` pushes to `shift.events`, and `happen()` in `main.js` and `world.js` turns them into sound and pictures.
 

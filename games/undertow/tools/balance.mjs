@@ -1,15 +1,9 @@
 // Plays whole dives with simulated players and prints how they do. Use it after changing numbers in sim.js.
 // Usage: node games/undertow/tools/balance.mjs [dives per player]
 // VERBOSE=1 also lists how each station, keepsake and creature fared.
-import { readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import vm from 'node:vm';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Game, STATIONS, BOATS, ZONES, FOES, BERTHS } = vm.runInThisContext(
-  `(() => {${code}; return { Game, STATIONS, BOATS, ZONES, FOES, BERTHS }; })()`,
-);
+const { Game, STATIONS, BOATS, ZONES, FOES, BERTHS } = loadRules(import.meta.url, '../../../shared/basics.js', '../sim.js');
 
 // `tries` is how many ways of using the dice a player weighs up each turn. `blind` players ignore what is coming.
 const PLAYERS = {
@@ -133,25 +127,14 @@ function dive([who, boat, rank], n) {
   return { won: s.phase === 'home', zone: s.zone, stop: s.stop, hull: s.hull, turns: s.stats.turns, fights: s.stats.fights, best: s.stats.best, why: last?.why, has: [...s.stations.map(m => m.id), ...s.charms], hurt };
 }
 
-if (!isMainThread) {
-  const { job, from, to } = workerData;
-  const results = [];
-  for (let n = from; n < to; n++) results.push(dive(job, n));
-  parentPort.postMessage(results);
+if (worker) {
+  worker(({ job, from, to }) => Array.from({ length: to - from }, (_, i) => dive(job, from + i)));
 } else {
   const dives = Number(process.argv[2]) || 100;
-  const queue = [];
+  const jobs = [];
   const results = JOBS.map(() => []);
-  JOBS.forEach((job, j) => { for (let from = 0; from < dives; from += 25) queue.push({ j, job, from, to: Math.min(dives, from + 25) }); });
-  const lane = async () => {
-    for (let task; (task = queue.shift()); )
-      results[task.j].push(...await new Promise((done, fail) => {
-        const worker = new Worker(new URL(import.meta.url), { workerData: task });
-        worker.once('message', done);
-        worker.once('error', fail);
-      }));
-  };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(8, availableParallelism() - 2)) }, lane));
+  JOBS.forEach((job, j) => { for (let from = 0; from < dives; from += 25) jobs.push({ j, job, from, to: Math.min(dives, from + 25) }); });
+  (await spread(import.meta.url, jobs)).forEach((found, i) => results[jobs[i].j].push(...found));
 
   const pct = (n, of) => `${Math.round((100 * n) / Math.max(1, of))}%`;
   const mean = (list, f) => list.reduce((sum, x) => sum + f(x), 0) / Math.max(1, list.length);

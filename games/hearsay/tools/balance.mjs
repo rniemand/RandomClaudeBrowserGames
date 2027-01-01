@@ -2,14 +2,9 @@
 // Usage: node games/hearsay/tools/balance.mjs [cases per level]
 // SHOW=1 also prints one case of each level with its reasoning.
 // It fails if a case is unfair, the wording and the rules disagree, or a save does not load again.
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { check, loadRules } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { CAST, TRAITS, LEVELS, YEAR, HONEST, LIAR, Game, making, makeCase, open, reason, answersOf, words, explain, hash, dice, levelOf, firstsOf } = vm.runInThisContext(
-  `(() => {${code}; return { CAST, TRAITS, LEVELS, YEAR, HONEST, LIAR, Game, making, makeCase, open, reason, answersOf, words, explain, hash, dice, levelOf, firstsOf }; })()`,
-);
-const check = (ok, what) => { if (!ok) throw new Error(what); };
+const { CAST, TRAITS, LEVELS, YEAR, HONEST, LIAR, Game, making, makeCase, open, reason, answersOf, words, explain, hash, dice, levelOf, firstsOf } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
 const run = work => { for (;;) { const { value, done } = work.next(); if (done) return value; } };
 
 // ---- An independent brute force. It shares nothing with the game: it reads the English sentence that the player reads,

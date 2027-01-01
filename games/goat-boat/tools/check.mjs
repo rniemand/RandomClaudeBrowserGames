@@ -1,7 +1,7 @@
 // Checks the words, jobs and saves of Goat Boat. Usage: node games/goat-boat/tools/check.mjs
 import { check, loadRules } from '../../../shared/tools/rules.mjs';
 
-const { WORDS, JOBS, CHAPTERS, PICTURES, cast, spells, accepts, way, canOf, parOf, starsFor, answerTo, loadSave, takeSave, isOpen } = loadRules(import.meta.url, '../words.js', '../sim.js', '../art.js');
+const { WORDS, JOBS, CHAPTERS, PICTURES, cast, spells, accepts, way, canOf, parOf, starsFor, answerTo, loadSave, takeSave, isOpen } = loadRules(import.meta.url, '../../../shared/basics.js', '../words.js', '../sim.js', '../art.js');
 const all = CHAPTERS.at(-1).can;
 const words = Object.keys(WORDS);
 

@@ -320,7 +320,6 @@ const GUESTS = [
 const STARTERS = [0, GUESTS.length - 1];
 
 // Whole numbers from a save, within limits.
-const whole = (v, low, high, other = low) => (Number.isInteger(v) && v >= low && v <= high ? v : other);
 const amount = v => (Number.isFinite(v) && v >= 0 ? v : 0);
 
 class Sim {
@@ -330,14 +329,14 @@ class Sim {
     this.coins = amount(s.coins);
     this.time = amount(s.time);
     this.ups = {};
-    for (const id in UPS) this.ups[id] = whole(s.ups?.[id], 0, UPS[id].max);
+    for (const id in UPS) this.ups[id] = wholeOr(s.ups?.[id], 0, UPS[id].max);
     const list = (v, good) => (Array.isArray(v) ? [...new Set(v.filter(good))] : []);
     this.gifts = list(s.gifts, id => GIFTS.some(g => g.id === id));
     this.guests = [...STARTERS, ...list(s.guests, g => Number.isInteger(g) && g > 0 && g < GUESTS.length - 1)];
     this.looks = STARTERS.map((own, i) => (this.guests.includes(s.looks?.[i]) ? s.looks[i] : own));
     this.events = [];
     this.players = [];
-    this.setCake(whole(s.cake, 0, 1e5), s);
+    this.setCake(wholeOr(s.cake, 0, 1e5), s);
     this.paid = s.paid === 1; // The bonus for this cake has been given.
     this.setPlayers(1);
     // What was on the trains is sold, so nothing is lost.

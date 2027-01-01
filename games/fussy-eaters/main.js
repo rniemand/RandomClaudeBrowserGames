@@ -11,7 +11,6 @@ const sound = new Sounds();
 sound.on = save.sound;
 sound.listen();
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let order = null; // The guest being served: { p, guest, stretch, slips, helps, done, at, ... }. Null at the front of the café.
 let recent = []; // The last times tables asked.
 let before = null; // Levels at the start of the shift, to show what went up.
@@ -160,8 +159,7 @@ function tip(text, good = false) {
 }
 function face(name, seconds) {
   $('guest').classList.remove('hmm', 'eat', 'burp');
-  void $('guest').offsetWidth;
-  $('guest').classList.add(name);
+  replay($('guest'), name);
   if (seconds) later(seconds, () => $('guest').classList.remove(name));
 }
 
@@ -319,7 +317,7 @@ const TOOLS = {
       grid.style.setProperty('--h', p.maxRows);
       grid.style.setProperty('--food', `url("data:image/svg+xml,${encodeURIComponent(food(order.guest.food).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}")`);
       const drag = e => {
-        if (e.type === 'pointerdown') grid.setPointerCapture(e.pointerId);
+        if (e.type === 'pointerdown') grab(grid, e.pointerId);
         else if (!grid.hasPointerCapture(e.pointerId)) return; // A mouse that only rests here does nothing.
         const box = grid.getBoundingClientRect();
         this.set(p, Math.ceil(((e.clientY - box.top) / box.height) * p.maxRows), Math.ceil(((e.clientX - box.left) / box.width) * p.maxCols));

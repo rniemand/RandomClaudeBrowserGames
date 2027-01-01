@@ -15,7 +15,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/route.mjs`: finds the quickest clean way through a floor, and walks it in the real game.
 - `tools/balance.mjs`: checks floors, senses and saves.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. A tile is one metre. `x` is right and `y` is down the map (`z` when drawn). Angles are from `atan2(y, x)`, so 90 degrees is down.
 

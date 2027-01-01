@@ -2,7 +2,6 @@
 // Lengths are in metres and times in seconds. x goes right, z goes towards the viewer, and the bus stands in the middle.
 
 const TAU = Math.PI * 2;
-const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const ARENA = { w: 20, h: 13.5 }, BUS = { w: 4.7, h: 1.45 };
 const WALK = 5.7; // How fast the driver runs, before anything that changes it.
 const STOPS = 15, TIERS = 4, MOST_FOES = 100;
@@ -1110,23 +1109,23 @@ class Run {
   // A run from stored data, or null if it makes no sense.
   static load(d, chance = Math.random) {
     if (!d || typeof d !== 'object' || !own(DRIVERS, d.driver) || !Array.isArray(d.weapons) || !['shop', 'level', 'parcel', 'won', 'ready'].includes(d.phase)) return null;
-    const run = new Run({ driver: d.driver, route: whole(d.route, 0, ROUTES.length - 1), gentle: d.gentle === true, depot: counts(d.depot, DEPOT, id => DEPOT[id].most) }, chance);
-    const weapons = d.weapons.filter(w => own(WEAPONS, w?.id)).slice(0, run.slots).map(w => ({ id: w.id, tier: whole(w.tier, 1, TIERS, 1), dealt: whole(w.dealt, 0, 1e9) }));
+    const run = new Run({ driver: d.driver, route: wholeIn(d.route, 0, ROUTES.length - 1), gentle: d.gentle === true, depot: counts(d.depot, DEPOT, id => DEPOT[id].most) }, chance);
+    const weapons = d.weapons.filter(w => own(WEAPONS, w?.id)).slice(0, run.slots).map(w => ({ id: w.id, tier: wholeIn(w.tier, 1, TIERS, 1), dealt: wholeIn(w.dealt, 0, 1e9) }));
     if (!weapons.length) return null;
     run.weapons = weapons;
-    run.stop = whole(d.stop, 1, 999, 1);
-    run.tickets = whole(d.tickets, 0, 1e7);
-    run.level = whole(d.level, 1, 500, 1);
+    run.stop = wholeIn(d.stop, 1, 999, 1);
+    run.tickets = wholeIn(d.tickets, 0, 1e7);
+    run.level = wholeIn(d.level, 1, 500, 1);
     run.xp = clamp(Number.isFinite(d.xp) ? d.xp : 0, 0, levelNeeds(run.level) - 0.01);
-    run.picks = whole(d.picks, 0, run.level - 1);
-    run.parcels = whole(d.parcels, 0, 50);
+    run.picks = wholeIn(d.picks, 0, run.level - 1);
+    run.parcels = wholeIn(d.parcels, 0, 50);
     run.items = counts(d.items, ITEMS, id => ITEMS[id].most ?? 99);
     for (const id in UPGRADES) { const v = d.ups?.[id]; if (Number.isFinite(v) && v > 0) run.ups[id] = Math.min(v, UPGRADES[id][3] * 500); }
-    run.aboard = whole(d.aboard, 0, 1e5, 2);
-    run.rerolls = whole(d.rerolls, 0, 1000);
+    run.aboard = wholeIn(d.aboard, 0, 1e5, 2);
+    run.rerolls = wholeIn(d.rerolls, 0, 1000);
     run.towed = d.towed === true;
     run.won = d.won === true;
-    run.paid = whole(d.paid, 0, 1e6);
+    run.paid = wholeIn(d.paid, 0, 1e6);
     if (Array.isArray(d.bosses) && [...d.bosses].sort().join() === '0,1,2') run.bosses = [...d.bosses];
     for (const id in run.sums) run.sums[id] = clamp(Number.isFinite(d.sums?.[id]) ? d.sums[id] : 0, 0, 1e9);
     run.tally();
@@ -1135,12 +1134,12 @@ class Run {
     run.changed();
     run.phase = d.phase;
     if (run.phase === 'ready' && run.stop > 1) run.phase = 'shop';
-    const goodOffer = o => o && Number.isInteger(o.price) && o.price > 0 && (o.type === 'weapon' ? own(WEAPONS, o.id) && whole(o.tier, 1, TIERS) === o.tier : o.type === 'item' && own(ITEMS, o.id));
+    const goodOffer = o => o && Number.isInteger(o.price) && o.price > 0 && (o.type === 'weapon' ? own(WEAPONS, o.id) && wholeIn(o.tier, 1, TIERS) === o.tier : o.type === 'item' && own(ITEMS, o.id));
     const offers = Array.isArray(d.offers) ? d.offers.slice(0, 4).map(o => (goodOffer(o) ? { type: o.type, id: o.id, ...(o.type === 'weapon' && { tier: o.tier }), price: o.price, lock: o.lock === true } : null)) : [];
     run.offers = offers;
     if (run.phase === 'shop' && !Array.isArray(d.offers)) run.stock();
     if (run.phase === 'level') {
-      const ok = Array.isArray(d.choice) && d.choice.length && d.choice.length < 5 && d.choice.every(c => own(UPGRADES, c?.stat) && whole(c.rare, 1, 4) === c.rare);
+      const ok = Array.isArray(d.choice) && d.choice.length && d.choice.length < 5 && d.choice.every(c => own(UPGRADES, c?.stat) && wholeIn(c.rare, 1, 4) === c.rare);
       if (!run.picks) run.settle();
       else if (ok) run.choice = d.choice.map(({ stat, rare }) => ({ stat, rare }));
       else run.rollChoice();
@@ -1149,27 +1148,25 @@ class Run {
     return run;
   }
 }
-const own = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
-const whole = (v, low, high, otherwise = low) => (Number.isFinite(v) ? clamp(Math.floor(v), low, high) : otherwise);
 function counts(data, table, most) {
   const out = {};
-  if (data && typeof data === 'object') for (const id of Object.keys(table)) { const n = whole(data[id], 0, most(id)); if (n) out[id] = n; }
+  if (data && typeof data === 'object') for (const id of Object.keys(table)) { const n = wholeIn(data[id], 0, most(id)); if (n) out[id] = n; }
   return out;
 }
 
 // ---- what lasts ----
 class Profile {
   constructor(d = {}, chance = Math.random) {
-    this.stars = whole(d.stars, 0, 1e7);
+    this.stars = wholeIn(d.stars, 0, 1e7);
     this.depot = counts(d.depot, DEPOT, id => DEPOT[id].most);
     this.totals = Object.fromEntries(TOTALS.map(id => [id, Number.isFinite(d.totals?.[id]) ? clamp(d.totals[id], 0, 1e12) : 0]));
     // How many routes have been finished, so also the last one that is open.
-    this.open = whole(d.open, 0, ROUTES.length);
+    this.open = wholeIn(d.open, 0, ROUTES.length);
     // Per driver, how many routes of the list have been finished with them: 1 is only the first.
     this.won = counts(d.won, DRIVERS, () => ROUTES.length);
     this.badges = Array.isArray(d.badges) ? BADGES.map(b => b.id).filter(id => d.badges.includes(id)) : [];
     this.gentle = d.gentle === true;
-    this.last = { driver: own(DRIVERS, d.last?.driver) ? d.last.driver : 'gus', weapon: own(WEAPONS, d.last?.weapon) ? d.last.weapon : 'apple', route: whole(d.last?.route, 0, ROUTES.length - 1) };
+    this.last = { driver: own(DRIVERS, d.last?.driver) ? d.last.driver : 'gus', weapon: own(WEAPONS, d.last?.weapon) ? d.last.weapon : 'apple', route: wholeIn(d.last?.route, 0, ROUTES.length - 1) };
     this.run = d.run ? Run.load(d.run, chance) : null;
     if (!this.has(this.last.driver)) this.last.driver = 'gus';
     if (!DRIVERS[this.last.driver].guns.includes(this.last.weapon)) [this.last.weapon] = DRIVERS[this.last.driver].guns;

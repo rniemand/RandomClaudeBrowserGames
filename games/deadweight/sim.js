@@ -2,8 +2,7 @@
 // Needs shared/random.js and physics.js. Everything happens in a flat plane: x is right, y is up, water is at y = 0.
 // Ships and cargo are drawn in their own metres: a ship's deck is at y = 0, and cargo stands on y = 0.
 
-const limit = (n, low, high) => Math.min(high, Math.max(low, n));
-const toward = (from, to, most) => from + limit(to - from, -most, most);
+const toward = (from, to, most) => from + clamp(to - from, -most, most);
 const DEGREE = Math.PI / 180;
 const slab = (left, bottom, right, top) => [[left, bottom], [right, bottom], [right, top], [left, top]];
 
@@ -236,7 +235,7 @@ class Voyage {
     const n = Math.ceil((r - l + 2 * wide) / 0.12);
     for (let i = 0; i <= n; i++) {
       const at = l - wide + ((r - l + 2 * wide) * i) / n;
-      const low = this.under(body, limit(at, l + 1e-6, r - 1e-6));
+      const low = this.under(body, clamp(at, l + 1e-6, r - 1e-6));
       const top = this.topAt(x + at);
       if (low !== null && top - low > high) high = top - low;
     }
@@ -257,19 +256,19 @@ class Voyage {
     held.body.place();
   }
   crane() {
-    const v = limit((this.aim - this.x) * 5, -CRANE.quick, CRANE.quick), was = this.v;
+    const v = clamp((this.aim - this.x) * 5, -CRANE.quick, CRANE.quick), was = this.v;
     this.v = toward(this.v, v, CRANE.pull * TICK);
-    this.x = limit(this.x + this.v * TICK, -CRANE.reach, CRANE.reach);
+    this.x = clamp(this.x + this.v * TICK, -CRANE.reach, CRANE.reach);
     const pull = (this.v - was) / TICK;
     const breeze = 0.35 * Math.min(1, this.ran / TIDE) * Math.sin(this.steps * TICK * 0.8);
     this.sway += (-(GRAVITY * Math.sin(this.swing)) - pull * CRANE.sway * Math.cos(this.swing) + breeze) / CRANE.rope * TICK - this.sway * CRANE.still * TICK;
-    this.swing = limit(this.swing + this.sway * TICK, -1, 1);
+    this.swing = clamp(this.swing + this.sway * TICK, -1, 1);
     if (this.held) {
       this.held.turned = toward(this.held.turned, this.held.turns, 5 * TICK);
       this.hang();
       const room = this.room();
       // Up smartly, down gently.
-      this.hook += limit((room - this.hook) * 6, -CRANE.hoist * 0.6, CRANE.hoist) * TICK;
+      this.hook += clamp((room - this.hook) * 6, -CRANE.hoist * 0.6, CRANE.hoist) * TICK;
       this.hang();
     } else if (this.phase === 'load' && this.next < this.manifest.length && (this.wait -= TICK) <= 0) {
       this.take();
@@ -327,9 +326,9 @@ class Voyage {
       const now = this.coming();
       // The next wave can be on its way before the last has passed.
       if (now && now.wave !== this.warned) { this.warned = now.wave; this.events.push({ type: 'warn', side: now.side, size: now.size }); }
-      this.ballast = toward(this.ballast, limit(this.helm, -1, 1), 2.2 * TICK);
+      this.ballast = toward(this.ballast, clamp(this.helm, -1, 1), 2.2 * TICK);
       const wind = this.wind();
-      for (const { body } of this.cargo) body.fx += wind * body.mass * limit(0.4 + body.y / 9, 0.4, 1.2);
+      for (const { body } of this.cargo) body.fx += wind * body.mass * clamp(0.4 + body.y / 9, 0.4, 1.2);
       if (this.sailed >= STORM.length) this.finish(true);
     } else this.ballast = toward(this.ballast, 0, TICK);
     this.sea();
@@ -385,7 +384,6 @@ class Voyage {
 const newSave = () => ({ version: 1, sound: true, ship: 'patience', delivered: 0, voyages: 0, best: {}, days: {} });
 const wholeUpTo = (n, most) => Number.isInteger(n) && n >= 0 && n <= most;
 const MOST = 1e5; // no voyage can score this much
-const isObject = o => !!o && typeof o === 'object' && !Array.isArray(o);
 
 // Takes lasting results from stored data into `save`, checking each and keeping the better one.
 function takeResults(save, data) {
@@ -468,7 +466,7 @@ class Player {
     if (v.phase === 'sail') {
       const w = v.coming();
       // Lean against the wave, and otherwise against the list.
-      v.helm = style.helm ? limit((v.hull.a * 5 + v.hull.w * 3 - (w ? w.side * w.size * (w.soon < 0.5 ? 0.7 : 0) : 0)) * style.helm, -1, 1) : 0;
+      v.helm = style.helm ? clamp((v.hull.a * 5 + v.hull.w * 3 - (w ? w.side * w.size * (w.soon < 0.5 ? 0.7 : 0) : 0)) * style.helm, -1, 1) : 0;
       return;
     }
     if (v.phase !== 'load') return;
@@ -480,7 +478,7 @@ class Player {
       this.since = 0;
       v.held.turns = this.plan.turns;
     }
-    v.aim = limit(this.plan.x, -CRANE.reach, CRANE.reach);
+    v.aim = clamp(this.plan.x, -CRANE.reach, CRANE.reach);
     this.since += TICK;
     const there = Math.abs(v.x - this.plan.x) < 0.06 && Math.abs(v.v) < 0.1 && v.held.turned === v.held.turns && v.hook - v.room() < 0.25;
     const calm = Math.abs(v.swing) < style.calm && Math.abs(v.sway) < style.calm;

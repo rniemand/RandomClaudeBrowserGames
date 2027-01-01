@@ -6,16 +6,8 @@ const MAX_BITS = 460;
 const MAX_SPLATS = 90;
 const TERRACE = 0.7;       // how high the neighbours stand
 const PITCH = 0.92;        // how steeply the camera looks down
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const paper = (w, h, draw) => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  draw(canvas.getContext('2d'), w, h);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-};
+const paper = (w, h, draw) => canvasTexture(w, h, draw, { sharp: 4 });
 
 class World {
   constructor(canvas) {
@@ -184,8 +176,7 @@ class World {
     return hit ? { x: Math.max(-HALF, Math.min(HALF, hit.x)), z: Math.max(FAR + 2, Math.min(0.3, hit.z)) } : null;
   }
   spot(x, y, z) {
-    this.point.set(x, y, z).project(this.camera);
-    return { x: (this.point.x + 1) / 2 * this.size.w, y: (1 - this.point.y) / 2 * this.size.h };
+    return onScreen(this.point.set(x, y, z), this.camera, this.size);
   }
 
   // For a new season.
@@ -279,15 +270,6 @@ class World {
     const c = this.shadeOf(color);
     this.tint(mesh, i, c.r * more, c.g * more, c.b * more);
   }
-  done(mesh, count) {
-    mesh.count = count;
-    mesh.instanceMatrix.clearUpdateRanges();
-    mesh.instanceMatrix.addUpdateRange(0, count * 16);
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor.clearUpdateRanges();
-    mesh.instanceColor.addUpdateRange(0, count * 3);
-    mesh.instanceColor.needsUpdate = true;
-  }
   draw(sim, dt) {
     this.time += dt;
     this.reach = sim.stats.reach;
@@ -297,7 +279,7 @@ class World {
     this.drawShots(sim);
     this.drawHand(sim, dt);
     this.drawEffects(sim, dt);
-    this.done(this.shades, this.dark);
+    drawMany(this.shades, this.dark);
     this.spin += ((sim.turbo ? 3 : 0.8 + sim.heat * 0.6) - this.spin) * Math.min(1, dt * 3);
     this.rollers[0].rotation.x += this.spin * dt * 7;
     this.rollers[1].rotation.x -= this.spin * dt * 7;
@@ -357,8 +339,8 @@ class World {
       this.shade(v.x, v.z, s * 0.95);
       if (v.kind === 'garlic' && !sim.has('garlic', 'black') && dt && Math.random() < dt * 5) this.bitList.length < MAX_BITS && this.bitList.push({ x: v.x + Math.random() * 2 - 1, y: 1, z: v.z + Math.random() * 2 - 1, vx: 0, vy: 1.6, vz: 0, spin: 0, t: 0.8, size: 0.16, color: 0xb8e06a, light: true });
     }
-    for (const kind in this.herds) this.done(this.herds[kind], counts[kind]);
-    this.done(this.stars, stars);
+    for (const kind in this.herds) drawMany(this.herds[kind], counts[kind]);
+    drawMany(this.stars, stars);
     for (const id in this.bosses) this.bosses[id].visible = bossSeen?.boss === id;
     if (!bossSeen) return;
     const v = bossSeen, b = this.bosses[v.boss] ??= this.makeBoss(v.boss), step = Math.sin(this.time * (v.mood === 'charge' ? 16 : 4)), glow = v.mood === 'glow' ? 0.55 + 0.4 * Math.sin(this.time * 18) : v.hurt ? 0.2 : 0;
@@ -379,7 +361,7 @@ class World {
       const i = counts[t.kind]++, kick = Math.max(0, 1 - t.fired * 5), mesh = this.troops[t.kind];
       this.place(mesh, i, t.x, TERRACE + Math.abs(Math.sin(this.time * 3 + t.x * 5)) * 0.03 + sim.heat * Math.abs(Math.sin(this.time * 11 + t.x * 3)) * 0.12, t.z + kick * 0.14, 0.62, 0.62, 0.62, -(t.look ?? 0) * 0.8, kick * 0.12, 0);
     }
-    for (const kind in this.troops) this.done(this.troops[kind], counts[kind]);
+    for (const kind in this.troops) drawMany(this.troops[kind], counts[kind]);
   }
   drawShots(sim) {
     let balls = 0, forks = 0;
@@ -399,8 +381,8 @@ class World {
       else if (s.kind === 'hose') for (let i = 0; i < 3; i++) ball(x + (s.x - s.toX) * i * 0.03, y + i * 0.05, z + (s.z - s.toZ) * i * 0.03, 0.17 - i * 0.03, 0x7ad0ff);
       else for (let i = 0; i < 3; i++) ball(x + Math.sin(this.time * 20 + i * 2) * 0.25, y + Math.cos(this.time * 23 + i * 2) * 0.2, z + i * 0.15, 0.1, i % 2 ? 0x3a2430 : 0xffc21a);
     }
-    this.done(this.balls, balls);
-    this.done(this.forks, forks);
+    drawMany(this.balls, balls);
+    drawMany(this.forks, forks);
   }
   drawHand(sim, dt) {
     const h = sim.hand, r = sim.stats.reach, sweeping = (h.down || h.flick > 0) && (h.speed ?? 0) > 2.5;
@@ -435,7 +417,7 @@ class World {
       this.place(this.splats, n, p.x, 0.035, p.z, p.r * Math.min(1, p.left), 1, p.r * Math.min(1, p.left));
       this.paintOne(this.splats, n++, 0x7aa02a, 0.8);
     }
-    this.done(this.splats, n);
+    drawMany(this.splats, n);
     n = 0;
     for (const r of this.ringList) {
       r.t += dt;
@@ -444,7 +426,7 @@ class World {
       this.paintOne(this.rings, n++, r.color, 1 - k * 0.6);
     }
     this.ringList = this.ringList.filter(r => r.t < r.last);
-    this.done(this.rings, n);
+    drawMany(this.rings, n);
     n = 0;
     for (const b of this.bitList) {
       b.t -= dt;
@@ -458,6 +440,6 @@ class World {
       this.paintOne(this.bits, n++, b.color);
     }
     this.bitList = this.bitList.filter(b => b.t > 0);
-    this.done(this.bits, n);
+    drawMany(this.bits, n);
   }
 }

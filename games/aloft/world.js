@@ -3,10 +3,10 @@ const World = (() => {
   'use strict';
   const T = THREE,
     W = Math.sqrt(3),
-    CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    CALM = calm.matches;
   const pos = (q, r) => [W * (q + r / 2), 1.5 * r];
 
-  const canvas = document.getElementById('view');
+  const canvas = $('view');
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = T.NeutralToneMapping;

@@ -2,14 +2,9 @@
 // Usage: node games/lamplighter/tools/balance.mjs [puzzles per difficulty]
 // SHOW=1 also draws one puzzle of each. SPREAD=1 ignores the wanted ratings, to see what a recipe gives by itself.
 // It fails if the solver disagrees with brute force, a puzzle breaks its own rules, or a save does not load again.
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { check, loadRules } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Game, SPECS, FIRST_DAY, addDays, making, makeTown, shine, solve, isSolved, dice, hash, streakOf, bestStreak, specFor } = vm.runInThisContext(
-  `(() => {${code}; return { Game, SPECS, FIRST_DAY, addDays, making, makeTown, shine, solve, isSolved, dice, hash, streakOf, bestStreak, specFor }; })()`,
-);
-const check = (ok, what) => { if (!ok) throw new Error(what); };
+const { Game, SPECS, FIRST_DAY, addDays, making, makeTown, shine, solve, isSolved, dice, hash, streakOf, bestStreak, specFor } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const key = pieces => JSON.stringify(Object.entries(pieces).sort((a, b) => a[0] - b[0]));
 const make = (seed, spec) => { const work = making(seed, spec); for (;;) { const { value, done } = work.next(); if (done) return value; } };
 

@@ -1,10 +1,9 @@
 // Checks every floor and the saves. Usage: node games/nightshift/tools/balance.mjs (from the repo root)
-import { check, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, same, spread, worker } from '../../../shared/tools/rules.mjs';
 import { blunder, route, rules, walk } from './route.mjs';
 
 const { FLOORS, TILES, Night, CRASH, GUARD, COATS, badgeCount, loadSave, newSave, opened, settle, takeResults } = rules;
 const STARTS = [0, 3, 7, 12, 18]; // seconds after the guards begin their rounds
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const end = n => ({ phase: n.phase, seen: n.seen, broken: n.broken, clock: n.clock });
 
 function play({ i }) {

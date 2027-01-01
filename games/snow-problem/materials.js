@@ -19,20 +19,17 @@ const brickMap = once(() => pixels((i, x, y) => {
   return gap ? [1.1, 1.3, 1.4].map(c => c * 0.62) : [v, v, v];
 }, { repeat: 0.55 }));
 
-const made = new Map();
-const material = (key, make) => made.get(key) ?? made.set(key, make()).get(key);
-const standard = options => new THREE.MeshStandardMaterial(options);
-const worn = (color, roughness = 0.5) => material(`worn${color},${roughness}`, () => standard({ color, map: paintMap(), roughness, metalness: 0.1, bumpMap: grainMap(), bumpScale: 0.25 }));
-const steel = (color = 0xa9afb5) => material(`steel${color}`, () => standard({ color, roughnessMap: roughMap(), roughness: 0.75, metalness: 0.95 }));
-const timber = (color = 0xa58d72) => material(`wood${color}`, () => standard({ color, map: woodMap(), bumpMap: streakMap(), roughness: 0.85 }));
-const boards = color => material(`boards${color}`, () => standard({ color, map: boardMap(), roughness: 0.8 }));
-const bricks = color => material(`bricks${color}`, () => standard({ color, map: brickMap(), roughness: 0.92 }));
-const plaster = color => material(`plaster${color}`, () => standard({ color, map: paintMap(), bumpMap: grainMap(), bumpScale: 1, roughness: 0.95 }));
-const cloth = color => material(`cloth${color}`, () => standard({ color, bumpMap: grainMap(), bumpScale: 1.6, roughness: 0.95 }));
-const rubber = (color = 0x1a1b1d) => material(`rubber${color}`, () => standard({ color, roughness: 0.88 }));
-const plain = (color, roughness = 0.45) => material(`plain${color},${roughness}`, () => standard({ color, roughness, side: THREE.DoubleSide }));
-const glass = () => material('glass', () => standard({ color: 0x17222b, roughness: 0.08, metalness: 0.6 }));
-const lamp = (color, glow = 1.6) => material(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 }));
+const worn = (color, roughness = 0.5) => keep(`worn${color},${roughness}`, () => standard({ color, map: paintMap(), roughness, metalness: 0.1, bumpMap: grainMap(), bumpScale: 0.25 }));
+const steel = (color = 0xa9afb5) => keep(`steel${color}`, () => standard({ color, roughnessMap: roughMap(), roughness: 0.75, metalness: 0.95 }));
+const timber = (color = 0xa58d72) => keep(`wood${color}`, () => standard({ color, map: woodMap(), bumpMap: streakMap(), roughness: 0.85 }));
+const boards = color => keep(`boards${color}`, () => standard({ color, map: boardMap(), roughness: 0.8 }));
+const bricks = color => keep(`bricks${color}`, () => standard({ color, map: brickMap(), roughness: 0.92 }));
+const plaster = color => keep(`plaster${color}`, () => standard({ color, map: paintMap(), bumpMap: grainMap(), bumpScale: 1, roughness: 0.95 }));
+const cloth = color => keep(`cloth${color}`, () => standard({ color, bumpMap: grainMap(), bumpScale: 1.6, roughness: 0.95 }));
+const rubber = (color = 0x1a1b1d) => keep(`rubber${color}`, () => standard({ color, roughness: 0.88 }));
+const plain = (color, roughness = 0.45) => keep(`plain${color},${roughness}`, () => standard({ color, roughness, side: THREE.DoubleSide }));
+const glass = () => keep('glass', () => standard({ color: 0x17222b, roughness: 0.08, metalness: 0.6 }));
+const lamp = (color, glow = 1.6) => keep(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 }));
 const drift = once(() => standard({ color: 0xeef3fa, bumpMap: grainMap(), bumpScale: 1.2, roughness: 0.95 }));
 const striped = once(() => standard({ roughness: 0.4, map: canvasTexture(64, 64, c => {
   c.fillStyle = '#f1efe9';

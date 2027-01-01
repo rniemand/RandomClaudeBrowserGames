@@ -214,16 +214,7 @@
   const nextStep = lv => (lv < 10 ? 10 : lv < 25 ? 25 : (Math.floor(lv / 25) + 1) * 25);
   const perk = (S, id) => S.perks[id] || 0;
 
-  function rng(seed) {
-    // mulberry32
-    let a = seed >>> 0;
-    return () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  const rng = seed => dice(seed).fraction;
 
   function newGame(seed = (Math.random() * 2 ** 32) >>> 0) {
     const S = {
@@ -737,6 +728,5 @@
     chartersOpen,
     offline,
   };
-  if (typeof module !== 'undefined') module.exports = api;
-  else root.Sim = api;
+  root.Sim = api;
 })(this);

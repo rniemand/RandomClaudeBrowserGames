@@ -1,9 +1,6 @@
 // Clearfell: input, panels, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'clearfell-save';
-const TAB = Math.random().toString(36).slice(2); // tells this tab's saves from another tab's
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+slot = new SaveSlot('clearfell-save');
 
 const sound = new Sound();
 const world = new World($('view'));
@@ -11,23 +8,18 @@ let sim = new Sim();
 let many = 1;
 let tab = '';
 let mode = ''; // '', 'mill' or 'gale': what the next press on the globe does
-let stopped = false; // another tab has taken over
 let away = null; // set while catching up on time away
 let lastSeen = Date.now();
 let idle = 0;
 
 // ---------------------------------------------------------------- numbers and words
 
-const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 function fmt(n, small = false) {
   if (n < 1000) return small && n < 100 && n % 1 ? n.toFixed(n < 10 ? 2 : 1).replace(/\.?0+$/, '') : Math.floor(n).toString();
-  const e = Math.floor(Math.log10(n) / 3 + 1e-9);
-  if (e >= UNITS.length) return n.toExponential(2).replace('+', '');
-  const v = n / 1000 ** e;
-  return (v < 10 ? (Math.floor(v * 100) / 100).toFixed(2) : v < 100 ? (Math.floor(v * 10) / 10).toFixed(1) : Math.floor(v)) + UNITS[e];
+  return compact(n, { ends: CAPITALS, down: true, digits: 2 });
 }
 const pct = v => `${Math.round(v * 100)}%`;
-function span(seconds) {
+function timeText(seconds) {
   const m = Math.floor(seconds / 60);
   if (m < 1) return 'under a minute';
   if (m < 60) return `${m} min`;
@@ -64,14 +56,14 @@ const GROVE_TEXT = {
   domino: () => 'Each toppling tree can take 1 more with it',
 };
 
-const drawn = new Map(); // last value written to each element, so unchanged ones are left alone
-function write(el, value, apply = (e, v) => (e.textContent = v)) {
+const seen = new Map(); // last value written to each element, so unchanged ones are left alone
+function update(el, value, apply = setText) {
   if (typeof el === 'string') el = $(el);
-  let seen = drawn.get(el);
-  if (!seen) drawn.set(el, (seen = new Map()));
-  const key = apply.name || apply.toString();
-  if (seen.get(key) === value) return;
-  seen.set(key, value);
+  if (!seen.has(el)) seen.set(el, new Map());
+  const last = seen.get(el);
+  const key = apply.name || String(apply); // most are made anew for each call
+  if (last.get(key) === value) return;
+  last.set(key, value);
   apply(el, value);
 }
 const fill = (el, v) => (el.style.transform = `scaleX(${v})`);
@@ -119,30 +111,30 @@ function drawRow(key, set, def, text, cost, can) {
   const r = rows[key];
   const level = set[key];
   const full = level >= def.max;
-  write(r.level, String(level));
-  write(r.log, Math.min(level, 7), (e, v) => e.style.setProperty('--rings', v));
-  write(r.cost, full ? (key in sim.settings ? (sim.settings[key] ? 'On' : 'Off') : 'Full') : cost);
-  write(r.button, `${can ? 'can' : ''}${full ? ' full' : ''}`, (e, v) => (e.className = v));
-  if (text !== null) write(r.text, text);
+  update(r.level, String(level));
+  update(r.log, Math.min(level, 7), (e, v) => e.style.setProperty('--rings', v));
+  update(r.cost, full ? (key in sim.settings ? (sim.settings[key] ? 'On' : 'Off') : 'Full') : cost);
+  update(r.button, `${can ? 'can' : ''}${full ? ' full' : ''}`, (e, v) => (e.className = v));
+  if (text !== null) update(r.text, text);
 }
 function drawPanels() {
   const { fx } = sim;
-  write('coins', fmt(sim.coins));
-  write('income', `${fmt(sim.income * 60)} a minute`);
-  write('worldName', worldName(sim.world));
-  write('left', sim.cleared ? 'clear' : `${sim.standing.toLocaleString()} left`);
-  write('bar', step(1 - sim.standing / sim.globe.count), fill);
-  write('trait', sim.globe.type.trait);
-  write('acorns', sim.acorns || sim.seasons ? fmt(sim.acorns) : '');
+  update('coins', fmt(sim.coins));
+  update('income', `${fmt(sim.income * 60)} a minute`);
+  update('worldName', worldName(sim.world));
+  update('left', sim.cleared ? 'clear' : `${sim.standing.toLocaleString()} left`);
+  update('bar', step(1 - sim.standing / sim.globe.count), fill);
+  update('trait', sim.globe.type.trait);
+  update('acorns', sim.acorns || sim.seasons ? fmt(sim.acorns) : '');
 
   const next = GOALS.find(g => !sim.goals.includes(g.id));
   if (next) {
     const now = Math.min(next.at, next.of(sim));
-    write('goalText', `Next: ${next.text}${next.at > 1 ? ` (${fmt(now)} of ${fmt(next.at)})` : ''}`);
-    write('goalBar', step(now / next.at), fill);
+    update('goalText', `Next: ${next.text}${next.at > 1 ? ` (${fmt(now)} of ${fmt(next.at)})` : ''}`);
+    update('goalBar', step(now / next.at), fill);
   } else {
-    write('goalText', 'Every goal met. The forest is in awe.');
-    write('goalBar', 1, fill);
+    update('goalText', 'Every goal met. The forest is in awe.');
+    update('goalBar', 1, fill);
   }
 
   // The before-and-after text only changes when something is bought.
@@ -156,17 +148,17 @@ function drawPanels() {
       const text = fresh || !rows[key].text.textContent ? (full ? 'As good as it gets' : GOODS_TEXT[key](fx, peek(sim.goods, key))) : null;
       drawRow(key, sim.goods, GOODS[key], text, `${q.n > 1 ? `${q.n} for ` : ''}${fmt(q.cost)}`, q.ok);
     }
-  write('recall', sim.mills.length < 2 || sim.kitsLeft > 0 || sim.cleared, hide);
+  update('recall', sim.mills.length < 2 || sim.kitsLeft > 0 || sim.cleared, hide);
   if (tab === 'grove') {
     const gain = sim.harvest;
-    write(
+    update(
       'regrowText',
       gain
         ? `Let the forest grow back and this season's felling is worth ${count(gain, 'acorn')}. You start again on Thimble. Acorns and what you buy with them stay.`
         : 'Fell more of this world to earn acorns. They buy upgrades that last for good.',
     );
-    write('regrow', gain < 1, (e, v) => (e.disabled = v));
-    write('regrow', gain ? `Regrow for ${fmt(gain)}` : 'Nothing to gather yet');
+    update('regrow', gain < 1, (e, v) => (e.disabled = v));
+    update('regrow', gain ? `Regrow for ${fmt(gain)}` : 'Nothing to gather yet');
     for (const key in GROVE) {
       const cost = sim.grovePrice(key);
       const level = sim.grove[key];
@@ -175,10 +167,10 @@ function drawPanels() {
     }
   }
   if (tab === 'goals') {
-    write('goalNote', `${sim.goals.length} of ${GOALS.length} met. Each adds ${pct(GOAL_BONUS)} to the price of timber for good.`);
+    update('goalNote', `${sim.goals.length} of ${GOALS.length} met. Each adds ${pct(GOAL_BONUS)} to the price of timber for good.`);
     const left = GOALS.filter(g => !sim.goals.includes(g.id));
     const met = GOALS.filter(g => sim.goals.includes(g.id));
-    write(
+    update(
       'goalList',
       [
         ...left.map(g => {
@@ -192,8 +184,8 @@ function drawPanels() {
   }
   if (tab === 'more') {
     const t = sim.total;
-    write('stats', list({ 'Trees felled': fmt(t.trees), 'By your own hand': fmt(t.hand), 'Amber trees': fmt(t.amber), 'Longest topple': fmt(t.chain), 'Most worlds in a season': fmt(sim.best), Season: fmt(sim.seasons + 1), 'Time worked': span(t.time) }), html);
-    write('sound', sim.settings.sound ? 'Sound is on' : 'Sound is off');
+    update('stats', list({ 'Trees felled': fmt(t.trees), 'By your own hand': fmt(t.hand), 'Amber trees': fmt(t.amber), 'Longest topple': fmt(t.chain), 'Most worlds in a season': fmt(sim.best), Season: fmt(sim.seasons + 1), 'Time worked': timeText(t.time) }), html);
+    update('sound', sim.settings.sound ? 'Sound is on' : 'Sound is off');
   }
   drawStage();
 }
@@ -214,8 +206,8 @@ function drawStage() {
     placing: () => `Press ${sim.grove.airlift ? 'any land' : 'cleared ground'} near the trees.`,
     kits: () => `${count(sim.kitsLeft, 'sawmill')} ready to set down.`,
   }[kind];
-  write('banner', !kind, hide);
-  if (kind) write('bannerText', text());
+  update('banner', !kind, hide);
+  if (kind) update('bannerText', text());
   if (kind !== bannerKind) {
     bannerKind = kind;
     const buttons = { cleared: [['Move on', moveOn, 'go']], placing: [['Place for me', autoPlace, 'plain'], ['Later', () => (mode = ''), 'plain']], kits: [['Pick a spot', () => (mode = 'mill'), 'go'], ['Place for me', autoPlace, 'plain']] }[kind] || [];
@@ -232,19 +224,19 @@ function drawStage() {
       }),
     );
   }
-  write('gale', !sim.grove.gale || sim.cleared, hide);
+  update('gale', !sim.grove.gale || sim.cleared, hide);
   if (sim.grove.gale) {
     const share = sim.charge / sim.galeNeeds;
-    write('galeFill', step(share), fill);
-    write('gale', `${share >= 1 ? 'ready' : ''} ${mode === 'gale' ? 'armed' : ''}`, (e, v) => (e.className = v));
-    write('galeText', mode === 'gale' ? 'Now press the forest' : share >= 1 ? 'Gale is ready' : `Gale ${Math.floor(share * 100)}%`);
+    update('galeFill', step(share), fill);
+    update('gale', `${share >= 1 ? 'ready' : ''} ${mode === 'gale' ? 'armed' : ''}`, (e, v) => (e.className = v));
+    update('galeText', mode === 'gale' ? 'Now press the forest' : share >= 1 ? 'Gale is ready' : `Gale ${Math.floor(share * 100)}%`);
   }
   let hint = '';
   if (sim.total.hand < 3 && !sim.seasons) hint = 'Hold down on the trees to swing your axe';
   else if (sim.frenzy > 0) hint = `Amber rush: everyone swings twice as fast, ${Math.ceil(sim.frenzy)} s`;
   else if (sim.amber && !sim.total.amber) hint = 'An amber tree! Cut it down yourself before it fades';
-  write('hint', !hint || !!kind, hide);
-  if (hint) write('hint', hint);
+  update('hint', !hint || !!kind, hide);
+  if (hint) update('hint', hint);
 }
 function moveOn() {
   if (!sim.moveOn()) return;
@@ -253,7 +245,7 @@ function moveOn() {
 function autoPlace() {
   const p = sim.bestSpot();
   if (p && sim.place(p)) world.face(p, 0.5);
-  else toast('No spot would help yet. Clear more ground first.');
+  else say('No spot would help yet. Clear more ground first.');
   mode = '';
 }
 
@@ -281,12 +273,7 @@ function setMany(n) {
 }
 for (const b of document.querySelectorAll('[data-many]')) b.addEventListener('click', () => setMany(Number(b.dataset.many)));
 
-let toastLeft = 0;
-function toast(text) {
-  $('toast').textContent = text;
-  $('toast').classList.add('on');
-  toastLeft = 3.5;
-}
+const say = (text, seconds = 3.5) => toast(text, null, seconds, true);
 
 // ---------------------------------------------------------------- numbers floating over the globe
 
@@ -331,7 +318,7 @@ view.addEventListener('contextmenu', e => e.preventDefault());
 view.addEventListener('pointerdown', e => {
   if (away || stopped) return;
   sound.start();
-  view.setPointerCapture(e.pointerId);
+  grab(view, e.pointerId);
   pointers.set(e.pointerId, [e.clientX, e.clientY]);
   hover = [e.clientX, e.clientY];
   idle = 0;
@@ -346,7 +333,7 @@ view.addEventListener('pointerdown', e => {
   if (e.button || !p) turning = true;
   else if (mode === 'mill') {
     const problem = sim.canPlace(p);
-    if (problem) toast(problem);
+    if (problem) say(problem);
     else {
       sim.place(p);
       if (sim.kitsLeft < 1) mode = '';
@@ -473,7 +460,7 @@ function handleEvents() {
         world.show(sim);
         world.face(sim.globe.start);
         world.zoom = 1;
-        toast(`${worldName(sim.world)}: ${sim.standing.toLocaleString()} trees`);
+        say(`${worldName(sim.world)}: ${sim.standing.toLocaleString()} trees`);
         break;
       case 'fell':
         world.fell(e);
@@ -504,7 +491,7 @@ function handleEvents() {
         world.blow(e);
         break;
       case 'goal':
-        toast(`Goal met: ${e.goal.text}`);
+        say(`Goal met: ${e.goal.text}`);
         break;
       case 'cleared':
         save();
@@ -521,19 +508,9 @@ function save() {
   // While catching up, the save on disk still holds the moment the player left.
   if (stopped || away) return;
   sinceSave = 0;
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...sim.save(), at: Date.now(), tab: TAB }));
-  } catch {
-    if (!save.warned) toast('This browser is not keeping saves. Use Export to keep your progress.');
-    save.warned = true;
-  }
-}
-function readSave() {
-  try {
-    return localStorage.getItem(SAVE_KEY);
-  } catch {
-    return null; // storage is blocked
-  }
+  if (slot.write({ ...sim.save(), at: Date.now(), tab: thisTab.id }) || save.warned) return;
+  say('This browser is not keeping saves. Use Export to keep your progress.');
+  save.warned = true;
 }
 function adopt(data) {
   // Built apart first, so a broken save cannot spoil the game in progress.
@@ -549,29 +526,17 @@ function adopt(data) {
   sim.events.length = 0;
   drawPanels();
 }
-addEventListener('storage', e => {
-  if (e.key !== SAVE_KEY || !e.newValue || stopped) return;
-  try {
-    if (JSON.parse(e.newValue).tab === TAB) return;
-  } catch {
-    return;
-  }
-  stopped = true;
-  away = null;
-  $('otherBox').showModal();
+guardGame(save, {
+  stop() { away = null; },
+  again() {
+    const data = slot.read();
+    try {
+      if (data) adopt(data);
+    } catch { /* Nothing usable there, so carry on with this tab's game. */ }
+    lastSeen = Date.now();
+    save();
+  },
 });
-$('otherBox').addEventListener('close', () => {
-  stopped = false;
-  try {
-    adopt(JSON.parse(readSave()));
-  } catch {} // nothing usable there, so carry on with this tab's game
-  lastSeen = Date.now();
-  save();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
-});
-addEventListener('pagehide', save);
 
 const pack = data => btoa(JSON.stringify(data));
 $('saves').addEventListener('click', () => {
@@ -596,7 +561,7 @@ $('import').addEventListener('click', () => {
     adopt(data);
     save();
     $('saveBox').close();
-    toast('Save imported');
+    say('Save imported');
   } catch {
     $('saveNote').textContent = 'That is not a Clearfell save. Nothing was changed.';
   }
@@ -617,7 +582,7 @@ $('reset').addEventListener('click', () =>
     openTab('supplies');
     handleEvents();
     save();
-    toast('A fresh start');
+    say('A fresh start');
   }),
 );
 $('regrow').addEventListener('click', () => {
@@ -627,7 +592,7 @@ $('regrow').addEventListener('click', () => {
     mode = '';
     save();
     drawPanels();
-    if (gain) toast(`The forest is back. You have ${count(sim.acorns, 'acorn')} to plant.`);
+    if (gain) say(`The forest is back. You have ${count(sim.acorns, 'acorn')} to plant.`);
   });
 });
 $('sound').addEventListener('click', () => {
@@ -655,9 +620,7 @@ function catchUp() {
   }
   if (away.left > 0) {
     if (away.work > 900) {
-      $('toast').textContent = `Counting the logs, ${Math.floor(100 * (1 - away.left / away.work))}%`;
-      $('toast').classList.add('on');
-      toastLeft = 0.3;
+      say(`Counting the logs, ${Math.floor(100 * (1 - away.left / away.work))}%`, 0.3);
     }
     return;
   }
@@ -673,7 +636,7 @@ function catchUp() {
   const { fx } = sim;
   const trees = sim.total.trees - a.trees;
   const cap = fx.awayHours * 3600;
-  $('awayText').textContent = sim.fx.crewSize ? `You were gone for ${span(a.seconds)}. The crew kept working.` : `You were gone for ${span(a.seconds)}. Hire a woodcutter and the work goes on without you.`;
+  $('awayText').textContent = sim.fx.crewSize ? `You were gone for ${timeText(a.seconds)}. The crew kept working.` : `You were gone for ${timeText(a.seconds)}. Hire a woodcutter and the work goes on without you.`;
   const found = { 'Trees felled': fmt(trees), 'Coins earned': fmt(sim.total.coins - a.coins) };
   if (sim.world > a.world) found['Moved on to'] = worldName(sim.world);
   const bought = Object.values(sim.goods).reduce((x, y) => x + y, 0) - a.bought;
@@ -696,13 +659,8 @@ function resize() {
 }
 addEventListener('resize', resize);
 
-let lastTime = performance.now();
 let sinceDraw = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = clamp((now - lastTime) / 1000, 0, 0.1);
-  lastTime = now;
+function tick(dt) {
   if (stopped) return;
   // A hidden tab gets no frames, so a long gap means the player was elsewhere.
   const gap = (Date.now() - lastSeen) / 1000;
@@ -716,7 +674,7 @@ function frame(now) {
   }
   if (!away) handleEvents();
   drawFloats(dt);
-  if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').classList.remove('on');
+  messageTick(dt);
   if (!away) world.render(dt, pointerLook());
   sinceDraw += dt;
   if (sinceDraw > 0.15 && !away) {
@@ -727,27 +685,23 @@ function frame(now) {
   if (sinceSave > 10) save();
 }
 
-const text = readSave();
-let lost = false;
-if (text) {
+const stored = slot.read();
+if (stored) {
   try {
-    const saved = JSON.parse(text);
-    adopt(saved);
+    adopt(stored);
     // A clock that has gone backwards gives a negative time, which counts as none.
-    leaveFor((Date.now() - saved.at) / 1000);
+    leaveFor((Date.now() - stored.at) / 1000);
   } catch {
-    // Keep the unreadable save under another name rather than writing over it.
-    lost = true;
-    localStorage.setItem(`${SAVE_KEY}-unreadable`, text);
+    slot.keepDamaged(stored);
   }
 }
 handleEvents();
-if (lost) toast('Your save could not be read, so this is a new game.');
+if (slot.damaged) say('Your save could not be read, so this is a new game.');
 if (!world.g) world.show(sim);
 openTab('supplies');
 setMany(1);
 resize();
-requestAnimationFrame(frame);
+runLoop(tick);
 
 // ---- controller ----
 usePad({

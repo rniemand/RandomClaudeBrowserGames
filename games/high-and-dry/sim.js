@@ -79,7 +79,6 @@ const STALE = 0.4;
 const AWAY = 0.5;
 const AWAY_TIME = 8 * 3600;
 
-const limit = (v, low, high) => Math.min(high, Math.max(low, v));
 
 // Where a plot is, counted in turns round the city from the top. Drawing uses this too.
 const turnOf = i => {
@@ -101,7 +100,7 @@ for (let i = 0; i < LAST; i++) {
     }
   }
 }
-const needOf = level => 8 * 2.4 ** Math.min(level, 10) * 2.05 ** limit(level - 10, 0, 10) * 3.76 ** Math.max(0, level - 20);
+const needOf = level => 8 * 2.4 ** Math.min(level, 10) * 2.05 ** clamp(level - 10, 0, 10) * 3.76 ** Math.max(0, level - 20);
 const doubled = n => Math.floor(n / MILE);
 
 class Sim {
@@ -418,10 +417,10 @@ class Sim {
   }
   // The city goes on while nobody is looking, only slower. Nothing is chosen, unless there is a council.
   catchUp(seconds) {
-    const time = limit(seconds, 0, this.gifts.watch ? AWAY_TIME * 2 : AWAY_TIME);
+    const time = clamp(seconds, 0, this.gifts.watch ? AWAY_TIME * 2 : AWAY_TIME);
     const { earned } = this.stats;
     const { level } = this;
-    const steps = Math.ceil(limit(time / 10, 1, 500));
+    const steps = Math.ceil(clamp(time / 10, 1, 500));
     const dt = (time / steps) * (time < 60 || this.gifts.watch ? 1 : AWAY);
     this.breath = null;
     for (let i = 0; i < steps; i++) {
@@ -436,7 +435,7 @@ class Sim {
 
   // The level worth diving at. Each city has to come up further than the ones before.
   get goal() {
-    return limit(this.sold + FURTHER, DIVE_FROM, LAST);
+    return clamp(this.sold + FURTHER, DIVE_FROM, LAST);
   }
   get gain() {
     return this.level < DIVE_FROM ? 0 : Math.ceil((this.level < this.goal ? STALE : 1) * PEARLS * PEARLS_GROW ** (this.level - DIVE_FROM));
@@ -493,8 +492,8 @@ class Sim {
     }
     const due = this.wondersDue;
     this.wonders = [...new Set(list(d.wonders).filter(k => known(WONDERS, k)))].slice(0, due);
-    for (const k of KIND_IDS) this.levels[k] = limit(whole(own(d.levels, k), 1000), 1 + 8 * this.gifts.stones, 1000);
-    this.swell = limit(whole(d.swell, SWELL - 1), this.floor, SWELL - 1);
+    for (const k of KIND_IDS) this.levels[k] = clamp(whole(own(d.levels, k), 1000), 1 + 8 * this.gifts.stones, 1000);
+    this.swell = clamp(whole(d.swell, SWELL - 1), this.floor, SWELL - 1);
     for (const k in this.stats) this.stats[k] = amount(own(d.stats, k));
     for (const k in this.settings) this.settings[k] = own(d.settings, k) !== false;
     this.refresh();

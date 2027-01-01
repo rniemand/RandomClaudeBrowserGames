@@ -146,7 +146,7 @@ For three.js, copy the `<script type="importmap">` and the module after it from 
 
 ## Touch, mouse, keys and controller
 
-- Use pointer events, and call `setPointerCapture` inside a `try`: a controller's presses are made ones, which it refuses.
+- Use pointer events, and keep a finger with `grab()` from `shared/page.js`, not with `setPointerCapture`: a controller's presses are made ones, which that refuses.
 - Never depend on `event.isTrusted`, and never use the browser's `confirm()` or `prompt()`: a controller cannot answer them. Use a `<dialog>`.
 - Use `<button>` and `<dialog>` for menus. Then the controller and the keyboard work in them by themselves.
 - Mark the main button of a dialog with `.main`, `.go` or `autofocus`. The controller starts there.

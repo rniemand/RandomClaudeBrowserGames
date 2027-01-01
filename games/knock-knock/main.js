@@ -133,9 +133,7 @@ function card(id) {
   const button = element('button', { className: 'card' }, element('img', { alt: '' }), element('b'), element('small'), element('span', { className: 'cost' }));
   const buy = () => {
     if (!sim.buy(id)) return false;
-    button.classList.remove('bought');
-    void button.offsetWidth;
-    button.classList.add('bought');
+    replay(button, 'bought');
     if (id === 'tool') {
       toolbar();
       toast(`<b>${sim.gear.name}!</b>${sim.gear.text}`, pics[sim.gear.id], 5, true);
@@ -258,7 +256,7 @@ pad.addEventListener('pointerdown', e => {
   if (e.button || busy()) return;
   // The newest finger counts.
   finger = e.pointerId;
-  try { pad.setPointerCapture(e.pointerId); } catch { /* The finger is gone already. */ }
+  grab(pad, e.pointerId);
   point(e);
   sim.hold(true);
   // A press shorter than a frame still hits.

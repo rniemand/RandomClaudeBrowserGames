@@ -4,7 +4,7 @@ import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mj
 import { SKILLS, advise, work } from './signaller.mjs';
 
 const { VALLEYS, ENGINES, KINDS, TICK, Shift, Line, starsFor, loadSave, settle, opened, starCount, lengthOf, dice } =
-  loadRules(import.meta.url, '../../../shared/random.js', '../valleys.js', '../sim.js');
+  loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../valleys.js', '../sim.js');
 const valley = id => VALLEYS.find(v => v.id === id);
 const runs = Number(process.argv[2]) || 10;
 

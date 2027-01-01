@@ -1,9 +1,7 @@
 // The page: the street, the panel, skills, dialogs, input, saving and the loop.
 
-const slot = new SaveSlot('face-the-music');
+slot = new SaveSlot('face-the-music');
 const sound = new Sounds();
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const TAB = Math.random().toString(36).slice(2);
 
 const stored = slot.read();
 const usable = stored?.version === VERSION;
@@ -22,7 +20,6 @@ sound.music = page.music;
 sound.listen();
 
 let tab = 'band';
-let stopped = false; // Another tab has the game.
 let holding = false;
 let holdIn = 0;
 let saveIn = 0;
@@ -31,10 +28,8 @@ let wall = Date.now();
 let good = 0; // Presses on the beat, for the first hint.
 let drums = 0;
 let queue = [];
-let drawn = {};
 
 const fmt = n => bigNumber(n, page.plain);
-const changed = (key, value) => drawn[key] !== value && ((drawn[key] = value), true);
 const animate = (el, frames, options) => !calm.matches && el?.animate(frames, options);
 const button = (props, ...inside) => element('button', props, ...inside);
 const svg = (html, className = '') => {
@@ -48,19 +43,14 @@ const svg = (html, className = '') => {
 function store() {
   if (stopped) return;
   sim.mark(Date.now());
-  slot.write({ ...sim.save(), page, tab: TAB });
+  slot.write({ ...sim.save(), page, saved: Date.now(), tab: thisTab.id });
 }
-window.addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped || !e.newValue) return;
-  let other = null;
-  try { other = JSON.parse(e.newValue).tab; } catch { return; }
-  if (!other || other === TAB) return;
-  stopped = true;
-  holding = false;
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  $('elsewhere').showModal();
+guardGame(store, {
+  box: 'elsewhere',
+  stop() { holding = false; },
+  again: () => location.reload(),
 });
-$('elsewhere').addEventListener('cancel', e => e.preventDefault());
+keepOpen('elsewhere');
 $('here').onclick = () => location.reload();
 
 function comeBack() {
@@ -109,7 +99,7 @@ $('musicOn').onclick = () => {
 };
 $('numbers').onclick = () => {
   page.plain = !page.plain;
-  drawn = {};
+  drawAgain();
   write('numbers', `Big numbers: ${bigNumber(1.23e15, page.plain)}`);
   store();
 };
@@ -199,7 +189,7 @@ const rows = Object.fromEntries(PLAYERS.map(p => {
 function showPanel() {
   const rowFree = !sim.monster.boss && sim.front.length < sim.places && PLAYERS.some(p => p.id !== 'you' && sim.levels[p.id] && !sim.has(p.id));
   const canSpread = RUMOURS.some(r => sim.rumourPrice(r.id) !== null && sim.rumourPrice(r.id) <= sim.roses);
-  if (changed('badges', [rowFree, canSpread].join())) {
+  if (differs('badges', [rowFree, canSpread].join())) {
     $('tabs').children[1].classList.toggle('badge', rowFree);
     $('tabs').children[2].classList.toggle('badge', canSpread);
   }
@@ -221,7 +211,7 @@ function showBand() {
     const i = sim.lessons[p.id];
     const lesson = sim.lessonReady(p.id);
     const cost = lesson ? lessonPrice(p.id, i) : 0;
-    if (!changed(`p ${p.id}`, [n, many, poor, i, lesson, cost <= sim.coins, sim.style[p.id], sim.has(p.id), sim.rosesEver, page.plain].join())) continue;
+    if (!differs(`p ${p.id}`, [n, many, poor, i, lesson, cost <= sim.coins, sim.style[p.id], sim.has(p.id), sim.rosesEver, page.plain].join())) continue;
     r.row.classList.toggle('new', !n && p.id !== 'you');
     r.row.classList.toggle('front', sim.has(p.id));
     r.level.textContent = n ? `Level ${n}` : '';
@@ -250,7 +240,7 @@ function showBand() {
 }
 function showRow() {
   const busy = sim.monster.boss && sim.gap <= 0;
-  if (!changed('row', [busy, sim.front, sim.places, soreAt(sim.street), PLAYERS.map(p => sim.levels[p.id] > 0)].join())) return;
+  if (!differs('row', [busy, sim.front, sim.places, soreAt(sim.street), PLAYERS.map(p => sim.levels[p.id] > 0)].join())) return;
   const kept = document.activeElement?.dataset?.front;
   const places = element('div', { className: 'places' }, ...Array.from({ length: sim.places }, (_, i) => {
     const id = sim.front[i];
@@ -282,7 +272,7 @@ function showRow() {
 }
 function showTour() {
   const prices = RUMOURS.map(r => sim.rumourPrice(r.id));
-  if (!changed('tour', [sim.best, sim.roses, sim.fame, prices, sim.canForget].join())) return;
+  if (!differs('tour', [sim.best, sim.roses, sim.fame, prices, sim.canForget].join())) return;
   const kept = document.activeElement?.dataset?.rumour;
   const roses = sim.rosesNow;
   const go = button({ className: 'main' }, 'Say farewell');
@@ -352,7 +342,7 @@ function showSkills() {
     const wait = sim.wait[s.id] / sim.recharge;
     const text = !sim.known[s.id] ? '' : on ? Math.ceil(sim.on[s.id]) : wait > 0 ? Math.ceil(wait) : '';
     const share = on ? sim.on[s.id] / (s.last * sim.longer) : sim.wait[s.id] / sim.waitFor(s.id);
-    if (changed(`skill ${s.id}`, [text, on, sim.known[s.id]].join())) {
+    if (differs(`skill ${s.id}`, [text, on, sim.known[s.id]].join())) {
       time.textContent = text;
       b.className = `skill${!sim.known[s.id] ? ' locked' : on ? ' on' : wait > 0 ? ' wait' : ' ready'}`;
       b.ariaLabel = `${s.name}. ${s.text} ${!sim.known[s.id] ? 'Not learned yet' : on ? 'Working' : wait > 0 ? `Ready in ${text} seconds` : 'Ready'}`;
@@ -402,8 +392,7 @@ function notes(many) {
 function shout(text, className = '') {
   $('shout').textContent = text;
   $('shout').className = '';
-  void $('shout').offsetWidth;
-  $('shout').className = `go ${className}`;
+  replay($('shout'), `go ${className}`);
 }
 function toast(text) {
   if ([...$('toasts').children].some(li => li.textContent === text)) return;
@@ -520,7 +509,7 @@ function showMonster() {
 }
 function showCrew() {
   const back = PLAYERS.filter(p => p.id !== 'you' && sim.levels[p.id] && !sim.has(p.id)).map(p => p.id);
-  if (!changed('crew', [back, '|', sim.front, sim.monster.hushed].join())) return;
+  if (!differs('crew', [back, '|', sim.front, sim.monster.hushed].join())) return;
   const stand = id => {
     const el = svg(musician(id), PLAYER[id].section === sim.monster.hushed ? 'hushed' : '');
     el.dataset.id = id;
@@ -531,7 +520,7 @@ function showCrew() {
   $('stage').style.setProperty('--crowded', sim.front.length + 1);
 }
 function hint() {
-  const hand = matchMedia('(pointer: coarse)').matches ? 'Press' : 'Press here or the space bar';
+  const hand = coarse.matches ? 'Press' : 'Press here or the space bar';
   if (!page.tips.beat) return good < 3 && drums > 3 ? 'Press just as the ring closes' : `${hand} to beat your drum`;
   if (!page.tips.hire && sim.coins >= PLAYER.pip.cost) return 'Hire Pip to play along';
   if (!page.tips.skill && sim.known.roll && sim.canUse('roll') && sim.monster.boss) return 'Try your new skill on the boss';
@@ -541,14 +530,14 @@ function hint() {
 function showStage() {
   const m = sim.monster;
   const place = placeOf(sim.street);
-  if (changed('scene', place % PLACES.length)) {
+  if (differs('scene', place % PLACES.length)) {
     const s = scenery(place % PLACES.length);
     $('stage').style.backgroundColor = s.sky;
     $('far').style.backgroundImage = s.far;
     $('near').style.backgroundImage = s.near;
     $('road').style.backgroundColor = s.road;
   }
-  if (changed('street', [sim.street, sim.best, sim.climb].join())) {
+  if (differs('street', [sim.street, sim.best, sim.climb].join())) {
     write('streetName', `${sim.street}. ${sim.street === END_STREET ? 'The quiet end' : PLACES[place % PLACES.length]}`);
     $('prev').disabled = sim.street <= 1;
     $('next').disabled = sim.street >= sim.best;
@@ -587,7 +576,7 @@ function showStage() {
 
 // Draws everything anew, after a farewell or a new game.
 function redraw() {
-  drawn = {};
+  drawAgain();
   $('toasts').replaceChildren();
   $('shout').className = '';
   hear();
@@ -690,12 +679,9 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') letGo(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    letGo();
-    store();
-  } else comeBack();
+  if (document.hidden) letGo();
+  else comeBack();
 });
-window.addEventListener('pagehide', store);
 
 $('startArt').innerHTML = ['fenn', 'olga', 'you', 'pip', 'nell'].map(musician).join('');
 redraw();

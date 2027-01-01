@@ -16,7 +16,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/balance.mjs`: checks layouts, tips, warnings, saves and difficulty.
 - `tools/draw.mjs`: draws all the track plans as one page, for designing a layout.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. A map is 28 by 15 units. `x` is right and `y` is down (`z` when drawn). On an upright screen the camera turns, so the map lies on its side.
 

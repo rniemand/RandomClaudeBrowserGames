@@ -20,9 +20,9 @@ class World {
     this.soft = new THREE.AmbientLight(0xfff1dc, 0.8);
     this.scene.add(this.camera, this.sun, this.sun.target, this.soft);
     this.time = 0;
-    this.slow = 0;
+    this.tooSlow = pacer();
     this.sharp = Math.min(devicePixelRatio, 2);
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calm = calm.matches;
     this.skies = new Map();
     this.v = new THREE.Vector3();
     this.o = new THREE.Object3D();
@@ -46,7 +46,7 @@ class World {
     }, { data: true, repeat: 1 }), opacity: 0.3 }));
     this.scene.add(this.stream);
     this.twister = group();
-    for (let i = 0; i < 9; i++) put(this.twister, RING, material('twist', () => new THREE.MeshBasicMaterial({ color: 0xdfeef5, transparent: true, opacity: 0.45, depthWrite: false })), [Math.sin(i * 1.3) * 0.08, i * 0.24, Math.cos(i * 1.3) * 0.08], [0.14 + i * 0.1, 0.14 + i * 0.1, 0.5], [PI / 2, 0, 0]);
+    for (let i = 0; i < 9; i++) put(this.twister, RING, keep('twist', () => new THREE.MeshBasicMaterial({ color: 0xdfeef5, transparent: true, opacity: 0.45, depthWrite: false })), [Math.sin(i * 1.3) * 0.08, i * 0.24, Math.cos(i * 1.3) * 0.08], [0.14 + i * 0.1, 0.14 + i * 0.1, 0.5], [PI / 2, 0, 0]);
     this.scene.add(this.twister);
     // A star over whatever glitters.
     const star = canvasTexture(128, 128, c => {
@@ -193,7 +193,7 @@ class World {
       for (let i = 0; i < 4; i++) put(still, BOX, timber(0x8a5c34), [-3.5, 1.1, -10.6], [0.09, 2, 0.09], [0, 0, i * PI / 4]);
       put(still, new THREE.TorusGeometry(0.28, 0.06, 8, 20, PI * 1.4), metal(0x6b6f75), [0, 3.2, -10.8], [1], [0, 0, PI * 1.3]);
       // Dusty sunlight through the door.
-      const shaft = new THREE.Mesh(new THREE.PlaneGeometry(15, 8.5), material('shaft', () => new THREE.MeshBasicMaterial({ color: 0xffdf9c, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
+      const shaft = new THREE.Mesh(new THREE.PlaneGeometry(15, 8.5), keep('shaft', () => new THREE.MeshBasicMaterial({ color: 0xffdf9c, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
       for (let i = 0; i < 4; i++) { const m = shaft.clone(); m.position.set(-5.5, 1.8, -2.6 + i * 1.7); m.rotation.set(0, 0.42, -0.5); this.place.add(m); }
       for (const [x, z] of [[-9.6, -6.5], [-9.6, 6.8], [9.6, 7.5]]) { const k = group(); put(k, TUBE, timber(0x8a5c34), [0, 0.45, 0], [0.4, 0.9, 0.4]); for (const y of [0.15, 0.75]) put(k, RING, metal(0x6b6f75), [0, y, 0], [0.4, 0.4, 0.25], [PI / 2, 0, 0]); k.position.set(x, 0, z); still.add(k); }
     } else {
@@ -244,7 +244,7 @@ class World {
     this.place.add(this.who);
     this.rocket = null;
     if (place.who === 'rooster') { const g = gramophone(); g.position.set(-3, 0, wz - 0.4); g.rotation.y = 0.6; still.add(g); for (const x of [-4.8, -4]) { put(still, SOFT, plain(0x2b2d33), [x, 0.9, wz - 1.3], [0.75, 1.8, 0.6]); for (const y of [0.5, 1.25]) { put(still, TUBE, plain(0x54565c), [x, y, wz - 0.99], [0.27, 0.05, 0.27], [PI / 2, 0, 0]); put(still, ROUND, plain(0x1c1d20), [x, y, wz - 0.97], [0.12, 0.12, 0.05]); } } }
-    if (place.who === 'duck') { const water = put(this.place, new THREE.CircleGeometry(3.2, 40), material('pond', () => standard({ color: 0x3f7f9c, roughness: 0.08, metalness: 0.3 })), [-4.9, 0.015, wz + 0.3], [1], [-PI / 2, 0, 0]); water.castShadow = false; for (let i = 0; i < 18; i++) put(still, ROUND, plain(0x9a958a), [-4.9 + Math.cos(i * 0.35) * 3.25, 0.06, wz + 0.3 + Math.sin(i * 0.35) * 3.25], [0.3, 0.17, 0.25]); const b = boat(); b.position.set(-4.9, 0, wz); b.rotation.y = 0.5; still.add(b); }
+    if (place.who === 'duck') { const water = put(this.place, new THREE.CircleGeometry(3.2, 40), keep('pond', () => standard({ color: 0x3f7f9c, roughness: 0.08, metalness: 0.3 })), [-4.9, 0.015, wz + 0.3], [1], [-PI / 2, 0, 0]); water.castShadow = false; for (let i = 0; i < 18; i++) put(still, ROUND, plain(0x9a958a), [-4.9 + Math.cos(i * 0.35) * 3.25, 0.06, wz + 0.3 + Math.sin(i * 0.35) * 3.25], [0.3, 0.17, 0.25]); const b = boat(); b.position.set(-4.9, 0, wz); b.rotation.y = 0.5; still.add(b); }
     if (place.who === 'hamster') { this.rocket = rocket(); this.rocket.position.set(-R * 0.75 - 7, 0, R * 0.95 + 1); this.place.add(this.rocket); }
     if (place.who === 'cat') for (const [x, z] of [[-3.4, 0], [-6.4, 1.6]]) { put(still, BOX, timber(0xf0cf8a), [x, 0.5, wz + z], [1.5, 1, 1.5]); put(still, SOFT, metal(0xf0c24b, 0.3), [x, 1.3, wz + z], [0.55, 0.9, 0.8]); put(still, ROUND, metal(0xf0c24b, 0.3), [x, 1.95, wz + z + 0.2], [0.34]); for (const e of [-1, 1]) put(still, SPIKE, metal(0xf0c24b, 0.3), [x + e * 0.2, 2.3, wz + z + 0.2], [0.11, 0.3, 0.08]); }
     if (place.who === 'hedgehog') for (let i = 0; i < 7; i++) { const x = -2.8 - i * 0.55, z = wz + Math.sin(i * 2) * 0.5; rod(still, plain(0xf3ead6), [x, 0, z], [x, 0.3 + i % 3 * 0.1, z], 0.08); put(still, ROUND, plain(0xcf3a30), [x, 0.34 + i % 3 * 0.1, z], [0.25, 0.16, 0.25]); }
@@ -475,9 +475,7 @@ class World {
   }
   // Gives up some sharpness, and then shadows, if the machine cannot keep up.
   pace(dt) {
-    this.slow = Math.max(0, this.slow + (dt > 1 / 38 ? dt : -dt * 0.5));
-    if (this.slow < 2.5) return;
-    this.slow = 0;
+    if (!this.tooSlow(dt)) return;
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp - 0.35);
       this.resize();
@@ -486,32 +484,8 @@ class World {
 }
 
 // Small pictures of models for buttons, drawn once each by a renderer that is then thrown away.
-function pictures(makers, size = 144) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  renderer.setSize(size, size, false);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.02, 500), sun = new THREE.DirectionalLight(0xffffff, 2.6), sky = skyPicture(MOODS.yard);
-  sun.position.set(2, 4, 5);
-  scene.add(sun);
-  scene.environment = sky;
-  scene.environmentIntensity = 0.8;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  const box = new THREE.Box3(), mid = new THREE.Vector3(), all = new THREE.Vector3(), out = {};
-  for (const [id, make] of Object.entries(makers)) {
-    const g = make();
-    scene.add(g);
-    g.updateMatrixWorld(true);
-    box.setFromObject(g);
-    box.getCenter(mid);
-    box.getSize(all);
-    const far = Math.max(all.length() * 1.9, all.y * 2.6);
-    camera.position.set(mid.x + far * 0.36, mid.y + far * 0.26, mid.z + far * 0.88);
-    camera.lookAt(mid);
-    renderer.render(scene, camera);
-    out[id] = renderer.domElement.toDataURL();
-    scene.remove(g);
-  }
+function pictures(makers) {
+  const sky = skyPicture(MOODS.yard), out = portraits(makers, { sky, skyLight: 0.8, near: 0.02, stand: [0.36, 0.26, 0.88], back: 1.9 });
   sky.dispose();
-  renderer.dispose();
-  renderer.forceContextLoss();
   return out;
 }

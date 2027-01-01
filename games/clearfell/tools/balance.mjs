@@ -1,13 +1,8 @@
 // Plays the game with simulated players and prints their pace. Use it after changing numbers in sim.js.
 // Usage: node games/clearfell/tools/balance.mjs [hours of play]
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Sim, GOODS, GROVE, worldName } = vm.runInThisContext(
-  `(() => {${code}; return { Sim, GOODS, GROVE, worldName }; })()`,
-);
+const { Sim, GOODS, GROVE, worldName } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 
 // hand: share of the time spent swinging. visits: minutes played, then hours away; no visits means one long sitting.
 const PLAYERS = {
@@ -135,19 +130,17 @@ function play({ hand, visit, away }, hours) {
   };
 }
 
-if (isMainThread) {
-  const hours = Number(process.argv[2]) || 6;
-  for (const name in PLAYERS) {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { name, hours } });
-    worker.on('message', r => {
-      console.log(`\n${name} (${r.hours} h of play, simulated in ${(r.ms / 1000).toFixed(1)} s)`);
-      console.log(`  first purchases at ${r.firstBuys}; longest wait in first 10 min ${r.early.toFixed(0)} s; longest at all ${r.longest}`);
-      console.log(`  first clears: ${r.firsts.join('; ')}`);
-      console.log(r.log.join('\n'));
-      console.log(`  end: ${r.end}${r.bad ? `  BAD NUMBER: ${r.bad}` : ''}`);
-      if (r.bad) process.exitCode = 1;
-    });
-  }
+if (worker) {
+  worker(({ name, hours }) => play(PLAYERS[name], hours));
 } else {
-  parentPort.postMessage(play(PLAYERS[workerData.name], workerData.hours));
+  const hours = Number(process.argv[2]) || 6;
+  const names = Object.keys(PLAYERS);
+  (await spread(import.meta.url, names.map(name => ({ name, hours })))).forEach((r, i) => {
+    console.log(`\n${names[i]} (${r.hours} h of play, simulated in ${(r.ms / 1000).toFixed(1)} s)`);
+    console.log(`  first purchases at ${r.firstBuys}; longest wait in first 10 min ${r.early.toFixed(0)} s; longest at all ${r.longest}`);
+    console.log(`  first clears: ${r.firsts.join('; ')}`);
+    console.log(r.log.join('\n'));
+    console.log(`  end: ${r.end}${r.bad ? `  BAD NUMBER: ${r.bad}` : ''}`);
+    if (r.bad) process.exitCode = 1;
+  });
 }

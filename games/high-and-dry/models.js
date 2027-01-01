@@ -164,7 +164,7 @@ function layOut(i, plot, tier) {
   }
   if (plot.grand) scatter(12, 1, (x, z, turn) => out.filter(o => o[0] === 'obelisk').length < 1 + ring / 2 && add('obelisk', x, z, turn, size * 1.1));
   scatter(Math.min(220, area * 4), q.gap * size, (x, z, turn) => {
-    const piece = q.fill === HOUSES ? HOUSES[limit(Math.floor(tier * 0.75 + chance.fraction() * 1.5), 0, 3)] : chance.pick(q.fill);
+    const piece = q.fill === HOUSES ? HOUSES[clamp(Math.floor(tier * 0.75 + chance.fraction() * 1.5), 0, 3)] : chance.pick(q.fill);
     const tint = piece === 'stall' ? chance.pick(CLOTHS) : chance.pick([0xffffff, 0xfff1e0, 0xf3f0ff, 0xffe9dc]);
     add(piece, x, z, turn + chance.pick(piece[0] === 'h' ? [0, 0, Math.PI, 0.12] : [0, 0.3, -0.3]), size * (0.9 + 0.25 * chance.fraction()), tint);
   });

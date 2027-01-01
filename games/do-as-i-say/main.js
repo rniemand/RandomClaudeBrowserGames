@@ -2,10 +2,8 @@
 
 const sound = new Sounds();
 sound.listen();
-const PLAYER = 'do-as-i-say-player';
 const NAMES = { F: 'Forward', L: 'Left', R: 'Right', A: 'Do it', N: 'Repeat', W: 'Until wall', r: 'If red', b: 'If blue', T: 'Trick' };
 let player = 1;
-let slot;
 let save;
 let level;
 let program = { main: [], trick: [] };
@@ -19,8 +17,6 @@ let turned = 0; // The robot's angle, which may pass 360 so that it never spins 
 
 const store = () => slot.write(save, other => takeSave(save, other));
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
-const any = list => list[Math.floor(Math.random() * list.length)];
 
 function choosePlayer(n) {
   player = n;
@@ -29,7 +25,7 @@ function choosePlayer(n) {
   if (data && data.version !== 1) slot.keepDamaged(data);
   save = loadSave(data);
   sound.setOn(save.sound);
-  try { localStorage.setItem(PLAYER, n); } catch { /* blocked: ask again next time */ }
+  rememberPlayer('do-as-i-say', n);
   showHome();
 }
 
@@ -42,12 +38,7 @@ function showHome() {
   $('home').hidden = false;
   $('work').hidden = true;
   $('face').innerHTML = robotPicture(save.hat);
-  $('players').replaceChildren(...[1, 2, 3].map(n => {
-    const b = element('button', {}, `Player ${n}`);
-    b.ariaPressed = n === player;
-    b.onclick = () => choosePlayer(n);
-    return b;
-  }));
+  $('players').replaceChildren(...playerButtons(player, choosePlayer));
   $('chapters').replaceChildren(...CHAPTERS.map((chapter, c) => {
     const row = element('div', { className: 'jobs' });
     LEVELS.slice(c * 6, c * 6 + 6).forEach((l, k) => {
@@ -438,7 +429,7 @@ $('yes').onclick = () => {
   $('sure').close();
   showHome();
 };
-document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+closeButtons();
 document.querySelectorAll('.soundButton').forEach(b => {
   b.onclick = () => {
     save.sound = !save.sound;
@@ -448,9 +439,7 @@ document.querySelectorAll('.soundButton').forEach(b => {
   };
 });
 
-let last = 1;
-try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
-choosePlayer([1, 2, 3].includes(last) ? last : 1);
+choosePlayer(lastPlayer('do-as-i-say'));
 
 // ---- controller ----
 usePad({ x: ['#go', 'Go'], y: ['#help', 'Help'], b: ['Backspace', 'Take off the last block'], start: null });

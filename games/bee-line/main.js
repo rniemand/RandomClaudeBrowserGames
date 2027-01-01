@@ -4,14 +4,13 @@ const slot = new SaveSlot(KEY);
 const save = { version: 1, sound: true, best: {}, seen: [], journey: null };
 
 // Lasting results: the better one counts, whichever tab it came from.
-const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
 function takeResults(data) {
   for (const { id } of SEASONS) {
     const theirs = data.best?.[id], mine = save.best[id] ?? { stage: 0, score: 0, won: false };
     if (!theirs || typeof theirs !== 'object') continue;
     save.best[id] = {
-      stage: Math.max(mine.stage, whole(theirs.stage, 0, 9999) ? theirs.stage : 0),
-      score: Math.max(mine.score, whole(theirs.score, 0, 1e12) ? theirs.score : 0),
+      stage: Math.max(mine.stage, isWhole(theirs.stage, 0, 9999) ? theirs.stage : 0),
+      score: Math.max(mine.score, isWhole(theirs.score, 0, 1e12) ? theirs.score : 0),
       won: mine.won || theirs.won === true,
     };
   }
@@ -21,9 +20,9 @@ function takeResults(data) {
 function checkJourney(j) {
   if (!j || typeof j !== 'object') return null;
   const { stage, season, bees, honey, seed, score, fallen, tries, picks } = j, perks = {};
-  if (!whole(stage, 1, 9999) || !whole(season, 0, 2) || !whole(bees, 1, MAX_BEES) || !(honey > 0 && honey <= JAR) || !whole(seed, 0, 4294967295)
-    || !whole(score, 0, 1e12) || !whole(fallen, 0, 1e12) || !whole(tries, 0, 99)) return null;
-  for (const p of PERKS) if (whole(j.perks?.[p.id], 1, p.max)) perks[p.id] = j.perks[p.id];
+  if (!isWhole(stage, 1, 9999) || !isWhole(season, 0, 2) || !isWhole(bees, 1, MAX_BEES) || !(honey > 0 && honey <= JAR) || !isWhole(seed, 0, 4294967295)
+    || !isWhole(score, 0, 1e12) || !isWhole(fallen, 0, 1e12) || !isWhole(tries, 0, 99)) return null;
+  for (const p of PERKS) if (isWhole(j.perks?.[p.id], 1, p.max)) perks[p.id] = j.perks[p.id];
   return { stage, season, bees, honey, seed, score, fallen, tries, perks, picks: Array.isArray(picks) ? picks.filter(id => PERKS.some(p => p.id === id)) : [] };
 }
 
@@ -82,7 +81,7 @@ const demo = () => begin({ stage: 2, bees: 40, seed: Math.floor(Math.random() * 
 // ---- steering ----
 const pad = $('pad');
 const fingers = new Map();
-const touchy = () => matchMedia('(pointer: coarse)').matches;
+const touchy = () => coarse.matches;
 const canFly = () => !pilot && !flight.over && !dialogOpen();
 const change = () => { if (canFly()) flight.change(); };
 pad.addEventListener('pointerdown', e => {
@@ -91,7 +90,7 @@ pad.addEventListener('pointerdown', e => {
     if (e.button === 0) change();
     return;
   }
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   // A second finger changes shape at once.
   if (fingers.size) {
     change();

@@ -33,7 +33,7 @@ const surface = (draw, { size = 512, metres = 2, dirt = 0.5, ...options } = {}) 
   return snowy(new THREE.MeshStandardMaterial({ map: make(false), bumpMap: make(true), bumpScale: 2.5, roughness: 0.92, ...options }));
 };
 const grey = v => `rgb(${v},${v},${v})`;
-const tint = (hex, by) => `rgb(${[16, 8, 0].map(s => within(Math.round((hex >> s & 255) * by), 0, 255)).join()})`;
+const tint = (hex, by) => `rgb(${[16, 8, 0].map(s => clamp(Math.round((hex >> s & 255) * by), 0, 255)).join()})`;
 
 // ---- snow lies on whatever faces up ----
 const SNOW = { value: 0 };
@@ -118,8 +118,6 @@ const grass = once(() => surface((c, w, h, bump, { fraction }) => {
   }
 }, { metres: 3, dirt: 0.5 }));
 
-const mats = new Map();
-const keep = (key, make) => mats.get(key) ?? mats.set(key, make()).get(key);
 const solid = (color, roughness = 0.6, metalness = 0, more = {}) => keep(`s${[color, roughness, metalness, Object.entries(more)]}`, () => snowy(new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more })));
 const lit = (color, glow = 1) => keep(`l${color},${glow}`, () => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 }));
 const iron = () => solid(0x23262a, 0.5, 0.7), pane = () => solid(0x1d2a38, 0.08, 0.6);
@@ -408,7 +406,6 @@ function skyPicture(season) {
 }
 
 // ---- zombies. Parts are drawn many at a time. The colours here are times the colour of the wearer. ----
-const lathe = (points, sides = 18) => new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), sides);
 const join = (...parts) => mergeGeometries(parts);
 const ragged = g => {
   // Pulls every other point of the lowest ring down, for a torn hem.

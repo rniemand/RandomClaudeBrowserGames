@@ -4,8 +4,6 @@
 const DROPS = 260; // of rain
 const PUFFS = 90;
 const SEA = { wide: 150, across: 72, deep: 26 };
-const blend = (a, b, k) => a + (b - a) * k;
-const nearer = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt)); // moves smoothly, whatever the frame rate
 const bump = x => Math.exp(-x * x);
 
 class World {
@@ -24,7 +22,7 @@ class World {
     this.sun.shadow.normalBias = 0.04;
     Object.assign(this.sun.shadow.camera, { left: -17, right: 17, top: 19, bottom: -12, near: 1, far: 70 });
     this.scene.add(this.light, this.sun);
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = calm;
     this.still = motion.matches;
     motion.addEventListener('change', () => { this.still = motion.matches; });
 
@@ -196,7 +194,7 @@ class World {
     const spare = Math.max(0, (d * slope * tall) / h - half);
     const want = { y: (high + low) / 2 + spare * 0.45, d };
     const f = this.frame;
-    this.frame = !f || at_once ? want : { y: nearer(f.y, want.y, 1.8, dt), d: nearer(f.d, want.d, 1.8, dt) };
+    this.frame = !f || at_once ? want : { y: approach(f.y, want.y, 1.8, dt), d: approach(f.d, want.d, 1.8, dt) };
     const { camera } = this;
     const jolt = this.still ? 0 : this.shake;
     camera.position.set(Math.sin(this.t * 61) * jolt * 0.4, this.frame.y + this.frame.d * 0.11 + Math.sin(this.t * 53) * jolt, this.frame.d);
@@ -220,7 +218,7 @@ class World {
   draw(dt, voyage, k, mode) {
     this.t += dt;
     const atSea = voyage.phase !== 'load';
-    this.gale = nearer(this.gale, voyage.phase === 'sail' ? Math.min(1, voyage.sailed / 4) * (voyage.sailed > STORM.length - 3 ? 0.35 : 1) : voyage.phase === 'over' ? (voyage.result.safe || !voyage.sailed ? 0 : 0.8) : 0.25 * Math.min(1, voyage.ran / TIDE) ** 2, 1.3, dt);
+    this.gale = approach(this.gale, voyage.phase === 'sail' ? Math.min(1, voyage.sailed / 4) * (voyage.sailed > STORM.length - 3 ? 0.35 : 1) : voyage.phase === 'over' ? (voyage.result.safe || !voyage.sailed ? 0 : 0.8) : 0.25 * Math.min(1, voyage.ran / TIDE) ** 2, 1.3, dt);
     if (atSea) this.away = Math.min(75, this.away + dt * Math.min(7, 1 + voyage.sailed * 1.6));
     this.shake *= Math.exp(-dt * 7);
     this.drawShip(voyage, k);
@@ -236,8 +234,8 @@ class World {
   }
   place(model, body, k) {
     const was = body.was ?? body;
-    model.position.set(blend(was.x, body.x, k), blend(was.y, body.y, k), 0);
-    model.rotation.z = blend(was.a, body.a, k);
+    model.position.set(mix(was.x, body.x, k), mix(was.y, body.y, k), 0);
+    model.rotation.z = mix(was.a, body.a, k);
   }
   drawShip(voyage, k) {
     this.place(this.ship, voyage.hull, k);
@@ -259,11 +257,11 @@ class World {
   drawCrane(dt, voyage, mode) {
     const { crane, driver } = this, { held } = voyage;
     const top = voyage.height + FREEBOARD;
-    crane.height = nearer(crane.height, Math.max(10.8, top + 7.2), 2, dt);
+    crane.height = approach(crane.height, Math.max(10.8, top + 7.2), 2, dt);
     crane.jib.position.y = crane.height;
-    crane.trolley.position.x = blend(voyage.wasX ?? voyage.x, voyage.x, 1);
-    driver.rotation.y = nearer(driver.rotation.y, voyage.v < -0.4 ? Math.PI * 0.86 : voyage.v > 0.4 ? 0.14 : driver.rotation.y, 9, dt);
-    driver.neck.rotation.z = nearer(driver.neck.rotation.z, held ? -0.35 - Math.min(0.4, Math.abs(voyage.v) * 0.06) : 0.05, 6, dt);
+    crane.trolley.position.x = mix(voyage.wasX ?? voyage.x, voyage.x, 1);
+    driver.rotation.y = approach(driver.rotation.y, voyage.v < -0.4 ? Math.PI * 0.86 : voyage.v > 0.4 ? 0.14 : driver.rotation.y, 9, dt);
+    driver.neck.rotation.z = approach(driver.neck.rotation.z, held ? -0.35 - Math.min(0.4, Math.abs(voyage.v) * 0.06) : 0.05, 6, dt);
     // The rope runs from the trolley to whatever hangs from it, or to the bare hook.
     const end = held ? { x: held.body.x, y: held.body.y + (held.body.top - held.body.y) * 0.9 } : { x: voyage.x, y: crane.height - 2.2 };
     const from = { x: voyage.x, y: crane.height - 0.3 };

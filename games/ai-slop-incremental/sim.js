@@ -137,8 +137,6 @@ const AWAY_RATE = 0.5;
 const AWAY_HOURS = 8;
 
 const KINDS = { chips: CHIPS, power: POWER, cool: COOL, ideas: IDEAS, words: WORDS };
-const limit = (v, low, high) => Math.min(high, Math.max(low, v));
-const zeros = of => Object.fromEntries(Object.keys(of).map(k => [k, 0]));
 const wordsKnown = model => Math.min(8, 4 + model);
 
 class Sim {
@@ -334,12 +332,12 @@ class Sim {
     return then;
   }
   setTrain(percent) {
-    this.train = limit(Math.round(percent / TRAIN_STEP) * TRAIN_STEP, 0, 75);
+    this.train = clamp(Math.round(percent / TRAIN_STEP) * TRAIN_STEP, 0, 75);
     this.refresh();
   }
   setClock(percent) {
     if (this.words.smart) return;
-    this.clock = limit(Math.round(percent / CLOCK_STEP) * CLOCK_STEP, CLOCK_MIN, CLOCK_MAX);
+    this.clock = clamp(Math.round(percent / CLOCK_STEP) * CLOCK_STEP, CLOCK_MIN, CLOCK_MAX);
     this.refresh();
   }
 
@@ -462,11 +460,11 @@ class Sim {
   }
   // The machines go on while nobody is looking, only slower. Models keep training.
   catchUp(seconds) {
-    const time = limit(seconds, 0, this.fx.awayTime);
+    const time = clamp(seconds, 0, this.fx.awayTime);
     const was = this.earned;
     const model = this.model;
     this.viral = 0;
-    const steps = Math.ceil(limit(time / 10, 1, 500));
+    const steps = Math.ceil(clamp(time / 10, 1, 500));
     for (let i = 0; i < steps; i++) {
       const dt = (time / steps) * (time < 60 ? 1 : this.fx.away);
       this.earn(this.now.rate * dt);
@@ -479,7 +477,7 @@ class Sim {
 
   // The model investors want to see. Each company has to go further than the one before.
   get goal() {
-    return limit(this.sold + 1, POP_FROM, LAST);
+    return clamp(this.sold + 1, POP_FROM, LAST);
   }
   // Buzzwords for popping it now. Without a better model than last time there are far fewer.
   get gain() {

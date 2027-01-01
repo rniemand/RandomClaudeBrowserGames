@@ -2,7 +2,7 @@
 //   node games/all-ships/tools/balance.mjs [games per player]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const { Game, SHIPS, SHIP_IDS, SHOTS, BUOYS, BALL, STEP, TABLE, flipperTip } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const { Game, SHIPS, SHIP_IDS, SHOTS, BUOYS, BALL, STEP, TABLE, flipperTip } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 
 // `late` is how badly a player times a flip, in seconds. `wild` is how often they flip without looking where it will go.
 const PLAYERS = {

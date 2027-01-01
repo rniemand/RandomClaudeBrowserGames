@@ -4,24 +4,29 @@ Code that several games need. Use it instead of copying from an older game. **Th
 
 | I want | File |
 |---|---|
+| Small sums, checks on what a save holds, things made once | `basics.js`: `clamp()`, `mix()`, `ease()`, `smooth()`, `approach()`, `pacer()`, `isObject()`, `own()`, `isWhole()`, `whole()`, `wholeIn()`, `wholeOr()`, `zeros()`, `once()`, `keep()`, `any()`, `capital()` |
 | Chance that is the same everywhere | `random.js`: `hash()`, `dice()` |
 | To keep a game's progress | `save.js`: `SaveSlot` |
-| Three players with a game each, saving at the right moments, "start again" | `players.js`: `slot`, `stopped`, `saveSlots()`, `guardSave()`, `showPlayers()`, `askFirst()`, `closeAll()`, `keepOpen()`, `closeButtons()` |
+| Three players with a game each, saving at the right moments, "start again" | `players.js`: `slot`, `stopped`, `saveSlots()`, `guardSave()`, `showPlayers()`, `askFirst()`, `keepOpen()`, `closeButtons()` |
+| A row of buttons to change player | `players.js`: `lastPlayer()`, `rememberPlayer()`, `playerButtons()` |
+| One game that goes on while nobody is there, in one tab at a time | `players.js`: `keepGame()`, `loadGame()`, `guardGame()`, `thisTab` |
 | Sounds | `sound.js`: `Synth` |
-| Small things on the page, and the loop | `page.js`: `$`, `write()`, `element()`, `plural()`, `dialogOpen()`, `runLoop()` |
-| News at the top, words that float up | `messages.js`: `toast()`, `sayOnce()`, `popUp()`, `messageTick()`, `quiet()`, `forget()` |
-| Big numbers and times as words | `numbers.js`: `short()`, `tiny()`, `letters()`, `span()`, `clock()` |
+| Small things on the page, and the loop | `page.js`: `$`, `write()`, `setText()`, `element()`, `plural()`, `starText()`, `differs()`, `replay()`, `grab()`, `calm`, `coarse`, `openDialog()`, `swapDialog()`, `closeAll()`, `dialogOpen()`, `runLoop()` |
+| News at the top, a list of notices, words that float up | `messages.js`: `toast()`, `sayOnce()`, `notice()`, `popUp()`, `messageTick()`, `quiet()`, `forget()` |
+| Big numbers and times as words | `numbers.js`: `short()`, `tiny()`, `letters()`, `compact()`, `span()`, `clock()` |
 | A full screen button | `full-screen.js`: `<button data-full-screen hidden>` |
 | A game controller | `pad.js`: `usePad()`. See [CONTROLLER.md](../CONTROLLER.md) |
-| 3D models from simple shapes | `scene.js`: `paint()`, `put()`, `part()`, `fitView()`, `BOX`, `BALL`, `ROD`, `SPIKE` |
-| Textures and noise, worked out in the browser | `textures.js`: `canvasTexture()`, `grainOf()`, `once()`, `clamp()`, `smooth()`, `mix()` |
-| To run the rules in Node | `tools/rules.mjs`: `loadRules()`, `check()`, `spread()` |
+| 3D models from simple shapes | `scene.js`: `paint()`, `put()`, `part()`, `fitView()`, `onScreen()`, `drawMany()`, `lathe()`, `BOX`, `BALL`, `ROD`, `SPIKE` |
+| Little pictures of 3D models, for buttons | `portraits.js`: `studio()`, `portraits()` |
+| Textures and noise, worked out in the browser | `textures.js`: `canvasTexture()`, `grainOf()`, `standard()` |
+| To run the rules in Node | `tools/rules.mjs`: `loadRules()`, `check()`, `same()`, `mean()`, `median()`, `spread()` |
 
 ## Order
 
 Load only what the game uses, all with `defer`, before the game's own scripts:
 
 ```html
+<script defer src="../../shared/basics.js"></script>
 <script defer src="../../shared/random.js"></script>
 <script defer src="../../shared/save.js"></script>
 <script defer src="../../shared/sound.js"></script>
@@ -31,15 +36,18 @@ Load only what the game uses, all with `defer`, before the game's own scripts:
 <script defer src="../../shared/numbers.js"></script>
 <script defer src="../../shared/textures.js"></script>
 <script defer src="../../shared/scene.js"></script>
+<script defer src="../../shared/portraits.js"></script>
 <script defer src="../../shared/full-screen.js"></script>
 <script defer src="../../shared/pad.js"></script>
 ```
 
-`players.js` needs `save.js` and `page.js`. `messages.js` and `numbers.js` need `page.js`. `textures.js` needs `random.js`. `textures.js` and `scene.js` need three.js, and the classes named in their headers.
+`players.js` needs `save.js` and `page.js`. `messages.js` and `numbers.js` need `page.js`. `textures.js` needs `basics.js` and `random.js`. `textures.js`, `scene.js` and `portraits.js` need three.js, and the classes named in their headers.
 
 ## Names
 
 These files share globals with the game, so a game that declares one of their names again fails at once with a console error. Load a file or use the name, not both.
+
+A check script gets its names from everything it loads. If a game's own function is renamed to make room for a shared one, rename it in the check and in `tools/` too: under the old name they would quietly get the shared one.
 
 ## Changing one
 
@@ -50,8 +58,10 @@ These files share globals with the game, so a game that declares one of their na
 
 **What `random.js` and `cloudy()` give must never change:** levels, puzzles and looks rest on it.
 
+To be sure that a change to many games changes nothing for players, compare the output of each check before and after. Where a game uses `Math.random()`, give both runs a seeded one with `node --import`.
+
 ## Adding one
 
 Move code here when a third game needs it in nearly the same form. If it would need many options to suit them, leave it in the games. A new file needs a header with an example, a row above and in the root `CLAUDE.md`, and a check in `tools/check.mjs` if it can run without a browser.
 
-Still copied in several games, because each differs: the thumb stick, the camera that follows, `World.pace()`, skies, shop cards and the messages of the older games.
+Still copied in several games, because each differs: the thumb stick, the camera that follows, what `World.pace()` gives up first, skies, shop cards, and the messages of Every Crumb, Counterpane, Mulch Ado, Kitted Out and Face the Music.

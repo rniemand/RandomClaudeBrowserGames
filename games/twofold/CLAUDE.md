@@ -11,7 +11,7 @@ Built in December 2026 on request. The rules are deliberately the well-known one
 - `style.css`: all the looks, including the slide, the colours (`.v2` to `.v1024`, `.big` from 2048 on) and the layouts.
 - `tools/check.mjs`: checks of the rules and saves.
 
-From `shared/` it uses `save.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `random.js` and `tools/rules.mjs`. No library.
+From `shared/` it uses `save.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 

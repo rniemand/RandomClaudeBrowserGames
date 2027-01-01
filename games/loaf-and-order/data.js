@@ -5,7 +5,7 @@
 const len = Math.hypot;
 const oval = (x, z, a, b) => (len(x / a, z / b) - 1) * Math.min(a, b);
 const box = (x, z, w, h, r) => { const qx = Math.abs(x) - w + r, qz = Math.abs(z) - h + r; return len(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r; };
-const limb = (x, z, ax, az, bx, bz, r) => { const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); return len(x - ax - t * (bx - ax), z - az - t * (bz - az)) - r; };
+const limb = (x, z, ax, az, bx, bz, r) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)); return len(x - ax - t * (bx - ax), z - az - t * (bz - az)) - r; };
 // Joins shapes with a soft corner.
 const join = (...d) => d.reduce((a, b) => { const h = Math.max(1.6 - Math.abs(a - b), 0) / 1.6; return Math.min(a, b) - h * h * 0.4; });
 const star = (x, z) => join(...[0, 1, 2, 3, 4].map(i => { const a = i / 5 * Math.PI * 2; return limb(x, z, 0, 0, Math.cos(a) * 11, Math.sin(a) * 8.2, 2.7); }), oval(x, z, 6, 5.4));

@@ -49,7 +49,7 @@ Controls: pick a thing then a patch, or a patch then a thing. With a finger, sli
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
@@ -76,8 +76,7 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 - The game always steps by `TICK`, as the balance check does. `draw()` smooths between steps with `alpha`.
 - On tall screens the camera turns so the pillow is at the top (`world.tall`), and the arrow keys turn with it.
 - The dock is redrawn only when the list of values in `drawDock()` changes. Anything new it shows must be added there.
-- `write()` skips a value it has already written, so do not change those elements in any other way.
-- The first animation frame can carry a negative time step; `frame()` limits it to zero.
+- `update()` skips a value it has already written, so do not change those elements in any other way.
 - A hidden browser pane throttles frames, so do not judge speed from one.
 
 ## Status

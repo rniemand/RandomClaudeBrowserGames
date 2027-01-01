@@ -2,7 +2,7 @@
 // Usage: node games/fare-fight/tools/balance.mjs [runs per kind of player, 16 if left out]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js', 'pilot.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js', 'pilot.js');
 const { Run, Profile, Pilot, WEAPONS, ITEMS, DRIVERS, UPGRADES, STATS, FOES, BADGES, DEPOT, ROUTES, STOPS, BUS, SETS, FAMILIES, busGap, wayTo, dice } = R;
 const DT = 1 / 30;
 

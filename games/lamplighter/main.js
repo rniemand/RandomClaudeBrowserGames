@@ -1,10 +1,7 @@
 // Lamplighter: input, the tray, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'lamplighter-save';
+const slot = new SaveSlot('lamplighter-save');
 const KEEP_OPEN = 12; // unfinished towns remembered at once
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-const write = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
 const dayText = (day, options) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
 const longDay = day => dayText(day, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
 const nameOf = id => (roadNumber(id) ? `Town ${roadNumber(id)}` : longDay(id));
@@ -24,29 +21,17 @@ function todayIs() {
 
 // `days` holds a result for every daily town solved, `road` the next town on the road, `open` the towns under way.
 const save = { version: 1, sound: true, helped: false, met: [], road: 1, days: {}, open: {} };
-function readSave() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-    return text ? JSON.parse(text) : null;
-  } catch {
-    // Blocked storage leaves no text. Anything else is damaged, so a copy is kept.
-    if (text) try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
-    return null;
-  }
-}
 // Takes lasting results from stored data, checking each. Results already here win.
 function takeResults(data) {
   if (Number.isInteger(data?.road) && data.road > 0 && data.road < 1e6) save.road = Math.max(save.road, data.road);
   if (Array.isArray(data?.met)) save.met = [...new Set([...save.met, ...data.met.filter(m => own(LESSONS, m))])];
   if (data?.helped === true) save.helped = true;
-  const whole = n => Number.isInteger(n) && n >= 0;
   for (const [day, r] of Object.entries(data?.days ?? {}))
-    if (isDay(day) && !own(save.days, day) && r && whole(r.secs) && whole(r.moves) && whole(r.hints)) save.days[day] = { secs: r.secs, moves: r.moves, hints: r.hints, late: r.late === true };
+    if (isDay(day) && !own(save.days, day) && r && isWhole(r.secs) && isWhole(r.moves) && isWhole(r.hints)) save.days[day] = { secs: r.secs, moves: r.moves, hints: r.hints, late: r.late === true };
 }
 function loadSave() {
-  const data = readSave();
-  if (!data || typeof data !== 'object') return;
+  const data = slot.read();
+  if (!data) return;
   save.sound = data.sound !== false;
   takeResults(data);
   // What is inside is checked by Game.load() once the town has been made.
@@ -54,14 +39,14 @@ function loadSave() {
 }
 function store() {
   // Another tab may have got further since.
-  const other = readSave();
+  const other = slot.read();
   takeResults(other);
   for (const [id, s] of Object.entries(other?.open ?? {})) if (isId(id) && !own(save.open, id) && !(roadNumber(id) && roadNumber(id) < save.road)) save.open[id] = s;
   const ids = Object.keys(save.open).filter(id => id !== today);
   for (const id of ids.slice(0, Math.max(0, ids.length - KEEP_OPEN))) delete save.open[id];
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* Storage can be full or blocked; the game still plays. */ }
+  slot.write(save);
 }
-function keep() {
+function keepTown() {
   if (!game) return;
   // Taking it out first moves it to the end, so that the oldest is dropped when there are too many.
   delete save.open[game.town.id];
@@ -146,7 +131,7 @@ async function open(id, next) {
   lessons = lessonsFor(town).filter(l => !save.met.includes(l));
   teach();
   if (!save.helped && !roadNumber(id)) { save.helped = true; $('helpBox').showModal(); }
-  keep();
+  keepTown();
   draw();
 }
 const toTitle = () => open(today, 'title');
@@ -173,7 +158,7 @@ function changed(result) {
   if (!game.s.done && !game.light.woken.size) teach();
   world.update(game.s.pieces, game.light, game.s.done);
   if (!game.left(kind)) { const other = kind === 'mirror' ? 'prism' : 'mirror'; if (game.left(other)) kind = other; }
-  keep();
+  keepTown();
   draw();
   return true;
 }
@@ -207,7 +192,7 @@ function finish() {
     getTown(`road-${roadNumber(id) + 1}`);
   } else {
     if (!own(save.days, id)) save.days[id] = { secs: Math.floor(secs), moves, hints: hinted.length, late: game.s.onDay !== true };
-    keep();
+    keepTown();
   }
   sound.play('solved');
   world.mark(-1);
@@ -359,7 +344,7 @@ const playing = () => screen === 'play' && game && !game.s.done && !finished;
 function press(e, from, mark) {
   if (!playing() || drag || e.button > 0) return;
   drag = { id: e.pointerId, from, mark, x: e.clientX, y: e.clientY, moving: false };
-  e.currentTarget.setPointerCapture(e.pointerId);
+  grab(e.currentTarget, e.pointerId);
 }
 const overTown = e => { const box = $('view').getBoundingClientRect(); return e.clientY < box.bottom && e.clientY > box.top ? world.cellAt(e.clientX, e.clientY) : -1; };
 function moved(e) {
@@ -415,7 +400,7 @@ function describe(cell) {
 }
 const ARROWS = { arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3 };
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen()) return;
   const key = e.key.toLowerCase();
   if (key === 'm' && !e.repeat) { setSound(!save.sound); return; }
   if (!playing() || drag) return;
@@ -440,20 +425,11 @@ document.addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- main loop
 
-let lastTime = performance.now();
-let sinceKept = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
-  lastTime = now;
-  tick(dt);
-}
-function tick(dt) {
-  if (playing() && !document.querySelector('dialog[open]')) {
+let sinceKept = 0;function tick(dt) {
+  if (playing() && !dialogOpen()) {
     game.s.secs += dt;
     // Time alone is stored only now and then.
-    if ((sinceKept += dt) > 10) { sinceKept = 0; keep(); }
+    if ((sinceKept += dt) > 10) { sinceKept = 0; keepTown(); }
   }
   const news = world.draw(dt);
   if (screen === 'play' && !finished) for (const { type } of news) sound.play(type, world.lanterns.filter(l => l.lit).length);
@@ -461,7 +437,7 @@ function tick(dt) {
 }
 // At midnight the title moves on to the new town. A town being played is left alone.
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { if (playing()) keep(); return; }
+  if (document.hidden) { if (playing()) keepTown(); return; }
   if (todayIs() === today) return;
   today = todayIs();
   if (screen === 'title') toTitle();
@@ -470,11 +446,11 @@ setInterval(() => { if (screen === 'title' && !document.hidden && todayIs() !== 
 new ResizeObserver(layout).observe($('stage'));
 
 drawSound();
-toTitle().then(() => requestAnimationFrame(frame));
+toTitle().then(() => runLoop(tick));
 
 // ---- controller ----
 usePad({
-  play: () => playing() && !document.querySelector('dialog[open]'),
+  play: () => playing() && !dialogOpen(),
   a: ['press', 'Stand, turn and pick up'],
   x: ['Digit1', 'Mirror'],
   y: ['Digit2', 'Prism'],

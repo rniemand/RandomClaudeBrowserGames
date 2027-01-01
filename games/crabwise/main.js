@@ -1,24 +1,13 @@
 // Crabwise: input, menus, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'crabwise';
+const slot = new SaveSlot('crabwise');
 const CREW_COLOR = { hand: '#f7b71d', harpooner: '#f4f1e6', stoker: '#2f8f86', gunner: '#6d8fd0' };
 
 // ---------------------------------------------------------------- saving
 
 const save = { pearls: 0, best: 0, bestWave: 0, harbour: {}, sound: true };
-try {
-  Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)));
-} catch {
-  // Storage can be blocked or damaged; the game still plays.
-}
-function store() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {
-    // As above.
-  }
-}
+Object.assign(save, slot.read());
+const store = () => slot.write(save);
 
 // ---------------------------------------------------------------- state
 
@@ -40,7 +29,7 @@ function show(next) {
   resize();
 }
 function setOut() {
-  for (const box of document.querySelectorAll('dialog[open]')) box.close();
+  closeAll();
   sound.start();
   world.clearRun();
   run = new Run({ harbour: save.harbour });
@@ -51,7 +40,7 @@ function setOut() {
   call('Wave 1', 'Shoot a sign to raise its number');
 }
 function toTitle() {
-  for (const box of document.querySelectorAll('dialog[open]')) box.close();
+  closeAll();
   world.clearRun();
   run = demoRun();
   paused = false;
@@ -92,7 +81,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => {
   held.delete(e.code);
   // Space also "clicks" a focused button on release; during a run it only means the horn.
-  if (e.code === 'Space' && screen === 'run' && !document.querySelector('dialog[open]')) e.preventDefault();
+  if (e.code === 'Space' && screen === 'run' && !dialogOpen()) e.preventDefault();
 });
 addEventListener('blur', () => {
   held.clear();
@@ -103,7 +92,7 @@ document.addEventListener('visibilitychange', () => document.hidden && pause());
 $('view').addEventListener('pointerdown', e => {
   if (screen !== 'run') return;
   drag = { id: e.pointerId, from: world.pointAt(e.clientX, innerHeight * 0.8), x: run.x };
-  $('view').setPointerCapture(e.pointerId);
+  grab($('view'), e.pointerId);
 });
 $('view').addEventListener('pointermove', e => {
   if (drag?.id !== e.pointerId) return;
@@ -267,30 +256,27 @@ function handleEvents() {
   run.events.length = 0;
 }
 
-const drawn = {}; // last value written to each element, so unchanged ones are left alone
-function write(id, value, apply = (el, v) => (el.textContent = v)) {
-  if (drawn[id] === value) return;
-  drawn[id] = value;
-  apply($(id), value);
+function update(id, value, apply = setText) {
+  if (differs(id, value)) apply($(id), value);
 }
 const fill = (el, v) => (el.style.transform = `scaleX(${v})`);
 const share = (a, b) => Math.round(clamp(a / b, 0, 1) * 200) / 200;
 
 function drawHud() {
-  write('distance', `${Math.floor(run.distance).toLocaleString()} m`);
-  write('wave', `Wave ${run.wave}${run.rush > 0 ? `, double fire ${Math.ceil(run.rush)} s` : ''}`);
-  write('xpBar', share(run.xp, levelCost(run.level)), fill);
-  write('town', String(Math.ceil(run.town)));
-  write('townBar', share(run.town, run.townMax), (el, v) => {
+  update('distance', `${Math.floor(run.distance).toLocaleString()} m`);
+  update('wave', `Wave ${run.wave}${run.rush > 0 ? `, double fire ${Math.ceil(run.rush)} s` : ''}`);
+  update('xpBar', share(run.xp, levelCost(run.level)), fill);
+  update('town', String(Math.ceil(run.town)));
+  update('townBar', share(run.town, run.townMax), (el, v) => {
     fill(el, v);
     el.closest('.town').classList.toggle('low', v < 0.35);
   });
-  write('hornFill', share(run.horn, 100), (el, v) => {
+  update('hornFill', share(run.horn, 100), (el, v) => {
     fill(el, v);
     $('horn').classList.toggle('ready', v >= 1);
   });
   const crew = RANKS.map(type => [type, run.count(type)]).filter(([, n]) => n);
-  write(
+  update(
     'crew',
     crew
       .map(
@@ -300,24 +286,16 @@ function drawHud() {
       .join(''),
     (el, v) => (el.innerHTML = v),
   );
-  write('boss', !run.boss, (el, v) => (el.hidden = v));
+  update('boss', !run.boss, (el, v) => (el.hidden = v));
   if (run.boss) {
-    write('bossName', run.boss.name + (run.boss.shut > 0 ? ' has shut its shell' : ''));
-    write('bossBar', share(run.boss.hp, run.boss.maxHp), fill);
+    update('bossName', run.boss.name + (run.boss.shut > 0 ? ' has shut its shell' : ''));
+    update('bossBar', share(run.boss.hp, run.boss.maxHp), fill);
   }
 }
 
 // ---------------------------------------------------------------- main loop
 
-let lastTime = performance.now();
 let lastShots = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = clamp((now - lastTime) / 1000, 0, 0.05);
-  lastTime = now;
-  tick(dt);
-}
 function tick(dt) {
   const live = screen === 'run';
   if (live) {
@@ -343,7 +321,7 @@ function tick(dt) {
   sound.music(live && moving, !!run.boss);
   if (live) drawHud();
   hurt = Math.max(0, hurt - dt * 1.3);
-  write('hurt', Math.round(hurt * 50) / 50, (el, v) => (el.style.opacity = v));
+  update('hurt', Math.round(hurt * 50) / 50, (el, v) => (el.style.opacity = v));
 }
 function resize() {
   world.inset = screen === 'title' ? $('title').offsetWidth : 0;
@@ -384,11 +362,11 @@ drawHoist();
 drawTitle();
 drawSound();
 resize();
-requestAnimationFrame(frame);
+runLoop(dt => tick(Math.min(0.05, dt)));
 
 // ---- controller ----
 usePad({
-  play: () => screen === 'run' && !document.querySelector('dialog[open]'),
+  play: () => screen === 'run' && !dialogOpen(),
   left: ['sides', 'Scuttle'],
   right: null,
   a: ['Space', 'Foghorn'],

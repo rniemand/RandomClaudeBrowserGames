@@ -53,7 +53,7 @@ let finger = null;
 pad.addEventListener('pointerdown', e => {
   if (finger !== null || pilot) return;
   finger = e.pointerId;
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   pad.lastX = e.clientX;
 });
 pad.addEventListener('pointermove', e => {

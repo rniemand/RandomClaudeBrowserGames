@@ -1,48 +1,31 @@
 // Input, cards, shop, dialogs, saving, time away and the main loop.
 
-const TAB = Math.random().toString(36).slice(2);
-const OPENED = Date.now();
-const slot = new SaveSlot('high-and-dry-save');
+slot = new SaveSlot('high-and-dry-save');
 const sound = new Sound();
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 let sim = null;
 let world = null;
-let stopped = false;
 
 // ---------------------------------------------------------------- words and numbers
 
-const UNITS = ['', 'k', 'm', 'bn', 'tn', 'qd', 'qn', 'sx', 'sp', 'oc', 'no', 'dc'];
-function short(n) {
+function inShort(n) {
   if (n < 1000) return n > 0.05 && n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
-  const e = Math.floor(Math.log10(n) / 3 + 1e-9);
-  if (e >= UNITS.length) return n.toExponential(1).replace('e+', 'e');
-  const v = n / 1000 ** e;
-  return `${v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)}${UNITS[e]}`;
+  return compact(n);
 }
 // Costs are rounded up, so that a price is never shown as affordable when it is not.
-const price = n => short(n < 1000 ? Math.ceil(n) : n);
+const price = n => inShort(n < 1000 ? Math.ceil(n) : n);
 const duration = s => (s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 360000 ? `${(s / 3600).toFixed(1).replace('.0', '')} h` : 'ages');
-const percent = g => (Math.abs(g) < 0.0005 ? '+0%' : `${g < 0 ? '−' : '+'}${Math.abs(g) >= 9.995 ? short(Math.abs(g) * 100) : Math.abs(g * 100).toFixed(Math.abs(g) < 0.0995 ? 1 : 0)}%`);
+const percent = g => (Math.abs(g) < 0.0005 ? '+0%' : `${g < 0 ? '−' : '+'}${Math.abs(g) >= 9.995 ? inShort(Math.abs(g) * 100) : Math.abs(g * 100).toFixed(Math.abs(g) < 0.0995 ? 1 : 0)}%`);
 const lower = ids => ids.map(k => KINDS[k].name.toLowerCase());
-const set = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 
 function note(title, text = '', seconds = 6) {
-  const li = element('li', {}, element('b', {}, title), text);
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), seconds * 1000);
+  notice([element('b', {}, title), text], seconds);
 }
 let bannerLeft = 0;
 function banner(small, big, text = '', seconds = 2.6) {
   write('bannerSmall', small);
   write('bannerBig', big);
   write('bannerText', text);
-  $('banner').classList.remove('new');
-  void $('banner').offsetWidth; // starts the animation again
-  $('banner').classList.add('new');
+  replay($('banner'), 'new');
   bannerLeft = seconds;
 }
 function float(text, grade) {
@@ -65,7 +48,7 @@ function hear() {
       hold.on = hold.latched = false;
       world.heaved(e.grade, e.wave);
       sound.play(e.wave ? 'wave' : e.grade, sim.swell);
-      float(e.wave ? 'Great wave! Everything ×2' : `${{ perfect: 'Perfect', good: 'Good', weak: 'Too ' + (e.early ? 'soon' : 'late') }[e.grade]} +${short(Math.max(1, e.gold))}`, e.wave ? 'wave' : e.grade);
+      float(e.wave ? 'Great wave! Everything ×2' : `${{ perfect: 'Perfect', good: 'Good', weak: 'Too ' + (e.early ? 'soon' : 'late') }[e.grade]} +${inShort(Math.max(1, e.gold))}`, e.wave ? 'wave' : e.grade);
     } else if (e.type === 'level') {
       world.rose(e.terrace);
       if (e.level === LAST) world.meet = 14;
@@ -90,7 +73,7 @@ function hear() {
       sound.play('gift');
       const { x, y, z } = world.mantaAt;
       world.sparks(70, [x, y, z], 3, [0.6, 2, 2.6]);
-      note('The manta sings', e.gift === 'gold' ? `${short(e.amount)} gold floats up` : e.gift === 'lift' ? `The city lifts by ${short(e.amount)}` : `Everything ×2 for ${e.amount} seconds`, 5);
+      note('The manta sings', e.gift === 'gold' ? `${inShort(e.amount)} gold floats up` : e.gift === 'lift' ? `The city lifts by ${inShort(e.amount)}` : `Everything ×2 for ${e.amount} seconds`, 5);
     }
   }
 }
@@ -176,20 +159,20 @@ function refreshOffer() {
     img.src = pictures[card.id] ?? '';
     b.classList.toggle('grand', !!card.grand);
     b.classList.toggle('wonder', type === 'wonder');
-    set(name, `${card.grand ? 'Grand ' : ''}${card.grand ? what.name.toLowerCase() : what.name}`);
+    setText(name, `${card.grand ? 'Grand ' : ''}${card.grand ? what.name.toLowerCase() : what.name}`);
     if (type === 'wonder') {
-      set(gain, what.text);
-      set(more, '');
+      setText(gain, what.text);
+      setText(more, '');
       return;
     }
     const then = sim.with(card, type);
     const { now } = sim;
     const gains = [['gold', 'Gold'], ['lift', 'Lift'], ['hand', 'Heaves'], ['cheap', 'Prices']].map(([k, label]) => [label, then[k] / (now[k] || Infinity) - 1, now[k]]).filter(([, g, was]) => !was || Math.abs(g) > 0.0005);
     // From nothing there is no percentage.
-    set(gain, gains.map(([label, g, was]) => (was ? `${label} ${percent(g)}` : `Starts earning ${label.toLowerCase()}`)).join(', ') || what.text);
+    setText(gain, gains.map(([label, g, was]) => (was ? `${label} ${percent(g)}` : `Starts earning ${label.toLowerCase()}`)).join(', ') || what.text);
     const liked = new Set([...NEAR[at]].map(j => sim.plots[j]?.kind).filter(k => what.likes.includes(k)));
     const wants = new Set([...NEAR[at]].map(j => sim.plots[j]?.kind).filter(k => k && KINDS[k].likes.includes(card.id)));
-    set(more, liked.size ? `Likes the ${lower([...liked]).join(' and ')} next door` : wants.size ? `The ${lower([...wants])[0]} next door like it` : `Likes ${lower(what.likes).join(' and ')}`);
+    setText(more, liked.size ? `Likes the ${lower([...liked]).join(' and ')} next door` : wants.size ? `The ${lower([...wants])[0]} next door like it` : `Likes ${lower(what.likes).join(' and ')}`);
     more.classList.toggle('yes', liked.size + wants.size > 0);
   });
 }
@@ -256,31 +239,31 @@ function refreshShop() {
     if (!has) continue;
     const level = sim.levels[r.id];
     r.b.setAttribute('aria-disabled', !(q.n && q.cost <= sim.gold));
-    set(r.count, `level ${level}`);
-    set(r.text, r.what.text);
-    set(r.cost, q.n ? price(q.cost) : 'All');
-    set(r.extra, q.n ? `${q.n > 1 ? `${q.n}: ` : ''}${gives(r.id, q.n)}` : '');
+    setText(r.count, `level ${level}`);
+    setText(r.text, r.what.text);
+    setText(r.cost, q.n ? price(q.cost) : 'All');
+    setText(r.extra, q.n ? `${q.n > 1 ? `${q.n}: ` : ''}${gives(r.id, q.n)}` : '');
     r.mile.style.transform = `scaleX(${(level % MILE) / MILE})`;
   }
   for (const r of rows.deep) {
     const q = sim.quote('gifts', r.id);
     const has = sim.gifts[r.id];
     r.b.setAttribute('aria-disabled', !(q.n && q.cost <= sim.pearls));
-    set(r.count, r.what.most > 1 && has ? String(has) : '');
-    set(r.text, r.what.text);
-    set(r.cost, q.n ? plural(q.cost, 'pearl') : has ? 'Yours' : '');
-    set(r.extra, '');
+    setText(r.count, r.what.most > 1 && has ? String(has) : '');
+    setText(r.text, r.what.text);
+    setText(r.cost, q.n ? plural(q.cost, 'pearl') : has ? 'Yours' : '');
+    setText(r.extra, '');
     if (q.n && q.cost <= sim.pearls) can = true;
   }
   const next = KIND_IDS.find(k => KINDS[k].from > sim.level);
-  set(cityHint, sim.level < 1 ? 'A thousand years ago a city went under here. Only its lantern is still dry. Heave until the first street comes up.' : `Every ${MILE} levels a kind doubles.${next ? ` ${KINDS[next].name} come at level ${KINDS[next].from + 1}.` : ''}`);
+  setText(cityHint, sim.level < 1 ? 'A thousand years ago a city went under here. Only its lantern is still dry. Heave until the first street comes up.' : `Every ${MILE} levels a kind doubles.${next ? ` ${KINDS[next].name} come at level ${KINDS[next].from + 1}.` : ''}`);
 
   const { gain, goal } = sim;
   const stale = sim.level < goal;
-  set(diveTitle, gain ? 'The city wants to go under' : 'Something down there is still tired');
-  set(diveSays, !gain ? `Bring the city up to level ${DIVE_FROM}. Then it can dive, and come up in another sea with pearls.` : stale ? `Dive now for ${plural(gain, 'pearl')}. Level ${goal} would pay in full.` : `Dive now for ${plural(gain, 'pearl')}.${sim.level < LAST ? ' Every level further makes it more.' : ''}`);
+  setText(diveTitle, gain ? 'The city wants to go under' : 'Something down there is still tired');
+  setText(diveSays, !gain ? `Bring the city up to level ${DIVE_FROM}. Then it can dive, and come up in another sea with pearls.` : stale ? `Dive now for ${plural(gain, 'pearl')}. Level ${goal} would pay in full.` : `Dive now for ${plural(gain, 'pearl')}.${sim.level < LAST ? ' Every level further makes it more.' : ''}`);
   diveGo.setAttribute('aria-disabled', !gain);
-  set(pearlHint, `${plural(sim.pearls, 'pearl')} to spend. Gifts from the deep are for good.${sim.dives ? ` Your dives make gold and lift ×${sim.past.toFixed(1)}.` : ''}`);
+  setText(pearlHint, `${plural(sim.pearls, 'pearl')} to spend. Gifts from the deep are for good.${sim.dives ? ` Your dives make gold and lift ×${sim.past.toFixed(1)}.` : ''}`);
   if (gain && !stale) can = true;
 
   const deepShown = sim.dives > 0 || sim.level >= 12;
@@ -310,9 +293,9 @@ for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => show
 for (let i = 0; i < SWELL; i++) $('pips').append(element('i'));
 function refresh() {
   const { now, rush } = sim;
-  write('gold', short(sim.gold));
-  write('income', `+${short(now.gold * rush)} gold a second`);
-  write('people', sim.people ? `${short(sim.people)} people` : SEAS[sim.sea].name);
+  write('gold', inShort(sim.gold));
+  write('income', `+${inShort(now.gold * rush)} gold a second`);
+  write('people', sim.people ? `${inShort(sim.people)} people` : SEAS[sim.sea].name);
   write('levelName', sim.level ? `Level ${sim.level}: ${PLACES[sim.level - 1]}` : 'Only the lantern is dry');
   const share = sim.level < LAST ? sim.lift / sim.need : 1;
   const wait = (sim.need - sim.lift) / (now.lift * rush);
@@ -356,24 +339,20 @@ function drawBar() {
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 $('menu').onclick = () => open('menuBox');
-const swap = (from, to) => {
-  $(from).close();
-  open(to);
-};
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('wondersOpen').onclick = () => {
   $('wondersList').replaceChildren(...Object.keys(WONDERS).map(k => element('li', { className: sim.wonders.includes(k) ? 'have' : '' }, element('img', { src: pictures[k] ?? '', alt: '' }), element('div', {}, element('b', {}, WONDERS[k].name), sim.wonders.includes(k) ? ' (standing)' : '', element('br'), WONDERS[k].text))));
   let left = sim.top;
   $('carvings').replaceChildren(...CARVINGS.map((c, i) => ((left -= RINGS[i]) >= 0 ? element('li', {}, c) : element('li', { className: 'none' }, `Terrace ${i + 1} is still under water.`))));
-  swap('menuBox', 'wondersBox');
+  swapDialog('menuBox', 'wondersBox');
 };
 $('statsOpen').onclick = () => {
   const s = sim.stats;
   $('statsList').replaceChildren(...[
     ['Highest city', `level ${sim.top} of ${LAST}`], ['Dives', sim.dives], ['Seas dived from', `${sim.stars.length} of ${Object.keys(SEAS).length}`], ['Heaves', s.heaves.toLocaleString()], ['Perfect ones', s.perfect.toLocaleString()],
-    ['Great waves', s.waves.toLocaleString()], ['Mantas called', s.mantas.toLocaleString()], ['Gold in all', short(s.earned)], ['Time above water', duration(s.time)],
+    ['Great waves', s.waves.toLocaleString()], ['Mantas called', s.mantas.toLocaleString()], ['Gold in all', inShort(s.earned)], ['Time above water', duration(s.time)],
   ].map(([name, value]) => element('tr', {}, element('td', {}, name), element('td', {}, String(value)))));
-  swap('menuBox', 'statsBox');
+  swapDialog('menuBox', 'statsBox');
 };
 function askDive() {
   const { gain } = sim;
@@ -441,7 +420,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -521,7 +500,7 @@ const touches = new Map();
 $('scene').addEventListener('pointerdown', e => {
   if (stopped || diving > 0) return;
   // Not on a synthetic event, which has no pointer to hold on to.
-  if (e.isTrusted) $('scene').setPointerCapture(e.pointerId);
+  if (e.isTrusted) grab($('scene'), e.pointerId);
   touches.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (touches.size > 1) {
     letGoOfAll();
@@ -550,7 +529,7 @@ $('scene').addEventListener('pointermove', e => {
   }
   if (!press.drag) return;
   world.turn += (e.offsetX - x) * 0.006;
-  world.tilt = limit(world.tilt + (e.offsetY - y) * 0.004, 0.04, 1.2);
+  world.tilt = clamp(world.tilt + (e.offsetY - y) * 0.004, 0.04, 1.2);
 });
 for (const type of ['pointerup', 'pointercancel']) {
   $('scene').addEventListener(type, e => {
@@ -559,7 +538,7 @@ for (const type of ['pointerup', 'pointercancel']) {
     press = null;
   });
 }
-const zoomBy = k => (world.zoom = limit(world.zoom * k, 0.45, 1.7));
+const zoomBy = k => (world.zoom = clamp(world.zoom * k, 0.45, 1.7));
 $('scene').addEventListener('wheel', e => {
   e.preventDefault();
   zoomBy(Math.exp(e.deltaY * 0.001));
@@ -567,7 +546,7 @@ $('scene').addEventListener('wheel', e => {
 $('scene').addEventListener('contextmenu', e => e.preventDefault());
 $('heave').addEventListener('pointerdown', e => {
   if (e.button || stopped || diving > 0) return;
-  if (e.isTrusted) $('heave').setPointerCapture(e.pointerId);
+  if (e.isTrusted) grab($('heave'), e.pointerId);
   heaveDown();
 });
 for (const type of ['pointerup', 'pointercancel']) $('heave').addEventListener(type, heaveUp);
@@ -576,10 +555,7 @@ $('heave').addEventListener('contextmenu', e => e.preventDefault());
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   sound.on = sim.settings.sound;
@@ -595,18 +571,10 @@ function use(next) {
   refresh();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5) return;
@@ -617,33 +585,22 @@ function passTime(seconds) {
   refresh();
   if (r.time < 120 || (!r.gold && !r.levels)) return;
   const due = sim.plotsDue;
-  write('awayText', `You were gone for ${duration(seconds)}. The city made ${short(r.gold)} gold${r.levels ? ` and rose by ${plural(r.levels, 'level')}` : ''}.${due > 0 ? ` ${plural(due, 'plot')} ${due === 1 ? 'waits' : 'wait'} for you to choose.` : ''}${seconds > r.time + 60 ? ` The bells stopped after ${Math.round(r.time / 3600)} hours.` : ''}`);
+  write('awayText', `You were gone for ${duration(seconds)}. The city made ${inShort(r.gold)} gold${r.levels ? ` and rose by ${plural(r.levels, 'level')}` : ''}.${due > 0 ? ` ${plural(due, 'plot')} ${due === 1 ? 'waits' : 'wait'} for you to choose.` : ''}${seconds > r.time + 60 ? ` The bells stopped after ${Math.round(r.time / 3600)} hours.` : ''}`);
   if (!dialogOpen()) open('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  // A page saves as it is left, and that can arrive here after a reload. It is not another tab.
-  if (!other || other.tab === TAB || !(other.saved > OPENED)) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  stop: letGoOfAll,
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
 
 let refreshIn = 0;
 let saveIn = 10;
-let clock = 0;
+let age = 0;
 // Moves the game on by hand, for tests.
 function advance(seconds) {
   if (hold.wanted && sim.press()) Object.assign(hold, { wanted: false, on: true, at: performance.now() });
@@ -656,7 +613,7 @@ function tick(dt) {
   const gap = (Date.now() - lastSeen) / 1000;
   lastSeen = Date.now();
   if (gap > 5) passTime(gap);
-  clock += dt;
+  age += dt;
   if (diving > 0) {
     world.fall += dt * 14; // the sea comes up over it
     if (performance.now() > diving) {
@@ -664,10 +621,10 @@ function tick(dt) {
       surface();
     }
   } else if (!dialogOpen()) advance(dt);
-  world.calm = still.matches;
+  world.calm = calm.matches;
   world.spinning = (steer.arrowleft ? 1 : 0) - (steer.arrowright ? 1 : 0);
   if (steer.arrowup || steer.arrowdown) zoomBy(Math.exp((steer.arrowdown ? 1 : -1) * dt));
-  world.draw(sim, dt, clock);
+  world.draw(sim, dt, age);
   drawBar();
   if (bannerLeft > 0 && (bannerLeft -= dt) <= 0) $('banner').classList.remove('new');
   if ((refreshIn -= dt) <= 0) {

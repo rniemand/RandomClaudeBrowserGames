@@ -3,7 +3,7 @@
 //                            node games/as-advertised/tools/balance.mjs tune    works out TOUGH for sim.js
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const { Run, Pilot, LEVELS, TOUGH, UPS, upCost, noUps, rewardAt, levelAt, MAX_FOES } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const { Run, Pilot, LEVELS, TOUGH, UPS, upCost, noUps, rewardAt, levelAt, MAX_FOES } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const DT = 1 / 60, TRIES = 12;
 
 function play(number, ups, seed, style, tough) {

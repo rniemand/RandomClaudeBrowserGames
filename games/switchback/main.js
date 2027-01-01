@@ -1,14 +1,10 @@
 // Switchback: input, menus, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'switchback-save';
+const slot = new SaveSlot('switchback-save');
 const KEEP_GHOSTS = 12; // weekly roads whose ghosts are kept. The roads that are always there keep theirs
-const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const write = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
 const clock = secs => { const n = Math.floor(secs * 100 + 1e-6); return `${Math.floor(n / 6000)}:${String(Math.floor(n / 100) % 60).padStart(2, '0')}.${String(n % 100).padStart(2, '0')}`; };
 const gap = secs => `${secs < 0 ? '−' : '+'}${Math.abs(secs).toFixed(2)}`;
 const dayText = (day, options) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
-const element = (tag, props = {}, ...inside) => { const el = Object.assign(document.createElement(tag), props); el.append(...inside); return el; };
 // The player's own date, so that a new road opens at their midnight.
 function thisWeek() {
   const d = new Date();
@@ -30,17 +26,6 @@ const RIVALS = { mine: 'my best', baker: 'the baker', none: 'nobody' };
 
 // `roads` maps a road's id to { mark, time, splits, medal, runs, ghost }. `mark` says which layout the time belongs to.
 const save = { version: 1, sound: true, swap: false, paint: 'jam', rival: 'mine', roads: {} };
-function readSave() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-    return text ? JSON.parse(text) : null;
-  } catch {
-    // Blocked storage leaves no text. Anything else is damaged, so a copy is kept.
-    if (text) try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
-    return null;
-  }
-}
 // Checks one stored result. The ghost inside is checked when its road is made.
 function goodResult(r) {
   if (!r || typeof r !== 'object' || typeof r.mark !== 'string') return null;
@@ -61,8 +46,8 @@ function takeRoads(data) {
   }
 }
 function loadSave() {
-  const data = readSave();
-  if (!data || typeof data !== 'object') return;
+  const data = slot.read();
+  if (!data) return;
   save.sound = data.sound !== false;
   save.swap = data.swap === true;
   if (own(RIVALS, data.rival)) save.rival = data.rival;
@@ -70,13 +55,11 @@ function loadSave() {
   if (PAINTS.some(p => p.id === data.paint && p.need <= points())) save.paint = data.paint;
 }
 function store() {
-  takeRoads(readSave()); // another tab may have done better since
+  takeRoads(slot.read()); // another tab may have done better since
   const weekly = Object.keys(save.roads).filter(id => isWeek(id) && save.roads[id].ghost).sort();
   for (const id of weekly.slice(0, Math.max(0, weekly.length - KEEP_GHOSTS))) if (id !== road?.id) save.roads[id].ghost = null;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {
-    // Too full for ghosts, perhaps, but the times still matter. Blocked storage fails again, and the game still plays.
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save, (k, v) => (k === 'ghost' ? null : v))); } catch { /* Nothing more to try. */ }
-  }
+  // Too full for ghosts, perhaps, but the times still matter.
+  if (!slot.write(save)) slot.write(JSON.stringify(save, (k, v) => (k === 'ghost' ? null : v)));
 }
 const points = () => Object.values(save.roads).reduce((sum, r) => sum + MEDALS.length - r.medal, 0);
 // The best result on this very layout, if there is one.
@@ -103,7 +86,6 @@ loadSave();
 const world = new World($('view'));
 const sound = new Sound();
 sound.on = save.sound;
-const paused = () => !!document.querySelector('dialog[open]');
 
 function setScreen(name) {
   screen = document.body.dataset.screen = name;
@@ -328,7 +310,7 @@ const LEFT = ['arrowleft', 'a'], RIGHT = ['arrowright', 'd'], BRAKE = [' ', 'shi
 const held = new Set();
 let thumb = null; // the finger that steers: { id, x, y, now }
 const brakes = new Set(); // other fingers
-const driving = () => (screen === 'run' || screen === 'count') && !paused();
+const driving = () => (screen === 'run' || screen === 'count') && !dialogOpen();
 function letGo() {
   held.clear();
   brakes.clear();
@@ -336,14 +318,13 @@ function letGo() {
   $('brake').classList.remove('down');
   $('stick').classList.remove('on');
 }
-const reach = () => limit(innerWidth * 0.14, 42, 70); // how far a thumb moves for full steering
+const reach = () => clamp(innerWidth * 0.14, 42, 70); // how far a thumb moves for full steering
 function readInput() {
   run.steer = RIGHT.some(k => held.has(k)) - LEFT.some(k => held.has(k));
-  if (thumb) run.steer = limit((thumb.now - thumb.x) / reach(), -1, 1);
+  if (thumb) run.steer = clamp((thumb.now - thumb.x) / reach(), -1, 1);
   run.brake = brakes.size > 0 || BRAKE.some(k => held.has(k));
 }
 // The finger may already be gone, and then there is nothing to hold on to.
-const grab = (el, id) => { try { el.setPointerCapture(id); } catch { /* It still works while the finger stays on the button. */ } };
 $('view').onpointerdown = e => {
   if (!driving() || (e.pointerType === 'mouse' && e.button)) return;
   grab($('view'), e.pointerId);
@@ -359,7 +340,7 @@ $('view').onpointermove = e => {
   // Past full lock the middle follows, so that turning back answers at once.
   const far = thumb.now - thumb.x, most = reach();
   if (Math.abs(far) > most) { thumb.x = thumb.now - Math.sign(far) * most; $('stick').style.left = `${thumb.x}px`; }
-  $('stick').firstChild.style.transform = `translateX(${(limit(far / most, -1, 1) * 52).toFixed(0)}px)`;
+  $('stick').firstChild.style.transform = `translateX(${(clamp(far / most, -1, 1) * 52).toFixed(0)}px)`;
 };
 function lifted(e) {
   if (thumb?.id === e.pointerId) { thumb = null; $('stick').classList.remove('on'); }
@@ -371,13 +352,13 @@ $('brake').onpointerdown = e => { if (!driving()) return; grab($('brake'), e.poi
 $('brake').onpointerup = $('brake').onpointercancel = lifted;
 $('brake').oncontextmenu = $('view').oncontextmenu = e => e.preventDefault();
 addEventListener('pointerdown', e => { if (e.pointerType !== 'pen') document.body.classList.toggle('touch', e.pointerType === 'touch'); }, true);
-document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
+document.body.classList.toggle('touch', coarse.matches);
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
   if (key === 'm' && !e.repeat) { setSound(!save.sound); return; }
-  if (paused()) return;
+  if (dialogOpen()) return;
   if (driving()) {
     if ([...LEFT, ...RIGHT, ...BRAKE].includes(key)) { held.add(key); document.body.classList.remove('touch'); e.preventDefault(); }
     else if ((key === 'escape' || key === 'p') && !e.repeat) { e.preventDefault(); pause(); }
@@ -433,8 +414,8 @@ new ResizeObserver(arrange).observe($('panel'));
 // The cart as drawn. Between two steps it is drawn part of the way along, so that it moves evenly at any frame rate.
 function seen() {
   const k = before ? spare / STEP : 1, p = before ?? run;
-  const warm = limit(1 - run.time / road.medals[2], 0.1, 1);
-  return { x: blend(p.x, run.x, k), y: blend(p.y, run.y, k), z: blend(p.z, run.z, k), a: blend(p.a, run.a, k), s: run.s, speed: run.speed, vx: run.vx, vz: run.vz, slip: run.slip, turn: run.turn, wheel: run.wheel, level: run.level, brake: run.brake, air: run.air > 0.05, verge: run.verge, leafy: run.leafy, ground: run.ground, warm };
+  const warm = clamp(1 - run.time / road.medals[2], 0.1, 1);
+  return { x: mix(p.x, run.x, k), y: mix(p.y, run.y, k), z: mix(p.z, run.z, k), a: mix(p.a, run.a, k), s: run.s, speed: run.speed, vx: run.vx, vz: run.vz, slip: run.slip, turn: run.turn, wheel: run.wheel, level: run.level, brake: run.brake, air: run.air > 0.05, verge: run.verge, leafy: run.leafy, ground: run.ground, warm };
 }
 // Behind the title, the baker drives the road.
 function shown(time) {
@@ -444,17 +425,9 @@ function shown(time) {
   const slip = speed > 1 ? -(vx * Math.cos(at.a) + vz * Math.sin(at.a)) / speed : 0;
   let near = 0, best = Infinity;
   for (let i = 0; i < road.n; i++) { const d = (road.x[i] - at.x) ** 2 + (road.z[i] - at.z) ** 2; if (d < best) { best = d; near = i; } }
-  return { ...at, s: near * GAP, speed, vx, vz, slip, turn: (next.a - at.a) / 0.05, wheel: limit((next.a - at.a) * 8, -1, 1), level: Math.abs(slip) > 0.3 ? 1 : 0, brake: Math.abs(slip) > 0.25, air: at.y > road.y[near] + 0.6, verge: false, leafy: false, ground: road.y[near] };
+  return { ...at, s: near * GAP, speed, vx, vz, slip, turn: (next.a - at.a) / 0.05, wheel: clamp((next.a - at.a) * 8, -1, 1), level: Math.abs(slip) > 0.3 ? 1 : 0, brake: Math.abs(slip) > 0.25, air: at.y > road.y[near] + 0.6, verge: false, leafy: false, ground: road.y[near] };
 }
 
-let lastTime = performance.now();
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
-  lastTime = now;
-  tick(dt);
-}
 function tick(dt) {
   if (!run) {
     demo += dt;
@@ -463,7 +436,7 @@ function tick(dt) {
     sound.roll(null);
     return;
   }
-  const still = paused();
+  const still = dialogOpen();
   if (still) dt = 0;
   if (screen === 'count' && !still) {
     const old = wait;
@@ -499,11 +472,11 @@ function tick(dt) {
 drawButtons();
 // Someone new starts on the learning road.
 choose(Object.keys(save.roads).length ? week : 'proving');
-requestAnimationFrame(frame);
+runLoop(tick);
 
 // ---- controller ----
 usePad({
-  play: () => driving() && !paused(),
+  play: () => driving() && !dialogOpen(),
   left: ['sides', 'Steer'],
   right: null,
   a: ['KeyS', 'Brake'],

@@ -4,7 +4,6 @@ const PLAYERS = 3;
 const slotFor = n => new SaveSlot(`kitted-out-${n}`);
 const sound = new Sounds();
 sound.listen();
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let sim = null; // Null until a player is chosen.
 let player = 0;
@@ -16,13 +15,11 @@ let holdIn = 0;
 let walked = 0;
 let saveIn = 0;
 let queue = []; // Dialogs waiting for the one before to close.
-let drawn = {}; // What was last drawn, so that nothing is drawn twice.
 
 const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const fmt = n => (n < 10000 ? Math.floor(n).toLocaleString('en') : short.format(n));
 const who = extra => ({ look: sim.look, worn: sim.worn, tiers: sim.tier, ...extra });
 const pips = tier => `<span class="pips t${tier}" aria-hidden="true">${'★'.repeat(tier + 1)}</span>`;
-const changed = (key, value) => drawn[key] !== value && ((drawn[key] = value), true);
 
 // ---------------------------------------------------------------- saving
 
@@ -79,7 +76,7 @@ function begin(n, saved) {
   player = n;
   slot = slotFor(n);
   sim = saved ?? new Sim();
-  drawn = {};
+  drawAgain();
   chosen = null;
   tab = 'wardrobe';
   sound.on = sim.sound;
@@ -228,7 +225,7 @@ function showPanel() {
   if (!sim) return;
   const ready = readyOnes();
   const canBuy = Object.keys(UPS).some(k => sim.cost(k) !== null && sim.cost(k) <= sim.coins);
-  if (changed('badges', [ready, canBuy, sim.shootReady, sim.open, sim.world].join())) {
+  if (differs('badges', [ready, canBuy, sim.shootReady, sim.open, sim.world].join())) {
     const [w, s, m] = $('tabs').children;
     w.classList.toggle('badge', ready > 0 || !!sim.shootReady);
     s.classList.toggle('badge', canBuy);
@@ -246,7 +243,7 @@ function showWardrobe(ready) {
     const tier = sim.tier[id];
     const on = sim.worn[s.slot] === id;
     const locked = s.world >= sim.open;
-    if (!changed(id, [tier, sim.patches[id], on, locked, sim.wish === id, chosen === id].join())) continue;
+    if (!differs(id, [tier, sim.patches[id], on, locked, sim.wish === id, chosen === id].join())) continue;
     const b = cells[id];
     b.className = `cell t${tier}${on ? ' on' : ''}${locked ? ' locked' : ''}${sim.ready(id) ? ' ready' : ''}${chosen === id ? ' chosen' : ''}`;
     b.innerHTML = `${icon(id, tier)}${sim.wish === id ? '<em>Wish</em>' : ''}${tier >= 0 ? `<i style="--share:${share(id)}"></i>` : ''}`;
@@ -257,7 +254,7 @@ function showWardrobe(ready) {
 }
 function showDetail() {
   const id = chosen;
-  if (!changed('detail', id && [id, sim.tier[id], sim.patches[id], sim.wish, sim.open, Object.values(sim.worn)].join())) return;
+  if (!differs('detail', id && [id, sim.tier[id], sim.patches[id], sim.wish, sim.open, Object.values(sim.worn)].join())) return;
   if (!id) {
     $('detail').replaceChildren(element('p', {}, 'Press a skin to wear it or take it off. Press a shadow to see where to find it.'));
     return;
@@ -290,10 +287,10 @@ function showJob() {
   if (!shoot) {
     const wait = Math.ceil(sim.shootIn);
     const text = sim.owned().length < 3 ? 'Find 3 skins to get your first photo job.' : !sim.unfinished().length ? 'No more photo jobs. You are a legend.' : `Next photo job in ${wait} seconds.`;
-    if (changed('job', text)) $('job').replaceChildren(element('p', { className: 'quiet' }, text));
+    if (differs('job', text)) $('job').replaceChildren(element('p', { className: 'quiet' }, text));
     return;
   }
-  if (!changed('job', JSON.stringify([shoot, sim.worn, sim.tier]))) return;
+  if (!differs('job', JSON.stringify([shoot, sim.worn, sim.tier]))) return;
   const list = element('ul', {}, ...shoot.wishes.map(w => {
     const ok = sim.meets(w);
     return element('li', { className: ok ? 'ok' : '' }, `${ok ? '✓' : '○'} ${wishText(w)}`);
@@ -343,7 +340,7 @@ function showShop() {
     const cost = sim.cost(k);
     const { now, button } = goods[k];
     const poor = cost === null || cost > sim.coins;
-    if (!changed(`shop ${k}`, [effect(k), cost, poor].join())) continue;
+    if (!differs(`shop ${k}`, [effect(k), cost, poor].join())) continue;
     now.textContent = effect(k);
     button.textContent = cost === null ? 'Best!' : `${fmt(cost)} coins`;
     button.ariaLabel = `${UPS[k].name}, ${button.textContent}`;
@@ -351,7 +348,7 @@ function showShop() {
   }
 }
 function showWorlds() {
-  if (!changed('worlds', [sim.world, sim.open, sim.pops, Object.values(sim.tier)].join())) return;
+  if (!differs('worlds', [sim.world, sim.open, sim.pops, Object.values(sim.tier)].join())) return;
   $('worlds').replaceChildren(...WORLDS.map((w, i) => {
     const open = i < sim.open;
     const n = SKINS.filter(s => s.world === i && sim.tier[s.id] === TOP).length;
@@ -402,8 +399,7 @@ function confetti(from, many, inside = $('sparks')) {
 function shout(text, good = false) {
   $('shout').textContent = text;
   $('shout').className = '';
-  void $('shout').offsetWidth;
-  $('shout').className = good ? 'go good' : 'go';
+  replay($('shout'), good ? 'go good' : 'go');
 }
 function toast({ id, tier, fresh }) {
   const li = element('li', { className: `t${tier}` });
@@ -458,14 +454,14 @@ function onEvent(e) {
 }
 
 function showStage(dt) {
-  if (changed('scene', sim.world)) {
+  if (differs('scene', sim.world)) {
     const s = scene(sim.world);
     $('stage').style.background = s.sky;
     $('far').style.backgroundImage = s.far;
     $('near').style.backgroundImage = s.near;
     $('near').style.backgroundColor = s.ground;
   }
-  if (changed('me', JSON.stringify([sim.look, sim.worn, SLOTS.map(s => sim.tier[sim.worn[s]])]))) {
+  if (differs('me', JSON.stringify([sim.look, sim.worn, SLOTS.map(s => sim.tier[sim.worn[s]])]))) {
     $('me').innerHTML = portrait(who({ hammer: true }));
     $('goal').innerHTML = `${SLOTS.map(s => `<i class="${sim.tier[sim.worn[s]] === TOP ? 'got' : ''}">★</i>`).join('')}<span>${sim.wornLegends} of 6 legendary</span>`;
   }

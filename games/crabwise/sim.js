@@ -94,16 +94,6 @@ const bossHp = wave => 900 * Math.pow(1.22, wave - BOSS_EVERY);
 
 // ---------------------------------------------------------------- helpers
 
-function makeRandom(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 // Foes are sorted into cells every step, so each shot only checks the ones near it.
 const CELL = 1.6;
@@ -116,7 +106,7 @@ const cellRow = z => clamp(Math.floor((z + 74) / CELL), 0, ROWS - 1);
 
 class Run {
   constructor({ seed = Date.now(), harbour = {} } = {}) {
-    this.random = makeRandom(seed);
+    this.random = dice(seed).fraction;
     this.harbour = harbour;
     this.events = [];
     this.time = 0;
@@ -292,7 +282,7 @@ class Run {
     while (budget > 0) {
       let roll = this.random() * total;
       const type = open.find(k => (roll -= FOES[k].weight) < 0) || 'crab';
-      const size = clamp(this.between(8, 14 + this.wave * 1.5), 1, budget);
+      const size = Math.min(this.between(8, 14 + this.wave * 1.5), budget);
       const n = Math.max(1, Math.round(size / FOES[type].cost));
       groups.push({ type, n });
       budget -= n * FOES[type].cost;

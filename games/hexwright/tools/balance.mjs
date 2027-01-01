@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const rules = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js', '../solver.js');
+const rules = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js', '../solver.js');
 const { HEXES, NEXT, FAR, LINE, GRASS, WELL, HEDGE, WITCH, FOE, HOUSE, WITCHES, SPELLS, FORMS, FOES, NIGHTS, MOONS, WISHES, TURNS } = rules;
 const { makeUnit, copyBoard, newTally, unitOf, standing, targets, cast, strikes, forecast, newRun, endTurn, takeOffer, describeOffer, loadRun, loadSave, newSave, settleRun, candlesLeft, deeds, perform, judge, solve, plan, finish, hexAt, dice, hash } = rules;
 

@@ -653,7 +653,7 @@ class World {
     }
 
     for (const w of this.wonders) {
-      const age = limit((time - w.born) / 2.2, 0, 1);
+      const age = clamp((time - w.born) / 2.2, 0, 1);
       const pop = 1 + 2.2 * (age - 1) ** 3 + 1.2 * (age - 1) ** 2;
       w.group.scale.set(w.size, w.size * Math.max(0.01, pop), w.size);
       if (w.moving) w.moving.rotation[w.axis] = time * w.speed;
@@ -695,12 +695,12 @@ class World {
     const t = this.turtle;
     t.group.visible = true;
     const up = sim.level === LAST;
-    t.awake = limit(t.awake + (up ? dt / 5 : -dt), 0, 1);
+    t.awake = clamp(t.awake + (up ? dt / 5 : -dt), 0, 1);
     const ease = t.awake * t.awake * (3 - 2 * t.awake);
     t.head.position.set(RIM + 2, FLOOR - 13 + 15 * ease + (this.calm ? 0 : Math.sin(time * 0.5) * 1.1 * ease), 0);
     t.head.rotation.set(0, Math.sin(time * 0.17) * 0.12 * ease, 0.1 * ease + 0.03 * Math.sin(time * 0.4));
     // The eyes open last, and blink now and then.
-    const lid = limit((t.awake - 0.72) / 0.2, 0.03, 1) * (Math.sin(time * 0.71) > 0.992 ? 0.1 : 1);
+    const lid = clamp((t.awake - 0.72) / 0.2, 0.03, 1) * (Math.sin(time * 0.71) > 0.992 ? 0.1 : 1);
     for (const e of t.eyes) e.scale.set(1, lid, 1);
     for (const { f, a, i } of t.flippers) {
       const beat = this.calm ? 0 : Math.sin(time * 0.6 + (i > 1 ? 1.5 : 0));
@@ -713,7 +713,7 @@ class World {
   // The look to have now, mixed from the table by how far the city is.
   aim(sim) {
     if (sim.level === LAST) return ENDING;
-    const x = limit((turnOf(sim.level) / 5) * 2, 0, 2);
+    const x = clamp((turnOf(sim.level) / 5) * 2, 0, 2);
     const three = LOOKS[sim.sea];
     const [a, b] = [three[Math.min(1, Math.floor(x))], three[Math.min(1, Math.floor(x)) + 1]];
     // Halfway between a pink sky and a blue one everything is grey, so that part goes by quickly.
@@ -900,9 +900,9 @@ class World {
   // Is this place on the screen, in pixels, on the manta?
   onManta(x, y) {
     if (!this.manta.visible) return false;
-    const p = this.mantaAt.clone().project(this.camera);
     const box = this.renderer.domElement.getBoundingClientRect();
-    return Math.hypot(((p.x + 1) / 2) * box.width - x, ((1 - p.y) / 2) * box.height - y) < Math.max(48, box.height * 0.1);
+    const at = onScreen(this.mantaAt.clone(), this.camera, { w: box.width, h: box.height });
+    return Math.hypot(at.x - x, at.y - y) < Math.max(48, box.height * 0.1);
   }
 
   // ---------------------------------------------------------------- size and speed

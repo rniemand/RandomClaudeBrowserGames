@@ -1,8 +1,8 @@
 // Checks the rules and saves of Running Late, then plays it with simulated players.
 // Usage: node games/running-late/tools/balance.mjs [journeys per kind of player and delay, 24 if left out]
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, same, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, ROOMS, ENGINES, EVENTS, EVENT, PLANTS, PLANT, REGIONS, LINES, STOPS, TRADES, NOTCHES, LEGS, COLS, FLOORS, NIGHT, DELAYS, FITTINGS, BASICS, makeMap, revive, dice, hash } = R;
 const DT = 0.2;
 
@@ -191,7 +191,6 @@ function journey({ kind, seed, engine = 'plain', delay = 0, without = null, trac
 }
 
 function checks() {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // Maps: every stop can be reached, every way leads on, and a low bridge is never the only way.
   for (let i = 0; i < 400; i++) {
     const map = makeMap(`map ${i}`);
@@ -283,7 +282,6 @@ if (process.argv[2] === 'trace') journey({ kind: process.argv[3], seed: `check $
 else if (process.argv[2] === 'save') console.log(JSON.stringify(journey({ kind: process.argv[3], seed: `check ${process.argv[4]}`, delay: Number(process.argv[5]) || 0, until: Number(process.argv[6]) })));
 else if (worker) worker(jobs => jobs.map(journey));
 else {
-  const mean = list => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
   const run = async jobs => {
     const packs = [];
     for (let i = 0; i < jobs.length; i += 10) packs.push(jobs.slice(i, i + 10));

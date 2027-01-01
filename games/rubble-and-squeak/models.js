@@ -42,14 +42,14 @@ const glowing = material => {
   material.customProgramCacheKey = () => 'glowing';
   return material;
 };
-const standard = (options = {}) => new THREE.MeshStandardMaterial({ roughness: 0.8, ...options });
+const matter = (options = {}) => new THREE.MeshStandardMaterial({ roughness: 0.8, ...options });
 const M = {
-  clay: glowing(standard({ map: CLAY, bumpMap: CLAY_BUMP, bumpScale: 0.9, roughness: 0.93, vertexColors: true })),
-  wood: glowing(standard({ map: WOOD, bumpMap: WOOD_BUMP, bumpScale: 1.4, roughness: 0.78, vertexColors: true })),
-  metal: glowing(standard({ metalness: 1, roughness: 0.3, vertexColors: true, bumpMap: GRIT, bumpScale: 0.4 })),
-  shiny: glowing(standard({ roughness: 0.28, vertexColors: true })),
-  dull: glowing(standard({ roughness: 0.9, vertexColors: true, side: THREE.DoubleSide, bumpMap: GRIT, bumpScale: 1 })),
-  glass: glowing(standard({ color: 0x27343a, roughness: 0.06, metalness: 0.4, emissive: 0xffb95a, emissiveIntensity: 0.12 })),
+  clay: glowing(matter({ map: CLAY, bumpMap: CLAY_BUMP, bumpScale: 0.9, roughness: 0.93, vertexColors: true })),
+  wood: glowing(matter({ map: WOOD, bumpMap: WOOD_BUMP, bumpScale: 1.4, roughness: 0.78, vertexColors: true })),
+  metal: glowing(matter({ metalness: 1, roughness: 0.3, vertexColors: true, bumpMap: GRIT, bumpScale: 0.4 })),
+  shiny: glowing(matter({ roughness: 0.28, vertexColors: true })),
+  dull: glowing(matter({ roughness: 0.9, vertexColors: true, side: THREE.DoubleSide, bumpMap: GRIT, bumpScale: 1 })),
+  glass: glowing(matter({ color: 0x27343a, roughness: 0.06, metalness: 0.4, emissive: 0xffb95a, emissiveIntensity: 0.12 })),
 };
 
 // ---- shapes ----
@@ -111,7 +111,6 @@ const worn = (w, h, d, b = 0.022) => {
 // Wood grain that runs upwards.
 const upright = g => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i)); return g; };
 const DOT = new THREE.SphereGeometry(1, 7, 5);
-const lathe = (points, n = 24) => new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), n);
 // Parts of [geometry, material, colour] become one shape and its list of materials.
 const assemble = parts => {
   const by = new Map();
@@ -188,7 +187,7 @@ const MAKE = {
       ...leaf.map(([g, m, c]) => [placed(g, [-w / 2 + t, -t / 2, d * 0.3], [0, -a, 0]), m, c])];
   },
   thimble: ([w, h]) => {
-    const r = w / 2, parts = [[lathe([[r, -h / 2], [r * 1.03, -h / 2 + 0.03], [r * 0.97, -h / 2 + 0.07], [r * 0.84, h * 0.32], [r * 0.7, h * 0.45], [r * 0.4, h * 0.5], [0, h * 0.5]]), M.metal]];
+    const r = w / 2, parts = [[lathe([[r, -h / 2], [r * 1.03, -h / 2 + 0.03], [r * 0.97, -h / 2 + 0.07], [r * 0.84, h * 0.32], [r * 0.7, h * 0.45], [r * 0.4, h * 0.5], [0, h * 0.5]], 24), M.metal]];
     for (let y = 0; y < 5; y++) for (let i = 0; i < 14; i++) {
       const a = (i + y % 2 / 2) / 14 * 6.283, q = r * (0.955 - y * 0.026);
       parts.push([placed(new THREE.CircleGeometry(0.018, 6), [Math.sin(a) * q, -h * 0.2 + y * h * 0.12, Math.cos(a) * q], [0, a, 0]), M.metal, 0x6d7176]);
@@ -221,11 +220,11 @@ const MAKE = {
     const teeth = [];
     for (let i = 0; i < 11; i++) for (const y of [-1, 1]) teeth.push([placed(new THREE.CircleGeometry(w * 0.034, 8), [(i / 10 - 0.5) * w * 0.94, y * h * 0.485, 0]), M.dull, 0xf4ecd6]);
     for (let i = 0; i < 13; i++) for (const x of [-1, 1]) teeth.push([placed(new THREE.CircleGeometry(w * 0.034, 8), [x * w * 0.48, (i / 12 - 0.5) * h * 0.95, 0]), M.dull, 0xf4ecd6]);
-    return [[new THREE.PlaneGeometry(w * 0.96, h * 0.97).translate(0, 0, 0.004), M.stamp ??= glowing(standard({ map: stampPicture(), side: THREE.DoubleSide, vertexColors: true }))], ...teeth];
+    return [[new THREE.PlaneGeometry(w * 0.96, h * 0.97).translate(0, 0, 0.004), M.stamp ??= glowing(matter({ map: stampPicture(), side: THREE.DoubleSide, vertexColors: true }))], ...teeth];
   },
   reel: ([w, h]) => {
     const r = w / 2;
-    return [[lathe([[0, -h / 2], [r, -h / 2], [r, -h * 0.4], [r * 0.6, -h * 0.32], [r * 0.6, h * 0.32], [r, h * 0.4], [r, h / 2], [r * 0.25, h / 2], [r * 0.2, h * 0.4], [0, h * 0.4]]), M.wood],
+    return [[lathe([[0, -h / 2], [r, -h / 2], [r, -h * 0.4], [r * 0.6, -h * 0.32], [r * 0.6, h * 0.32], [r, h * 0.4], [r, h / 2], [r * 0.25, h / 2], [r * 0.2, h * 0.4], [0, h * 0.4]], 24), M.wood],
       ...Array.from({ length: 9 }, (_, i) => [placed(new THREE.TorusGeometry(r * 0.68, h * 0.037, 5, 20), [0, (i / 8 - 0.5) * h * 0.58, 0], [Math.PI / 2, 0, 0]), M.dull, i % 2 ? 0xc4384a : 0xb52f41])];
   },
   bell: ([w, h]) => {
@@ -236,7 +235,7 @@ const MAKE = {
   watch: ([w, , d]) => {
     const r = w / 2;
     return [[placed(lathe([[r * 0.84, d * 0.18], [r * 0.9, d * 0.45], [r * 0.99, d * 0.34], [r, -d * 0.3], [r * 0.9, -d / 2], [0, -d / 2]], 40), [], [Math.PI / 2, 0, 0]), M.metal, 0xe2ad3c],
-      [placed(new THREE.CircleGeometry(r * 0.86, 36), [0, 0, d * 0.2]), M.dial ??= glowing(standard({ map: dialPicture(), roughness: 0.25, vertexColors: true }))], [placed(ROD, [r * 1.02, 0, 0], [0, 0, Math.PI / 2], [0.07, 0.14, 0.07]), M.metal, 0xe2ad3c],
+      [placed(new THREE.CircleGeometry(r * 0.86, 36), [0, 0, d * 0.2]), M.dial ??= glowing(matter({ map: dialPicture(), roughness: 0.25, vertexColors: true }))], [placed(ROD, [r * 1.02, 0, 0], [0, 0, Math.PI / 2], [0.07, 0.14, 0.07]), M.metal, 0xe2ad3c],
       ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [box(r * 0.4, r * 0.4, d * 0.7, [x * r * 0.78, y * r * 0.78, -0.03]), M.clay, 0xcfc4ad])];
   },
   umbrella: ([w, h]) => {
@@ -280,20 +279,20 @@ const letterPicture = n => picture(128, 128, c => {
   c.font = 'bold 84px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ABCD'[n], 64, 70);
 });
 function lostModel(shape, n) {
-  const color = LOST_PAINT[shape][n], g = new THREE.Group(), metal = standard({ color, metalness: 1, roughness: 0.28 }), gloss = standard({ color, roughness: 0.16 });
-  if (shape === 'button') { const { geometry } = shapeOf('button'); put(g, geometry, standard({ color, roughness: 0.3, vertexColors: true }), [], [0.9]); }
-  if (shape === 'marble') { put(g, BALL, new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.86 }), [], [0.36]); put(g, BALL, standard({ color: 0xffffff, roughness: 0.4 }), [], [0.28, 0.06, 0.13], [0.5, 0.4, 0.8]); }
+  const color = LOST_PAINT[shape][n], g = new THREE.Group(), metal = matter({ color, metalness: 1, roughness: 0.28 }), gloss = matter({ color, roughness: 0.16 });
+  if (shape === 'button') { const { geometry } = shapeOf('button'); put(g, geometry, matter({ color, roughness: 0.3, vertexColors: true }), [], [0.9]); }
+  if (shape === 'marble') { put(g, BALL, new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.86 }), [], [0.36]); put(g, BALL, matter({ color: 0xffffff, roughness: 0.4 }), [], [0.28, 0.06, 0.13], [0.5, 0.4, 0.8]); }
   if (shape === 'key') { put(g, new THREE.TorusGeometry(0.2, 0.05, 8, 24), metal, [0, 0.36, 0]); put(g, ROD, metal, [0, -0.1, 0], [0.045, 0.6, 0.045]); for (const y of [-0.36, -0.24]) put(g, BOX, metal, [0.1, y, 0], [0.18, 0.06, 0.05]); }
   if (shape === 'coin') { put(g, ROD, metal, [], [0.4, 0.07, 0.4], [Math.PI / 2, 0, 0]); put(g, new THREE.TorusGeometry(0.37, 0.03, 6, 30), metal, [0, 0, 0.03]); put(g, new THREE.CircleGeometry(0.2, 5), metal, [0, 0, 0.045]); }
   if (shape === 'bead') { put(g, new THREE.TorusGeometry(0.2, 0.15, 12, 24), gloss); }
   if (shape === 'die') {
-    put(g, worn(0.55, 0.55, 0.55, 0.07), standard({ color, roughness: 0.3 }));
-    const dot = standard({ color: n === 1 ? 0x222222 : 0xffffff }), at = (x, y, z) => put(g, BALL, dot, [x, y, z], [0.05]);
+    put(g, worn(0.55, 0.55, 0.55, 0.07), matter({ color, roughness: 0.3 }));
+    const dot = matter({ color: n === 1 ? 0x222222 : 0xffffff }), at = (x, y, z) => put(g, BALL, dot, [x, y, z], [0.05]);
     at(0, 0, 0.27); for (const s of [-1, 1]) { at(0.27, s * 0.13, s * 0.13); at(s * 0.13, 0.27, 0.13); at(s * 0.13, 0.27, -0.13); at(-0.27, s * 0.13, s * 0.13); } at(-0.27, 0, 0);
   }
-  if (shape === 'ring') { put(g, new THREE.TorusGeometry(0.28, 0.045, 10, 32), metal); if (n) put(g, new THREE.OctahedronGeometry(0.13), standard({ color: [0, 0xd0243c, 0x59c8e0, 0x8f6ad8][n], roughness: 0.05, flatShading: true }), [0, 0.38, 0]); }
-  if (shape === 'shell') for (let i = 0; i < 26; i++) { const t = i / 26, a = t * 13, r = 0.05 + t * 0.2; put(g, BALL, standard({ color: mixed(color, 0xfff3e0, i % 4 / 6), roughness: 0.35 }), [Math.cos(a) * r, 0.2 - t * 0.42, Math.sin(a) * r], [0.05 + t * 0.12]); }
-  if (shape === 'block') put(g, worn(0.6, 0.6, 0.6, 0.04), standard({ map: Object.assign(letterPicture(n), { repeat: new THREE.Vector2(1.67, 1.67), offset: new THREE.Vector2(0.5, 0.5), wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), roughness: 0.6 }));
+  if (shape === 'ring') { put(g, new THREE.TorusGeometry(0.28, 0.045, 10, 32), metal); if (n) put(g, new THREE.OctahedronGeometry(0.13), matter({ color: [0, 0xd0243c, 0x59c8e0, 0x8f6ad8][n], roughness: 0.05, flatShading: true }), [0, 0.38, 0]); }
+  if (shape === 'shell') for (let i = 0; i < 26; i++) { const t = i / 26, a = t * 13, r = 0.05 + t * 0.2; put(g, BALL, matter({ color: mixed(color, 0xfff3e0, i % 4 / 6), roughness: 0.35 }), [Math.cos(a) * r, 0.2 - t * 0.42, Math.sin(a) * r], [0.05 + t * 0.12]); }
+  if (shape === 'block') put(g, worn(0.6, 0.6, 0.6, 0.04), matter({ map: Object.assign(letterPicture(n), { repeat: new THREE.Vector2(1.67, 1.67), offset: new THREE.Vector2(0.5, 0.5), wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }), roughness: 0.6 }));
   if (shape === 'clip') for (const [w, h, y] of [[0.17, 0.36, 0], [0.12, 0.26, -0.03]]) { for (const s of [-1, 1]) { put(g, ROD, metal, [s * w, y, 0], [0.026, h, 0.026]); put(g, new THREE.TorusGeometry(w, 0.026, 6, 16, Math.PI), metal, [0, y + s * h / 2, 0], [1], [0, 0, s < 0 ? Math.PI : 0]); } }
   return g;
 }
@@ -319,16 +318,16 @@ const mouseParts = () => {
 const FURS = [0xb58e6a, 0x8f8a86, 0xe6ddd0, 0x9a7a60, 0xc9a477, 0xa09488], COATS = [0xc8452f, 0x3f78b8, 0x4f8f4a, 0xe0a92e, 0x8a4f86, 0x2f8f95, 0xd8748a];
 
 function snailModel() {
-  const g = new THREE.Group(), skin = standard({ color: 0xb79a72, roughness: 0.42 }), shell = standard({ color: 0xa9683a, roughness: 0.3 }), pale = standard({ color: 0xe0b987, roughness: 0.35 });
+  const g = new THREE.Group(), skin = matter({ color: 0xb79a72, roughness: 0.42 }), shell = matter({ color: 0xa9683a, roughness: 0.3 }), pale = matter({ color: 0xe0b987, roughness: 0.35 });
   put(g, BALL, skin, [0, 0.13, 0.05], [0.2, 0.14, 0.72]);
   g.head = new THREE.Group();
   g.head.position.set(0, 0.16, 0.62);
   put(g.head, BALL, skin, [0, 0.13, 0.04], [0.14, 0.2, 0.15]);
-  for (const s of [-1, 1]) { put(g.head, ROD, skin, [s * 0.08, 0.38, 0.08], [0.02, 0.24, 0.02], [0.25, 0, -s * 0.25]); put(g.head, BALL, standard({ color: 0x1b1512, roughness: 0.1 }), [s * 0.115, 0.5, 0.115], [0.036]); }
+  for (const s of [-1, 1]) { put(g.head, ROD, skin, [s * 0.08, 0.38, 0.08], [0.02, 0.24, 0.02], [0.25, 0, -s * 0.25]); put(g.head, BALL, matter({ color: 0x1b1512, roughness: 0.1 }), [s * 0.115, 0.5, 0.115], [0.036]); }
   g.add(g.head);
   for (let i = 0; i < 40; i++) { const t = i / 40, a = t * 14.5, r = 0.36 * (1 - t) ** 0.8; put(g, BALL, i % 5 === 4 ? pale : shell, [0, 0.5 + Math.sin(a) * r * 0.75, -0.06 + Math.cos(a) * r * 0.75], [0.14 + 0.1 * t, 0.22 * (1 - t) + 0.06, 0.22 * (1 - t) + 0.06]); }
   // The basket sits on top.
-  const cane = standard({ color: 0xc99a5b, map: WOOD, roughness: 0.8 });
+  const cane = matter({ color: 0xc99a5b, map: WOOD, roughness: 0.8 });
   for (let i = 0; i < 4; i++) put(g, new THREE.TorusGeometry(0.42 + i * 0.02, 0.035, 5, 22), cane, [0, 0.98 + i * 0.065, -0.06], [1], [Math.PI / 2, 0, 0]);
   put(g, ROD, cane, [0, 0.96, -0.06], [0.42, 0.03, 0.42]);
   return g;
@@ -381,25 +380,25 @@ const ballPicture = () => {
 function landmarks() {
   const g = new THREE.Group(), at = id => LANDMARKS.find(l => l.id === id);
   const ball = at('ball');
-  put(g, new THREE.SphereGeometry(ball.r, 48, 32), standard({ map: ballPicture(), roughness: 0.55, bumpMap: GRIT, bumpScale: 1.5 }), [ball.x, ball.r - 0.3, ball.z], [1], [0.5, 1.9, 0.4]);
-  const boot = new THREE.Group(), red = standard({ color: 0xb3342c, roughness: 0.32, side: THREE.DoubleSide }), sole = standard({ color: 0x2a2523, roughness: 0.9 });
+  put(g, new THREE.SphereGeometry(ball.r, 48, 32), matter({ map: ballPicture(), roughness: 0.55, bumpMap: GRIT, bumpScale: 1.5 }), [ball.x, ball.r - 0.3, ball.z], [1], [0.5, 1.9, 0.4]);
+  const boot = new THREE.Group(), red = matter({ color: 0xb3342c, roughness: 0.32, side: THREE.DoubleSide }), sole = matter({ color: 0x2a2523, roughness: 0.9 });
   put(boot, lathe([[2.35, 1.2], [2.3, 3], [2.55, 6.5], [2.9, 10], [2.98, 10.1], [3.05, 9.6], [2.8, 9.5]], 36), red);
   put(boot, new THREE.SphereGeometry(1, 32, 20), red, [0, 1.5, 2.6], [2.35, 1.75, 4.1]);
   put(boot, new THREE.SphereGeometry(1, 24, 14), red, [0, 1.4, 0], [2.4, 1.8, 2.4]);
   put(boot, new THREE.CylinderGeometry(1, 1.03, 0.5, 36), sole, [0, 0.25, 2.5], [2.45, 1, 4.25]);
   put(boot, new THREE.CylinderGeometry(1, 1.03, 0.95, 30), sole, [0, 0.45, -0.4], [2.45, 1, 2.2]);
   // Everybody lived in here while the town was down: a door, and a light upstairs.
-  put(boot, ROD, standard({ color: 0x3f7a6b, map: WOOD }), [-2.32, 1.55, 0.2], [0.62, 0.12, 0.62], [0, 0, Math.PI / 2]);
-  put(boot, BOX, standard({ color: 0x3f7a6b, map: WOOD }), [-2.32, 1, 0.2], [0.12, 1.1, 1.24]);
-  for (const [y, z] of [[4.4, 0.7], [6.6, -0.5]]) { put(boot, ROD, standard({ color: 0xf1eee4 }), [-2.42 - (y - 4) * 0.06, y, z], [0.5, 0.12, 0.5], [0, 0, Math.PI / 2]); put(boot, ROD, standard({ color: 0xffc46a, emissive: 0xffa53a, emissiveIntensity: 0.9 }), [-2.47 - (y - 4) * 0.06, y, z], [0.38, 0.12, 0.38], [0, 0, Math.PI / 2]); }
+  put(boot, ROD, matter({ color: 0x3f7a6b, map: WOOD }), [-2.32, 1.55, 0.2], [0.62, 0.12, 0.62], [0, 0, Math.PI / 2]);
+  put(boot, BOX, matter({ color: 0x3f7a6b, map: WOOD }), [-2.32, 1, 0.2], [0.12, 1.1, 1.24]);
+  for (const [y, z] of [[4.4, 0.7], [6.6, -0.5]]) { put(boot, ROD, matter({ color: 0xf1eee4 }), [-2.42 - (y - 4) * 0.06, y, z], [0.5, 0.12, 0.5], [0, 0, Math.PI / 2]); put(boot, ROD, matter({ color: 0xffc46a, emissive: 0xffa53a, emissiveIntensity: 0.9 }), [-2.47 - (y - 4) * 0.06, y, z], [0.38, 0.12, 0.38], [0, 0, Math.PI / 2]); }
   boot.position.set(at('boot').x, 0, at('boot').z);
   boot.rotation.y = 0.45;
   g.add(boot);
-  const pot = at('pot'), clay = standard({ color: 0xc46f46, map: Object.assign(CLAY.clone(), { repeat: new THREE.Vector2(0.11, 0.11) }), bumpMap: GRIT, roughness: 0.92, side: THREE.DoubleSide });
+  const pot = at('pot'), clay = matter({ color: 0xc46f46, map: Object.assign(CLAY.clone(), { repeat: new THREE.Vector2(0.11, 0.11) }), bumpMap: GRIT, roughness: 0.92, side: THREE.DoubleSide });
   put(g, metric(lathe([[0, 0], [3.1, 0], [4.1, 6.2], [4.6, 6.2], [4.75, 8.4], [4.3, 8.5], [4.1, 7.7], [0, 7.7]], 40).toNonIndexed()), clay, [pot.x, 0, pot.z]);
-  const stalk = standard({ color: 0x5f8a3c, roughness: 0.7, side: THREE.DoubleSide }), leaf = new THREE.SphereGeometry(1, 14, 8);
+  const stalk = matter({ color: 0x5f8a3c, roughness: 0.7, side: THREE.DoubleSide }), leaf = new THREE.SphereGeometry(1, 14, 8);
   for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.6 + i % 5 * 0.55; put(g, ROD, stalk, [pot.x + Math.sin(a) * r, 10.5, pot.z + Math.cos(a) * r], [0.12, 6.5, 0.12], [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3]); for (let k = 0; k < 3; k++) put(g, leaf, stalk, [pot.x + Math.sin(a + k) * (r + 1.6), 9.4 + k * 1.7 + i % 3 * 0.6, pot.z + Math.cos(a + k) * (r + 1.6)], [0.8, 0.1, 1.6], [0.35, a + k, 0]); }
-  const can = at('can'), zinc = standard({ color: 0x9fb0b4, metalness: 0.75, roughness: 0.42, bumpMap: GRIT, bumpScale: 1, side: THREE.DoubleSide }), tin = new THREE.Group();
+  const can = at('can'), zinc = matter({ color: 0x9fb0b4, metalness: 0.75, roughness: 0.42, bumpMap: GRIT, bumpScale: 1, side: THREE.DoubleSide }), tin = new THREE.Group();
   put(tin, lathe([[0, 0], [3.4, 0], [3.5, 0.2], [3.35, 0.4], [3.3, 6.4], [3.45, 6.6], [3.2, 6.8], [1.8, 7.3], [1.8, 7.8]], 40), zinc);
   put(tin, ROD, zinc, [0, 5.2, 5.2], [0.5, 7.2, 0.5], [0.85, 0, 0]);
   put(tin, new THREE.CylinderGeometry(1.5, 0.5, 1.4, 24), zinc, [0, 7.9, 8.4], [1], [0.85, 0, 0]);
@@ -436,11 +435,11 @@ function frame(site) {
   }
   if (plan.frame === 'round') { const r = R * 0.7; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.785; stick(Math.sin(a) * r, 0, Math.cos(a) * r, Math.sin(a) * r, H, Math.cos(a) * r, true); stick(Math.sin(a) * r, H - 1, Math.cos(a) * r, Math.sin(a + 1.571) * r, H - 1, Math.cos(a + 1.571) * r); } }
   const g = new THREE.Group();
-  if (sticks.length) put(g, mergeGeometries(sticks), M.frame ??= standard({ map: WOOD, color: 0xe6c48f, bumpMap: WOOD_BUMP, vertexColors: true }));
-  if (heads.length) put(g, mergeGeometries(heads), M.heads ??= standard({ color: 0xb5382c, roughness: 0.95, bumpMap: GRIT, bumpScale: 3 }));
+  if (sticks.length) put(g, mergeGeometries(sticks), M.frame ??= matter({ map: WOOD, color: 0xe6c48f, bumpMap: WOOD_BUMP, vertexColors: true }));
+  if (heads.length) put(g, mergeGeometries(heads), M.heads ??= matter({ color: 0xb5382c, roughness: 0.95, bumpMap: GRIT, bumpScale: 3 }));
   // The floor.
   const floor = plan.frame === 'round' || plan.frame === 'none' || plan.frame === 'well' ? new THREE.CylinderGeometry(1, 1.02, 0.05, 28) : BOX, wide = plan.frame === 'well' ? 1.55 : (R + 1.6) * U;
-  put(g, floor, M.floor ??= standard({ map: CLAY, color: 0xa79c88, bumpMap: CLAY_BUMP }), [0, 0.02, 0], floor === BOX ? [(W + 0.8) * U, 0.05, (D + 0.8) * U] : [wide, 1, wide]).castShadow = false;
+  put(g, floor, M.floor ??= matter({ map: CLAY, color: 0xa79c88, bumpMap: CLAY_BUMP }), [0, 0.02, 0], floor === BOX ? [(W + 0.8) * U, 0.05, (D + 0.8) * U] : [wide, 1, wide]).castShadow = false;
   g.position.set(site.x, 0, site.z);
   g.rotation.y = site.yaw;
   return g;

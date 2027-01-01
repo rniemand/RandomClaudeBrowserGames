@@ -2,7 +2,7 @@
 // Usage, from the repo root: node games/mulch-ado/tools/balance.mjs [players of each kind, 3]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const { Sim, Pilot, TREE, NODES, STRAINS, KINDS, PERKS, FINDS, HORDES, LAST, MAX_VEG, HALF, SEASON_FROM, checkState, freshState } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const { Sim, Pilot, TREE, NODES, STRAINS, KINDS, PERKS, FINDS, HORDES, LAST, MAX_VEG, HALF, SEASON_FROM, checkState, freshState } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const DT = 1 / 20;
 
 // Plays until horde `until` is beaten or the time is up. `seasons` is how often to start again on the way.

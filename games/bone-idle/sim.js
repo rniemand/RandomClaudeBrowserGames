@@ -163,8 +163,6 @@ const AWAY_HOURS = 8;
 
 const KINDS = { rooms: ROOMS, trust: TRUST, diggers: DIGGERS, ideas: IDEAS, titles: TITLES };
 const HIRED = ['rooms', 'trust', 'diggers'];
-const limit = (v, low, high) => Math.min(high, Math.max(low, v));
-const zeros = of => Object.fromEntries(Object.keys(of).map(k => [k, 0]));
 const kindsKnown = layer => Object.keys(KINDS_OF_BONE).slice(0, Math.min(8, 4 + layer));
 const isBone = b => typeof b === 'string' && Object.hasOwn(OBJECTIONS, b);
 const partOf = b => b.split(' ')[1];
@@ -461,7 +459,7 @@ class Sim {
     return then;
   }
   setClaim(n) {
-    this.claim = this.wish = limit(Math.round(n), 0, CLAIMS.length - 1);
+    this.claim = this.wish = clamp(Math.round(n), 0, CLAIMS.length - 1);
     this.refresh();
   }
 
@@ -508,7 +506,7 @@ class Sim {
   }
   professor(dt) {
     // Word gets round faster when the signs promise too much.
-    const speed = this.call > CALL_WARN ? limit(this.now.load / this.now.trust, 0.6, 3) / this.fx.call : 1;
+    const speed = this.call > CALL_WARN ? clamp(this.now.load / this.now.trust, 0.6, 3) / this.fx.call : 1;
     const was = this.call;
     this.call -= dt * speed;
     if (was > CALL_WARN && this.call <= CALL_WARN) this.events.push({ type: 'steps' });
@@ -535,10 +533,10 @@ class Sim {
   }
   // The museum goes on while nobody is looking, only slower. The Professor waits, and the signs claim what he would believe.
   catchUp(seconds) {
-    const time = limit(seconds, 0, this.fx.awayTime);
+    const time = clamp(seconds, 0, this.fx.awayTime);
     const was = this.earned;
     const { layer } = this;
-    const steps = Math.ceil(limit(time / 10, 1, 500));
+    const steps = Math.ceil(clamp(time / 10, 1, 500));
     for (let i = 0; i < steps; i++) {
       const dt = (time / steps) * (time < 60 ? 1 : this.fx.away);
       this.earn(this.now.base * CLAIMS[Math.min(this.claim, this.now.safe)].pay * dt);
@@ -552,7 +550,7 @@ class Sim {
 
   // The layer that is worth leaving for. Each town has to go deeper than the one before.
   get goal() {
-    return limit(this.sold + 1, LEAVE_FROM, LAST);
+    return clamp(this.sold + 1, LEAVE_FROM, LAST);
   }
   get gain() {
     return this.layer < LEAVE_FROM ? 0 : Math.ceil((this.layer < this.goal ? STALE : 1) * LETTERS * LETTERS_GROW ** (this.layer - LEAVE_FROM + (this.layer < LAST ? this.dug / this.need : 0)));
@@ -602,8 +600,8 @@ class Sim {
     this.sold = whole(d.sold, LAST);
     this.top = Math.max(this.layer, this.sold, whole(d.top, LAST));
     this.ended = d.ended === true;
-    this.plinths = limit(whole(d.plinths, 1000), PLINTHS, PLINTHS + PLINTH.most);
-    this.helpers = limit(whole(d.helpers, 1000), this.titles.school, this.titles.school + HELPER.most);
+    this.plinths = clamp(whole(d.plinths, 1000), PLINTHS, PLINTHS + PLINTH.most);
+    this.helpers = clamp(whole(d.helpers, 1000), this.titles.school, this.titles.school + HELPER.most);
     this.helping = amount(d.helping, 0.99);
     this.show = list(d.show).map(b => ({ bones: bones(own(b, 'bones')), wow: amount(own(b, 'wow'), 1e4), layer: whole(own(b, 'layer'), LAST) })).filter(b => b.bones.length && b.wow).slice(0, this.plinths);
     for (const kind of HIRED) for (const k in KINDS[kind]) this[kind][k] = whole(own(d[kind], k), 1000);
@@ -614,7 +612,7 @@ class Sim {
     this.dug = Math.min(amount(d.dug), this.layer < LAST ? this.need * 0.999 : 0);
     this.bones = bones(d.bones);
     if (this.bones.length) {
-      this.wow = limit(amount(d.wow, 1000), 1, 1000);
+      this.wow = clamp(amount(d.wow, 1000), 1, 1000);
       this.doubt = amount(d.doubt, 95);
     }
     for (const k in this.stats) this.stats[k] = amount(own(d.stats, k));

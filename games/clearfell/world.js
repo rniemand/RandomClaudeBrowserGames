@@ -209,7 +209,7 @@ class World {
     this.stumps = this.instanced(build([[rod(0.13, 0.17, 0.16, 7), look.stump, 0, 0.08]], { shade: 0 }), g.count);
     this.base = [];
     this.tint = [];
-    const rnd = random(g.index * 31 + 7);
+    const rnd = dice(g.index * 31 + 7).fraction;
     const tints = TINTS[kind].map(t => new THREE.Color(t));
     for (let i = 0; i < g.count; i++) {
       const up = vec(g.trees[i]);

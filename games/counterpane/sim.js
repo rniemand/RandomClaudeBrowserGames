@@ -589,7 +589,7 @@ class Game {
       if (f.gone || s.hit.includes(f.id)) continue;
       // Distance from the dream to the stretch covered in this step.
       const [mx, mz] = [s.x - s.wasX, s.z - s.wasZ];
-      const k = Math.max(0, Math.min(1, ((f.x - s.wasX) * mx + (f.z - s.wasZ) * mz) / (mx * mx + mz * mz)));
+      const k = clamp(((f.x - s.wasX) * mx + (f.z - s.wasZ) * mz) / (mx * mx + mz * mz));
       if (Math.hypot(s.wasX + mx * k - f.x, s.wasZ + mz * k - f.z) > f.size + 0.08) continue;
       s.hit.push(f.id);
       this.hurt(f, s.form.dmg, s.form.elements, s.tower, s.form.pointed);

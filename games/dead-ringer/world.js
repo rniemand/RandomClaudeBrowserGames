@@ -5,7 +5,6 @@ const LAMPS = 5, SLANT = Math.SQRT1_2;
 const LOOKS = { fire: 0xff8a2d, poison: 0x9be04a, gas: 0x9be04a, storm: 0xb9a8ff, spark: 0xc8b8ff, frost: 0x9fe0ff, cold: 0x9fe0ff, ink: 0x9a6aff, bramble: 0x6fae3a, volley: 0xf1ead8, quake: 0xe8c890, slam: 0xff5a3d, bone: 0xf1ead8, shout: 0xffe06a, arrow: 0xf1ead8, light: 0xffe9a0, foe: 0xff5a3d };
 const LIBRARY = FLOORS.findIndex(f => f.id === 'library'); // Its walls are full of books.
 const FURNACE = FLOORS.findIndex(f => f.id === 'foundry'); // Its pools glow.
-const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
 class World {
   constructor(canvas, over) {
@@ -490,7 +489,7 @@ class World {
     this.aim(rig, me.face, dt);
     const kind = !act ? undefined : act.roll ? 'roll' : act.dash ? 'run' : act.cast !== undefined ? 'cast' : sim.hero.cls === 'poacher' ? 'bow' : sim.hero.cls === 'witch' ? 'shoot' : 'swing';
     this.stance(rig, { moved: me.dead ? 0 : me.moved ?? 0, t, act: act ? Math.min(1, act.t / act.dur) : 0, kind, dt });
-    rig.fall = ease(rig.fall ?? 0, me.dead ? 1 : 0, me.dead ? 5 : 40, dt);
+    rig.fall = approach(rig.fall ?? 0, me.dead ? 1 : 0, me.dead ? 5 : 40, dt);
     if (rig.fall > 0.01) { rig.hull.rotation.x = -rig.fall * 1.5; rig.hull.position.y = 0.12 * rig.fall; }
     const m = me.hurt > 0.1 ? MATTER.struck : me.slow > 0 ? MATTER.frozen : MATTER.plain;
     if (rig.skins[0].material !== m) rig.skins.forEach(s => { s.material = m; });
@@ -670,7 +669,7 @@ class World {
     this.lamp.position.set(me.x - 0.3, 1.9, me.y - 0.3);
     this.lamp.intensity = (village ? 5 : 15) * flicker * (me.dead ? 0.3 : 1);
     this.uniforms.uHero.value.set(me.x, 0, me.y);
-    this.flare.intensity = ease(this.flare.intensity, 0, 9, dt);
+    this.flare.intensity = approach(this.flare.intensity, 0, 9, dt);
     const near = village ? [{ x: 15, y: 13.5 }, { x: 8.8, y: 12.6 }, { x: 15, y: 6.2, cold: true }] : this.torches.map(o => ({ o, d: Math.hypot(o.x - me.x, o.y - me.y) })).sort((a, b) => a.d - b.d).slice(0, LAMPS).filter(e => e.d < 15).map(e => e.o);
     this.lamps.forEach((l, i) => {
       const o = near[i];
@@ -678,7 +677,7 @@ class World {
       if (l.at !== o && !village) { l.at = o; l.intensity = 0; }
       l.position.set(o.x + (o.low ? 0 : 0.35), o.low ? 0.6 : 1.15, o.y + (o.low ? 0 : 0.35));
       l.color.setHex(o.cold ? 0x8a6aff : this.theme.torch);
-      l.intensity = ease(l.intensity, (village ? 9 : 7) * (1 + Math.sin(t * 12 + i * 2) * 0.1), 6, dt);
+      l.intensity = approach(l.intensity, (village ? 9 : 7) * (1 + Math.sin(t * 12 + i * 2) * 0.1), 6, dt);
     });
     for (const o of this.torches) if (o.m) {
       const c = Math.floor(o.y) * sim.here.map.grid.w + Math.floor(o.x);
@@ -698,14 +697,14 @@ class World {
     let gx = me.x, gz = me.y;
     if (this.peek) {
       const { foe } = this.peek, part = 0.5 * Math.sin(Math.min(1, (this.peek.t += dt) / 1.8) * Math.PI);
-      gx += Math.max(-4, Math.min(4, (foe.x - me.x) * part)); gz += Math.max(-4, Math.min(4, (foe.y - me.y) * part));
+      gx += clamp((foe.x - me.x) * part, -4, 4); gz += clamp((foe.y - me.y) * part, -4, 4);
       if (this.peek.t >= 1.8 || foe.dead) this.peek = null;
     }
     this.look.x += (gx - this.look.x) * k;
     this.look.z += (gz - this.look.z) * k;
     if (Math.hypot(me.x - this.look.x, me.y - this.look.z) > 8) { this.look.x = me.x; this.look.z = me.y; }
     const tall = this.size.h / this.size.w, far = (18.5 + Math.max(0, tall - 0.8) * 9) * this.zoom;
-    this.shake = ease(this.shake, 0, 7, dt);
+    this.shake = approach(this.shake, 0, 7, dt);
     const j = this.still ? 0 : this.shake, sx = (Math.random() - 0.5) * j, sz = (Math.random() - 0.5) * j;
     this.camera.position.set(this.look.x + far * 0.62 * SLANT + sx, far * 0.785, this.look.z + far * 0.62 * SLANT + sz);
     this.camera.lookAt(this.look.x + sx, 0.3, this.look.z + sz);
@@ -714,8 +713,8 @@ class World {
 
   // ---- between the page and the ground ----
   toScreen(x, y, h = 0) {
-    this.v.set(x, h, y).project(this.camera);
-    return { x: ((this.v.x + 1) / 2) * this.size.w, y: ((1 - this.v.y) / 2) * this.size.h, off: this.v.z > 1 || Math.abs(this.v.x) > 1.1 || Math.abs(this.v.y) > 1.1 };
+    const { x: px, y: py, behind } = onScreen(this.v.set(x, h, y), this.camera, this.size);
+    return { x: px, y: py, off: behind || Math.abs(this.v.x) > 1.1 || Math.abs(this.v.y) > 1.1 };
   }
   toGround(px, py) {
     this.v.set((px / this.size.w) * 2 - 1, 1 - (py / this.size.h) * 2, 0.5).unproject(this.camera).sub(this.camera.position);

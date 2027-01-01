@@ -14,7 +14,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `main.js`: input, panel, saving, main loop.
 - `tools/balance.mjs`: tests each rule, checks that every turn can be saved, and plays runs at several skills.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. **Two functions with the same name do not cause an error: the later one silently wins.** The check looks for this.
 

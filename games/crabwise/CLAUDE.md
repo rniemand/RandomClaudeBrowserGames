@@ -47,7 +47,7 @@ Two things were tuned on purpose. Crew growth is held back by gate charging, bec
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
@@ -64,7 +64,6 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 ## Watch out for
 
 - Steps must stay at 1/60 s or less, or fast shots skip past crabs. `tick()` splits longer frames.
-- The first animation frame can carry a slightly negative time step; `frame()` limits it to zero.
 - Upgrade cards ignore the first 350 ms, so a drag or tap in progress does not choose one.
 - The game pauses when the window loses focus, which also happens during automated checks.
 

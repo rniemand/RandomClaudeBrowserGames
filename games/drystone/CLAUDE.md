@@ -34,7 +34,7 @@ Controls: mouse to look, left button digs, right button builds, wheel or 1 to 9 
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `save.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Its own `hash()` is not the one in `shared/random.js`, so that file must not be loaded here.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

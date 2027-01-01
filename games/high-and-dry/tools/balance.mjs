@@ -1,8 +1,8 @@
 // Plays High and Dry with simulated players, and checks the rules and saves.
 // Usage: node games/high-and-dry/tools/balance.mjs [hours of play, 24 by default] [part of a player's name, to try only those]
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, KINDS, KIND_IDS, WONDERS, GIFTS, SEAS, LAST, DIVE_FROM, RINGS, NEAR, PLACES, CARVINGS, GRADES, doubled, dice } = R;
 const DT = 0.25;
 
@@ -92,7 +92,6 @@ class Player {
   }
 }
 
-const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 function run(job) {
   const p = new Player(job);
   p.play(job.hours);

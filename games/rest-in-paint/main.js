@@ -2,13 +2,13 @@
 
 const SLOTS = saveSlots('rest-in-paint');
 const settingsSlot = new SaveSlot('rest-in-paint');
-const stored = settingsSlot.read() ?? {}, coarse = matchMedia('(pointer: coarse)').matches;
-const settings = { sound: stored.sound !== false, auto: typeof stored.auto === 'boolean' ? stored.auto : coarse, turn: stored.turn >= 0.4 && stored.turn <= 2 ? stored.turn : 1 };
+const stored = settingsSlot.read() ?? {};
+const settings = { sound: stored.sound !== false, auto: typeof stored.auto === 'boolean' ? stored.auto : coarse.matches, turn: stored.turn >= 0.4 && stored.turn <= 2 ? stored.turn : 1 };
 const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let sim = new Sim(), world = null, fingers = coarse, later = 0, then = null, sinceSave = 0;
+let sim = new Sim(), world = null, fingers = coarse.matches, later = 0, then = null, sinceSave = 0;
 
 const playing = () => slot && !stopped && !dialogOpen() && sim.phase === 'fight';
 
@@ -21,16 +21,9 @@ guardSave(save, { hide: () => pause(), stop: () => document.exitPointerLock?.() 
 keepOpen('start', 'gift', 'camp', 'elsewhere');
 
 // ---- messages ----
-let toastFor = 0;
-const waiting = [];
+messages.hurry = 1.8;
 // `html` is only ever text from this game.
-function toast(html, seconds = 2.6) {
-  if (toastFor > 0.4) { waiting.push([html, seconds]); toastFor = Math.min(toastFor, 1.8); return; }
-  $('toast').innerHTML = html;
-  $('toast').classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => { waiting.length = 0; toastFor = 0; $('toast').classList.remove('on'); };
+const tell = (html, seconds = 2.6) => toast(html, null, seconds);
 function pop(e) {
   const at = world.onScreen(e.x, e.y + 0.3, e.z);
   if (!at) return;
@@ -48,8 +41,7 @@ const FRESH = {
 const mark = head => {
   const b = $('cross').lastElementChild;
   b.className = '';
-  void b.offsetWidth;
-  b.className = head ? 'on head' : 'on';
+  replay(b, head ? 'on head' : 'on');
 };
 function happen(e) {
   world.happen(e, sim);
@@ -77,26 +69,26 @@ function happen(e) {
   }
   if (e.type === 'pick') {
     sound.play(e.kind === 'rainbow' ? 'rainbow' : 'coin');
-    if (e.kind === 'rainbow') toast('<b>Rainbow paint!</b>It never runs out. Go!', 1.6);
-    if (e.kind === 'purse') toast(`<b>+${letters(e.pay)}</b>Found some coins`, 1.3);
+    if (e.kind === 'rainbow') tell('<b>Rainbow paint!</b>It never runs out. Go!', 1.6);
+    if (e.kind === 'purse') tell(`<b>+${letters(e.pay)}</b>Found some coins`, 1.3);
   }
   if (e.type === 'wave') {
     sound.play('wave');
-    toast(`<b>Wave ${e.wave}</b>${FRESH[e.fresh] ?? (e.wave === 1 ? 'Here they come, down the street.' : '')}`, e.fresh ? 4 : 2.4);
-    if (e.wave === 1) toast(fingers ? 'Left thumb walks, right thumb looks around.' : 'WASD walks. Aim with the mouse and hold the button.', 4);
+    tell(`<b>Wave ${e.wave}</b>${FRESH[e.fresh] ?? (e.wave === 1 ? 'Here they come, down the street.' : '')}`, e.fresh ? 4 : 2.4);
+    if (e.wave === 1) tell(fingers ? 'Left thumb walks, right thumb looks around.' : 'WASD walks. Aim with the mouse and hold the button.', 4);
   }
-  if (e.type === 'boss') { sound.play('boss'); toast(`<b>${e.boss.name}</b>is up as well`, 2.6); }
-  if (e.type === 'medal') { sound.play('medal'); toast(`<b>${e.medal.name}</b>Medal won: +${plural(e.medal.suns, 'sun')}`, 2.6); }
+  if (e.type === 'boss') { sound.play('boss'); tell(`<b>${e.boss.name}</b>is up as well`, 2.6); }
+  if (e.type === 'medal') { sound.play('medal'); tell(`<b>${e.medal.name}</b>Medal won: +${plural(e.medal.suns, 'sun')}`, 2.6); }
   if (e.type === 'clear') {
     sound.play('clear');
-    toast(`<b>Wave ${e.wave} is asleep!</b>+${letters(e.bonus)} coins${e.clean ? '. Not one hug!' : ''}`, 2.4);
+    tell(`<b>Wave ${e.wave} is asleep!</b>+${letters(e.bonus)} coins${e.clean ? '. Not one hug!' : ''}`, 2.4);
     save();
     later = 2.6;
     then = () => { if (e.grand) { $('won').showModal(); $('won').onclose = afterWave; } else afterWave(); };
   }
   if (e.type === 'lost') {
     sound.play('lost');
-    toast('<b>Hugged to bits!</b>Sit down for a moment.', 2);
+    tell('<b>Hugged to bits!</b>Sit down for a moment.', 2);
     save();
     later = 2.2;
     then = () => openCamp(`Wave ${e.wave} got you`, 'You keep your coins. Spend them and have another go.');
@@ -345,7 +337,7 @@ pad.addEventListener('pointerdown', e => {
   e.preventDefault();
   touched = performance.now();
   usesFingers(true);
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   if (e.clientX < innerWidth * 0.45 && walkId === null) {
     walkId = e.pointerId;
     walkFrom = [e.clientX, e.clientY];
@@ -382,7 +374,7 @@ const press = (id, down, up) => {
   const b = $(id);
   b.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (e.pointerType !== 'mouse') { usesFingers(true); b.setPointerCapture(e.pointerId); }
+    if (e.pointerType !== 'mouse') { usesFingers(true); grab(b, e.pointerId); }
     b.classList.add('held');
     if (playing()) down(e);
   });
@@ -435,12 +427,11 @@ function steer(dt) {
 }
 
 // ---- what is shown over the street ----
-const shown = {};
-const changed = (key, value) => shown[key] !== value && ((shown[key] = value), true);
+const changed = (key, value) => drawn[key] !== value && ((drawn[key] = value), true);
 function hud() {
   const { me } = sim, fight = sim.phase === 'fight';
-  if (changed('away', !fight && sim.phase !== 'clear')) document.body.classList.toggle('away', shown.away);
-  if (changed('hearts', [me.hearts, sim.maxHearts, sim.bubbles].join())) {
+  if (differs('away', !fight && sim.phase !== 'clear')) document.body.classList.toggle('away', drawn.away);
+  if (differs('hearts', [me.hearts, sim.maxHearts, sim.bubbles].join())) {
     $('hearts').replaceChildren(...Array.from({ length: sim.maxHearts }, (_, i) => element('i', { className: i < me.hearts ? '' : 'off' })), ...Array.from({ length: fight ? sim.bubbles : 0 }, () => element('i', { className: 'wrap' })));
     $('hearts').setAttribute('aria-label', `${me.hearts} of ${sim.maxHearts} hearts`);
   }
@@ -448,20 +439,20 @@ function hud() {
   write('waveText', `Wave ${sim.phase === 'clear' ? sim.wave - 1 : sim.wave}`);
   const left = sim.left;
   write('leftText', fight ? `${left} still up` : '');
-  if (changed('bar', fight ? Math.round(100 - left / Math.max(sim.total, left) * 100) : 100)) $('bar').firstElementChild.style.width = `${shown.bar}%`;
+  if (differs('bar', fight ? Math.round(100 - left / Math.max(sim.total, left) * 100) : 100)) $('bar').firstElementChild.style.width = `${drawn.bar}%`;
   const { boss } = sim;
-  if (changed('boss', boss ? boss.boss.name : '')) { $('boss').hidden = !boss; $('boss').firstElementChild.textContent = shown.boss; }
-  if (boss && changed('bossHp', Math.ceil(boss.hp / boss.max * 200))) $('boss').lastElementChild.firstElementChild.style.width = `${shown.bossHp / 2}%`;
+  if (differs('boss', boss ? boss.boss.name : '')) { $('boss').hidden = !boss; $('boss').firstElementChild.textContent = drawn.boss; }
+  if (boss && differs('bossHp', Math.ceil(boss.hp / boss.max * 200))) $('boss').lastElementChild.firstElementChild.style.width = `${drawn.bossHp / 2}%`;
   const g = sim.blaster, ammo = sim.ammo[g.id];
   write('gunName', g.name);
   write('ammo', sim.rainbow > 0 ? '∞' : sim.reloading > 0 ? 'Refill' : `${ammo}/${sim.mag}`);
-  if (changed('low', sim.rainbow <= 0 && ammo <= sim.mag * 0.25)) $('gun').classList.toggle('low', shown.low);
+  if (differs('low', sim.rainbow <= 0 && ammo <= sim.mag * 0.25)) $('gun').classList.toggle('low', drawn.low);
   write('bombs', String(sim.bombs));
-  if (changed('bombIn', sim.bombs >= sim.maxBombs ? 1 : Math.round((1 - sim.bombIn / sim.bombWait) * 40) / 40)) $('bomb').style.setProperty('--full', shown.bombIn);
-  if (changed('noBomb', !sim.bombs)) $('bomb').classList.toggle('none', shown.noBomb);
-  if (changed('glow', sim.rainbow > 0)) $('glow').classList.toggle('on', shown.glow);
-  if (changed('combo', sim.combo >= 3)) $('combo').classList.toggle('on', shown.combo);
-  if (changed('open', Math.round(4 + g.spread * 160 + world.kick * 7))) $('cross').style.setProperty('--open', `${shown.open}px`);
+  if (differs('bombIn', sim.bombs >= sim.maxBombs ? 1 : Math.round((1 - sim.bombIn / sim.bombWait) * 40) / 40)) $('bomb').style.setProperty('--full', drawn.bombIn);
+  if (differs('noBomb', !sim.bombs)) $('bomb').classList.toggle('none', drawn.noBomb);
+  if (differs('glow', sim.rainbow > 0)) $('glow').classList.toggle('on', drawn.glow);
+  if (differs('combo', sim.combo >= 3)) $('combo').classList.toggle('on', drawn.combo);
+  if (differs('open', Math.round(4 + g.spread * 160 + world.kick * 7))) $('cross').style.setProperty('--open', `${drawn.open}px`);
   $('resume').hidden = !(playing() && !fingers && !locked && !free);
   // Arrows for whoever comes close out of sight.
   const near = !fight ? [] : sim.zombies.filter(q => q.state !== 'down' && Math.hypot(q.x - me.x, q.z - me.z) < 8).map(q => {
@@ -487,10 +478,7 @@ function tick(dt) {
     for (const e of events) happen(e);
     if (later > 0 && (later -= dt) <= 0) then();
   }
-  if (toastFor > 0 && (toastFor -= dt) <= 0) {
-    $('toast').classList.remove('on');
-    if (waiting.length) toast(...waiting.shift());
-  }
+  messageTick(dt);
   hud();
   world.draw(sim, dt);
 }

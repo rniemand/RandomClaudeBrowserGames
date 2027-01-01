@@ -1,5 +1,5 @@
 // Proves that every pattern can be passed, then lets simulated players run. Usage: node games/knight-mail/tools/balance.mjs [runs]
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, median, spread, worker } from '../../../shared/tools/rules.mjs';
 
 const { Run, Pilot, PATTERNS, KIT, SHOP, THINGS, ROADS, OPENING, STROKES, DUEL, MIN_GAP, pocketsWith } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
 const DT = 1 / 60;
@@ -10,7 +10,6 @@ const PLAYERS = {
   good: { wobble: 0.08, slip: 0.012, bold: 0.7 },
   expert: { wobble: 0.045, slip: 0.004, bold: 1 },
 };
-const median = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 // Looks for a way through without being hurt, pressing at most once every 0.1 s, and only in time with that beat.
 // That is coarser than a person's fingers, so finding a way means there is a comfortable one.

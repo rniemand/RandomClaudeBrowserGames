@@ -217,7 +217,7 @@ class World {
     this.clock = { value: 0 };
     this.shake = 0;
     this.flash = 0;
-    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.still = calm.matches;
     this.m = new THREE.Matrix4();
     this.q = new THREE.Quaternion();
     this.e = new THREE.Euler();
@@ -323,7 +323,7 @@ class World {
   }
   addCauseway() {
     // One 64 m stretch repeated three times, so sliding it back by 64 m is invisible.
-    const random = makeRandom(7);
+    const random = dice(7).fraction;
     const LENGTH = 64;
     this.stretch = LENGTH;
     this.road = new THREE.Group();

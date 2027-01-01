@@ -1,37 +1,25 @@
 // Input, panels, the shed between canals, saving, time away and the main loop.
 
-const TAB = Math.random().toString(36).slice(2);
-const OPENED = Date.now();
-const slot = new SaveSlot('attractive-nuisance-save');
+slot = new SaveSlot('attractive-nuisance-save');
 const sound = new Sound();
 const canal = new Canal($('canal'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 820px)');
 let sim = null;
-let stopped = false;
 
 // ---------------------------------------------------------------- words and numbers
 
-const UNITS = ['', 'k', 'm', 'bn', 'tn', 'qd', 'qn', 'sx', 'sp', 'oc', 'no', 'dc'];
-function short(n, decimals = 0) {
-  if (!Number.isFinite(n)) return '∞';
+function inShort(n, decimals = 0) {
   if (n < 1000) return n < 100 && decimals && n % 1 ? n.toFixed(n < 10 ? decimals : 1) : Math.floor(n).toString();
-  const e = Math.min(UNITS.length - 1, Math.floor(Math.log10(n) / 3 + 1e-9));
-  const v = n / 1000 ** e;
-  if (v >= 1000) return n.toExponential(1).replace('e+', 'e');
-  return `${v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)}${UNITS[e]}`;
+  return compact(n);
 }
-const money = n => `£${short(n, n < 10 ? 2 : 0)}`;
-const weigh = kg => (kg < 1000 ? `${short(kg, 1)} kg` : `${short(kg / 1000, 1)} t`);
+const money = n => `£${inShort(n, n < 10 ? 2 : 0)}`;
+const weigh = kg => (kg < 1000 ? `${inShort(kg, 1)} kg` : `${inShort(kg / 1000, 1)} t`);
 const duration = s => (s < 90 ? `${Math.round(s)} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : `${(s / 3600).toFixed(1).replace('.0', '')} hours`);
 const many = (n, thing) => (n === 1 ? `${/^[aeiou]/.test(thing.name) ? 'an' : 'a'} ${thing.name}` : `${n} ${thing.plural}`);
 const listed = parts => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
 
 function note(title, text = '', art = null, seconds = 5) {
-  const li = element('li', {}, ...(art ? [img(art)] : []), element('div', {}, element('b', {}, title), text));
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), seconds * 1000);
+  notice([...(art ? [img(art)] : []), element('div', {}, element('b', {}, title), text)], seconds);
 }
 const open = id => {
   sim?.release();
@@ -92,7 +80,7 @@ $('canal').addEventListener('pointerdown', e => {
   pointer = { x: e.clientX, y: e.clientY - LIFTED, id: e.pointerId };
   follow(true);
   try {
-    $('canal').setPointerCapture(e.pointerId);
+    grab($('canal'), e.pointerId);
   } catch {
     // The finger has already gone.
   }
@@ -193,9 +181,6 @@ function row(kind, id, art, name, key) {
   rows[id] = { b, count, text, price, extra };
   return b;
 }
-const set = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 Object.keys(GEAR).forEach((k, i) => $('gear').append(row('gear', k, GEAR_ART[k], GEAR[k].name, i + 1)));
 const gearNext = element('div', { className: 'locked' });
 $('gear').append(gearNext);
@@ -222,7 +207,7 @@ function buy(kind, id) {
   if (!ok) return;
   sound.play('buy');
   if (id === 'dog' && sim.gear.dog === 1) note('Meet Rusty', 'Let go of the line and he takes over. He is slower than you, and does not like bombs.', GEAR_ART.dog, 7);
-  if (id === 'coil' && sim.gear.coil === 1) note('The coil', `Landing things charges it. Then press the round button${matchMedia('(pointer: coarse)').matches ? '' : ', click the water or press Space'}.`, GEAR_ART.coil, 7);
+  if (id === 'coil' && sim.gear.coil === 1) note('The coil', `Landing things charges it. Then press the round button${coarse.matches ? '' : ', click the water or press Space'}.`, GEAR_ART.coil, 7);
   if (id === 'dog') sound.play('woof');
   refresh();
 }
@@ -257,13 +242,13 @@ function refreshShop() {
     const full = cost === Infinity;
     r.b.disabled = !(cost <= sim.money);
     can ||= !r.b.disabled;
-    set(r.count, sim.gear[k] ? ` ${sim.gear[k]}` : '');
-    set(r.text, gearText(k));
-    set(r.price, full ? 'Best' : money(cost));
-    set(r.extra, '');
+    setText(r.count, sim.gear[k] ? ` ${sim.gear[k]}` : '');
+    setText(r.text, gearText(k));
+    setText(r.price, full ? 'Best' : money(cost));
+    setText(r.extra, '');
   }
   gearNext.hidden = !next;
-  if (next) set(gearNext, `Something new after you have earned ${money(GEAR[next].cost * sim.fx.cheap * 0.45)} here`);
+  if (next) setText(gearNext, `Something new after you have earned ${money(GEAR[next].cost * sim.fx.cheap * 0.45)} here`);
   let canHand = false;
   next = null;
   for (const k in HANDS) {
@@ -278,13 +263,13 @@ function refreshShop() {
     const cost = sim.handCost(k, n);
     r.b.disabled = !(cost <= sim.money);
     canHand ||= sim.handCost(k) <= sim.money;
-    set(r.count, sim.hands[k] ? ` ${sim.hands[k]}` : '');
-    set(r.text, `${HANDS[k].text}. ${money(sim.fx.each[k])} a second each. ${HANDS[k].side}.`);
-    set(r.price, money(cost));
-    set(r.extra, n > 1 ? `for ${n}` : `double at ${(Math.floor(sim.hands[k] / HAND_STEP) + 1) * HAND_STEP}`);
+    setText(r.count, sim.hands[k] ? ` ${sim.hands[k]}` : '');
+    setText(r.text, `${HANDS[k].text}. ${money(sim.fx.each[k])} a second each. ${HANDS[k].side}.`);
+    setText(r.price, money(cost));
+    setText(r.extra, n > 1 ? `for ${n}` : `double at ${(Math.floor(sim.hands[k] / HAND_STEP) + 1) * HAND_STEP}`);
   }
   handNext.hidden = !next;
-  if (next) set(handNext, `Somebody else will turn up after you have earned ${money(HANDS[next].cost * sim.fx.cheap * 0.35)} here`);
+  if (next) setText(handNext, `Somebody else will turn up after you have earned ${money(HANDS[next].cost * sim.fx.cheap * 0.35)} here`);
   for (const b of document.querySelectorAll('[data-open]')) {
     b.setAttribute('aria-pressed', b.dataset.open === tab);
     b.classList.toggle('can', b.dataset.open !== tab && ((b.dataset.open === 'gear' && can) || (b.dataset.open === 'hands' && canHand)));
@@ -308,7 +293,7 @@ function refreshBook() {
     const t = THINGS[k];
     const n = sim.finds[k];
     const extra = [t.soft && 'Not magnetic: it needs carrying.', t.holds && `Carries ${t.holds}.`].filter(Boolean).join(' ');
-    say.replaceChildren(element('b', {}, n ? `${t.name[0].toUpperCase()}${t.name.slice(1)}` : 'Not found yet'), n ? ` ×${short(n)}. ${t.note} ${extra}` : ` ${t.place ? `Only in one place: ${PLACES[t.place].name}.` : 'It could be in any canal.'}${t.soft ? ' It is not magnetic.' : ''}`);
+    say.replaceChildren(element('b', {}, n ? `${t.name[0].toUpperCase()}${t.name.slice(1)}` : 'Not found yet'), n ? ` ×${inShort(n)}. ${t.note} ${extra}` : ` ${t.place ? `Only in one place: ${PLACES[t.place].name}.` : 'It could be in any canal.'}${t.soft ? ' It is not magnetic.' : ''}`);
   };
   for (const k in THINGS) {
     const b = element('button', { className: sim.finds[k] ? '' : 'unknown' }, img(THINGS[k].art, sim.finds[k] ? THINGS[k].name : 'Not found yet'));
@@ -403,7 +388,7 @@ function tipText() {
   if (sim.phase !== 'play') return '';
   if (sim.plug.held) return 'Pull up!';
   const fresh = !sim.drained;
-  const touch = matchMedia('(pointer: coarse)').matches;
+  const touch = coarse.matches;
   if (fresh && !steps.landed && sim.stats.things === 0) {
     if (sim.stuck.length) return touch ? 'Lift your finger to wind it in' : 'Now bring it up out of the water';
     return touch ? 'Drag your magnet down to the rubbish' : 'Move your magnet down to the rubbish, with the mouse or the arrow keys';
@@ -416,7 +401,7 @@ function refresh() {
   write('money', money(sim.money));
   write('income', sim.fx.earns && sim.phase === 'play' ? `+${money(sim.fx.earns)} a second` : '');
   $('side').inert = sim.phase !== 'play';
-  const share = sim.phase === 'mud' ? limit(sim.phaseLeft / MUD_TIME, 0, 1) : sim.phase === 'drain' || sim.canPull ? 1 : limit(Math.log(sim.fx.lift / LIFT) / Math.log(sim.plugKg / LIFT), 0, 0.99);
+  const share = sim.phase === 'mud' ? clamp(sim.phaseLeft / MUD_TIME, 0, 1) : sim.phase === 'drain' || sim.canPull ? 1 : clamp(Math.log(sim.fx.lift / LIFT) / Math.log(sim.plugKg / LIFT), 0, 0.99);
   $('goalFill').style.transform = `scaleX(${share})`;
   $('goal').classList.toggle('ready', sim.canPull);
   $('clump').style.visibility = sim.phase === 'play' ? 'visible' : 'hidden';
@@ -595,22 +580,18 @@ function showShed(focus) {
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 $('menu').onclick = () => open('menuBox');
-const swap = (from, to) => {
-  $(from).close();
-  open(to);
-};
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('statsOpen').onclick = () => {
   const s = sim.stats;
   const powers = sim.powers();
   const table = element('table');
   for (const [name, value] of [
-    ['Canals drained', sim.drained], ['Things landed', short(s.things)], ['Most in one haul', short(s.best)], ['Dearest haul', money(s.bestMoney)], ['Notices answered', short(s.notices)],
-    ['Lines overloaded', short(s.snaps)], ['Bombs that went off', short(s.blasts)], ['Bonus from finds, reunions and canals', `+${pc(sim.fx.known - 1)}`], ['Time by the water', duration(s.time)],
+    ['Canals drained', sim.drained], ['Things landed', inShort(s.things)], ['Most in one haul', inShort(s.best)], ['Dearest haul', money(s.bestMoney)], ['Notices answered', inShort(s.notices)],
+    ['Lines overloaded', inShort(s.snaps)], ['Bombs that went off', inShort(s.blasts)], ['Bonus from finds, reunions and canals', `+${pc(sim.fx.known - 1)}`], ['Time by the water', duration(s.time)],
   ]) table.append(element('tr', {}, element('td', {}, name), element('td', {}, String(value))));
   const mine = [...sim.golds.map(g => [GOLD_ART[g], GOLDS[g].name, GOLDS[g].text]), ...sim.fridge.filter(c => c.slot >= 0).map(c => [CHARM_ART[c.id], `${CHARMS[c.id].name}, level ${c.level}`, CHARMS[c.id].text(powers[c.id])])];
   $('statsList').replaceChildren(element('h3', {}, 'On the fridge'), ...(mine.length ? mine.map(([art, name, text]) => element('div', { className: 'owned' }, img(art), element('div', {}, element('b', {}, name), element('br'), text))) : [element('p', {}, 'Nothing yet. Drain a canal to get your first magnet.')]), element('h3', {}, 'Records'), table);
-  swap('menuBox', 'statsBox');
+  swapDialog('menuBox', 'statsBox');
 };
 const showSound = () => write('sound', sound.on ? 'Sound is on' : 'Sound is off');
 function setSound(on) {
@@ -626,7 +607,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -656,10 +637,7 @@ $('keepReset').onclick = () => {
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   sound.on = sim.settings.sound;
@@ -674,18 +652,10 @@ function use(next) {
   showStage();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5 || sim.phase !== 'play') return;
@@ -702,30 +672,19 @@ function passTime(seconds) {
   write('awayText', parts.join(' '));
   if (!dialogOpen()) open('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  // A page saves as it is left, and that can arrive here after a reload. It is not another tab.
-  if (!other || other.tab === TAB || other.saved <= OPENED) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  stop: () => sim.release(),
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
 
 let refreshIn = 0;
 let saveIn = 10;
-let clock = 0;
+let age = 0;
 let creak = 0;
 // Moves the game on by hand, for tests.
 function advance(seconds) {
@@ -740,7 +699,7 @@ function tick(dt) {
   // The clock on the wall, because a throttled or hidden page gets few frames.
   const gap = (Date.now() - lastSeen) / 1000;
   lastSeen = Date.now();
-  clock += dt;
+  age += dt;
   if (sim.phase === 'between') hear();
   else {
     steer();
@@ -749,8 +708,8 @@ function tick(dt) {
     else advance(Math.max(0, gap));
   }
   if (sim.phase !== 'between') {
-    canal.calm = still.matches;
-    canal.draw(sim, dt, clock);
+    canal.calm = calm.matches;
+    canal.draw(sim, dt, age);
     refreshClump();
     if (sim.strain > 0.05 && (creak -= dt) < 0) {
       creak = 0.34 - 0.2 * sim.strain;

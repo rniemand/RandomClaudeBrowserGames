@@ -8,7 +8,6 @@ sound.on = choice.sound !== false;
 sound.listen();
 
 let sim = new Sim(), saveIn = 10, world = null, pics = {}, foundIn = 0, end = false;
-const coarse = matchMedia('(pointer: coarse)');
 
 // ---- saving ----
 const save = () => {
@@ -158,9 +157,7 @@ function card(id) {
   button.onclick = () => {
     if (!sim.buy(id)) return sound.play('no');
     // Starts the little jump again each time.
-    button.classList.remove('bought');
-    void button.offsetWidth;
-    button.classList.add('bought');
+    replay(button, 'bought');
     for (const e of sim.events.splice(0)) happen(e);
     showShop();
     save();
@@ -244,7 +241,7 @@ const pad = $('pad'), stick = $('stick'), act = $('act'), keys = new Set(), fing
 let walker = null, go2 = [0, 0], looked = 9, tap = null, mouse = { down: false, free: false, x: 0, y: 0, over: false };
 const turn = (dx, dy, k = 0.0042) => {
   sim.yaw -= dx * k;
-  sim.pitch = Math.max(-1.4, Math.min(1.1, sim.pitch - dy * k));
+  sim.pitch = clamp(sim.pitch - dy * k, -1.4, 1.1);
   if (Math.abs(dx) + Math.abs(dy) > 1) looked = 0;
 };
 const lineAt = (x, y) => world.line(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
@@ -288,7 +285,7 @@ pad.addEventListener('pointerdown', e => {
     }
     return;
   }
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   const r = stick.offsetWidth / 2 || 66;
   if (!walker && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.5) {
     // On the ring itself it stays where it is, otherwise it comes to the finger.
@@ -337,7 +334,7 @@ document.addEventListener('pointerlockchange', () => {
 let held = null;
 act.addEventListener('pointerdown', e => {
   if (e.button || !slot) return;
-  act.setPointerCapture(e.pointerId);
+  grab(act, e.pointerId);
   held = { id: e.pointerId, x: e.clientX, y: e.clientY };
   act.classList.add('on');
   if (sim.fever >= 1) sim.achoo();
@@ -402,7 +399,7 @@ function wishes(dt) {
     const edge = v => Math.sign(v) * Math.max(0, Math.abs(v) - 0.62) / 0.38, h = edge(mouse.x / innerWidth * 2 - 1), v = edge(mouse.y / innerHeight * 2 - 1);
     sim.yaw -= h * 1.9 * dt;
     // The buttons are at the bottom and the top, so up and down go gently.
-    sim.pitch = Math.max(-1.4, Math.min(1.1, sim.pitch - v * 0.8 * dt));
+    sim.pitch = clamp(sim.pitch - v * 0.8 * dt, -1.4, 1.1);
   }
   looked += dt;
   return { x, z, dig, line, looking: looked < 0.7 };

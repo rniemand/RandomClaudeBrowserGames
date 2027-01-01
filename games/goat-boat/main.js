@@ -2,12 +2,10 @@
 
 const sound = new Sounds();
 sound.listen();
-const PLAYER = 'goat-boat-player';
 const TOTAL = Object.keys(WORDS).length;
 const ALL = CHAPTERS.at(-1).can;
 const TOOLS = { swap: 'Swap a letter', add: 'Add a letter', cut: 'Take one away' };
 let player = 1;
-let slot;
 let save;
 let job = null; // The job on the screen. Null while playing freely.
 let trail = []; // The words so far. The last one is on the table.
@@ -18,7 +16,6 @@ let shown = false;
 let refusals = 0;
 
 const store = () => slot.write(save, other => takeSave(save, other));
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const now = () => trail.at(-1);
 const can = () => (job ? canOf(JOBS.indexOf(job)) : ALL);
 const low = word => word.toLowerCase();
@@ -30,7 +27,7 @@ function choosePlayer(n) {
   if (data && data.version !== 1) slot.keepDamaged(data);
   save = loadSave(data);
   sound.setOn(save.sound);
-  try { localStorage.setItem(PLAYER, n); } catch { /* blocked: ask again next time */ }
+  rememberPlayer('goat-boat', n);
   showHome();
 }
 
@@ -41,12 +38,7 @@ function showHome() {
   store();
   $('home').hidden = false;
   $('work').hidden = true;
-  $('players').replaceChildren(...[1, 2, 3].map(n => {
-    const b = element('button', {}, `Player ${n}`);
-    b.ariaPressed = n === player;
-    b.onclick = () => choosePlayer(n);
-    return b;
-  }));
+  $('players').replaceChildren(...playerButtons(player, choosePlayer));
   $('chapters').replaceChildren(...CHAPTERS.map((chapter, c) => {
     const row = element('div', { className: 'jobs' });
     JOBS.slice(c * 6, c * 6 + 6).forEach((j, k) => {
@@ -195,9 +187,7 @@ function pressLetter(letter) {
   spell({ kind: tool, at, letter });
 }
 function wobble() {
-  $('word').classList.remove('wobble');
-  void $('word').offsetWidth;
-  $('word').classList.add('wobble');
+  replay($('word'), 'wobble');
 }
 function spell(s) {
   const next = cast(now(), s);
@@ -230,9 +220,7 @@ function become() {
   write('help', 'Help me');
   sound.play('spell');
   draw();
-  $('thing').classList.remove('poof');
-  void $('thing').offsetWidth;
-  $('thing').classList.add('poof');
+  replay($('thing'), 'poof');
   if (save.voice) sayAloud(low(now()));
 }
 
@@ -327,7 +315,7 @@ $('yes').onclick = () => {
   $('sure').close();
   showHome();
 };
-document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+closeButtons();
 document.querySelectorAll('.soundButton').forEach(b => {
   b.onclick = () => {
     save.sound = !save.sound;
@@ -345,9 +333,7 @@ document.querySelectorAll('.voiceButton').forEach(b => {
   };
 });
 
-let last = 1;
-try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
-choosePlayer([1, 2, 3].includes(last) ? last : 1);
+choosePlayer(lastPlayer('goat-boat'));
 
 // ---- controller ----
 usePad({ x: ['#give', 'Hand it over'], y: ['#help', 'Help'], b: null, start: null });

@@ -2,13 +2,13 @@
 
 const SLOTS = saveSlots('rubble-and-squeak');
 const settingsSlot = new SaveSlot('rubble-and-squeak');
-const stored = settingsSlot.read() ?? {}, coarse = matchMedia('(pointer: coarse)').matches;
+const stored = settingsSlot.read() ?? {};
 const settings = { sound: stored.sound !== false, turn: stored.turn >= 0.4 && stored.turn <= 2 ? stored.turn : 1 };
 const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
 
-let sim = new Sim(), world = null, fingers = coarse, sinceSave = 0, later = 0, then = null, aim = null;
+let sim = new Sim(), world = null, fingers = coarse.matches, sinceSave = 0, later = 0, then = null, aim = null;
 const number = n => Math.floor(n).toLocaleString('en');
 const playing = () => !!slot && !stopped && !dialogOpen();
 
@@ -18,16 +18,10 @@ const saveSettings = () => settingsSlot.write(settings);
 guardSave(save, { hide: () => pause(), stop: () => document.exitPointerLock?.() });
 
 // ---- messages ----
-let toastFor = 0;
-const waiting = [];
+messages.hurry = 1.6;
+messages.most = 4;
 // `html` is only ever text from this game.
-function toast(html, seconds = 2.4) {
-  if (toastFor > 0.4) { if (waiting.length < 4) waiting.push([html, seconds]); toastFor = Math.min(toastFor, 1.6); return; }
-  $('toast').innerHTML = html;
-  $('toast').classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => { waiting.length = 0; toastFor = 0; $('toast').classList.remove('on'); };
+const tell = (html, seconds = 2.4) => toast(html, null, seconds);
 let paid = 0, paidAt = null, paidFor = 0;
 // Crumbs are added up for a moment, so that fast laying does not fill the screen with numbers.
 function pop() {
@@ -50,10 +44,10 @@ function why(e) {
   grumble = 2.5;
   const s = sim.sites[e.s], n = sim.needsFirst(s);
   sound.play('no');
-  if (e.locked) toast(`<b>${s.def.name}</b>Finish ${plural(n, 'more building')} first.`, 2.2);
-  else if (e.what === 'heap') { if (e.far) toast('A bit closer!', 1.2); } else if (e.empty) toast('Fetch some bricks from the heap first.', 2);
-  else if (e.far) toast('A bit closer!', 1.2);
-  else toast('No room for these yet. The pictures at the top show what is wanted.', 2.6);
+  if (e.locked) tell(`<b>${s.def.name}</b>Finish ${plural(n, 'more building')} first.`, 2.2);
+  else if (e.what === 'heap') { if (e.far) tell('A bit closer!', 1.2); } else if (e.empty) tell('Fetch some bricks from the heap first.', 2);
+  else if (e.far) tell('A bit closer!', 1.2);
+  else tell('No room for these yet. The pictures at the top show what is wanted.', 2.6);
 }
 function happen(e) {
   world.happen(e, sim);
@@ -61,19 +55,19 @@ function happen(e) {
     if (e.by === 'me') {
       sound.play('grab', e.n);
       const s = sim.sites[e.s];
-      if (e.n === 1 && !s.wants[e.k] && grumble <= 0) { grumble = 6; toast(`<b>${s.kindName(e.k)}</b>That kind is for later. The glowing ones are wanted now.`, 2.6); }
+      if (e.n === 1 && !s.wants[e.k] && grumble <= 0) { grumble = 6; tell(`<b>${s.kindName(e.k)}</b>That kind is for later. The glowing ones are wanted now.`, 2.6); }
     } else if (e.by !== 'ants' && near(e)) sound.play('squeak');
   }
   if (e.type === 'lay') {
     if (e.by === 'me') { sound.play('lay', e.streak); paid += e.pay; paidAt = [e.x, e.y, e.z]; if (!paidFor) paidFor = 0.35; } else if (near(e)) sound.play('thud');
   }
   if (['back', 'jump', 'puff', 'land', 'whistle', 'chime', 'stage'].includes(e.type)) sound.play(e.type);
-  if (e.type === 'full') { sound.play('full'); if (sim.stats.laid > 12 && sim.stats.laid < 400) toast('Your arms are full.', 1.1); }
+  if (e.type === 'full') { sound.play('full'); if (sim.stats.laid > 12 && sim.stats.laid < 400) tell('Your arms are full.', 1.1); }
   if (e.type === 'nothing') why(e);
-  if (e.type === 'chime') toast('<b>Cheese o’clock!</b>Everybody works twice as fast.', 2.4);
-  if (e.type === 'stage') toast('Well done! Now the next bit.', 1.5);
-  if (e.type === 'lost') { sound.play('lost'); toast(`<b>${e.name}</b>You found something lost! +${number(e.pay)} crumbs`, 2.6); save(); }
-  if (e.type === 'rosette') { sound.play('rosette'); toast(`<b>${e.name}</b>A rosette! ${e.text}.`, 2.4); }
+  if (e.type === 'chime') tell('<b>Cheese o’clock!</b>Everybody works twice as fast.', 2.4);
+  if (e.type === 'stage') tell('Well done! Now the next bit.', 1.5);
+  if (e.type === 'lost') { sound.play('lost'); tell(`<b>${e.name}</b>You found something lost! +${number(e.pay)} crumbs`, 2.6); save(); }
+  if (e.type === 'rosette') { sound.play('rosette'); tell(`<b>${e.name}</b>A rosette! ${e.text}.`, 2.4); }
   if (e.type === 'done') {
     sound.play('done');
     release();
@@ -110,7 +104,7 @@ $('again').onclick = () => {
   world.reset(sim);
   quiet();
   save();
-  toast(`<b>${SEASONS[sim.season % 4]}</b>Bricks everywhere again!`, 3);
+  tell(`<b>${SEASONS[sim.season % 4]}</b>Bricks everywhere again!`, 3);
 };
 function openPlan() {
   const s = sim.current;
@@ -237,7 +231,7 @@ function release() {
   sim.release();
 }
 const drop = () => { if (playing() && !sim.putBack()) sound.play('no'); };
-const whistle = () => { if (playing() && !sim.blow()) { sound.play('no'); if (sim.whistle <= 0 && grumble <= 0) { grumble = 2.5; toast(sim.stacks.length ? 'No room for more. Lay some first.' : 'The ants have nothing to fetch.', 1.8); } } };
+const whistle = () => { if (playing() && !sim.blow()) { sound.play('no'); if (sim.whistle <= 0 && grumble <= 0) { grumble = 2.5; tell(sim.stacks.length ? 'No room for more. Lay some first.' : 'The ants have nothing to fetch.', 1.8); } } };
 $('drop').onclick = drop;
 
 // ---- mouse ----
@@ -302,7 +296,7 @@ pad.addEventListener('pointerdown', e => {
   e.preventDefault();
   touched = performance.now();
   usesFingers(true);
-  try { pad.setPointerCapture(e.pointerId); } catch { /* Made up by a test. */ }
+  grab(pad, e.pointerId);
   if (e.clientX < innerWidth * 0.4 && e.clientY > innerHeight * 0.4 && walkId === null) {
     walkId = e.pointerId;
     walkFrom = [e.clientX, e.clientY];
@@ -360,7 +354,7 @@ const press = (id, down, up) => {
   const b = $(id);
   b.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (e.pointerType !== 'mouse') { usesFingers(true); touched = performance.now(); try { b.setPointerCapture(e.pointerId); } catch { /* Made up by a test. */ } }
+    if (e.pointerType !== 'mouse') { usesFingers(true); touched = performance.now(); grab(b, e.pointerId); }
     b.classList.add('held');
     b.from = [e.clientX, e.clientY];
     if (playing()) down();
@@ -423,7 +417,7 @@ function show() {
         let b = row.children[n];
         if (!b) {
           b = element('button', {}, element('img', { alt: '' }), element('b'));
-          b.onclick = () => { sim.want = { s: b.site, k: b.kind }; sound.play('buy'); toast(b.name, 1); };
+          b.onclick = () => { sim.want = { s: b.site, k: b.kind }; sound.play('buy'); tell(b.name, 1); };
           row.append(b);
         }
         Object.assign(b, { site: s.i, kind: w.k, name: s.kindName(w.k) });
@@ -490,7 +484,7 @@ function tick(dt) {
     if (paidFor > 0 && (paidFor -= dt) <= 0) { paidFor = 0; pop(); }
     grumble = Math.max(0, grumble - dt);
   }
-  if (toastFor > 0 && (toastFor -= dt) <= 0) { $('toast').classList.remove('on'); if (waiting.length) { toastFor = 0; toast(...waiting.shift()); } }
+  messageTick(dt);
   $('cross').classList.toggle('on', !!aim && playing());
   world.draw(sim, dt, { aim: playing() ? aim : null, active: !!slot });
   show();

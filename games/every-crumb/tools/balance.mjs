@@ -1,13 +1,8 @@
 // Plays the game with simulated players and prints their pace. Use it after changing numbers in sim.js.
 // Usage: node games/every-crumb/tools/balance.mjs [most hours of play]   (VERBOSE=1 lists every place cleared)
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Sim, PLACES, CHAMBERS, BODIES, TRAITS, SPECIES, QUEEN, COLS } = vm.runInThisContext(
-  `(() => {${code}; return { Sim, PLACES, CHAMBERS, BODIES, TRAITS, SPECIES, QUEEN, COLS }; })()`,
-);
+const { Sim, PLACES, CHAMBERS, BODIES, TRAITS, SPECIES, QUEEN, COLS } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 
 // care: seconds between looks at the game. hands: lays scent, taps guards and visitors.
 // patience: seconds a place may take, time away included, before this player sends out a new queen.
@@ -154,19 +149,17 @@ function play(player, hours) {
   };
 }
 
-if (isMainThread) {
-  const hours = Number(process.argv[2]) || 60;
-  for (const name in PLAYERS) {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { name, hours } });
-    worker.on('message', r => {
-      console.log(`\n${name} (${r.hours} h of play, simulated in ${(r.ms / 1000).toFixed(1)} s)`);
-      console.log(`  first purchases at ${r.buys}; longest wait in first 15 min ${r.early.toFixed(0)} s; longest at all ${r.longest}`);
-      console.log(`  first eaten: ${r.firsts.join('; ')}`);
-      console.log(r.log.join('\n'));
-      console.log(`  end: ${r.end}${r.bad ? `  BAD NUMBER: ${r.bad}` : ''}`);
-      if (r.bad) process.exitCode = 1;
-    });
-  }
+if (worker) {
+  worker(({ name, hours }) => play(PLAYERS[name], hours));
 } else {
-  parentPort.postMessage(play(PLAYERS[workerData.name], workerData.hours));
+  const hours = Number(process.argv[2]) || 60;
+  const names = Object.keys(PLAYERS);
+  (await spread(import.meta.url, names.map(name => ({ name, hours })))).forEach((r, i) => {
+    console.log(`\n${names[i]} (${r.hours} h of play, simulated in ${(r.ms / 1000).toFixed(1)} s)`);
+    console.log(`  first purchases at ${r.buys}; longest wait in first 15 min ${r.early.toFixed(0)} s; longest at all ${r.longest}`);
+    console.log(`  first eaten: ${r.firsts.join('; ')}`);
+    console.log(r.log.join('\n'));
+    console.log(`  end: ${r.end}${r.bad ? `  BAD NUMBER: ${r.bad}` : ''}`);
+    if (r.bad) process.exitCode = 1;
+  });
 }

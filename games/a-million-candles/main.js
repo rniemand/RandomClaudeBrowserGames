@@ -1,6 +1,6 @@
 // The page: fingers, dialogs, saving and the main loop.
 
-const SLOTS = ['a-million-candles-1', 'a-million-candles-2', 'a-million-candles-3'];
+const SLOTS = saveSlots('a-million-candles');
 const settingsSlot = new SaveSlot('a-million-candles');
 const settings = { sound: true, players: 1 };
 {
@@ -15,7 +15,6 @@ sound.on = settings.sound;
 sound.listen();
 
 let sim = new Sim();
-let slot = null; // The save in use. Nothing is stored before a game is picked.
 let playing = false;
 let world = null;
 try {
@@ -26,7 +25,7 @@ try {
   $('game').hidden = true;
 }
 const two = () => sim.players.length === 2;
-const store = () => { if (slot && playing) slot.write(sim.save()); };
+const store = () => { if (slot && playing && !stopped) slot.write(sim.save()); };
 const num = n => Math.floor(n).toLocaleString();
 // Prices and purses get long, so large ones are shortened.
 const money = n => (n < 1e5 ? num(n) : n < 1e6 ? `${num(n / 1e3)}k` : n < 1e9 ? `${(Math.floor(n / 1e4) / 100).toLocaleString()} million` : `${(Math.floor(n / 1e7) / 100).toLocaleString()} billion`);
@@ -60,7 +59,7 @@ const pads = [...document.querySelectorAll('.pad')].map((el, i) => {
     if (pad.id !== null) return void throwPie(i);
     [pad.x, pad.y] = point(e);
     Object.assign(pad, { id: e.pointerId, at: performance.now(), far: 0 });
-    el.setPointerCapture(e.pointerId);
+    grab(el, e.pointerId);
     pad.stick.classList.remove('rest');
     show(pad.x, pad.y, 0, 0);
   });
@@ -148,24 +147,14 @@ const pop = (i, text) => {
   pads[i].pops.replaceChildren(b); // A newer one takes the place of an older one.
   setTimeout(() => b.remove(), 1300);
 };
-let toastLeft = 0;
-const toast = (image, text, seconds = 4.5) => {
-  $('toast').querySelector('img').src = image;
-  $('toast').querySelector('p').textContent = text;
-  $('toast').classList.add('on');
-  toastLeft = seconds;
-};
-const gramps = (text, seconds) => toast(grampsPicture(), text, seconds);
+const tell = (image, text, seconds = 4.5) => toast(text, image, seconds, true);
+const gramps = (text, seconds) => tell(grampsPicture(), text, seconds);
 const shout = text => {
   $('shout').textContent = text;
-  $('shout').classList.remove('on');
-  void $('shout').offsetWidth;
-  $('shout').classList.add('on');
+  replay($('shout'), 'on');
 };
 const bump = () => {
-  $('coins').classList.remove('bump');
-  void $('coins').offsetWidth;
-  $('coins').classList.add('bump');
+  replay($('coins'), 'bump');
 };
 const PARTY = [0xff4d8d, 0xffd23f, 0x4db8ff, 0x8ad14a, 0xffffff];
 const GOLDEN = { colors: [0xffd23f, 0xffb01f, 0xfff0a8], speed: 2.5, up: 5, size: 0.14, life: 0.9 };
@@ -216,7 +205,7 @@ function happen(e) {
     world.puff(e.x, 1.2, e.z, 34, { ...GOLDEN, speed: 4, up: 7 });
   } else if (e.type === 'guest') {
     const g = GUESTS[e.who];
-    toast(guestPicture(e.who), `You found ${g.name}! “${g.line}”`, 6);
+    tell(guestPicture(e.who), `You found ${g.name}! “${g.line}”`, 6);
     world.puff(e.x, 1, e.z, 40, { colors: PARTY, speed: 4, up: 6, size: 0.17, life: 1.1 });
     store();
   } else if (e.type === 'tickle') gramps('Ah... aah... AAAH...', 2);
@@ -276,7 +265,7 @@ $('go').onclick = () => {
 function enter() {
   const { cake } = sim, { index, def } = cake;
   document.body.classList.remove('finished');
-  toastLeft = 0.01;
+  quiet();
   world.setCake(sim);
   world.dress(sim);
   chatted = Math.floor((1 - cake.left / cake.count) * 4);
@@ -296,9 +285,7 @@ function showShop() {
       card.onclick = () => {
         if (!sim.buy(id)) return sound.play('no');
         sound.play('buy');
-        card.classList.remove('bought');
-        void card.offsetWidth;
-        card.classList.add('bought');
+        replay(card, 'bought');
         if (id === 'pie' && sim.ups.pie === 1) sayAll('Tap to throw a pie!', 7);
         store();
         showShop();
@@ -368,28 +355,26 @@ $('sound').onclick = () => {
   $('sound').textContent = settings.sound ? 'Sound: on' : 'Sound: off';
 };
 $('toStart').onclick = () => { store(); $('menu').close(); showStart(); };
-$('reset').onclick = () => { $('sure').hidden = false; $('sure').scrollIntoView(); };
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => { $('menu').close(); begin(slot, {}); };
-for (const b of document.querySelectorAll('dialog .close')) b.onclick = () => b.closest('dialog').close();
+askFirst(() => { $('menu').close(); begin(slot, {}); });
+closeButtons();
 // These must be answered, so Escape does not close them.
-for (const id of ['start', 'done', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'done', 'elsewhere');
 
 function showStart() {
+  slot = null;
   playing = false;
   world.title = true;
   for (const b of $('count').children) b.setAttribute('aria-pressed', Number(b.dataset.count) === settings.players);
-  $('slots').replaceChildren(...SLOTS.map((key, i) => {
-    const s = new SaveSlot(key), stored = s.read();
-    const look = whole(stored?.looks?.[0], 0, GUESTS.length - 1), at = whole(stored?.cake, 0, 1e5);
-    const b = element('button', {}, element('img', { src: guestPicture(look), alt: '' }), `Game ${i + 1}`, element('small', {}, stored ? `Cake ${at + 1}` : 'New'));
-    b.onclick = () => {
+  showPlayers(SLOTS, {
+    name: 'Game',
+    fresh: 'New',
+    art: stored => guestPicture(wholeOr(stored?.looks?.[0], 0, GUESTS.length - 1)),
+    about: stored => `Cake ${wholeOr(stored.cake, 0, 1e5) + 1}`,
+    open(s) {
       $('start').close();
-      begin(s, stored ?? {});
-    };
-    return b;
-  }));
-  $('start').showModal();
+      begin(s, s.read() ?? {});
+    },
+  });
 }
 for (const b of $('count').children) b.onclick = () => {
   settings.players = Number(b.dataset.count);
@@ -411,20 +396,7 @@ function begin(s, stored) {
   store();
 }
 
-// Two tabs with the same game would undo each other's progress, so the older one stops.
-addEventListener('storage', e => {
-  if (!playing || e.key !== slot?.key) return;
-  playing = false;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', store);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  letGo();
-  store();
-});
+guardSave(store, { hide: letGo, stop: () => { playing = false; } });
 
 // ---- the loop ----
 let shown = 0, saveIn = 10, known = null;
@@ -458,12 +430,12 @@ function hud(dt) {
     if (pad.quiet > 0 && (pad.quiet -= dt) <= 0) pad.say.classList.remove('on');
     since[i] += dt;
   });
-  if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').classList.remove('on');
+  messageTick(dt);
   // Gramps has something to say after every quarter of a cake.
   const quarter = Math.floor(part * 4);
   if (quarter > chatted && quarter < 4 && cake.count > 1) {
     chatted = quarter;
-    if (toastLeft <= 0) gramps(CHAT[(cake.index * 3 + quarter - 1) % CHAT.length]);
+    if (messages.left <= 0) gramps(CHAT[(cake.index * 3 + quarter - 1) % CHAT.length]);
   }
 }
 function tick(dt) {

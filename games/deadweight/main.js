@@ -171,7 +171,7 @@ function drawHud() {
   write('sum', v.phase === 'over' ? '' : `${number(v.worth)} × ${heightBonus(v.height).toFixed(1)} for ${metresText(v.height)}`);
   const next = v.ship.marks.findIndex(m => score < m);
   write('mark', next < 0 ? 'All marks passed' : `${MARKS[next].name} at ${number(v.ship.marks[next])}`);
-  $('needle').style.transform = `rotate(${limit((v.hull.a / DEGREE) * 1.5, -44, 44).toFixed(1)}deg)`;
+  $('needle').style.transform = `rotate(${clamp((v.hull.a / DEGREE) * 1.5, -44, 44).toFixed(1)}deg)`;
   const [, state, word] = Math.abs(v.hull.a) > 20 * DEGREE ? STATES.at(-1) : STATES.find(([from]) => v.steadiness > from);
   $('gauge').dataset.state = state;
   write('tender', word);
@@ -279,7 +279,7 @@ function letGo() {
 function readInput() {
   const way = RIGHT.some(k => held.has(k)) - LEFT.some(k => held.has(k));
   if (voyage.phase === 'sail') {
-    voyage.helm = way || limit([...leaning.values()].reduce((a, b) => a + b, 0), -1, 1);
+    voyage.helm = way || clamp([...leaning.values()].reduce((a, b) => a + b, 0), -1, 1);
     return;
   }
   if (way) { voyage.aim = voyage.x + way * 1.7; steered = true; }
@@ -287,8 +287,7 @@ function readInput() {
   else if (steered) { voyage.aim = voyage.x + (voyage.v * Math.abs(voyage.v)) / (2 * CRANE.pull) + voyage.v * 0.05; steered = false; }
 }
 // The finger may already be gone, and then there is nothing to hold on to.
-const grab = (el, id) => { try { el.setPointerCapture(id); } catch { /* It still works while the finger stays on it. */ } };
-const point = e => { voyage.aim = limit(world.metres(e.clientX, e.clientY).x, -CRANE.reach, CRANE.reach); };
+const point = e => { voyage.aim = clamp(world.metres(e.clientX, e.clientY).x, -CRANE.reach, CRANE.reach); };
 $('view').onpointerdown = e => {
   if (sailing()) {
     grab($('view'), e.pointerId);
@@ -305,7 +304,7 @@ $('view').onpointermove = e => {
   if (e.pointerType === 'mouse') { point(e); return; }
   if (finger?.id !== e.pointerId) return;
   if (Math.hypot(e.clientX - finger.x, e.clientY - finger.y) > 9) finger.moved = true;
-  if (finger.moved) voyage.aim = limit(voyage.aim + (e.clientX - finger.last) * world.perPixel * 1.3, -CRANE.reach, CRANE.reach);
+  if (finger.moved) voyage.aim = clamp(voyage.aim + (e.clientX - finger.last) * world.perPixel * 1.3, -CRANE.reach, CRANE.reach);
   finger.last = e.clientX;
 };
 const lifted = e => {
@@ -329,7 +328,7 @@ press('swap', () => { if (loading() && !voyage.swap()) sound.play('no'); });
 press('sail', castOff);
 const isTouch = on => document.body.classList.toggle('touch', on);
 addEventListener('pointerdown', e => { if (e.pointerType !== 'pen') isTouch(e.pointerType === 'touch'); }, true);
-isTouch(matchMedia('(pointer: coarse)').matches);
+isTouch(coarse.matches);
 
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;

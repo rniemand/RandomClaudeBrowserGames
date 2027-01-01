@@ -1,7 +1,7 @@
 // Dead Ringer: the page. Fingers, mouse, keys, dialogs, saving and the loop.
 
 const LIVES = [1, 2, 3], heroSlot = n => new SaveSlot(`dead-ringer-${n}`), metaSlot = new SaveSlot('dead-ringer');
-const meta = { version: 1, sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, plain: true, stash: [], last: 0, tips: [], nights: {}, day: null };
+const meta = { version: 1, sound: true, music: true, shake: !calm.matches, plain: true, stash: [], last: 0, tips: [], nights: {}, day: null };
 {
   const d = metaSlot.read();
   if (d) {
@@ -294,7 +294,7 @@ function buildBar() {
 }
 // A button that works for as long as it is held.
 function holdable(b, name) {
-  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* A pointer made by a script cannot be captured. */ } held.add(name); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); grab(b, e.pointerId); held.add(name); });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(type, () => held.delete(name));
   b.addEventListener('contextmenu', e => e.preventDefault());
 }
@@ -318,7 +318,7 @@ function setTouch(on) {
   if (touching() === on) return;
   document.body.classList.toggle('touch', on);
 }
-if (matchMedia('(pointer: coarse)').matches) setTouch(true);
+if (coarse.matches) setTouch(true);
 const spotOf = e => { const box = $('scene').getBoundingClientRect(); return { x: e.clientX - box.left, y: e.clientY - box.top }; };
 function thingAt(px, py) {
   let best = null;
@@ -345,7 +345,7 @@ scene.addEventListener('pointerdown', e => {
   document.activeElement?.blur?.();
   const p = spotOf(e);
   setTouch(e.pointerType === 'touch');
-  try { scene.setPointerCapture(e.pointerId); } catch { /* As above. */ }
+  grab(scene, e.pointerId);
   if (e.pointerType === 'touch') {
     if (finger.id !== null) return;
     Object.assign(finger, { id: e.pointerId, x: p.x, y: p.y, dx: 0, dy: 0, on: false });
@@ -384,7 +384,7 @@ function lift(e) {
 }
 scene.addEventListener('pointerup', lift);
 scene.addEventListener('pointercancel', lift);
-scene.addEventListener('wheel', e => { world.zoom = Math.max(0.65, Math.min(1.35, world.zoom * (1 + Math.sign(e.deltaY) * 0.07))); }, { passive: true });
+scene.addEventListener('wheel', e => { world.zoom = clamp(world.zoom * (1 + Math.sign(e.deltaY) * 0.07), 0.65, 1.35); }, { passive: true });
 window.addEventListener('blur', letGo);
 
 // ---- keys ----
@@ -569,7 +569,7 @@ function drawMap() {
 $('mapButton').onclick = bigMap;
 
 // ---- the bars, a few times a second ----
-const setScale = (el, v, axis = 'Y') => { const t = `scale${axis}(${Math.max(0, Math.min(1, v)).toFixed(3)})`; if (el.style.transform !== t) el.style.transform = t; };
+const setScale = (el, v, axis = 'Y') => { const t = `scale${axis}(${clamp(v).toFixed(3)})`; if (el.style.transform !== t) el.style.transform = t; };
 function bars() {
   const { me, s, hero, cls } = sim;
   setScale($('life').firstElementChild, me.life / s.maxLife);

@@ -3,7 +3,7 @@
 //        node games/snow-problem/tools/balance.mjs job 22 usual 3   plays one job and draws what was left of it
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const { Sim, Ground, UPS, JOBS, PLACES, MACHINES, FINDS, THINGS, dice, line } = R;
 const DT = 1 / 30;
 const STEP = 1 / 20; // For whole games, which take long enough.

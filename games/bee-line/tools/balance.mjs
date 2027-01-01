@@ -2,7 +2,7 @@
 // Usage, from the repo root: node games/bee-line/tools/balance.mjs [journeys for each kind of player, 8]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const { Flight, Pilot, PERKS, SEASONS, LAST, MAX_BEES, MAX_ANTS, EDGE, offer, dice } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const { Flight, Pilot, PERKS, SEASONS, LAST, MAX_BEES, MAX_ANTS, EDGE, offer, dice } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const DT = 1 / 60;
 const PLAYERS = {
   keen: 0.12,       // the time between two decisions

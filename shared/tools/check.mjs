@@ -1,9 +1,8 @@
 // Checks the shared helpers without a browser. Usage: node shared/tools/check.mjs
 // It fails with a message at the first thing that is wrong. scene.js needs three.js, so run `npm install` first.
 import { readdirSync } from 'node:fs';
-import { check, loadRules, spread, worker } from './rules.mjs';
+import { check, loadRules, mean, median, same, spread, worker } from './rules.mjs';
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const { hash, dice } = loadRules(import.meta.url, '../random.js');
 
 if (worker) worker(({ seed, n }) => ({ seed, sum: Array.from({ length: n }, dice(seed).next).reduce((a, b) => a + b, 0) }));
@@ -32,6 +31,31 @@ else {
   }
   check(all.every(f => f >= 0 && f < 1) && Math.abs(all.reduce((a, b) => a + b) / all.length - 0.5) < 0.01, 'fraction() leaves its range or leans');
   console.log('Chance: the same everywhere, and even.');
+
+  // ---------------------------------------------------------------- basics
+
+  const { clamp, mix, ease, smooth, approach, isObject, own, isWhole, whole, wholeIn, wholeOr, zeros, once, keep, any, capital, pacer } = loadRules(import.meta.url, '../basics.js');
+  const late = pacer();
+  let lateTimes = 0;
+  for (let i = 0; i < 600; i++) lateTimes += late(1 / 60);
+  check(lateTimes === 0, 'pacer() finds a quick machine slow');
+  for (let i = 0; i < 90; i++) lateTimes += late(1 / 30);
+  check(lateTimes === 1, 'pacer() misses a slow machine');
+  check(clamp(2) === 1 && clamp(-3, -2, 2) === -2 && clamp(5, 3, 1) === 3 && mix(2, 4, 0.5) === 3, 'clamp() or mix() is wrong');
+  check(smooth(0, 2, 1) === 0.5 && smooth(1, 0, 1) === 0 && smooth(0, 1, 9) === 1 && ease(0.5) === 0.5, 'smooth() or ease() is wrong');
+  check(Math.abs(approach(approach(0, 10, 3, 0.1), 10, 3, 0.1) - approach(0, 10, 3, 0.2)) < 1e-9, 'approach() depends on the frame rate');
+  check(isObject({}) && ![null, [], 'x', undefined].some(isObject), 'isObject() is wrong');
+  check(own({ a: 1 }, 'a') && own({ 3: 1 }, 3) && !own({}, 'constructor') && !own({ a: 1 }, ['a']), 'own() is wrong');
+  check(isWhole(0) && !isWhole(-1) && !isWhole(1.5) && !isWhole('1') && isWhole(3, 1, 3) && !isWhole(4, 1, 3), 'isWhole() is wrong');
+  for (const bad of [NaN, Infinity, null, undefined, '5', {}, -3]) check(whole(bad) === 0 && wholeOr(bad, 1, 9) === 1 && wholeIn(bad, 1, 9) === 1, `Bad data gets through: ${bad}`);
+  check(whole(5.9) === 5 && whole(50, 9) === 9 && whole(1e300) === Number.MAX_SAFE_INTEGER, 'whole() is wrong');
+  check(wholeIn(5.9, 1, 9) === 5 && wholeIn(50, 1, 9) === 9 && wholeIn('x', 1, 9, 4) === 4 && wholeOr(5, 1, 9) === 5 && wholeOr(50, 1, 9, 4) === 4, 'wholeIn() or wholeOr() is wrong');
+  let times = 0;
+  const thing = once(() => ({ n: ++times }));
+  check(thing() === thing() && keep('a', () => times++) === keep('a', () => times++) && times === 2, 'once() or keep() makes things twice');
+  check(same(zeros({ a: 5, b: 6 }), { a: 0, b: 0 }) && any([7]) === 7 && capital('hat') === 'Hat', 'zeros(), any() or capital() is wrong');
+  check(mean([1, 2, 6]) === 3 && mean([]) === 0 && median([5, 1, 3]) === 3 && median([]) === 0, 'mean() or median() is wrong');
+  console.log('Basics: numbers, checked values and things made once.');
 
   // ---------------------------------------------------------------- saving
 
@@ -95,19 +119,19 @@ else {
 
   // ---------------------------------------------------------------- numbers as words
 
-  const { short, tiny, letters, span, clock } = loadRules(import.meta.url, '../page.js', '../numbers.js');
+  const { short, tiny, letters, span, clock, compact, CAPITALS } = loadRules(import.meta.url, '../page.js', '../numbers.js');
   for (const [got, wanted] of [
     [short(0), '0'], [short(999999.9), '999,999'], [short(1e6), '1 million'], [short(1239999), '1.23 million'], [short(45.69e9), '45.6 billion'], [short(789.9e12), '789 trillion'], [short(2.5e15), '2.5 quadrillion'],
     [tiny(950), '950'], [tiny(1.25e6), '1.25m'], [tiny(3e9), '3bn'], [tiny(4e12), '4tn'], [tiny(5e15), '5qd'],
     [letters(9999), '9,999'], [letters(12345), '12.3k'], [letters(999999), '999k'], [letters(1e6), '1m'], [letters(5e18), '5,000qd'],
-    [span(59), '0 minutes'], [span(60), '1 minute'], [span(4000), '1 hour and 6 minutes'], [clock(75.9), '1:15'], [clock(3600), '60:00'],
+    [span(59), '0 minutes'], [span(60), '1 minute'], [span(4000), '1 hour and 6 minutes'], [clock(75.9), '1:15'],
+    [compact(1000), '1.00k'], [compact(1239999), '1.24m'], [compact(1239999, { down: true }), '1.23m'], [compact(999999), '999k'], [compact(45.67e9, { ends: CAPITALS }), '45.7B'], [compact(1e36), '1.0e36'], [compact(1e36, { digits: 2 }), '1.00e36'], [compact(Infinity), '∞'], [clock(3600), '60:00'],
   ]) check(got === wanted, `A number reads "${got}" and not "${wanted}"`);
   console.log('Numbers: written as they should be, and never rounded up.');
 
   // ---------------------------------------------------------------- pictures
 
-  const { clamp, smooth, mix, grainOf } = loadRules(import.meta.url, '../random.js', '../textures.js');
-  check(clamp(2) === 1 && clamp(-3, -2, 2) === -2 && smooth(0, 2, 1) === 0.5 && smooth(1, 0, 1) === 0 && mix(2, 4, 0.5) === 3, 'clamp(), smooth() or mix() is wrong');
+  const { grainOf } = loadRules(import.meta.url, '../basics.js', '../random.js', '../textures.js');
   const noise = grainOf(64).cloudy(4, 8, 3, 5);
   check(noise.length === 4096 && Math.min(...noise) === 0 && Math.max(...noise) === 1 && same([...noise], [...grainOf(64).cloudy(4, 8, 3, 5)]), 'Noise leaves 0 to 1, or is not the same twice');
   const across = Array.from({ length: 64 }, (_, y) => [Math.abs(noise[y * 64] - noise[y * 64 + 63]), Math.abs(noise[y * 64 + 31] - noise[y * 64 + 32])]);
@@ -156,6 +180,9 @@ else {
   silent.setOn(false);
   silent.setOn(true);
   check(!silent.ready('x'), 'A browser without sound thinks it has some');
+  let quiet = true;
+  try { silent.tone(440); silent.hiss(); silent.chord([440, 550]); } catch { quiet = false; }
+  check(quiet, 'A sound before sound has started stops the game');
   window.AudioContext = FakeContext;
   const presses = {};
   globalThis.document = { addEventListener: (type, act) => { presses[type] = act; } };
@@ -177,6 +204,25 @@ else {
   check(played === 5, 'A sound was not played');
   synth.setOn(false);
   check(level === 0 && !synth.ready('z'), 'Turning sound off does not silence it');
+  let wired = 0;
+  class Own extends Synth {
+    constructor() { super(); this.level = 0.3; }
+    wire() { wired++; check(this.ctx && this.out && this.noise, 'wire() comes too early'); }
+    mixer() { return this.ctx.destination; }
+  }
+  const mine = new Own();
+  mine.start();
+  mine.start();
+  check(wired === 1 && mine.out.gain.value === 0.3, 'A game cannot change how sound is put together');
+  mine.setOn(false);
+  mine.setOn(true);
+  check(level === 0.3, 'The sound comes back at another level');
+  const aside = node();
+  let through = 0;
+  for (const maker of ['createGain', 'createBiquadFilter']) mine.ctx[maker] = () => ({ ...node(), connect: to => { if (to === aside) through++; return to; } });
+  mine.tone(440, { out: aside, attack: 0.01 });
+  mine.hiss({ out: aside });
+  check(through === 2, 'Sound does not go through the part it was given');
   console.log('Sound: starts on a press, stays off when off. How it sounds is not checked.');
 
   // ---------------------------------------------------------------- the page
@@ -191,12 +237,53 @@ else {
   write('x', 'one');
   check(writes === 1 && label.text === 'one', 'write() touches the page when nothing changed');
   check(plural(1, 'move') === '1 move' && plural(0, 'move') === '0 moves' && plural(2, 'die', 'dice') === '2 dice', 'plural() is wrong');
+  const { starText, grab, differs, drawn, drawAgain, calm } = loadRules(import.meta.url, '../page.js');
+  check(starText(2) === '★★☆' && starText(0, 2) === '☆☆' && calm.matches === false, 'starText() or calm is wrong');
+  grab({ setPointerCapture: () => { throw new Error('gone'); } }, 1);
+  check(differs('a', 1) && !differs('a', 1) && differs('a', 2) && drawn.a === 2, 'differs() is wrong');
+  drawAgain();
+  check(differs('a', 2), 'drawAgain() forgets nothing');
+
+  // One game, in two tabs. Whatever is asked of `solo` is worked out where its scripts can see it.
+  stored.clear();
+  trouble = '';
+  const heard = {}, boxes2 = { otherBox: { open: false, showModal() { this.open = true; }, close() { this.open = false; this.closed(); }, addEventListener(_, act) { this.closed = act; } } };
+  globalThis.addEventListener = (type, act) => { heard[type] = act; };
+  globalThis.document = { getElementById: id => boxes2[id], addEventListener: (type, act) => { heard[type] = act; }, querySelectorAll: () => [] };
+  const solo = loadRules(import.meta.url, '../page.js', '../save.js', '../players.js');
+  class Toy { constructor(data) { if (data === 'bad') throw new Error('bad'); this.data = data; } }
+  solo["slot = new SaveSlot('solo')"];
+  check(same({ ...solo.loadGame(Toy) }, { game: {}, away: 0, damaged: false }), 'A first game is not new');
+  solo.keepGame({ n: 1 });
+  check(solo.loadGame(Toy).game.data.n === 1 && solo.loadGame(Toy).away < 5, 'A game does not load again');
+  let again = 0, saves = 0;
+  solo.guardGame(() => { saves++; }, { again: () => { again++; } });
+  const change = () => heard.storage({ key: 'solo', newValue: stored.get('solo') });
+  change();
+  check(!solo['(stopped)'], 'A tab is stopped by its own save');
+  stored.set('solo', JSON.stringify({ saved: 5, tab: 'old', state: { n: 0 } }));
+  change();
+  check(!solo['(stopped)'], 'The last save of a page that is gone stops its successor');
+  stored.set('solo', JSON.stringify({ saved: Date.now() + 5000, tab: 'other', state: { n: 2 } }));
+  change();
+  check(solo['(stopped)'] && boxes2.otherBox.open, 'Another tab does not stop this one');
+  solo.keepGame({ n: 3 });
+  check(solo.loadGame(Toy).game.data.n === 2, 'A stopped tab still saves');
+  boxes2.otherBox.close();
+  check(!solo['(stopped)'] && again === 1, 'Closing the message does not take the game back');
+  heard.pagehide();
+  check(saves === 1, 'Leaving the page does not save');
+  stored.set('solo', JSON.stringify({ state: 'bad' }));
+  check(solo.loadGame(Toy).damaged && stored.has('solo-damaged'), 'A damaged game is lost without a copy');
+  check(solo.lastPlayer('toy') === 1, 'There is a last player before there was one');
+  solo.rememberPlayer('toy', 3);
+  check(solo.lastPlayer('toy') === 3 && stored.get('toy-player') === '3', 'The last player is forgotten');
   const steps = [];
   runLoop(dt => steps.push(dt));
   const start = performance.now();
   for (const at of [start - 50, start - 34, start + 5000, start + 5000]) frames.shift()(at);
   check(steps.length === 4 && steps[0] === 0 && Math.abs(steps[1] - 0.016) < 1e-6 && steps[2] === 0.1 && steps[3] === 0 && frames.length === 1, `The main loop gives bad times: ${steps}`);
-  console.log('Page: text, plurals and the main loop.');
+  console.log('Page: text, plurals, the main loop, and one game in two tabs.');
 
   // ---------------------------------------------------------------- shapes
 
@@ -204,10 +291,10 @@ else {
   check(THREE, 'three.js is missing. Run "npm install" in the repo root first.');
   const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
   // Only what the header of scene.js names, so that this fails if it uses anything more.
-  const { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, MeshLambertMaterial, Mesh, BufferAttribute, Color, Object3D } = THREE;
-  globalThis.THREE = { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, MeshLambertMaterial, Mesh, BufferAttribute, Color, Object3D };
+  const { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, MeshLambertMaterial, Mesh, BufferAttribute, Color, Object3D, LatheGeometry, Vector2, DoubleSide } = THREE;
+  globalThis.THREE = { BoxGeometry, ConeGeometry, CylinderGeometry, SphereGeometry, MeshLambertMaterial, Mesh, BufferAttribute, Color, Object3D, LatheGeometry, Vector2, DoubleSide };
   globalThis.devicePixelRatio = 3;
-  const { BOX, BALL, ROD, SPIKE, paint, put, part, fitView } = loadRules(import.meta.url, '../scene.js');
+  const { BOX, BALL, ROD, SPIKE, paint, put, part, fitView, onScreen, drawMany, lathe } = loadRules(import.meta.url, '../scene.js');
   check(paint(0xff0000) === paint(0xff0000) && paint(0xff0000) !== paint(0xff0000, { glow: 1 }) && paint(1, { clear: 0.5 }).transparent, 'paint() mixes materials up');
   const group = new THREE.Group();
   const mesh = put(group, BOX, paint(1), [1, 2], [3], [0, 0.5, 0]);
@@ -231,7 +318,16 @@ else {
   const camera = new THREE.PerspectiveCamera();
   const seen = fitView({ domElement: { parentElement: { clientWidth: 400, clientHeight: 0 } }, setPixelRatio: r => { ratio = r; }, setSize: (...s) => { size = s; } }, camera);
   check(same(seen, { w: 400, h: 1 }) && ratio === 2 && same(size, [400, 1, false]) && camera.aspect === 400, 'fitView() is wrong');
-  console.log('Shapes: paint, placing, joining and fitting the view.');
+  const eye = new THREE.PerspectiveCamera(90, 2, 0.1, 100);
+  eye.updateMatrixWorld();
+  const middle = onScreen(new THREE.Vector3(0, 0, -5), eye, { w: 400, h: 200 }), up = onScreen(new THREE.Vector3(0, 5, -5), eye, { w: 400, h: 200 });
+  check(Math.abs(middle.x - 200) < 1e-6 && Math.abs(middle.y - 100) < 1e-6 && !middle.behind && Math.abs(up.y) < 1e-6 && onScreen(new THREE.Vector3(0, 0, 5), eye, { w: 400, h: 200 }).behind, 'onScreen() is wrong');
+  const crowd = new THREE.InstancedMesh(BOX, paint(1), 10);
+  drawMany(crowd, 4);
+  check(crowd.count === 4 && same(crowd.instanceMatrix.updateRanges, [{ start: 0, count: 64 }]), 'drawMany() sends the wrong part');
+  check(paint(1, { both: true }).side === 2 && paint(1).side === 0, 'paint() mixes the sides up');
+  check(lathe([[0, 0], [1, 0], [1, 1]], 8).attributes.position.count === 27, 'lathe() is wrong');
+  console.log('Shapes: paint, placing, joining, crowds and fitting the view.');
 
   // ---------------------------------------------------------------- the helpers together, and the check tools
 

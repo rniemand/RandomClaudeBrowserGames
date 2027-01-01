@@ -491,7 +491,6 @@ const freshSave = () => ({
   levels: Object.fromEntries(Object.keys(KINDS).map(k => [k, 1])), shift: null,
 });
 const count = v => (Number.isSafeInteger(v) && v > 0 ? Math.min(v, 1e9) : 0);
-const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
 // Takes what can only grow, from a stored save or from another tab.
 function takeResults(save, data) {

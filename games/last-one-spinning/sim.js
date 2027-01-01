@@ -83,7 +83,6 @@ const TYPES = {
 };
 const LINEUPS = [['biter'], ['sitter'], ['stayer'], ['tiddler', 'tiddler', 'tiddler'], ['biter', 'tiddler'], ['sitter', 'tiddler'], ['tiddler', 'tiddler']];
 
-const limit = (v, low, high) => Math.min(high, Math.max(low, v));
 const bowlOf = round => BOWLS[Math.floor((round - 1) / ROUNDS) % BOWLS.length];
 const foePower = round => FOE_GROWTH ** (round - 1) * LATE_GROWTH ** Math.max(0, round - BOWLS.length * ROUNDS);
 const isChampion = round => round % ROUNDS === 0;
@@ -102,7 +101,6 @@ function lineup(round) {
   return { owner: chance.pick(KIDS), title: words.join(' and '), tops: types.map(type => ({ type, look: chance.upTo(1000) })) };
 }
 
-const blank = list => Object.fromEntries(Object.keys(list).map(k => [k, 0]));
 
 class Sim {
   constructor(data) {
@@ -114,7 +112,7 @@ class Sim {
     this.fighter = 'penny';
     this.gen = 0;
     this.stories = 0;
-    this.heirlooms = blank(HEIRLOOMS);
+    this.heirlooms = zeros(HEIRLOOMS);
     this.record = 0; // the furthest round ever won
     this.ended = false;
     this.begin();
@@ -124,8 +122,8 @@ class Sim {
   // A new pair of hands: everything that does not last.
   begin() {
     this.marbles = 0;
-    this.parts = blank(PARTS);
-    this.shelf = blank(TOPS);
+    this.parts = zeros(PARTS);
+    this.shelf = zeros(TOPS);
     this.best = 0;
     this.from = 0; // rounds skipped, which make no stories
     this.round = 1;
@@ -246,7 +244,7 @@ class Sim {
   // ---------------------------------------------------------------- rounds
 
   goTo(round) {
-    round = limit(round, 1, this.best + 1);
+    round = clamp(round, 1, this.best + 1);
     if (round === this.round) return;
     this.climb = round > this.best;
     this.round = round;
@@ -536,7 +534,7 @@ class Sim {
   }
   // Spinning tops kick each other away, the stronger one harder.
   shove(a, b, nx, ny) {
-    const strength = limit(((a.atk * 15) / (b.max * b.guard)) ** 0.7, 0.15, 1.8) * (a.extra.shove ?? 1);
+    const strength = clamp(((a.atk * 15) / (b.max * b.guard)) ** 0.7, 0.15, 1.8) * (a.extra.shove ?? 1);
     const kick = (0.44 * strength * (a.lunge > 0 ? 2.1 : 1)) / Math.sqrt(b.mass);
     b.vx += nx * kick;
     b.vy += ny * kick;
@@ -633,7 +631,7 @@ class Sim {
   }
   // Only the shelf earns while nobody is looking.
   catchUp(seconds) {
-    const time = limit(seconds, 0, this.fx.away);
+    const time = clamp(seconds, 0, this.fx.away);
     const got = this.fx.shelf * (time < 60 ? time : 60 + (time - 60) * AWAY_RATE);
     this.earn(got);
     return { time, marbles: got };
@@ -665,7 +663,7 @@ class Sim {
     this.best = whole(d.best, 500);
     this.from = Math.min(this.best, whole(d.from, 500));
     this.record = Math.max(this.best, whole(d.record, 500));
-    this.round = limit(whole(d.round, 501), 1, this.best + 1);
+    this.round = clamp(whole(d.round, 501), 1, this.best + 1);
     this.climb = d.climb !== false;
     this.ended = d.ended === true;
     for (const k in this.stats) this.stats[k] = amount(own(d.stats, k));

@@ -43,25 +43,22 @@ const zincMaps = once(() => ({
   }),
 }));
 
-const made = new Map();
-const material = (key, make) => made.get(key) ?? made.set(key, make()).get(key);
-const standard = options => new THREE.MeshStandardMaterial(options);
 // Painted iron that has seen some work.
-const worn = color => material(`worn${color}`, () => standard({ color, ...wornMaps(), roughness: 1, bumpScale: 1.2 }));
-const steel = (color = STEEL, roughness = 0.62) => material(`steel${color},${roughness}`, () => standard({ color, ...steelMaps(), roughness, metalness: 1 }));
-const chrome = () => material('chrome', () => standard({ color: 0xdfe2e4, roughness: 0.14, metalness: 1 }));
-const rusty = (color = 0xffffff) => material(`rust${color}`, () => standard({ color, ...rustMaps(), roughness: 0.88, metalness: 0.25, bumpScale: 1.5 }));
-const timber = (color = 0xffffff) => material(`wood${color}`, () => standard({ color, ...woodMaps(), roughness: 0.82, bumpScale: 1 }));
-const stone = (color = 0xffffff) => material(`stone${color}`, () => standard({ color, ...stoneMaps(), roughness: 0.94, bumpScale: 1.5 }));
-const zinc = (color = 0xffffff) => material(`zinc${color}`, () => standard({ color, ...zincMaps(), roughness: 0.58, metalness: 0.45, side: THREE.DoubleSide }));
-const rubber = (color = 0x1b1c1e) => material(`rubber${color}`, () => standard({ color, roughness: 0.86 }));
-const glass = () => material('glass', () => standard({ color: 0x141a1d, roughness: 0.06, metalness: 0.55 }));
-const lamp = (color, glow = 1.2) => material(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.3 }));
+const worn = color => keep(`worn${color}`, () => standard({ color, ...wornMaps(), roughness: 1, bumpScale: 1.2 }));
+const steel = (color = STEEL, roughness = 0.62) => keep(`steel${color},${roughness}`, () => standard({ color, ...steelMaps(), roughness, metalness: 1 }));
+const chrome = () => keep('chrome', () => standard({ color: 0xdfe2e4, roughness: 0.14, metalness: 1 }));
+const rusty = (color = 0xffffff) => keep(`rust${color}`, () => standard({ color, ...rustMaps(), roughness: 0.88, metalness: 0.25, bumpScale: 1.5 }));
+const timber = (color = 0xffffff) => keep(`wood${color}`, () => standard({ color, ...woodMaps(), roughness: 0.82, bumpScale: 1 }));
+const stone = (color = 0xffffff) => keep(`stone${color}`, () => standard({ color, ...stoneMaps(), roughness: 0.94, bumpScale: 1.5 }));
+const zinc = (color = 0xffffff) => keep(`zinc${color}`, () => standard({ color, ...zincMaps(), roughness: 0.58, metalness: 0.45, side: THREE.DoubleSide }));
+const rubber = (color = 0x1b1c1e) => keep(`rubber${color}`, () => standard({ color, roughness: 0.86 }));
+const glass = () => keep('glass', () => standard({ color: 0x141a1d, roughness: 0.06, metalness: 0.55 }));
+const lamp = (color, glow = 1.2) => keep(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.3 }));
 // Smooth paint, plastic, glaze. `both` shows the inside too.
 const plain = (color, { roughness = 0.42, metalness = 0, both = false, flat = false } = {}) =>
-  material(`plain${[color, roughness, metalness, both, flat]}`, () => standard({ color, roughness, metalness, flatShading: flat, side: both ? THREE.DoubleSide : THREE.FrontSide }));
+  keep(`plain${[color, roughness, metalness, both, flat]}`, () => standard({ color, roughness, metalness, flatShading: flat, side: both ? THREE.DoubleSide : THREE.FrontSide }));
 const GOLD = standard({ color: 0xe0ab3a, roughness: 0.24, metalness: 1 });
-const hazard = () => material('hazard', () => standard({
+const hazard = () => keep('hazard', () => standard({
   roughness: 0.62,
   map: canvasTexture(256, 256, c => {
     c.fillStyle = '#c79a1b';

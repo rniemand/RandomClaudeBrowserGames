@@ -1,7 +1,7 @@
 // Checks the rules of Rubble and Squeak and plays whole towns. Usage: node games/rubble-and-squeak/tools/balance.mjs
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../plans.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../plans.js', '../sim.js');
 const { Sim, SITES, LAID_OUT, TOOLS, SHAPES, PIECES, LOST, ROSETTES } = R;
 const DT = 1 / 20;
 

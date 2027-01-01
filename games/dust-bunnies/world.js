@@ -251,7 +251,7 @@ class World {
     }
     this.bits.instanceColor.needsUpdate = true;
   }
-  spot(moon, at, up = 0.4) { return mix(at, moon.r + moon.height(at) + up, at, 0); }
+  spot(moon, at, up = 0.4) { return blend(at, moon.r + moon.height(at) + up, at, 0); }
 
   hopAlong(b, dt, moving, pace) {
     b.step = (b.step ?? 0) + dt * pace;
@@ -303,7 +303,7 @@ class World {
       o.shadow.scale.setScalar((tool.seat ? 1.1 : 0.45) / (1 + p.z * 0.4));
       if (p.sweeping > 0.5 && Math.random() < dt * 28) {
         const f = sim.brush(p, sim.tool.wide * 0.9), side = cross(p.at, p.f);
-        this.puff(this.spot(moon, unit(mix(f, 1, side, ((Math.random() * 2 - 1) * sim.wide) / moon.r)), 0.3), 1, { speed: 0.8, up: 1.6, size: 0.17 });
+        this.puff(this.spot(moon, unit(blend(f, 1, side, ((Math.random() * 2 - 1) * sim.wide) / moon.r)), 0.3), 1, { speed: 0.8, up: 1.6, size: 0.17 });
       }
       if (sim.zooming && Math.random() < dt * 40) this.puff(this.spot(moon, p.at, 0.6), 1, { color: [0xff8ae2, 0xffd23f, 0x4df0ff][Math.floor(Math.random() * 3)], speed: 1, up: 1, size: 0.12, life: 0.8 });
 
@@ -314,8 +314,8 @@ class World {
       }
       o.arrow.visible = !!o.seen && this.back < 0.1;
       if (o.arrow.visible) {
-        const d = along(mix(o.seen.at, 1, p.at, -1), p.at), far = 1.7 + sim.tool.wide * 0.6 + Math.sin(this.time * 7) * 0.12;
-        const at = unit(mix(p.at, 1, d, far / moon.r));
+        const d = along(blend(o.seen.at, 1, p.at, -1), p.at), far = 1.7 + sim.tool.wide * 0.6 + Math.sin(this.time * 7) * 0.12;
+        const at = unit(blend(p.at, 1, d, far / moon.r));
         this.stand(o.arrow, moon, at, along(d, at), 1.1);
         o.own.color.set(KINDS[o.seen.kind]);
       }
@@ -433,29 +433,7 @@ class World {
 }
 
 // Small pictures of models, for buttons. Each is made once.
-const pictures = new Map();
-let studio = null;
-function picture(key, make, turn = [0.25, -0.5], size = 1.15) {
-  if (pictures.has(key)) return pictures.get(key);
-  if (!studio) {
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(192, 192, false);
-    const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffffff, 2.2);
-    sun.position.set(2, 3, 4);
-    scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x9a8fd0, 1.9));
-    studio = { renderer, scene, camera: new THREE.PerspectiveCamera(24, 1, 0.1, 100) };
-  }
-  const { renderer, scene, camera } = studio, holder = group(scene, [0, 0, 0], [1], [turn[0], turn[1], 0]);
-  holder.add(make());
-  const ball = new THREE.Box3().setFromObject(holder).getBoundingSphere(new THREE.Sphere());
-  camera.position.copy(ball.center).add(new THREE.Vector3(0, 0, (ball.radius * 4.9) / size));
-  camera.lookAt(ball.center);
-  renderer.render(scene, camera);
-  const url = renderer.domElement.toDataURL();
-  scene.remove(holder);
-  pictures.set(key, url);
-  return url;
-}
+const picture = studio({ ground: 0x9a8fd0, far: 100 });
 const moonPicture = i => {
   const def = moonAt(i);
   return picture(`moon ${def.id}`, () => {

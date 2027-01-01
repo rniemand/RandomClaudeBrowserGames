@@ -3,7 +3,6 @@
 const GAP = 0.34;            // between two of the band, in cells
 const MOVES = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 const PIECE_NAMES = { ns: 'street down', ew: 'street across', ne: 'bend up and right', es: 'bend right and down', sw: 'bend down and left', nw: 'bend up and left', x: 'crossing' };
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const pad2 = n => String(n).padStart(2, '0');
 const dayText = date => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
@@ -14,23 +13,22 @@ const today = () => dayText(new Date());
 const slot = new SaveSlot('streets-ahead-save');
 const save = { version: 1, sound: true, music: true, pace: 'clock', best: {}, days: {}, tour: {}, run: {}, open: null };
 const isScore = n => Number.isInteger(n) && n >= 0 && n < 1e6;
-const isPlain = o => !!o && typeof o === 'object' && !Array.isArray(o);
 
 // Takes the better of each lasting result.
 function takeResults(data) {
   const better = (into, from) => {
     for (const pace of PACES) if (isScore(from?.[pace])) into[pace] = Math.max(into[pace] ?? 0, from[pace]);
   };
-  for (const { id } of LEVELS) if (isPlain(data.best) && isPlain(data.best[id])) better(save.best[id] ??= {}, data.best[id]);
-  if (isPlain(data.days)) for (const [day, result] of Object.entries(data.days)) {
-    if (/^\d{4}-\d\d-\d\d$/.test(day) && isPlain(result)) better(save.days[day] ??= {}, result);
+  for (const { id } of LEVELS) if (isObject(data.best) && isObject(data.best[id])) better(save.best[id] ??= {}, data.best[id]);
+  if (isObject(data.days)) for (const [day, result] of Object.entries(data.days)) {
+    if (/^\d{4}-\d\d-\d\d$/.test(day) && isObject(result)) better(save.days[day] ??= {}, result);
   }
   for (const pace of PACES) {
-    const tour = isPlain(data.tour) && data.tour[pace];
-    if (isPlain(tour) && isScore(tour.score) && isScore(tour.towns) && tour.score > (save.tour[pace]?.score ?? 0)) save.tour[pace] = { score: tour.score, towns: tour.towns };
+    const tour = isObject(data.tour) && data.tour[pace];
+    if (isObject(tour) && isScore(tour.score) && isScore(tour.towns) && tour.score > (save.tour[pace]?.score ?? 0)) save.tour[pace] = { score: tour.score, towns: tour.towns };
   }
 }
-const isRun = run => isPlain(run) && isTownId(`tour ${run.seed} ${run.town}`) && isScore(run.total);
+const isRun = run => isObject(run) && isTownId(`tour ${run.seed} ${run.town}`) && isScore(run.total);
 
 function loadSave() {
   const data = slot.read();
@@ -39,14 +37,13 @@ function loadSave() {
   save.music = data.music !== false;
   if (PACES.includes(data.pace)) save.pace = data.pace;
   takeResults(data);
-  for (const pace of PACES) if (isPlain(data.run) && isRun(data.run[pace])) save.run[pace] = { seed: data.run[pace].seed, town: data.run[pace].town, total: data.run[pace].total };
-  if (isPlain(data.open)) save.open = data.open;
+  for (const pace of PACES) if (isObject(data.run) && isRun(data.run[pace])) save.run[pace] = { seed: data.run[pace].seed, town: data.run[pace].town, total: data.run[pace].total };
+  if (isObject(data.open)) save.open = data.open;
 }
 const store = () => slot.write(save, takeResults);
 
 const bestOf = id => { const b = save.best[id]; return b ? Math.max(b.clock ?? -1, b.turns ?? -1) : -1; };
 const starsOf = level => { const best = bestOf(level.id); return best < 0 ? 0 : 1 + starMarks(level).filter(m => best >= m).length; };
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 // The first two towns not yet won are open, so nobody is stuck at one.
 const openTowns = () => {
   const left = LEVELS.filter(l => bestOf(l.id) < 0);
@@ -661,7 +658,7 @@ canvas.addEventListener('pointerdown', e => {
   holding = true;
   cursor = -1;
   point = cellOf(e);
-  try { canvas.setPointerCapture(e.pointerId); } catch { /* A made-up press in a test has no pointer. */ }
+  grab(canvas, e.pointerId);
 });
 canvas.addEventListener('pointermove', e => { if (e.isPrimary && (holding || e.pointerType === 'mouse')) { point = cellOf(e); if (point >= 0) cursor = -1; } });
 canvas.addEventListener('pointerup', e => {

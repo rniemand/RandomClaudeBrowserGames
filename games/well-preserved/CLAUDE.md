@@ -17,7 +17,7 @@ Players of the original like the belts, the exploring and the look. They dislike
 - `sound.js`: the sounds. `main.js`: fingers, keys, dock, panel, dialogs, tips, saving, loop. `style.css`: layout.
 - `tools/player.mjs`: simulated players. `tools/balance.mjs`: the check. `tools/demo.js`: jumps to a late stage in the browser (see Checks).
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `messages.js`, `textures.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals, `shared/` included. `sim.step()` pushes to `sim.events`, and `hear()` in `main.js` turns them into pictures and sound.
 

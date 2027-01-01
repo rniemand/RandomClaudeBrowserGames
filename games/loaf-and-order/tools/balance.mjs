@@ -2,7 +2,7 @@
 // Usage, from the root: node games/loaf-and-order/tools/balance.mjs [x]      x prints every stage of every player
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../data.js', '../sim.js', 'pilot.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../data.js', '../sim.js', 'pilot.js');
 const { TINS, BUNS, BUN, TOOLS, MASTERS, RECIPES, FINDS, MEDALS, MOODS, SPECIALS, MIX, Bakery, Shift, trayOf, LAST_STAGE, ROOM, PLAYERS } = R;
 
 const play = job => {

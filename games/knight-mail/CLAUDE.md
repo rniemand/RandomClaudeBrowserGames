@@ -11,7 +11,7 @@ Built in December 2026 on request: "a simple endless runner with some basic comb
 - `sound.js`: the sounds and a small tune. `main.js`: input, hints, dialogs, shop, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals. `run.step()` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

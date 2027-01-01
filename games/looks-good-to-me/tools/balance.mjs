@@ -1,9 +1,9 @@
 // Plays the game with simulated players: how long projects take, when each prestige comes, and whether any choice is far
 // better or worse than the others. Also checks the text, the numbers and the saves. Use it after changing sim.js or text.js.
 // Usage: node games/looks-good-to-me/tools/balance.mjs [projects for each choice compared]   (VERBOSE=1 lists every project)
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, KINDS, KIND_KEYS, ASKS, HABITS, CLIENTS, CLAUSES, COURSES, PRINCIPLES, STARS, WISHES, GOOD, FLAWS, MESSAGES, SHIP, releaseName, levelOf } = R;
 
 // card: seconds to read a change, or 0 to leave them all alone. sharp: chance to see each mistake and settle each conflict.
@@ -17,7 +17,6 @@ const PLAYERS = {
 };
 
 const clock = t => (t < 5400 ? `${Math.floor(t / 60)}m${String(Math.floor(t % 60)).padStart(2, '0')}` : t < 172800 ? `${(t / 3600).toFixed(1)}h` : `${(t / 86400).toFixed(1)}d`);
-const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 
 class Player {

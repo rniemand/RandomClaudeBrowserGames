@@ -3,10 +3,8 @@
   'use strict';
 
   const S = globalThis.Sim,
-    $ = id => document.getElementById(id),
-    KEY = 'syzygy';
-  const TAU = Math.PI * 2,
-    calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    slot = new SaveSlot('syzygy');
+  const TAU = Math.PI * 2;
   const SLOT = ['#f4a259', '#f7e08a', '#7fd6c2', '#f0797c', '#c3a9ef', '#f5f1e6', '#79b8ff', '#aad870'];
   const LOOK = {
     amber: {
@@ -61,66 +59,52 @@
     acc = 0,
     wall = Date.now(),
     greeting = '';
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      try {
-        s = S.load(raw);
+  {
+    const stored = slot.read();
+    try {
+      if (stored) {
+        s = S.load(stored);
         const secs = (wall - s.saved) / 1000;
         if (secs > 60 && !s.between && s.worlds.length)
           greeting = `While you were away: +${S.fmt(S.away(s, secs, s.relics.dream ? 1 : 0.5))} light`;
-      } catch (err) {
-        localStorage.setItem(KEY + '.bad', raw);
-        greeting = 'Your save could not be read. A copy was kept, and a new game started.';
-        s = S.newGame();
       }
+    } catch {
+      slot.keepDamaged(stored);
+      s = S.newGame();
     }
-  } catch {
-    greeting = 'This browser is blocking storage, so progress will not be saved.';
+    if (slot.damaged) greeting = 'Your save could not be read. A copy was kept, and a new game started.';
   }
+  let told = false;
   function save() {
     s.saved = wall; // time of the last simulated frame, so background time still counts after a close
-    try {
-      localStorage.setItem(KEY, JSON.stringify(s));
-    } catch {
-      /* already told the player at start */
-    }
+    if (slot.write(s) || told) return;
+    told = true;
+    toast('This browser is blocking storage, so progress will not be saved.');
   }
   setInterval(save, 10000);
   addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => document.hidden && save());
 
   /* ---------- sound ---------- */
-  let ac, out;
-  function wake() {
-    if (ac) return ac.state === 'suspended' && ac.resume();
-    ac = new AudioContext();
-    out = ac.createGain();
-    out.gain.value = s.mute ? 0 : 0.3;
-    const echo = ac.createDelay(),
-      back = ac.createGain();
-    echo.delayTime.value = 0.35;
-    back.gain.value = 0.28;
-    out.connect(ac.destination);
-    out.connect(echo);
-    echo.connect(back);
-    back.connect(echo);
-    back.connect(ac.destination);
-  }
-  function tone(freq, vol, len, type = 'triangle', to = freq) {
-    if (!ac || s.mute) return;
-    const o = ac.createOscillator(),
-      g = ac.createGain(),
-      t = ac.currentTime;
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(to, t + len);
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + len);
-    o.connect(g).connect(out);
-    o.start(t);
-    o.stop(t + len);
+  const sound = new (class extends Synth {
+    // Every note comes back a few times, more quietly.
+    mixer() {
+      const way = this.ctx.createGain(),
+        echo = this.ctx.createDelay(),
+        back = this.ctx.createGain();
+      echo.delayTime.value = 0.35;
+      back.gain.value = 0.28;
+      way.connect(this.ctx.destination);
+      way.connect(echo).connect(back).connect(echo);
+      back.connect(this.ctx.destination);
+      return way;
+    }
+  })();
+  sound.level = 0.3;
+  sound.on = !s.mute;
+  const wake = () => sound.start();
+  function tone(freq, volume, length, shape = 'triangle', to = freq) {
+    if (sound.ready('tone')) sound.tone(freq, { to, volume, length, shape, attack: 0.006 });
   }
   const note = i => LOOK[s.star].root * 2 ** (LOOK[s.star].scale[7 - i] / 12);
 
@@ -459,8 +443,8 @@
       half = Math.tan((cam.fov * Math.PI) / 360);
     dist += (Math.max((R / half / cam.aspect) * 1.1, (R / half) * 1.0) * 1.08 - dist) * Math.min(1, dt * 2);
     shake *= Math.exp(-dt * 7);
-    const sx = calm ? 0 : Math.sin(now * 61) * shake,
-      sy = calm ? 0 : Math.cos(now * 47) * shake;
+    const sx = calm.matches ? 0 : Math.sin(now * 61) * shake,
+      sy = calm.matches ? 0 : Math.cos(now * 47) * shake;
     cam.position.set(sx, dist * 0.8 + sy, dist * 0.6);
     cam.lookAt(sx, 0, 0.6);
     cam.updateMatrixWorld();
@@ -507,7 +491,7 @@
     starPunch *= Math.exp(-dt * 8);
     birth = Math.min(1, birth + dt * 1.2);
     let size =
-      (1 - (1 - birth) ** 3) * (1 + starPunch * 0.22 + (calm ? 0 : heat * heat * 0.04 * Math.sin(now * 38)));
+      (1 - (1 - birth) ** 3) * (1 + starPunch * 0.22 + (calm.matches ? 0 : heat * heat * 0.04 * Math.sin(now * 38)));
     if (novaT >= 0) {
       novaT += dt;
       size = novaT < 0.5 ? 1 - novaT * 1.4 : 0.3 + (novaT - 0.5) ** 2 * 26;
@@ -690,7 +674,7 @@
   }
   function doStrike() {
     wake();
-    if (s.between || document.querySelector('dialog[open]')) return;
+    if (s.between || dialogOpen()) return;
     if (s.scorch) {
       tone(70, 0.3, 0.15, 'sine');
       return;
@@ -703,7 +687,7 @@
       novaGain = r.nova;
       save();
       ripple(LOOK[s.star].hot, 30);
-      shake = calm ? 0 : 0.8;
+      shake = calm.matches ? 0 : 0.8;
       tone(60, 0.9, 2.6, 'sawtooth', 700);
       tone(440, 0.5, 3, 'sine', 55);
       return;
@@ -759,9 +743,8 @@
     gl.style.cursor = pick(e) ? 'pointer' : '';
   });
   // Space always strikes, even with a button focused. Enter still presses buttons.
-  const modal = () => document.querySelector('dialog[open]');
   addEventListener('keydown', e => {
-    if (modal() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) doStrike();
@@ -773,7 +756,7 @@
     else if (e.key === 'd') act.downbeat();
   });
   addEventListener('keyup', e => {
-    if (e.code === 'Space' && !modal()) e.preventDefault();
+    if (e.code === 'Space' && !dialogOpen()) e.preventDefault();
   });
 
   /* ---------- panel ---------- */
@@ -809,7 +792,7 @@
     if (s.scorch) return `Flared out. Pay returns in ${s.scorch} beats.`;
     if (!n)
       return s.light < S.orbitCost(s)
-        ? `Strike the star. Press it${matchMedia('(pointer: coarse)').matches ? '' : ', or Space'}.`
+        ? `Strike the star. Press it${coarse.matches ? '' : ', or Space'}.`
         : 'Open your first orbit.';
     if (s.novas) return '';
     if (n === 1)
@@ -999,11 +982,12 @@
     },
     mute: () => {
       s.mute = !s.mute;
-      if (out) out.gain.value = s.mute ? 0 : 0.3;
+      sound.setOn(!s.mute);
     },
     reset: () => $('wipe').showModal(), // confirm() is blocked in sandboxed frames
     wipe: () => {
       s = S.newGame();
+      sound.setOn(!s.mute);
       acc = 0;
       cometT = -1;
       birth = 0;

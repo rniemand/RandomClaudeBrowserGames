@@ -62,11 +62,11 @@ const HOP = { up: 5.4, fall: 9 };
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const mix = (a, m, b, n) => [a[0] * m + b[0] * n, a[1] * m + b[1] * n, a[2] * m + b[2] * n];
-const unit = a => mix(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1), a, 0);
+const blend = (a, m, b, n) => [a[0] * m + b[0] * n, a[1] * m + b[1] * n, a[2] * m + b[2] * n];
+const unit = a => blend(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1), a, 0);
 // The part of `a` that lies along the ground at `p`, of length 1.
 const along = (a, p) => {
-  const t = mix(a, 1, p, -dot(a, p));
+  const t = blend(a, 1, p, -dot(a, p));
   if (Math.hypot(t[0], t[1], t[2]) > 1e-6) return unit(t);
   return unit(cross(p, Math.abs(p[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]));
 };
@@ -216,7 +216,7 @@ class Moon {
   nextDust(p, ahead = null, loose = 0, chance = Math.random) {
     let best = -1, score = -9;
     const { points, dust } = this, step = loose ? 1 + Math.floor(chance() * 5) : 1;
-    const [ax, ay, az] = ahead ? mix(p, 1, ahead, 1.2 / this.r) : p;
+    const [ax, ay, az] = ahead ? blend(p, 1, ahead, 1.2 / this.r) : p;
     for (let i = loose ? Math.floor(chance() * step) : 0; i < this.count; i += step) {
       if (dust[i] < 0.12) continue;
       const s = points[i * 3] * ax + points[i * 3 + 1] * ay + points[i * 3 + 2] * az;
@@ -226,7 +226,6 @@ class Moon {
   }
 }
 
-const whole = (v, low, high, other = low) => (Number.isInteger(v) && v >= low && v <= high ? v : other);
 
 class Sim {
   // `stored` is a save, which may be old, damaged or empty: every value is checked.
@@ -236,15 +235,15 @@ class Sim {
     this.coins = Number.isFinite(stored.coins) && stored.coins >= 0 ? stored.coins : 0;
     this.time = Number.isFinite(stored.time) && stored.time >= 0 ? stored.time : 0;
     this.ups = {};
-    for (const id in UPS) this.ups[id] = whole(stored.ups?.[id], 0, UPS[id].costs.length);
+    for (const id in UPS) this.ups[id] = wholeOr(stored.ups?.[id], 0, UPS[id].costs.length);
     this.hats = HATS.map(h => h.id).filter(id => Array.isArray(stored.hats) && stored.hats.includes(id));
     this.looks = [0, 1].map(i => {
       const l = Array.isArray(stored.looks) ? stored.looks[i] : null;
-      return { fur: whole(l?.fur, 0, FURS.length - 1, i * 4), hat: this.hats.includes(l?.hat) ? l.hat : null };
+      return { fur: wholeOr(l?.fur, 0, FURS.length - 1, i * 4), hat: this.hats.includes(l?.hat) ? l.hat : null };
     });
-    this.fluffs = whole(stored.fluffs, 0, 1e9);
-    this.stars = whole(stored.stars, 0, 1e9);
-    this.land(whole(stored.moon, 0, 1e6), stored);
+    this.fluffs = wholeOr(stored.fluffs, 0, 1e9);
+    this.stars = wholeOr(stored.stars, 0, 1e9);
+    this.land(wholeOr(stored.moon, 0, 1e6), stored);
     this.setPlayers(1);
   }
   save() {
@@ -276,7 +275,7 @@ class Sim {
   }
   setPlayers(n) {
     this.players = Array.from({ length: n }, (_, i) => {
-      const at = unit(mix(this.moon.start, 1, [1, 0, 0], ((i * 2 - (n - 1)) * 0.8) / this.moon.r));
+      const at = unit(blend(this.moon.start, 1, [1, 0, 0], ((i * 2 - (n - 1)) * 0.8) / this.moon.r));
       const f = along([0, 0, -1], at);
       return { i, at, f, cam: f, x: 0, y: 0, go: 0, z: 0, vz: 0, bag: 0, wasFull: false, sweeping: 0, dropping: false };
     });
@@ -315,16 +314,16 @@ class Sim {
   // Moves a walker along `d`, which lies along the ground. Its other directions bend with the ground.
   walk(w, d, far) {
     const a = far / this.moon.r, c = Math.cos(a), s = Math.sin(a), from = w.at;
-    w.at = unit(mix(from, c, d, s));
+    w.at = unit(blend(from, c, d, s));
     const turn = v => {
       const k = dot(v, d);
-      return along(mix(v, 1, mix(d, k * (c - 1), from, -k * s), 1), w.at);
+      return along(blend(v, 1, blend(d, k * (c - 1), from, -k * s), 1), w.at);
     };
     w.f = turn(w.f);
     if (w.cam) w.cam = turn(w.cam);
   }
-  face(w, d, amount) { w.f = along(mix(w.f, 1 - amount, d, amount), w.at); }
-  brush(w, reach) { return unit(mix(w.at, 1, w.f, reach / this.moon.r)); }
+  face(w, d, amount) { w.f = along(blend(w.f, 1 - amount, d, amount), w.at); }
+  brush(w, reach) { return unit(blend(w.at, 1, w.f, reach / this.moon.r)); }
   // The stick: x to the right and y up the screen, with a length up to 1.
   steer(i, x, y) {
     const p = this.players[i];
@@ -372,13 +371,13 @@ class Sim {
     p.go = push > 0.08 ? push : 0;
     if (p.go) {
       const right = cross(p.cam, p.at);
-      const d = along(mix(p.cam, p.y, right, p.x), p.at);
+      const d = along(blend(p.cam, p.y, right, p.x), p.at);
       this.face(p, d, Math.min(1, dt * 12));
       this.walk(p, d, this.speed * Math.min(1, 0.25 + push * 0.85) * dt);
     }
     // Nobody can stand inside a rocket or a bin.
     for (const b of moon.binAt) if (moon.apart(b, p.at) < 1) {
-      p.at = unit(mix(b, 1, along(mix(p.at, 1, b, -1), b), 1 / moon.r));
+      p.at = unit(blend(b, 1, along(blend(p.at, 1, b, -1), b), 1 / moon.r));
       p.f = along(p.f, p.at);
       p.cam = along(p.cam, p.at);
     }
@@ -414,7 +413,7 @@ class Sim {
       k.to = moon.nextDust(k.at, k.f, 1, this.chance);
     }
     if (k.to) {
-      const d = along(mix(k.to, 1, k.at, -1), k.at);
+      const d = along(blend(k.to, 1, k.at, -1), k.at);
       if (moon.apart(k.to, k.at) < 0.5) k.look = Math.min(k.look, 0.15);
       this.face(k, d, Math.min(1, dt * 5));
       this.walk(k, k.f, kit.speed * dt);
@@ -454,9 +453,9 @@ class Sim {
       }
       if (near && !b.scared) this.events.push({ type: 'squeak' });
       b.scared = !!near;
-      b.turn = Math.max(-2, Math.min(2, b.turn + (this.chance() - 0.5) * 12 * dt));
-      this.face(b, along(mix(b.f, 1, cross(b.at, b.f), b.turn * dt), b.at), 1);
-      if (near) this.face(b, along(mix(b.at, 1, near.at, -1), b.at), Math.min(1, dt * 3));
+      b.turn = clamp(b.turn + (this.chance() - 0.5) * 12 * dt, -2, 2);
+      this.face(b, along(blend(b.f, 1, cross(b.at, b.f), b.turn * dt), b.at), 1);
+      if (near) this.face(b, along(blend(b.at, 1, near.at, -1), b.at), Math.min(1, dt * 3));
       this.walk(b, b.f, (near ? this.speed / (this.zooming ? 1.45 : 1) * 0.6 : 0.8) * dt);
       return true;
     });
@@ -481,8 +480,8 @@ class Sim {
     } else if ((this.starIn -= dt) <= 0 && !this.blow) {
       this.starIn = this.starGap;
       const p = this.players[Math.floor(this.chance() * this.players.length)];
-      const d = along(mix(p.cam, 1, anywhere(this.chance), 0.7), p.at);
-      this.star = { at: unit(mix(p.at, 1, d, 5 / moon.r)), fall: 1.4, left: 25 };
+      const d = along(blend(p.cam, 1, anywhere(this.chance), 0.7), p.at);
+      this.star = { at: unit(blend(p.at, 1, d, 5 / moon.r)), fall: 1.4, left: 25 };
       this.events.push({ type: 'star', at: this.star.at });
     }
   }

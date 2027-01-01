@@ -569,15 +569,14 @@ function describeOffer(run, card) {
 // ---------------------------------------------------------------- saving
 
 const newSave = () => ({ version: 1, sound: true, helped: false, moon: 0, trio: ['sorrel', 'bryony', 'damson'], reached: 1, moons: 0, runs: 0, wins: 0, felled: 0, best: [], run: null });
-const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 const opened = (save, id) => WITCHES[id].need <= save.reached; // `reached` is the furthest night begun, or 8 after a win
 
 // Takes lasting results from stored data, keeping the better of each.
 function takeResults(save, data) {
-  if (whole(data.reached, 1, 8)) save.reached = Math.max(save.reached, data.reached);
-  if (whole(data.moons, 0, MOONS.length - 1)) save.moons = Math.max(save.moons, data.moons);
-  for (const key of ['runs', 'wins', 'felled']) if (whole(data[key], 0, 1e9)) save[key] = Math.max(save[key], data[key]);
-  if (Array.isArray(data.best)) MOONS.forEach((_, i) => { if (whole(data.best[i], 0, 8)) save.best[i] = Math.max(save.best[i] ?? 0, data.best[i]); });
+  if (isWhole(data.reached, 1, 8)) save.reached = Math.max(save.reached, data.reached);
+  if (isWhole(data.moons, 0, MOONS.length - 1)) save.moons = Math.max(save.moons, data.moons);
+  for (const key of ['runs', 'wins', 'felled']) if (isWhole(data[key], 0, 1e9)) save[key] = Math.max(save[key], data[key]);
+  if (Array.isArray(data.best)) MOONS.forEach((_, i) => { if (isWhole(data.best[i], 0, 8)) save.best[i] = Math.max(save.best[i] ?? 0, data.best[i]); });
 }
 // Returns the save, and whether a run in it had to be dropped.
 function loadSave(data) {
@@ -586,12 +585,11 @@ function loadSave(data) {
   save.sound = data.sound !== false;
   save.helped = data.helped === true;
   takeResults(save, data);
-  if (whole(data.moon, 0, save.moons)) save.moon = data.moon;
+  if (isWhole(data.moon, 0, save.moons)) save.moon = data.moon;
   if (goodTrio(data.trio) && data.trio.every(id => opened(save, id))) save.trio = data.trio.slice();
   save.run = data.run ? loadRun(data.run) : null;
   return { save, dropped: !!data.run && !save.run };
 }
-const own = (list, key) => typeof key === 'string' && Object.hasOwn(list, key);
 const goodTrio = t => Array.isArray(t) && t.length === 3 && new Set(t).size === 3 && t.every(id => own(WITCHES, id));
 
 // A stored run, or null if anything in it is impossible.
@@ -600,24 +598,24 @@ function loadRun(data) {
     const run = JSON.parse(JSON.stringify(data));
     const need = ok => { if (!ok) throw new Error('Impossible run'); };
     const goodSpells = list => Array.isArray(list) && list.length >= 1 && list.length <= SLOTS && list.every(s => own(SPELLS, s.id) && typeof s.up === 'boolean');
-    need(whole(run.seed, 0, 2 ** 32) && whole(run.moon, 0, MOONS.length - 1) && whole(run.night, 1, NIGHTS.length));
-    need(['fight', 'pick'].includes(run.phase) && whole(run.candles, 1, CANDLES) && typeof run.crow === 'boolean' && own(WISHES, run.wish));
-    need(whole(run.picks, 0, 2) && whole(run.felled, 0, 1e6) && whole(run.granted, 0, NIGHTS.length));
-    need(goodTrio(run.coven.map(w => w.id)) && run.coven.every(w => whole(w.hp, 1, 9) && whole(w.move, 1, 9) && goodSpells(w.spells)));
+    need(isWhole(run.seed, 0, 2 ** 32) && isWhole(run.moon, 0, MOONS.length - 1) && isWhole(run.night, 1, NIGHTS.length));
+    need(['fight', 'pick'].includes(run.phase) && isWhole(run.candles, 1, CANDLES) && typeof run.crow === 'boolean' && own(WISHES, run.wish));
+    need(isWhole(run.picks, 0, 2) && isWhole(run.felled, 0, 1e6) && isWhole(run.granted, 0, NIGHTS.length));
+    need(goodTrio(run.coven.map(w => w.id)) && run.coven.every(w => isWhole(w.hp, 1, 9) && isWhole(w.move, 1, 9) && goodSpells(w.spells)));
     const checkBoard = b => {
-      need(whole(b.turn, 1, b.last) && whole(b.last, 1, 9) && whole(b.next, 1, 1e6));
-      need(b.ground.length === HEXES.length && b.ground.every(g => whole(g, 0, 2)));
-      need(b.mounds.every(m => whole(m.at, 0, HEXES.length - 1) && own(FOES, m.type)));
-      need(Object.keys(newTally()).every(k => whole(b.tally[k], 0, 1000)));
+      need(isWhole(b.turn, 1, b.last) && isWhole(b.last, 1, 9) && isWhole(b.next, 1, 1e6));
+      need(b.ground.length === HEXES.length && b.ground.every(g => isWhole(g, 0, 2)));
+      need(b.mounds.every(m => isWhole(m.at, 0, HEXES.length - 1) && own(FOES, m.type)));
+      need(Object.keys(newTally()).every(k => isWhole(b.tally[k], 0, 1000)));
       const taken = new Set(), ids = new Set();
       for (const u of b.units) {
-        need(whole(u.id, 1, b.next - 1) && !ids.has(u.id) && whole(u.side, 0, 2) && whole(u.max, 1, 20) && whole(u.hp, 0, u.max));
+        need(isWhole(u.id, 1, b.next - 1) && !ids.has(u.id) && isWhole(u.side, 0, 2) && isWhole(u.max, 1, 20) && isWhole(u.hp, 0, u.max));
         ids.add(u.id);
-        if (u.hp > 0) { need(whole(u.at, 0, HEXES.length - 1) && !taken.has(u.at) && b.ground[u.at] !== HEDGE); taken.add(u.at); } else need(u.side === WITCH);
-        need(whole(u.move, 0, 9) && ['ward', 'ice', 'flown', 'done'].every(k => typeof u[k] === 'boolean'));
-        if (u.side === WITCH) need(own(WITCHES, u.type) && goodSpells(u.spells) && u.used.length === u.spells.length && u.used.every(n => whole(n, 0, 9)));
+        if (u.hp > 0) { need(isWhole(u.at, 0, HEXES.length - 1) && !taken.has(u.at) && b.ground[u.at] !== HEDGE); taken.add(u.at); } else need(u.side === WITCH);
+        need(isWhole(u.move, 0, 9) && ['ward', 'ice', 'flown', 'done'].every(k => typeof u[k] === 'boolean'));
+        if (u.side === WITCH) need(own(WITCHES, u.type) && goodSpells(u.spells) && u.used.length === u.spells.length && u.used.every(n => isWhole(n, 0, 9)));
         if (u.side === FOE) need(own(FOES, u.type));
-        if (u.aim) need(u.side === FOE && (FOES[u.type].hit === 'lob' ? whole(u.aim.q, -6, 6) && whole(u.aim.r, -6, 6) : whole(u.aim.dir, 0, 5)));
+        if (u.aim) need(u.side === FOE && (FOES[u.type].hit === 'lob' ? isWhole(u.aim.q, -6, 6) && isWhole(u.aim.r, -6, 6) : isWhole(u.aim.dir, 0, 5)));
       }
       need(b.units.filter(u => u.side === WITCH).length === 3);
     };
@@ -628,9 +626,9 @@ function loadRun(data) {
     } else {
       need(run.picks > 0 && Array.isArray(run.offers) && run.offers.length);
       for (const c of run.offers) {
-        need(['learn', 'sharpen', 'broom', 'shawl', 'candles'].includes(c.kind) && (c.kind === 'candles' || whole(c.who, 0, 2)));
+        need(['learn', 'sharpen', 'broom', 'shawl', 'candles'].includes(c.kind) && (c.kind === 'candles' || isWhole(c.who, 0, 2)));
         if (c.kind === 'learn') need(own(SPELLS, c.spell) && run.coven[c.who].spells.length < SLOTS);
-        if (c.kind === 'sharpen') need(whole(c.slot, 0, run.coven[c.who].spells.length - 1));
+        if (c.kind === 'sharpen') need(isWhole(c.slot, 0, run.coven[c.who].spells.length - 1));
       }
       run.board = null;
       run.undo = [];

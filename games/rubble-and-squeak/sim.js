@@ -167,7 +167,6 @@ class Site {
   }
 }
 
-const whole = (v, max = Infinity) => (Number.isFinite(v) && v > 0 ? Math.min(max, Math.floor(v)) : 0);
 const size = (v, max = 1e12) => (Number.isFinite(v) && v > 0 ? Math.min(max, v) : 0);
 const pack = bits => {
   let out = '';
@@ -328,7 +327,7 @@ class Sim {
   goHome() { Object.assign(this.me, HOME, { y: 0, vy: 0 }); this.free(); }
   look(dx, dy) {
     this.me.yaw -= dx;
-    this.me.pitch = Math.max(-1.35, Math.min(1.3, this.me.pitch - dy));
+    this.me.pitch = clamp(this.me.pitch - dy, -1.35, 1.3);
   }
   // `ahead` and `side` from -1 to 1.
   walk(dt, ahead, side) {
@@ -381,7 +380,7 @@ class Sim {
     let best = null, least = Infinity;
     const off = (x, y, z, r) => {
       const dx = x - e.x, dy = y - e.y, dz = z - e.z, d = Math.hypot(dx, dy, dz) || 0.01, along = (dx * ray.x + dy * ray.y + dz * ray.z) / d;
-      return [Math.max(0, Math.acos(Math.max(-1, Math.min(1, along))) - r / d), d];
+      return [Math.max(0, Math.acos(clamp(along, -1, 1)) - r / d), d];
     };
     const seen = s => this.unlocked(s) && !s.done, lit = only === 'lay' ? null : this.lit;
     if (only !== 'lay') for (const s of this.sites) {
@@ -435,7 +434,7 @@ class Sim {
     const e = this.eye;
     let best = null, least = 0.3;
     for (const s of this.sites) if (!s.done) for (const [what, x, y, z, r] of [['heap', s.heap.x, 0.5, s.heap.z, s.heap.r], ['site', s.x, 1.4, s.z, s.reachOut + 0.5]]) {
-      const dx = x - e.x, dy = y - e.y, dz = z - e.z, d = Math.hypot(dx, dy, dz), a = Math.acos(Math.max(-1, Math.min(1, (dx * ray.x + dy * ray.y + dz * ray.z) / d))) - Math.atan(r / d);
+      const dx = x - e.x, dy = y - e.y, dz = z - e.z, d = Math.hypot(dx, dy, dz), a = Math.acos(clamp((dx * ray.x + dy * ray.y + dz * ray.z) / d, -1, 1)) - Math.atan(r / d);
       if (a < least && d < 16) { least = a; best = { type: 'nothing', what, s: s.i, locked: !this.unlocked(s), empty: !this.stacks.length, far: d - r > (what === 'heap' ? this.grabReach : this.layReach) }; }
     }
     if (best) this.events.push(best);

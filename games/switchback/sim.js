@@ -46,9 +46,7 @@ const MEDALS = [
 // ---------------------------------------------------------------- exact arithmetic
 
 const PI = 3.141592653589793;
-const limit = (n, low, high) => (n < low ? low : n > high ? high : n);
 const size = n => (n < 0 ? -n : n);
-const blend = (a, b, t) => a + (b - a) * t;
 function sine(x) {
   // Brought to within a quarter turn, where the series is good to about 1e-9.
   let r = x - Math.floor(x / (2 * PI) + 0.5) * 2 * PI;
@@ -60,22 +58,6 @@ function sine(x) {
 const cosine = x => sine(x + PI / 2);
 
 // Seeded whole-number chance.
-function dice(seed) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return (t ^ (t >>> 14)) >>> 0;
-  };
-  const upTo = n => next() % n;
-  return { upTo, between: (low, high) => low + upTo(high - low + 1), pick: list => list[upTo(list.length)] };
-}
-function hash(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
 
 // ---------------------------------------------------------------- which roads there are
 
@@ -125,7 +107,7 @@ function sketchRoad(kind, chance) {
   const pieces = [];
   let facing = 0;
   const arc = (to, radius, what, wide = 0) => {
-    const turn = limit(to, -STEEPEST, STEEPEST) - facing;
+    const turn = clamp(to, -STEEPEST, STEEPEST) - facing;
     pieces.push({ turn, long: Math.max(8, Math.round((radius * size(turn) * PI) / 1800)), what, wide });
     facing += turn;
   };
@@ -180,10 +162,10 @@ function sketchRoad(kind, chance) {
 const RUN_OUT = 90; // metres of road after the finish
 
 // Averages each value with those up to `reach` samples either side. This keeps the total, so a bend still turns as far.
-function smooth(list, reach) {
+function evenOut(list, reach) {
   return list.map((_, i) => {
     let sum = 0;
-    for (let j = i - reach; j <= i + reach; j++) sum += list[limit(j, 0, list.length - 1)];
+    for (let j = i - reach; j <= i + reach; j++) sum += list[clamp(j, 0, list.length - 1)];
     return sum / (reach * 2 + 1);
   });
 }
@@ -204,9 +186,9 @@ function layRoad(pieces, spec, chance) {
     }
     marks.push({ what: p.what, from: from * GAP, to: (from + n) * GAP, turn: p.turn });
   }
-  bend = smooth(bend, 3);
-  drop = smooth(drop, 10);
-  wide = smooth(wide, 6);
+  bend = evenOut(bend, 3);
+  drop = evenOut(drop, 10);
+  wide = evenOut(wide, 6);
   const n = bend.length;
   const road = { n, x: [0], y: [0], z: [0], a: [0], bend, drop, wide, marks };
   let fall = 0;
@@ -219,12 +201,12 @@ function layRoad(pieces, spec, chance) {
     road.y.push(hump[i] - fall);
   }
   // The slope of the finished surface, humps included.
-  road.drop = road.y.map((y, i) => (road.y[limit(i - 1, 0, n - 1)] - road.y[limit(i + 1, 0, n - 1)]) / (GAP * 2));
+  road.drop = road.y.map((y, i) => (road.y[clamp(i - 1, 0, n - 1)] - road.y[clamp(i + 1, 0, n - 1)]) / (GAP * 2));
   road.fx = road.a.map(sine);
   road.fz = road.a.map(a => -cosine(a));
   road.start = 14;
   road.finish = (n - 1) * GAP - RUN_OUT;
-  road.splits = [0.25, 0.5, 0.75, 1].map(k => blend(road.start, road.finish, k));
+  road.splits = [0.25, 0.5, 0.75, 1].map(k => mix(road.start, road.finish, k));
   // Wet leaves, on one half of the road or the other.
   road.leaves = [];
   for (const m of marks) {
@@ -292,7 +274,7 @@ function bestLine(road) {
     const i = at[k];
     const px = (4 * (x(k - 1) + x(k + 1)) - x(k - 2) - x(k + 2)) / 6, pz = (4 * (z(k - 1) + z(k + 1)) - z(k - 2) - z(k + 2)) / 6;
     const want = (px - road.x[i]) * -road.fz[i] + (pz - road.z[i]) * road.fx[i];
-    off[k] = limit(off[k] + (want - off[k]) * 0.9, room - road.wide[i], road.wide[i] - room);
+    off[k] = clamp(off[k] + (want - off[k]) * 0.9, room - road.wide[i], road.wide[i] - room);
   }
   // How sharply the line itself bends, from the turn between one stretch of it and the next.
   const bend = at.map((_, k) => {
@@ -301,7 +283,7 @@ function bestLine(road) {
     const a = Math.sqrt(ax * ax + az * az), b = Math.sqrt(bx * bx + bz * bz);
     return ((ax * bz - az * bx) / (a * b) / (a + b)) * 2;
   });
-  const fill = list => road.x.map((_, i) => { const k = Math.min(Math.floor(i / every), at.length - 2); return blend(list[k], list[k + 1], Math.min(1, i / every - k)); });
+  const fill = list => road.x.map((_, i) => { const k = Math.min(Math.floor(i / every), at.length - 2); return mix(list[k], list[k + 1], Math.min(1, i / every - k)); });
   return { off: fill(off), bend: fill(bend) };
 }
 
@@ -344,7 +326,7 @@ class Run {
   // Works out everything about the road at a distance along it.
   place(s) {
     const { road } = this;
-    const at = limit(s / GAP, 0, road.n - 1.001);
+    const at = clamp(s / GAP, 0, road.n - 1.001);
     this.i = Math.floor(at);
     this.k = at - this.i;
     this.look();
@@ -352,17 +334,17 @@ class Run {
   look() {
     const { road, i, k } = this;
     this.s = (i + k) * GAP;
-    this.cx = blend(road.x[i], road.x[i + 1], k);
-    this.cz = blend(road.z[i], road.z[i + 1], k);
-    this.ground = blend(road.y[i], road.y[i + 1], k);
-    this.angle = blend(road.a[i], road.a[i + 1], k);
-    this.tx = blend(road.fx[i], road.fx[i + 1], k);
-    this.tz = blend(road.fz[i], road.fz[i + 1], k);
+    this.cx = mix(road.x[i], road.x[i + 1], k);
+    this.cz = mix(road.z[i], road.z[i + 1], k);
+    this.ground = mix(road.y[i], road.y[i + 1], k);
+    this.angle = mix(road.a[i], road.a[i + 1], k);
+    this.tx = mix(road.fx[i], road.fx[i + 1], k);
+    this.tz = mix(road.fz[i], road.fz[i + 1], k);
     const long = Math.sqrt(this.tx * this.tx + this.tz * this.tz);
     this.tx /= long;
     this.tz /= long;
-    this.drop = blend(road.drop[i], road.drop[i + 1], k);
-    this.half = blend(road.wide[i], road.wide[i + 1], k);
+    this.drop = mix(road.drop[i], road.drop[i + 1], k);
+    this.half = mix(road.wide[i], road.wide[i + 1], k);
   }
   // Finds the cart's place on the road, starting from where it last was. `d` is how far right of the middle it is.
   find() {
@@ -375,7 +357,7 @@ class Run {
       else if (this.k < 0 && i > 0) this.i--;
       else break;
     }
-    this.k = limit(this.k, 0, 0.9999);
+    this.k = clamp(this.k, 0, 0.9999);
     this.look();
     this.d = (this.x - this.cx) * -this.tz + (this.z - this.cz) * this.tx;
   }
@@ -386,8 +368,8 @@ class Run {
     const { road } = this;
     const dt = STEP;
     this.sinceHit += dt;
-    const want = limit(this.steer, -1, 1);
-    this.wheel += limit(want - this.wheel, -CART.wheel * dt, CART.wheel * dt);
+    const want = clamp(this.steer, -1, 1);
+    this.wheel += clamp(want - this.wheel, -CART.wheel * dt, CART.wheel * dt);
     let fx = sine(this.a), fz = -cosine(this.a); // forwards
     const speed = this.speed;
     const along = this.vx * fx + this.vz * fz;
@@ -402,7 +384,7 @@ class Run {
     let turn;
     if (this.brake) {
       const more = this.wheel * this.slip > 0; // already hanging out this way
-      turn = this.wheel * Math.min(CART.slideYaw, speed / 4) * (more ? limit((CART.widest - out) / 0.3, 0, 1) : 1);
+      turn = this.wheel * Math.min(CART.slideYaw, speed / 4) * (more ? clamp((CART.widest - out) / 0.3, 0, 1) : 1);
     } else {
       turn = this.wheel * Math.min(CART.yaw, speed / CART.tight, (CART.grip * 1.08) / Math.max(speed, 1)) - this.slip * CART.settle;
     }
@@ -423,18 +405,18 @@ class Run {
       ax += this.tx * pull;
       az += this.tz * pull;
       // The tyres stop it going sideways, as far as they can. This is what scrubs off speed in a slide.
-      const side = limit(-across / dt, -grip, grip);
+      const side = clamp(-across / dt, -grip, grip);
       let px = -fz * side, pz = fx * side;
       if (this.brake && speed > 1) {
-        const against = ((px * this.vx + pz * this.vz) / speed) * (1 - blend(CART.scrub, 1, limit((out - 0.55) / 0.3, 0, 1)));
+        const against = ((px * this.vx + pz * this.vz) / speed) * (1 - mix(CART.scrub, 1, clamp((out - 0.55) / 0.3, 0, 1)));
         px -= (against * this.vx) / speed;
         pz -= (against * this.vz) / speed;
       }
       ax += px;
       az += pz;
       let slow = CART.roll + (this.verge ? VERGE.drag * Math.min(1, speed / 6) : 0);
-      if (this.brake) slow += Math.min(1, speed / 6) * blend(CART.brake, CART.slideBrake, Math.min(1, out / 0.35));
-      const back = limit(-along / dt, -slow, slow);
+      if (this.brake) slow += Math.min(1, speed / 6) * mix(CART.brake, CART.slideBrake, Math.min(1, out / 0.35));
+      const back = clamp(-along / dt, -slow, slow);
       ax += fx * back;
       az += fz * back;
       // Nobody is ever stuck: a hoof pushes off when it is slow.
@@ -487,7 +469,7 @@ class Run {
         this.vx = (this.vx - nx * into) * keep - nx * into * WALL.bounce;
         this.vz = (this.vz - nz * into) * keep - nz * into * WALL.bounce;
         // It is knocked round to follow the wall.
-        this.a += limit((fx * this.tz - fz * this.tx) * 0.5, -0.03 * into, 0.03 * into);
+        this.a += clamp((fx * this.tz - fz * this.tx) * 0.5, -0.03 * into, 0.03 * into);
         if (into > 1.5) {
           if (this.sinceHit > 0.3) { this.hits++; this.events.push({ type: 'hit', force: into, side: way }); }
           this.sinceHit = 0;
@@ -516,7 +498,7 @@ class Run {
       this.time = this.steps * dt;
       while (this.next < road.splits.length && this.s >= road.splits[this.next]) {
         // Part of a step, so that the clock is finer than the steps are.
-        const part = this.s > before ? limit((road.splits[this.next] - before) / (this.s - before), 0, 1) : 1;
+        const part = this.s > before ? clamp((road.splits[this.next] - before) / (this.s - before), 0, 1) : 1;
         this.times.push(Math.round((this.steps - 1 + part) * dt * 1000) / 1000);
         this.next++;
         this.events.push({ type: 'split', n: this.next });
@@ -558,7 +540,7 @@ class Driver {
     const { road } = run;
     const line = (road.line ??= bestLine(road));
     const speed = run.speed;
-    const at = s => limit(Math.round(s / GAP), 0, road.n - 1);
+    const at = s => clamp(Math.round(s / GAP), 0, road.n - 1);
     const ahead = 5 + speed * style.aim;
     // Steer for a point ahead on the best line.
     const j = at(run.s + ahead);
@@ -567,12 +549,12 @@ class Driver {
     const long = Math.sqrt(px * px + pz * pz) || 1;
     const fx = sine(run.a), fz = -cosine(run.a);
     const off = (fx * pz - fz * px) / long; // sine of the angle to turn through, right positive
-    let steer = limit(off * style.keen, -1, 1);
+    let steer = clamp(off * style.keen, -1, 1);
     if (style.keys) steer = steer > 0.4 ? 1 : steer < -0.4 ? -1 : 0;
     // How much too fast is it for what is coming?
     let over = -99;
     for (let q = at(run.s); q <= at(run.s + 6 + speed * 1.7); q++) {
-      const b = size(blend(road.bend[q], line.bend[q], style.cut));
+      const b = size(mix(road.bend[q], line.bend[q], style.cut));
       if (b < 0.008) continue;
       const most = (CART.grip * style.trust) / b;
       const room = Math.max(0, q * GAP - run.s - (style.early ?? 2));
@@ -628,11 +610,11 @@ function unpackTrail(text, road, time) {
 // Where a ghost is at a moment, on a smooth line through its positions. For drawing only.
 function ghostAt(trail, time) {
   const last = trail.length - 1;
-  const at = limit(time * HZ, 0, last);
+  const at = clamp(time * HZ, 0, last);
   const i = Math.min(Math.floor(at), last - 1), t = at - i;
   const [p, q, r, s] = [trail[Math.max(0, i - 1)], trail[i], trail[i + 1], trail[Math.min(last, i + 2)]];
   const [x, y, z, a] = q.map((n, j) => {
-    if (j === 3) return blend(n, r[j], t);
+    if (j === 3) return mix(n, r[j], t);
     return n + 0.5 * t * (r[j] - p[j] + t * (2 * p[j] - 5 * n + 4 * r[j] - s[j] + t * (3 * (n - r[j]) + s[j] - p[j])));
   });
   return { x: x / 50, y: y / 50, z: z / 50, a: a / 200, done: at >= last };

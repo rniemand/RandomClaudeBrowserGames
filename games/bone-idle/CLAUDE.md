@@ -13,7 +13,7 @@ The user asked for it in December 2026: "another game similar to ai-slop-increme
 - `main.js`: input, shop, dialogs, tips, saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and `tools/rules.mjs` (the check script also uses `random.js`). No three.js.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`. No three.js.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, notes and letters.
 

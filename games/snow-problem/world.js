@@ -43,8 +43,8 @@ class World {
     this.scene.add(this.sun, this.sun.target, this.soft = new THREE.AmbientLight(0xfff1e2, 0.8));
     this.time = 0;
     this.sharp = Math.min(devicePixelRatio, 2);
-    this.slow = 0;
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.tooSlow = pacer();
+    this.calm = calm.matches;
     this.behind = false;
     this.out = 0; // From 0, in the seat, to 1, behind it.
     this.skies = new Map();
@@ -189,7 +189,7 @@ class World {
     }
   }
   paint(color) {
-    return material(`mark${color}`, () => standard({ color, map: paintMap(), roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    return keep(`mark${color}`, () => standard({ color, map: paintMap(), roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   }
   height(ground, i) { return ground.kind[i] === CLEAR ? ground.snow[i] * ground.job.place.depth : this.base[i] + ground.bank[i]; }
   // Snow goes at once and comes softly.
@@ -282,7 +282,7 @@ class World {
     this.renderer.setPixelRatio(this.sharp);
     this.renderer.setSize(w, h, false);
     // Upright screens see less to the sides, so they get a wider view.
-    this.camera.fov = Math.max(62, Math.min(84, 2 * Math.atan(Math.tan(0.56) / (w / h)) * 180 / Math.PI));
+    this.camera.fov = clamp(2 * Math.atan(Math.tan(0.56) / (w / h)) * 180 / Math.PI, 62, 84);
     this.camera.updateProjectionMatrix();
   }
 
@@ -515,9 +515,7 @@ class World {
   }
   // Gives up some sharpness, and then shadows, if the machine cannot keep up.
   pace(dt) {
-    this.slow = Math.max(0, this.slow + (dt > 1 / 38 ? dt : -dt * 0.5));
-    if (this.slow < 2.5) return;
-    this.slow = 0;
+    if (!this.tooSlow(dt)) return;
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp - 0.35);
       this.resize();
@@ -526,32 +524,8 @@ class World {
 }
 
 // Small pictures of models for buttons, drawn once each by a renderer that is then thrown away.
-function pictures(makers, size = 144) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  renderer.setSize(size, size, false);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.1, 500), sun = new THREE.DirectionalLight(0xffffff, 2.6), sky = skyPicture(MOODS.school);
-  sun.position.set(2, 4, 5);
-  scene.add(sun);
-  scene.environment = sky;
-  scene.environmentIntensity = 0.8;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  const box = new THREE.Box3(), mid = new THREE.Vector3(), all = new THREE.Vector3(), out = {};
-  for (const [id, make] of Object.entries(makers)) {
-    const g = make();
-    scene.add(g);
-    g.updateMatrixWorld(true);
-    box.setFromObject(g);
-    box.getCenter(mid);
-    box.getSize(all);
-    const far = Math.max(all.length() * 1.75, all.y * 2.6);
-    camera.position.set(mid.x + far * 0.42, mid.y + far * 0.34, mid.z + far * 0.84);
-    camera.lookAt(mid);
-    renderer.render(scene, camera);
-    out[id] = renderer.domElement.toDataURL();
-    scene.remove(g);
-  }
+function pictures(makers) {
+  const sky = skyPicture(MOODS.school), out = portraits(makers, { sky, skyLight: 0.8, stand: [0.42, 0.34, 0.84], back: 1.75 });
   sky.dispose();
-  renderer.dispose();
-  renderer.forceContextLoss();
   return out;
 }

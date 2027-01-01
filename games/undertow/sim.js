@@ -206,7 +206,6 @@ const RANKS = [
   'Bosses have 20% more health.',
 ];
 
-const own = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
 const stationNumbers = m => STATIONS[m.id][m.up ? 'up' : 'base'];
 // What dice a station takes, in words.
 function needText(p) {

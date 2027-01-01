@@ -245,8 +245,6 @@ const MESSAGES = [
 
 // ---------------------------------------------------------------- the game
 
-const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
-const zeros = table => Object.fromEntries(Object.keys(table).map(k => [k, 0]));
 const costOf = (item, level) => (level >= item.max ? Infinity : Math.round(item.cost * item.growth ** level));
 
 class Sim {

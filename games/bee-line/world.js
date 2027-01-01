@@ -11,16 +11,8 @@ const SHARDS = { ant: 0x8c2a1a, beetle: 0x2f6fb8, wasp: 0xff8a1a, snail: 0xc4553
 const DEPTH = 84;       // the length of garden that stands beside the path
 const MAX_BITS = 460;
 const HIGH = 0.95;      // how high the bees fly
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const paper = (w, h, draw) => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  draw(canvas.getContext('2d'), w, h);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-};
+const paper = (w, h, draw) => canvasTexture(w, h, draw, { sharp: 4 });
 const FONT = '"Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 
 class World {
@@ -122,7 +114,7 @@ class World {
   resize() {
     const { w, h } = fitView(this.renderer, this.camera);
     this.size = { w, h };
-    const half = Math.max(0.38, Math.min(0.74, 0.34 / (w / h)));
+    const half = clamp(0.34 / (w / h), 0.38, 0.74);
     this.camera.fov = Math.atan(half) * 360 / Math.PI;
     this.camera.updateProjectionMatrix();
   }
@@ -241,15 +233,6 @@ class World {
     const a = mesh.instanceColor.array;
     a[i * 3] = color.r * more; a[i * 3 + 1] = color.g * more; a[i * 3 + 2] = color.b * more;
   }
-  done(mesh, count) {
-    mesh.count = count;
-    mesh.instanceMatrix.clearUpdateRanges();
-    mesh.instanceMatrix.addUpdateRange(0, count * 16);
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor.clearUpdateRanges();
-    mesh.instanceColor.addUpdateRange(0, count * 3);
-    mesh.instanceColor.needsUpdate = true;
-  }
   shade(x, z, wide, long = wide) {
     if (this.dark < this.shades.instanceMatrix.count) this.place(this.shades, this.dark++, x, 0.03, z, wide, 1, long);
   }
@@ -269,8 +252,8 @@ class World {
     this.drawBoss(flight, dt);
     this.drawGrains(flight);
     this.drawBits(dt);
-    this.done(this.shades, this.dark);
-    this.done(this.wings, this.flap);
+    drawMany(this.shades, this.dark);
+    drawMany(this.wings, this.flap);
     this.view += (flight.x * 0.36 - this.view) * Math.min(1, dt * 5);
     this.shake = Math.max(0, this.shake - dt * 1.8);
     const jolt = calm.matches ? 0 : this.shake * this.shake * 0.5, jump = () => (Math.random() - 0.5) * jolt;
@@ -286,7 +269,7 @@ class World {
     const blink = flight.safe > 0 ? 1.7 : 1;
     for (const b of flight.bees) {
       // How it was a moment ago tells which way it leans.
-      const lean = Math.max(-0.7, Math.min(0.7, (b.x - (b.was ?? b.x)) * 5));
+      const lean = clamp((b.x - (b.was ?? b.x)) * 5, -0.7, 0.7);
       if (dt) b.was = b.x;
       b.lean = (b.lean ?? 0) + (lean - (b.lean ?? 0)) * Math.min(1, dt * 10);
       b.size = Math.min(1, (b.size ?? 0.2) + dt * 4);
@@ -308,7 +291,7 @@ class World {
       this.shade(g.x, g.z + 0.3, 0.9);
     }
     this.crown.visible = flight.bees.length > 0;
-    this.done(this.swarm, i);
+    drawMany(this.swarm, i);
     this.halo.position.set(flight.x, 0.05, flight.z);
     this.halo.scale.setScalar(Math.max(0.01, flight.safe) * 26);
     this.halo.material.opacity = Math.max(0, flight.safe) * 2;
@@ -328,7 +311,7 @@ class World {
       if (flies) this.wing(a.x + shiver, y, a.z, 1.7, a.seed);
       this.shade(a.x, a.z, a.kind === 'ant' ? 0.55 : a.kind === 'snail' ? 1.6 : 1.1, a.kind === 'snail' ? 3 : undefined);
     }
-    for (const kind in count) this.done(this.herds[kind], count[kind]);
+    for (const kind in count) drawMany(this.herds[kind], count[kind]);
   }
   drawThings(flight) {
     let blossoms = 0, bushes = 0, buds = 0, hoops = 0, webs = 0;
@@ -371,9 +354,9 @@ class World {
     }
     for (let i = hoops; i < this.hoops.length; i++) this.hoops[i].ring.visible = false;
     for (let i = webs; i < this.webs.length; i++) this.webs[i].visible = false;
-    this.done(this.blossoms, blossoms);
-    this.done(this.bushes, bushes);
-    this.done(this.buds, buds);
+    drawMany(this.blossoms, blossoms);
+    drawMany(this.bushes, bushes);
+    drawMany(this.buds, buds);
   }
   fresh(flight, t) {
     return flight.time - (t.hurt ?? -9) < 0.09;
@@ -434,7 +417,7 @@ class World {
       this.tint(this.stings, i, this.color.set(b?.id === 'mower' ? 0x3f9a3a : 0xc01c3c));
       this.shade(s.x, s.z, 0.35, 0.8);
     });
-    this.done(this.stings, Math.min(160, flight.stings.length));
+    drawMany(this.stings, Math.min(160, flight.stings.length));
   }
   drawGrains(flight) {
     const n = Math.min(400, flight.pollen.length), size = 0.16 + 0.08 * flight.has('big');
@@ -444,7 +427,7 @@ class World {
       this.place(this.grains, i, p.x, 0.75, p.z, size, size, flight.line ? 0.5 : 0.24, 0);
       this.tint(this.grains, i, this.color);
     }
-    this.done(this.grains, n);
+    drawMany(this.grains, n);
   }
   drawBits(dt) {
     let n = 0;
@@ -460,12 +443,11 @@ class World {
       this.bitList[n++] = p;
     }
     this.bitList.length = n;
-    this.done(this.bits, n);
+    drawMany(this.bits, n);
   }
   // Where a place in the garden is on the screen, in CSS pixels, and back.
   spot(x, y, z) {
-    this.point.set(x, y, z).project(this.camera);
-    return { x: (this.point.x + 1) / 2 * this.size.w, y: (1 - this.point.y) / 2 * this.size.h };
+    return onScreen(this.point.set(x, y, z), this.camera, this.size);
   }
   under(px, py) {
     const eye = this.camera.position;

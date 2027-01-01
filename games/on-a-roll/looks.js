@@ -12,7 +12,7 @@ const silk = (noise, x, y) => {
 // A random number for each square of a grid, always the same.
 const speck = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
-function drawn(size, each, { repeat = false, data = false } = {}) {
+function sketched(size, each, { repeat = false, data = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const c = canvas.getContext('2d'), image = c.createImageData(size, size), d = image.data, o = [0, 0, 0];
@@ -29,7 +29,7 @@ function drawn(size, each, { repeat = false, data = false } = {}) {
   t.anisotropy = 4;
   return t;
 }
-const grainMap = once(() => drawn(GRAIN, (x, y, o) => { const i = y * GRAIN + x; o[0] = FINE[i] * 255; o[1] = BROAD[i] * 255; o[2] = STRAND[i] * 255; }, { repeat: true, data: true }));
+const grainMap = once(() => sketched(GRAIN, (x, y, o) => { const i = y * GRAIN + x; o[0] = FINE[i] * 255; o[1] = BROAD[i] * 255; o[2] = STRAND[i] * 255; }, { repeat: true, data: true }));
 
 // ---- helpers for the painters below. `o` is the colour, from 0 to 255. ----
 const set = (o, r, g, b, k = 1) => { o[0] = r * k; o[1] = g * k; o[2] = b * k; };
@@ -155,7 +155,7 @@ function placePicture(layout, size = 1024) {
     tough[k] = layout.tough(x, z);
   }
   const shift = layout.kind * 61;
-  return drawn(size, (px, py, o) => {
+  return sketched(size, (px, py, o) => {
     const u = px / size * (M - 1), v = py / size * (M - 1), i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, k = j * M + i;
     const of = g => (g[k] * (1 - s) + g[k + 1] * s) * (1 - t) + (g[k + M] * (1 - s) + g[k + M + 1] * s) * t;
     const x = px / size * span - HALF, z = py / size * span - HALF;
@@ -170,13 +170,13 @@ const UNDER = [
 ];
 function underPicture(kind) {
   // The planet turns out to be wearing pyjamas.
-  if (kind === 7) return drawn(GRAIN, (x, y, o) => {
+  if (kind === 7) return sketched(GRAIN, (x, y, o) => {
     const s = (x / GRAIN * 4) % 1, f = pick(STRAND, y * 3, x * 3), line = smooth(0.24, 0.26, Math.abs(s - 0.5));
     set(o, 238 - line * 124, 226 - line * 72, 210 + line * 6, 0.86 + f * 0.16);
     blend(o, 206, 72, 84, smooth(0.035, 0.02, Math.abs(Math.abs(s - 0.5) - 0.12)));
   }, { repeat: true });
   const [light, dark, stony] = UNDER[kind];
-  return drawn(GRAIN, (x, y, o) => {
+  return sketched(GRAIN, (x, y, o) => {
     const f = pick(FINE, x, y), g = pick(BROAD, x, y), t = clamp(f * 0.75 + g * 0.5 - 0.15);
     set(o, dark[0] + (light[0] - dark[0]) * t, dark[1] + (light[1] - dark[1]) * t, dark[2] + (light[2] - dark[2]) * t);
     const i = Math.floor(x / 16), j = Math.floor(y / 16), h = speck(i, j + 9);
@@ -198,7 +198,7 @@ const moonPicture = once(() => {
       if (d < 1.5) high[y * size + x] += r * (d < 1 ? (d * d - 1) * 0.36 + 0.13 * smooth(0.7, 1, d) : 0.13 * smooth(1.5, 1, d));
     }
   }
-  return drawn(size, (x, y, o) => {
+  return sketched(size, (x, y, o) => {
     const i = y * size + x, l = high[y * size + Math.max(0, x - 1)] - high[y * size + Math.min(size - 1, x + 1)], u = high[Math.max(0, y - 1) * size + x] - high[Math.min(size - 1, y + 1) * size + x];
     const v = 132 + clamp(-l * 24 - u * 16, -70, 70) + (pick(BROAD, x * 0.4 + 50, y * 0.4) - 0.5) * 50;
     set(o, v, v * 0.985, v * 0.955);

@@ -25,7 +25,7 @@ class World {
   constructor(canvas) {
     this.canvas = canvas;
     this.c = canvas.getContext('2d');
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)');
+    this.calm = calm;
     this.resize();
   }
   resize() {
@@ -117,7 +117,7 @@ class World {
     c.beginPath();
     for (let y = 4, gap = 4; y < floor; y += gap, gap += 0.16) { c.moveTo(0, y); c.lineTo(w, y); }
     c.stroke();
-    const tall = Math.min(2.1, Math.max(1, floor / k / 7));
+    const tall = clamp(floor / k / 7, 1, 2.1);
     const mx = w * 0.72, my = floor * (h > w ? 0.34 : 0.3), r = Math.min(w, h) * 0.13;
     c.fillStyle = css(between(this.sky, [255, 255, 255], 0.75));
     c.beginPath(); c.arc(mx, my, r, 0, TURN); c.fill();
@@ -522,7 +522,7 @@ class World {
       c.translate(Math.min(p.x, this.w - size * 1.2), Math.max(p.y, size));
       c.rotate(-0.2);
       c.scale(size, size);
-      c.globalAlpha = Math.max(0, Math.min(1, (0.95 - m.age) * 4));
+      c.globalAlpha = clamp((0.95 - m.age) * 4);
       this.disc(0, 0, 0.82, '#fff6e0e8', 0);
       c.strokeStyle = c.fillStyle = '#b3203a';
       c.lineWidth = 0.06; c.beginPath(); c.arc(0, 0, 0.8, 0, TURN); c.stroke();

@@ -1,10 +1,9 @@
 // Angle of Repose: the scene, the interface and the sound. Rules live in game.js.
 (function () {
   'use strict';
-  const $ = id => document.getElementById(id),
-    fmt = G.fmt,
-    KEY = 'angle-of-repose';
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = G.fmt,
+    slot = new SaveSlot('angle-of-repose'),
+    MUTED = 'angle-of-repose-mute';
   const MON = Object.keys(G.MONUMENTS);
 
   // ---------- saving ----------
@@ -12,16 +11,13 @@
     wiped = false,
     storyUntil = 0;
   function openSave() {
-    let text = null;
+    const stored = slot.read();
     try {
-      text = localStorage.getItem(KEY);
-      if (text) s = G.load(text);
-    } catch (e) {
-      try {
-        localStorage.setItem(KEY + '-damaged', text);
-      } catch (_) {}
-      say('Your save could not be read. A copy was kept in this browser.', 12);
+      if (stored) s = G.load(stored);
+    } catch {
+      slot.keepDamaged(stored);
     }
+    if (slot.damaged) say('Your save could not be read. A copy was kept in this browser.', 12);
     if (!s) return (s = G.fresh());
     const g = G.away(s, (Date.now() - (s.at || Date.now())) / 1000);
     if (g >= 1) say(`While you were away the sand made ${fmt(g)} glass.`, 8);
@@ -30,12 +26,9 @@
   function store() {
     if (wiped) return;
     s.at = Date.now();
-    try {
-      localStorage.setItem(KEY, G.save(s));
-    } catch (e) {
-      if (!saveFailed) say('This browser is not letting the game save.', 12);
-      saveFailed = true;
-    }
+    if (slot.write(G.save(s)) || saveFailed) return;
+    saveFailed = true;
+    say('This browser is not letting the game save.', 12);
   }
   function say(text, sec = 6) {
     $('hint').textContent = text;
@@ -43,50 +36,27 @@
   }
 
   // ---------- sound ----------
-  let ac = null,
-    lastNote = 0,
-    muted = false;
-  try {
-    muted = localStorage.getItem(KEY + '-mute') === '1';
-  } catch (_) {}
   const SCALE = [0, 2, 4, 7, 9];
-  function tone(f, vol, len, type = 'sine') {
-    if (muted || !ac) return;
-    const o = ac.createOscillator(),
-      g = ac.createGain(),
-      t = ac.currentTime;
-    o.type = type;
-    o.frequency.value = f;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.connect(g).connect(ac.destination);
-    o.start(t);
-    o.stop(t + len);
+  const sound = new (class extends Synth {
+    mixer() {
+      return this.ctx.destination;
+    }
+  })();
+  sound.level = 1;
+  try {
+    sound.on = localStorage.getItem(MUTED) !== '1';
+  } catch {
+    /* storage blocked */
+  }
+  sound.listen();
+  function tone(freq, volume, length, shape = 'sine') {
+    if (sound.ready('tone')) sound.tone(freq, { volume, length, shape, attack: 0.004 });
   }
   function slipNote(m) {
-    const now = performance.now();
-    if (now - lastNote < 38) return;
-    lastNote = now;
+    if (!sound.ready('slip', 0.038)) return;
     const k = Math.min(24, Math.floor(Math.sqrt(m) * 1.1));
     tone(196 * 2 ** ((SCALE[k % 5] + 12 * Math.floor(k / 5)) / 12), 0.05, 0.28, 'triangle');
   }
-  addEventListener(
-    'pointerdown',
-    () => {
-      ac = ac || new AudioContext();
-      ac.resume();
-    },
-    true,
-  );
-  addEventListener(
-    'keydown',
-    () => {
-      ac = ac || new AudioContext();
-      ac.resume();
-    },
-    true,
-  );
 
   // ---------- scene ----------
   const canvas = $('c'),
@@ -347,7 +317,7 @@
         brink = !solid && s.h[i] === cap - 1;
       let y = solid ? 0.06 : topY(i);
       yNow[i] += (y - yNow[i]) * Math.min(1, dt * 16);
-      const shake = brink && !s.slip && s.age[i] > hold * 0.7 && !calm ? Math.sin(now * 0.05 + i) * 0.025 : 0;
+      const shake = brink && !s.slip && s.age[i] > hold * 0.7 && !calm.matches ? Math.sin(now * 0.05 + i) * 0.025 : 0;
       dummy.position.set(px(i) + shake, yNow[i], pz(i) - shake);
       dummy.rotation.set(0, 0, 0);
       dummy.scale.setScalar(1);
@@ -407,7 +377,7 @@
       const c = s.omen && s.omen.cells[j];
       m.visible = c !== undefined && c !== null;
       if (!m.visible) return;
-      m.position.set(px(c), yNow[c] + 0.75 + (calm ? 0 : Math.sin(now / 300) * 0.08), pz(c));
+      m.position.set(px(c), yNow[c] + 0.75 + (calm.matches ? 0 : Math.sin(now / 300) * 0.08), pz(c));
       m.rotation.y = now / 600;
       m.scale.set(1, 1.6, 1);
       m.material.color.set(s.omen.kind === 'spare' ? '#7a1420' : '#ffc53d');
@@ -627,7 +597,7 @@
     tone(147, 0.08, 3);
     setTimeout(
       openShore,
-      calm ? 200 : 1700,
+      calm.matches ? 200 : 1700,
       `The tide came in and left ${n} ${n === 1 ? 'pearl' : 'pearls'}`,
     );
   };
@@ -698,7 +668,7 @@
   $('wipe').onclick = () => {
     if (confirm('Erase all progress, pearls included? This cannot be undone.')) {
       wiped = true;
-      localStorage.removeItem(KEY);
+      localStorage.removeItem(slot.key);
       location.reload();
     }
   };
@@ -718,14 +688,14 @@
     if (!f) return;
     try {
       const text = await f.text(),
-        n = G.load(text);
+        n = G.load(JSON.parse(text));
       if (
         !confirm(
           `Replace your current game with this save? It has ${fmt(n.glass)} glass and ${n.pearls} pearls. Your current game will be lost unless you export it first.`,
         )
       )
         return;
-      localStorage.setItem(KEY, text);
+      if (!slot.put(slot.key, text)) throw Error('storage is blocked');
       wiped = true;
       location.reload(); // wiped stops the old game saving over the new one
     } catch (_) {
@@ -735,10 +705,8 @@
     }
   };
   $('mute').onclick = () => {
-    muted = !muted;
-    try {
-      localStorage.setItem(KEY + '-mute', muted ? '1' : '0');
-    } catch (_) {}
+    sound.setOn(!sound.on);
+    slot.put(MUTED, sound.on ? '0' : '1');
     paint();
   };
 
@@ -800,7 +768,7 @@
     holding = 0;
   });
   addEventListener('keydown', e => {
-    if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {
       tool = '';
       paint();
@@ -901,14 +869,14 @@
       }
     let t = '';
     if (tool)
-      t = `Press a tile to place the ${G.MONUMENTS[tool].name.toLowerCase()}, or press one to pick it up.${matchMedia('(pointer: coarse)').matches ? '' : ' Esc returns to your hand.'}`;
+      t = `Press a tile to place the ${G.MONUMENTS[tool].name.toLowerCase()}, or press one to pick it up.${coarse.matches ? '' : ' Esc returns to your hand.'}`;
     else if (s.total < 1) t = 'Press a tile to drop a grain. Four grains make it slip.';
     else if (s.bestEver < 10)
       t = 'Red tiles are on the brink. Fill the tiles beside them, then set them all off with one grain.';
     else if (!s.tides && MON.some(id => s.own[id] > (G.spots(s)[id] || 0)))
       t = 'You have a monument to place. Choose it below, then press a tile.';
     else if (s.size === 5 && !s.tides) t = 'One long slide pays more than many short ones.';
-    if ($('hint').textContent !== t) $('hint').textContent = t;
+    write('hint', t);
   }
   function paint() {
     for (const f of items) f();
@@ -943,7 +911,7 @@
     $('pearlbtn').hidden = !s.pearlTotal;
     $('pearlbtn').textContent = `Pearls: ${s.pearls}`;
     $('pearls').textContent = s.pearls;
-    $('mute').textContent = muted ? 'Sound off' : 'Sound on';
+    $('mute').textContent = sound.on ? 'Sound on' : 'Sound off';
     $('omen').hidden = !s.omen;
     if (s.omen) {
       $('omenhead').textContent = `Omen, for ${fmt(s.omen.pay * G.favourMult(s))} glass`;

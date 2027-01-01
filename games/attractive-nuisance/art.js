@@ -270,7 +270,7 @@ class Canal {
     const look = LOOKS[sim.place];
     // The view follows the magnet if the canal is wider than the page.
     const wide = this.across >= w.width;
-    const want = wide ? (w.width - this.across) / 2 : limit(m.x - this.across / 2, 0, w.width - this.across);
+    const want = wide ? (w.width - this.across) / 2 : clamp(m.x - this.across / 2, 0, w.width - this.across);
     if (this.boatX === null) {
       this.cam = want;
       this.boatX = m.x;
@@ -289,7 +289,7 @@ class Canal {
 
     // How far the water has gone down.
     let level = sim.surface;
-    if (sim.phase === 'drain') level = w.depth * (1 - limit(sim.phaseLeft / 3.4, 0, 1)) ** 1.4 * 1.1;
+    if (sim.phase === 'drain') level = w.depth * (1 - clamp(sim.phaseLeft / 3.4, 0, 1)) ** 1.4 * 1.1;
     if (sim.phase === 'mud' || sim.phase === 'between') level = bottom;
     const mud = level > 20;
 
@@ -648,7 +648,7 @@ class Canal {
     const y = level + (sim.phase === 'play' ? this.swell(x, time) : -1);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(sim.phase === 'play' ? limit((sim.magnet.x - x) * 0.006 + Math.sin(time * 1.1) * 0.015, -0.12, 0.12) : 0);
+    ctx.rotate(sim.phase === 'play' ? clamp((sim.magnet.x - x) * 0.006 + Math.sin(time * 1.1) * 0.015, -0.12, 0.12) : 0);
     if (sim.gear.dog) {
       const wag = sim.dogWorks ? Math.sin(time * 9) * 0.8 : Math.sin(time * 2) * 0.2;
       ctx.save();
@@ -695,7 +695,7 @@ class Canal {
     ctx.restore();
     // The line, which reddens under strain.
     const m = sim.magnet;
-    const hot = limit(sim.strain, 0, 1);
+    const hot = clamp(sim.strain, 0, 1);
     ctx.strokeStyle = `rgb(${240 - 10 * hot},${230 - 160 * hot},${200 - 150 * hot})`;
     ctx.lineWidth = 0.7 + hot * 0.3;
     const jig = hot * Math.sin(time * 90) * 0.8;
@@ -888,10 +888,10 @@ class Canal {
       w.left -= dt;
       w.y -= dt * 4;
       const size = Math.max(least, w.size) * Math.min(1, (w.life - w.left) * 7 + 0.4);
-      ctx.globalAlpha = limit(w.left * 2.5, 0, 1);
+      ctx.globalAlpha = clamp(w.left * 2.5, 0, 1);
       ctx.font = `bold ${size}px Georgia, serif`;
       const half = ctx.measureText(w.text).width / 2 + 2;
-      this.text(w.text, limit(w.x, left + half, Math.max(left + half, right - half)), w.y, size, w.colour);
+      this.text(w.text, clamp(w.x, left + half, Math.max(left + half, right - half)), w.y, size, w.colour);
     }
     ctx.globalAlpha = 1;
     this.words = this.words.filter(w => w.left > 0);

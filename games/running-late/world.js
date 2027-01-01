@@ -4,7 +4,6 @@
 const LANE = [0, 5.2, 7, 8.8]; // How far from the line a lump lies, by its `z`.
 const ARM = [-4.2, 1.5, 1.5];
 const mixed = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
-const smooth = (low, high, v) => { const t = clamp((v - low) / (high - low), 0, 1); return t * t * (3 - 2 * t); };
 const carX = i => -8.4 - (COLS * CELL.w) / 2 - i * CAR;
 const roomAt = (car, floor, col) => [carX(car) + (col - (COLS - 1) / 2) * CELL.w, DECK_Y + floor * CELL.h, 0];
 
@@ -296,8 +295,7 @@ class World {
 
   // ---- finding things under a finger ----
   toScreen(x, y, z) {
-    this.v.set(x, y, z).project(this.camera);
-    return { x: (this.v.x + 1) / 2 * this.w, y: (1 - this.v.y) / 2 * this.h, behind: this.v.z > 1 };
+    return onScreen(this.v.set(x, y, z), this.camera, this);
   }
   itemAt(sim, x, y, reach = 36) {
     let best = null, near = 1;

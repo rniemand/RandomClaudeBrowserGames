@@ -121,7 +121,7 @@ class Crowd {
     }
     const covered = look.hat && look.hat !== 'band' && (q.kind !== 'bucket' || q.hat > 0);
     this.put(covered ? 'bald' : pickOf(['mop', 'bun', 'bald', 'mop'], 3.7), j.head, hair, paint);
-    if (look.hat && (q.kind !== 'bucket' || q.hat > 0)) this.put(look.hat, j.head, look.hatColor, q.kind === 'bucket' ? [...paint.slice(0, 3), Math.floor(s * 60) + 0.01 + 0.8 * (1 - within(q.hat / (q.max * KINDS.bucket.hat), 0, 1))] : paint);
+    if (look.hat && (q.kind !== 'bucket' || q.hat > 0)) this.put(look.hat, j.head, look.hatColor, q.kind === 'bucket' ? [...paint.slice(0, 3), Math.floor(s * 60) + 0.01 + 0.8 * (1 - clamp(q.hat / (q.max * KINDS.bucket.hat), 0, 1))] : paint);
     if (look.over) this.put(look.over, j.torso, look.overColor, paint);
   }
 }
@@ -281,7 +281,7 @@ class World {
     if (e.type === 'mush' && e.y < 0.2) this.splat(e.x, 0, e.z, [0, 1, 0], 0xd9c0b0, 0.8);
     if (e.type === 'splosh') {
       for (let i = 0; i < 6; i++) this.spray(e.x, e.y + 0.2, e.z, e.bomb ? PAINTS[(i * 3) % 8] : e.color, e.bomb ? 12 : 6, e.bomb ? 7 : 5, 0.05, 3);
-      for (let i = 0; i < (e.bomb ? 9 : 3); i++) { const a = Math.random() * 6.28, r = Math.random() * e.reach * 0.75; this.splat(within(e.x + Math.cos(a) * r, -11.8, 11.8), 0, e.z + Math.sin(a) * r, [0, 1, 0], e.bomb ? PAINTS[(i * 3) % 8] : e.color, e.bomb ? 1.9 : 1.4); }
+      for (let i = 0; i < (e.bomb ? 9 : 3); i++) { const a = Math.random() * 6.28, r = Math.random() * e.reach * 0.75; this.splat(clamp(e.x + Math.cos(a) * r, -11.8, 11.8), 0, e.z + Math.sin(a) * r, [0, 1, 0], e.bomb ? PAINTS[(i * 3) % 8] : e.color, e.bomb ? 1.9 : 1.4); }
       const m = this.mist.find(b => b.life <= 0) ?? this.mist[0];
       m.life = 1; m.reach = e.reach; m.position.set(e.x, e.y + 0.3, e.z); m.material.color.set(e.color);
       this.shake = Math.max(this.shake, e.bomb ? 0.5 : 0.2);
@@ -312,8 +312,8 @@ class World {
     const speed = Math.hypot(me.vx, me.vz);
     this.bob += speed * dt * 1.9;
     const turn = Math.atan2(Math.sin(me.yaw - (this.lastYaw ?? me.yaw)), Math.cos(me.yaw - (this.lastYaw ?? me.yaw)));
-    this.swayX += (within(turn / Math.max(dt, 0.004) * 0.012, -0.06, 0.06) - this.swayX) * Math.min(1, dt * 8);
-    this.swayY += (within((me.pitch - (this.lastPitch ?? me.pitch)) / Math.max(dt, 0.004) * 0.012, -0.05, 0.05) - this.swayY) * Math.min(1, dt * 8);
+    this.swayX += (clamp(turn / Math.max(dt, 0.004) * 0.012, -0.06, 0.06) - this.swayX) * Math.min(1, dt * 8);
+    this.swayY += (clamp((me.pitch - (this.lastPitch ?? me.pitch)) / Math.max(dt, 0.004) * 0.012, -0.05, 0.05) - this.swayY) * Math.min(1, dt * 8);
     this.lastYaw = me.yaw;
     this.lastPitch = me.pitch;
     const walk = Math.min(1, speed / 4) * (me.y > 0.01 && me.vy ? 0 : 1);
@@ -464,8 +464,8 @@ class World {
   }
   // Where a place in the street is on the screen, from 0 to 1, or null if it is behind.
   onScreen(x, y, z) {
-    side.set(x, y, z).project(this.camera);
-    return side.z > 1 ? null : [(side.x + 1) / 2, (1 - side.y) / 2];
+    const at = onScreen(side.set(x, y, z), this.camera, { w: 1, h: 1 });
+    return at.behind ? null : [at.x, at.y];
   }
   // Lowers the sharpness on a slow machine, then the shadows.
   pace(dt) {

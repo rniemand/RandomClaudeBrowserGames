@@ -68,9 +68,10 @@ class World {
     this.lamp = new THREE.PointLight(0xffe0b0, 14, 12, 1.6);
     this.beyond = new THREE.PointLight(0xffd9a0, 26, 13, 1.5);
     this.scene.add(this.sun, this.sun.target, this.lamp, this.beyond);
-    this.time = this.shake = this.slow = this.glide = 0;
+    this.time = this.shake = this.glide = 0;
+    this.tooSlow = pacer({ relief: 1.5 });
     this.sharp = Math.min(devicePixelRatio, 2);
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calm = calm.matches;
     this.lean = { x: 0, y: EYE };
     this.hole = { x: 0, y: 1.4 };
     this.v = new THREE.Vector3();
@@ -192,7 +193,7 @@ class World {
     // Upright screens stand further back and see more up and down.
     this.back = wide > 1.2 ? 4.5 : wide > 0.9 ? 5 : 6.1;
     this.wide = wide;
-    this.camera.fov = Math.max(52, Math.min(74, 2 * Math.atan(2.75 / this.back / wide) * 180 / Math.PI));
+    this.camera.fov = clamp(2 * Math.atan(2.75 / this.back / wide) * 180 / Math.PI, 52, 74);
     this.camera.updateProjectionMatrix();
     // Hands stay in view on narrow screens.
     this.reach = Math.min(0.42, Math.tan(this.camera.fov * Math.PI / 360) * wide * 0.62);
@@ -315,7 +316,7 @@ class World {
     // Leans towards what one points at. Narrow screens, which see less of the wall, move further.
     const to = sim.ray, k = 1 - Math.exp(-dt * 2.2), most = Math.max(0.35, 3.1 - this.back * Math.tan(camera.fov * Math.PI / 360) * this.wide + 0.2);
     let aim = 0;
-    if (to && sim.held && to.to[2] < 0) aim = Math.max(-1, Math.min(1, (to.from[0] - to.to[0] / to.to[2] * to.from[2]) / 3));
+    if (to && sim.held && to.to[2] < 0) aim = clamp((to.from[0] - to.to[0] / to.to[2] * to.from[2]) / 3, -1, 1);
     else if (to) aim = lean.x / most;
     lean.x += (aim * most - lean.x) * k;
     const jolt = this.calm ? 0 : this.shake * 0.02;
@@ -327,7 +328,7 @@ class World {
       // The hole is at -NEXT_Z.
       const near = Math.max(0, 1 - Math.abs(z + NEXT_Z + WALL_D / 2) / 3.4), soft = near * near * (3 - 2 * near);
       x = lean.x * (1 - e) + (through.x - lean.x * (1 - e)) * soft;
-      y = EYE + (Math.max(0.5, Math.min(3.2, through.y)) - EYE) * soft;
+      y = EYE + (clamp(through.y, 0.5, 3.2) - EYE) * soft;
       y += this.calm ? 0 : Math.sin(z * 3.2) * 0.035;
       if (at < 0) pitch = 0;
       lean.x *= 1 - dt;
@@ -430,10 +431,7 @@ class World {
   }
   // Lowers the sharpness, then drops the shadows, if the machine is slow.
   pace(seconds) {
-    this.slow += (seconds > 1 / 38 ? 1 : -1.5) * seconds;
-    this.slow = Math.max(0, this.slow);
-    if (this.slow < 2.5) return;
-    this.slow = 0;
+    if (!this.tooSlow(seconds)) return;
     if (this.sharp > 1) { this.sharp = Math.max(1, this.sharp - 0.35); this.resize(); }
     else if (this.sun.castShadow) this.sun.castShadow = false;
     else if (this.sharp > 0.7) { this.sharp = 0.7; this.resize(); }

@@ -12,16 +12,8 @@ const BLUE = 0x1f6dff, GOLD = 0xffc21f, RED = 0xe5262f, GREEN = 0x18b24a;
 const signColor = s => !isGood(s) ? RED : s.op === 'gun' ? GREEN : s.op === 'times' || s.n >= 99 ? GOLD : BLUE;
 const SHOWN = 280;      // soldiers drawn at most
 const MAX_SKULLS = 260, MAX_BITS = 420, MAX_SHOTS = 160;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const paper = (w, h, draw) => {
-  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  draw(canvas.getContext('2d'), w, h);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return texture;
-};
+const paper = (w, h, draw) => canvasTexture(w, h, draw, { sharp: 4 });
 const FONT = '"Arial Black", "Arial Rounded MT Bold", Impact, system-ui, sans-serif';
 const drawText = (c, w, h, text, target) => {
   c.clearRect(0, 0, w, h);
@@ -125,7 +117,7 @@ class World {
     const { w, h } = fitView(this.renderer, this.camera);
     this.size = { w, h };
     // The squad's end of the street keeps about the same width on a tall screen, and the same height on a wide one.
-    const half = Math.max(0.36, Math.min(0.72, 0.32 / (w / h)));
+    const half = clamp(0.32 / (w / h), 0.36, 0.72);
     this.camera.fov = Math.atan(half) * 360 / Math.PI;
     this.camera.updateProjectionMatrix();
   }
@@ -304,15 +296,6 @@ class World {
     const a = mesh.instanceColor.array;
     a[i * 3] = color.r * more; a[i * 3 + 1] = color.g * more; a[i * 3 + 2] = color.b * more;
   }
-  done(mesh, count) {
-    mesh.count = count;
-    mesh.instanceMatrix.clearUpdateRanges();
-    mesh.instanceMatrix.addUpdateRange(0, count * 16);
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor.clearUpdateRanges();
-    mesh.instanceColor.addUpdateRange(0, count * 3);
-    mesh.instanceColor.needsUpdate = true;
-  }
   draw(run, dt) {
     this.time += dt;
     this.drawFoes(run);
@@ -340,8 +323,8 @@ class World {
       this.place(mesh, i, x, Math.abs(Math.sin(step)) * 0.09 * size, z, size, size, size, yaw, Math.sin(step) * 0.11);
       this.tint(mesh, i, this.tints[kind], run.hurt[k] > 0 ? 2.6 : 0.9 + seed * 0.16);
     }
-    this.done(this.near, near);
-    this.done(this.far, far);
+    drawMany(this.near, near);
+    drawMany(this.far, far);
   }
   drawSquad(run, dt) {
     const shown = Math.min(SHOWN, run.count), R = run.radius, { people } = this;
@@ -357,9 +340,9 @@ class World {
       p.z += (tz - p.z) * ease;
       p.size += (1.12 - p.size) * grown;
       const step = this.time * 14 + i;
-      this.place(this.squad, i, p.x, Math.abs(Math.sin(step)) * 0.06, p.z, p.size, p.size, p.size, Math.max(-0.4, Math.min(0.4, -move * 0.5)), Math.sin(step) * 0.05);
+      this.place(this.squad, i, p.x, Math.abs(Math.sin(step)) * 0.06, p.z, p.size, p.size, p.size, clamp(-move * 0.5, -0.4, 0.4), Math.sin(step) * 0.05);
     });
-    this.done(this.squad, run.over === 'lost' ? 0 : shown);
+    drawMany(this.squad, run.over === 'lost' ? 0 : shown);
     this.flash = Math.max(0, (this.flash ?? 0) - dt * 2.2);
     this.pool.position.set(run.x, 0.05, 0);
     this.pool.scale.setScalar((R + 1.4) * 2.6);
@@ -400,7 +383,7 @@ class World {
       door.group.position.z = MOUTH - door.bump * 0.12;
     });
     for (let i = n; i < this.plates.length; i++) this.plates[i].visible = false;
-    this.done(this.boards, n);
+    drawMany(this.boards, n);
   }
   drawBoss(run) {
     const b = run.boss, { group, body, arms, skin } = this.boss;
@@ -436,8 +419,8 @@ class World {
       this.place(this.glows, i, b.x, 0.48, b.z, wide * 6, 1, 3.4);
       this.tint(this.glows, i, this.color);
     }
-    this.done(this.shots, count);
-    this.done(this.glows, count);
+    drawMany(this.shots, count);
+    drawMany(this.glows, count);
   }
   drawPieces(dt) {
     const move = list => {
@@ -465,12 +448,11 @@ class World {
       this.place(this.bits, i, p.x, p.y, p.z, size, size, size, p.spin, p.spin);
       this.tint(this.bits, i, this.color.set(p.color));
     });
-    this.done(this.skulls, this.skullList.length);
-    this.done(this.bits, this.bitList.length);
+    drawMany(this.skulls, this.skullList.length);
+    drawMany(this.bits, this.bitList.length);
   }
   // Where a place in the street is on the screen, in CSS pixels.
   spot(x, y, z) {
-    this.point.set(x, y, z).project(this.camera);
-    return { x: (this.point.x + 1) / 2 * this.size.w, y: (1 - this.point.y) / 2 * this.size.h };
+    return onScreen(this.point.set(x, y, z), this.camera, this.size);
   }
 }

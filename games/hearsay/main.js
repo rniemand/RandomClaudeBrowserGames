@@ -1,11 +1,8 @@
 // Hearsay: the page, input, lessons, the casebook and saving.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'hearsay-save';
+const slot = new SaveSlot('hearsay-save');
 const FREE_HINTS = 2;   // hints cost nothing in the first cases
 const UNDERLINED = 8;   // words that cannot fit are underlined up to this case
-const write = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
-const capital = text => text[0].toUpperCase() + text.slice(1);
 const numbers = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const howMany = ([least, most]) => (least !== most ? `${numbers[least]} to ${numbers[most]} liars` : most === 1 ? 'one liar' : `${numbers[most]} liars`);
 const namesIn = set => listOf(members(set).map(i => nameAt(game.c, i)));
@@ -37,25 +34,10 @@ const STANDINGS = [[0, 'Stranger'], [3, 'Lodger'], [8, 'Neighbour'], [16, 'Good 
 // `book` has the best result for each case solved, `goes` how many fresh starts each has had, `open` games under way.
 const save = { version: 1, sound: true, met: [], book: {}, goes: {}, open: {} };
 const isCase = k => /^[1-9]\d{0,4}$/.test(k);
-const isWhole = n => Number.isInteger(n) && n >= 0;
 const isResult = r => !!r && isWhole(r.wrong) && isWhole(r.hints);
 const isClean = r => !!r && r.wrong + r.hints === 0;
 const entries = (o, ok) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).filter(([k, v]) => isCase(k) && ok(v)) : []);
 const better = (a, b) => (!a || (b && b.wrong + b.hints < a.wrong + a.hints) ? b : a);
-function readSave() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-    if (!text) return null;
-    const data = JSON.parse(text);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Not a save');
-    return data;
-  } catch {
-    // Blocked storage leaves no text. Anything else is damaged, so a copy is kept.
-    if (text) try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
-    return null;
-  }
-}
 // Takes in progress from storage, which another tab may have added to. The case on this page is left alone.
 function merge(data, mine) {
   if (!data) return;
@@ -70,8 +52,7 @@ function store() {
   if (game) {
     if (game.s.done) delete save.open[game.c.id]; else save.open[game.c.id] = { go: game.c.go, ...game.s };
   }
-  merge(readSave(), game?.c.id);
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* Storage is blocked or full. Play goes on. */ }
+  slot.write(save, data => merge(data, game?.c.id));
 }
 // The first case not yet solved.
 function nextCase() { let n = 1; while (save.book[n]) n++; return Math.min(n, MAX_CASE); }
@@ -346,7 +327,7 @@ function showTitle() {
   opening++;
   if (game) store();
   game = null;
-  for (const box of document.querySelectorAll('dialog[open]')) box.close();
+  closeAll();
   document.body.dataset.screen = 'title';
   document.body.classList.remove('supposing');
   const n = nextCase();
@@ -422,13 +403,12 @@ $('wipe').onclick = () => {
 $('toTitle').onclick = showTitle;
 $('yearBack').onclick = () => { year--; drawBook(); };
 $('yearOn').onclick = () => { year++; drawBook(); };
-function toggleSound() { sound.on = save.sound = !sound.on; sound.play('pick'); if (game) draw(); else showTitle(); store(); }
+function toggleSound() { save.sound = !sound.on; sound.setOn(save.sound); sound.play('pick'); if (game) draw(); else showTitle(); store(); }
 for (const b of document.querySelectorAll('[data-sound]')) b.onclick = toggleSound;
 
-addEventListener('pointerdown', () => sound.wake(), { capture: true });
+sound.listen();
 addEventListener('keydown', e => {
-  sound.wake();
-  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen()) return;
   const key = e.key.toLowerCase();
   if (key === 'm' && !e.repeat) { toggleSound(); return; }
   if (!game) return;
@@ -446,7 +426,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('pagehide', () => { if (game) store(); });
 
-const found = readSave();
+const found = slot.read();
 merge(found);
 if (found) { sound.on = save.sound = found.sound !== false; }
 $('line').innerHTML = [[1, ['hat']], [0, []], [6, ['scarf']], [11, ['specs']], [4, ['hat', 'scarf']]].map(([who, traits]) => `<span class="face">${face(who, traits)}</span>`).join('');
@@ -454,7 +434,7 @@ showTitle();
 
 // ---- controller ----
 usePad({
-  play: () => !!game && !document.querySelector('dialog[open]'),
+  play: () => !!game && !dialogOpen(),
   x: ['KeyS', 'Suppose'],
   y: ['KeyH', 'Hint'],
   b: ['KeyZ', 'Undo'],

@@ -40,8 +40,6 @@ const WISHED = 0.4;
 const AWAY = { least: 60, most: 8 * 3600, speed: 0.25, parcels: 20 };
 const LOOKS = { skin: 8, hair: 6, colour: 8 };
 
-const whole = (v, low, high, or = low) => (Number.isFinite(v) ? Math.min(high, Math.max(low, Math.floor(v))) : or);
-const has = (o, k) => typeof k === 'string' && Object.hasOwn(o, k);
 const object = v => (v && typeof v === 'object' ? v : {});
 
 class Sim {
@@ -49,33 +47,33 @@ class Sim {
     const d = object(data);
     this.chance = chance;
     this.events = [];
-    this.coins = whole(d.coins, 0, 1e15);
+    this.coins = wholeIn(d.coins, 0, 1e15);
     this.patches = {};
     this.tier = {};
     for (const { id } of SKINS) {
-      this.patches[id] = whole(object(d.patches)[id], 0, PATCHES[TOP]);
+      this.patches[id] = wholeIn(object(d.patches)[id], 0, PATCHES[TOP]);
       // A skin is owned as soon as it has a patch, and never better than its patches allow.
-      this.tier[id] = this.patches[id] ? whole(object(d.tier)[id], 0, this.reach(id)) : -1;
+      this.tier[id] = this.patches[id] ? wholeIn(object(d.tier)[id], 0, this.reach(id)) : -1;
     }
     this.ups = {};
-    for (const k in UPS) this.ups[k] = whole(object(d.ups)[k], 0, UPS[k].max);
-    this.open = whole(d.open, 1, WORLDS.length);
-    this.world = whole(d.world, 0, this.open - 1);
-    this.pops = WORLDS.map((_, i) => whole(object(d.pops)[i], 0, 1e12));
-    this.toParcel = whole(d.toParcel, 0, 14, 10); // The very first parcel comes soon.
-    this.parcels = whole(d.parcels, 0, 1e12);
-    this.shoots = whole(d.shoots, 0, 1e12);
+    for (const k in UPS) this.ups[k] = wholeIn(object(d.ups)[k], 0, UPS[k].max);
+    this.open = wholeIn(d.open, 1, WORLDS.length);
+    this.world = wholeIn(d.world, 0, this.open - 1);
+    this.pops = WORLDS.map((_, i) => wholeIn(object(d.pops)[i], 0, 1e12));
+    this.toParcel = wholeIn(d.toParcel, 0, 14, 10); // The very first parcel comes soon.
+    this.parcels = wholeIn(d.parcels, 0, 1e12);
+    this.shoots = wholeIn(d.shoots, 0, 1e12);
     this.worn = this.outfit(d.worn);
-    this.wish = has(SKIN, d.wish) && this.tier[d.wish] < TOP ? d.wish : null;
-    this.shootIn = whole(d.shootIn, 0, SHOOT_EVERY, 30);
+    this.wish = own(SKIN, d.wish) && this.tier[d.wish] < TOP ? d.wish : null;
+    this.shootIn = wholeIn(d.shootIn, 0, SHOOT_EVERY, 30);
     this.shoot = this.readShoot(d.shoot);
-    this.offer = (Array.isArray(d.offer) ? d.offer : []).filter(o => has(SKIN, o?.id) && PATCHES[o.tier] && this.tier[o.id] < TOP).slice(0, 3).map(({ id, tier }) => ({ id, tier }));
+    this.offer = (Array.isArray(d.offer) ? d.offer : []).filter(o => own(SKIN, o?.id) && PATCHES[o.tier] && this.tier[o.id] < TOP).slice(0, 3).map(({ id, tier }) => ({ id, tier }));
     this.look = {};
-    for (const k in LOOKS) this.look[k] = whole(object(d.look)[k], 0, LOOKS[k] - 1);
+    for (const k in LOOKS) this.look[k] = wholeIn(object(d.look)[k], 0, LOOKS[k] - 1);
     this.legend = d.legend === true;
     this.complete = d.complete === true;
     this.sound = d.sound !== false;
-    this.seen = whole(d.seen, 0, 1e15);
+    this.seen = wholeIn(d.seen, 0, 1e15);
     this.fever = 0;
     this.party = 0;
     this.nextUp();
@@ -99,7 +97,7 @@ class Sim {
   outfit(worn) {
     return Object.fromEntries(SLOTS.map(slot => {
       const id = object(worn)[slot];
-      return [slot, has(SKIN, id) && SKIN[id].slot === slot && this.tier[id] >= 0 ? id : null];
+      return [slot, own(SKIN, id) && SKIN[id].slot === slot && this.tier[id] >= 0 ? id : null];
     }));
   }
 
@@ -232,20 +230,20 @@ class Sim {
   reach(id) { return PATCHES.findLastIndex(n => this.patches[id] >= n); }
   ready(id) { return this.tier[id] >= 0 && this.reach(id) > this.tier[id]; }
   upgrade(id) {
-    if (!has(SKIN, id) || !this.ready(id)) return false;
+    if (!own(SKIN, id) || !this.ready(id)) return false;
     this.tier[id] = this.reach(id);
     this.goals();
     return true;
   }
   wear(id) {
-    if (!has(SKIN, id) || this.tier[id] < 0) return false;
+    if (!own(SKIN, id) || this.tier[id] < 0) return false;
     const { slot } = SKIN[id];
     this.worn[slot] = this.worn[slot] === id ? null : id;
     this.goals();
     return true;
   }
   setWish(id) {
-    if (!has(SKIN, id) || this.patches[id] >= PATCHES[TOP]) return false;
+    if (!own(SKIN, id) || this.patches[id] >= PATCHES[TOP]) return false;
     this.wish = this.wish === id ? null : id;
     return true;
   }
@@ -267,7 +265,7 @@ class Sim {
 
   cost(k) { return this.ups[k] >= UPS[k].max ? null : Math.round(UPS[k].base * UPS[k].grow ** this.ups[k]); }
   buy(k) {
-    if (!has(UPS, k)) return false;
+    if (!own(UPS, k)) return false;
     const cost = this.cost(k);
     if (cost === null || cost > this.coins) return false;
     this.coins -= cost;

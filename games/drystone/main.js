@@ -1,15 +1,14 @@
 // Drystone: input, the hotbar, the menu, saving and the main loop.
 
-const SAVE_KEY = 'drystone-save';
+const stored = new SaveSlot('drystone-save');
 const HOLD = 0.24; // seconds between blocks while a button is held
-const $ = id => document.getElementById(id);
 const canvas = $('view');
 
 let world, player, view;
 let slot = 0;
 let playing = false;
 let locked = false; // the mouse is captured, so moving it turns the head
-let touch = matchMedia('(pointer: coarse)').matches;
+let touch = coarse.matches;
 let elsewhere = false; // another tab has saved since, so this one must not
 let written = ''; // the save as last stored or loaded
 let unsaved = 0; // seconds since the last save
@@ -24,12 +23,8 @@ function store() {
   unsaved = 0;
   const text = packSave(world, player, slot);
   if (text === written) return;
-  try {
-    localStorage.setItem(SAVE_KEY, text);
-    written = text;
-  } catch {
-    note('This browser will not keep the world. It will be gone when you leave.');
-  }
+  if (stored.put(stored.key, text)) written = text;
+  else note('This browser will not keep the world. It will be gone when you leave.');
 }
 
 function begin(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
@@ -40,10 +35,10 @@ function begin(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
 
 function load() {
   let text = null, warning = '';
-  try { text = localStorage.getItem(SAVE_KEY); } catch { warning = 'This browser will not keep the world between visits.'; }
+  try { text = localStorage.getItem(stored.key); } catch { warning = 'This browser will not keep the world between visits.'; }
   const found = text && readSave(text);
   if (text && !found?.whole) {
-    try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
+    stored.keepDamaged(text);
     warning = found ? 'Part of the saved world could not be read, so some of your building is missing.' : 'The saved world could not be read, so this is a new one.';
   }
   if (found) {
@@ -228,7 +223,7 @@ function lookWith(element) {
     if (e.pointerType === 'mouse' || !playing) return;
     e.preventDefault(); // Stops the browser sending mouse clicks for the same touch.
     setTouch(true);
-    element.setPointerCapture(e.pointerId);
+    grab(element, e.pointerId);
     looks.set(e.pointerId, { x: e.clientX, y: e.clientY });
   });
   element.addEventListener('pointermove', e => {
@@ -261,7 +256,7 @@ function push(e) {
 $('stick').addEventListener('pointerdown', e => {
   if (!playing || stick.id !== null) return;
   e.preventDefault();
-  $('stick').setPointerCapture(e.pointerId);
+  grab($('stick'), e.pointerId);
   stick.id = e.pointerId;
   push(e);
 });
@@ -316,19 +311,12 @@ function tick(dt) {
   view.render(player, playing ? player.target() : null, dt);
 }
 
-let last = 0;
-function loop(now) {
-  requestAnimationFrame(loop);
-  tick(Math.min(0.1, (now - last) / 1000));
-  last = now;
-}
-
 addEventListener('blur', release);
 addEventListener('resize', () => view?.resize());
 addEventListener('pagehide', store);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); store(); } });
 addEventListener('storage', e => {
-  if (e.key !== SAVE_KEY || elsewhere || e.newValue === written) return;
+  if (e.key !== stored.key || elsewhere || e.newValue === written) return;
   pause();
   elsewhere = true;
   $('play').textContent = 'Load the latest';
@@ -350,7 +338,7 @@ try {
 if (view) {
   view.show(world);
   view.resize();
-  requestAnimationFrame(now => { last = now; loop(now); });
+  runLoop(tick);
 }
 
 // ---- controller ----

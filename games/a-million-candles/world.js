@@ -156,7 +156,6 @@ const wordsTexture = (() => {
   };
 })();
 
-const ease = t => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k); };
 
 class World {
   constructor(canvas) {
@@ -262,7 +261,7 @@ class World {
     this.cn = cake.n / PATCH / (CHUNK / PATCH);
     this.cn = Math.ceil(this.cn);
     this.chunks = new Array(this.cn * this.cn).fill(null);
-    candlePaint.uniforms.uSize.value = Math.min(1.5, Math.max(0.92, cake.gap / 0.46));
+    candlePaint.uniforms.uSize.value = clamp(cake.gap / 0.46, 0.92, 1.5);
 
     this.things = [];
     const thing = (t, m, size = 1, kind) => { m.position.set(t.x, 0, t.z); m.scale.setScalar(size); this.cakeGroup.add(m); this.things.push({ t, m, size, kind }); };
@@ -274,7 +273,7 @@ class World {
     for (const n of cake.numbers) if (!n.out) thing(n, digitModel(n.digit), 1.05, 'number');
     for (const g of cake.guests) if (!g.found) { const p = characterModel(g.who); thing(g, p.group, 1.05, 'guest'); }
 
-    const s = (this.big = Math.max(1.7, Math.min(18, r * 0.2)));
+    const s = (this.big = clamp(r * 0.2, 1.7, 18));
     this.gramps.group.scale.setScalar(s);
     this.home = -cake.edge(0) * r - s * 1.9;
     this.gramps.group.position.set(0, -this.high, this.home);
@@ -538,7 +537,7 @@ class World {
       w.group.position.set(last[0] + dx * more, 0, last[1] + dz * more);
       w.group.rotation.y = Math.atan2(-dx, -dz);
       w.group.scale.setScalar(ws * (p.full ? 1 + Math.sin(this.time * 9 + n) * 0.05 : 1));
-      const full = Math.min(1, Math.max(0, o.fill * o.wagons.length - n));
+      const full = clamp(o.fill * o.wagons.length - n);
       w.load.visible = full > 0.04;
       w.load.scale.set(1, 0.35 + full * 0.75, 1);
     });
@@ -580,7 +579,7 @@ class World {
       const j = sim.jellies[k];
       o.group.visible = here && !!j;
       if (!j) return;
-      const t = ease(j.t * 1.25), high = Math.sin(t * Math.PI), s = sim.jellyWide * 0.95, squash = j.t > 0.8 || j.t < 0.08 ? 0.72 + Math.sin(this.time * 24 + k) * 0.06 : 1 + high * 0.16;
+      const t = smooth(0, 1, j.t * 1.25), high = Math.sin(t * Math.PI), s = sim.jellyWide * 0.95, squash = j.t > 0.8 || j.t < 0.08 ? 0.72 + Math.sin(this.time * 24 + k) * 0.06 : 1 + high * 0.16;
       o.group.position.set(j.x0 + (j.x1 - j.x0) * t, high * (0.9 + s * 0.5), j.z0 + (j.z1 - j.z0) * t);
       o.group.rotation.y = Math.sin(k * 3 + this.time * 0.5) * 0.7;
       o.body.scale.set(s / Math.sqrt(squash), s * squash, s / Math.sqrt(squash));
@@ -695,13 +694,13 @@ class World {
     this.party.forEach((p, i) => {
       const k = this.time * 7 + i * 0.9;
       p.group.position.y = -this.high + Math.max(0, Math.sin(k)) * 0.35 * p.group.scale.x;
-      p.group.rotation.y = Math.PI + Math.sin(k * 0.5) * 0.7 + (t > 4.6 ? Math.PI * ease((t - 4.6) * 2) : 0);
+      p.group.rotation.y = Math.PI + Math.sin(k * 0.5) * 0.7 + (t > 4.6 ? Math.PI * smooth(0, 1, (t - 4.6) * 2) : 0);
       p.arms.forEach((a, n) => { a.rotation.z = (n ? 1 : -1) * 2.3; });
     });
     // Each bite is a lunge: near at the moment of biting.
     let lunge = 0;
     for (const b of BITES) lunge = Math.max(lunge, 1 - Math.min(1, Math.abs(t - b) / 0.55));
-    const e = ease(lunge), chew = t > BITES[0] && t < 5 ? Math.abs(Math.sin(t * 11)) * 0.22 : 0;
+    const e = smooth(0, 1, lunge), chew = t > BITES[0] && t < 5 ? Math.abs(Math.sin(t * 11)) * 0.22 : 0;
     g.position.set(0, -this.high + e * this.high * 0.6, this.home + e * (-this.home - s * 1.2) * 0.8);
     neck.rotation.set(e * 0.75, 0, 0);
     head.rotation.x = -e * 0.35 + (t > 5 ? -0.25 : 0);
@@ -722,7 +721,7 @@ class World {
   aim(sim, i, aspect, dt) {
     const p = sim.players[i], c = this.cameras[i], { r } = this.cake;
     this.far[i] += (this.off(sim) - this.far[i]) * (this.far[i] ? Math.min(1, dt * 3) : 1);
-    const far = this.far[i], e = ease(this.back), out = Math.max(15, r * 2.6) * Math.max(1, 1.15 / aspect);
+    const far = this.far[i], e = smooth(0, 1, this.back), out = Math.max(15, r * 2.6) * Math.max(1, 1.15 / aspect);
     c.position.set(p.x, far * 0.8, p.z + far * 0.6).lerp(this.v.set(Math.sin(this.time * 0.15) * out * 0.12, out * 0.72, out * 0.95), e);
     c.up.set(0, 1, 0);
     c.lookAt(this.v.set(p.x * (1 - e), 0.3 * (1 - e) + e * r * 0.1, (p.z - far * 0.09) * (1 - e) + e * r * 0.16));
@@ -752,29 +751,7 @@ class World {
 }
 
 // Small pictures of models, for buttons. Each is made once.
-const pictures = new Map();
-let studio = null;
-function picture(key, make, turn = [0.25, -0.5], size = 1.15) {
-  if (pictures.has(key)) return pictures.get(key);
-  if (!studio) {
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(192, 192, false);
-    const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffffff, 2.2);
-    sun.position.set(2, 3, 4);
-    scene.add(sun, new THREE.HemisphereLight(0xffffff, 0xc99a90, 1.9));
-    studio = { renderer, scene, camera: new THREE.PerspectiveCamera(24, 1, 0.1, 200) };
-  }
-  const { renderer, scene, camera } = studio, holder = group(scene, [0, 0, 0], [1], [turn[0], turn[1], 0]);
-  holder.add(make());
-  const ball = new THREE.Box3().setFromObject(holder).getBoundingSphere(new THREE.Sphere());
-  camera.position.copy(ball.center).add(new THREE.Vector3(0, 0, (ball.radius * 4.9) / size));
-  camera.lookAt(ball.center);
-  renderer.render(scene, camera);
-  const url = renderer.domElement.toDataURL();
-  scene.remove(holder);
-  pictures.set(key, url);
-  return url;
-}
+const picture = studio({ ground: 0xc99a90 });
 // Bare hands make a poor picture, so there a candle takes their place.
 const toolPicture = level => picture(`tool ${level}`, () => (level ? toolModel(level).group : candleModel()), level ? [0.35, -0.7] : [0.2, 0]);
 const guestPicture = who => picture(`guest ${who}`, () => characterModel(who).group, [0.05, -0.3]);

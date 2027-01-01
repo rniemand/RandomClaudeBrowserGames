@@ -129,8 +129,6 @@ const SIPS = 7; // Full throws that fill the mug.
 const FLAKE_LASTS = 26;
 const ICE = 0.7; // What a square metre of ice counts for.
 
-const whole = (v, most = Number.MAX_SAFE_INTEGER) => (Number.isFinite(v) && v > 0 ? Math.min(most, Math.floor(v)) : 0);
-const between = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // How far a place is from a shape's edge. Below 0 is inside.
 function off(s, x, z) {
@@ -139,7 +137,7 @@ function off(s, x, z) {
     let best = Infinity;
     for (let i = 1; i < s.points.length; i++) {
       const [ax, az] = s.points[i - 1], [bx, bz] = s.points[i], dx = bx - ax, dz = bz - az;
-      const k = between(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+      const k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
       best = Math.min(best, Math.hypot(x - ax - dx * k, z - az - dz * k));
     }
     return best - s.w / 2;
@@ -249,7 +247,7 @@ class Ground {
   }
   // Snow lands on a snowbank.
   pile(i, amount) {
-    const { nx, nz, kind, bank, cell } = this, deep = this.job.place.depth, r = Math.ceil(between(Math.sqrt(amount) * 0.6 / cell, 4, 9)), top = deep * 2.2 + 0.35;
+    const { nx, nz, kind, bank, cell } = this, deep = this.job.place.depth, r = Math.ceil(clamp(Math.sqrt(amount) * 0.6 / cell, 4, 9)), top = deep * 2.2 + 0.35;
     const ci = i % nx, cj = Math.floor(i / nx), add = amount * deep * 1.4 / (r * r * cell * cell);
     for (let j = Math.max(1, cj - r); j <= Math.min(nz - 2, cj + r); j++) for (let k = Math.max(1, ci - r); k <= Math.min(nx - 2, ci + r); k++) {
       const n = j * nx + k, d = Math.hypot(k - ci, j - cj) / r;
@@ -287,7 +285,7 @@ class Sim {
   }
   // A job half done: a digit for the snow on every square and one for the ice.
   pack() {
-    const { ground, me } = this, digits = list => ground.spotsAll().map(i => Math.round(between(list[i], 0, 1.95) * 8).toString(16)).join('');
+    const { ground, me } = this, digits = list => ground.spotsAll().map(i => Math.round(clamp(list[i], 0, 1.95) * 8).toString(16)).join('');
     return { n: ground.job.n, snow: digits(ground.snow), ice: digits(ground.ice), clock: this.clock, ridged: this.ridged, total: ground.total, x: me.x, z: me.z, yaw: me.yaw };
   }
   resume(job) {
@@ -299,7 +297,7 @@ class Sim {
       ground.ice[i] = Math.min(1, parseInt(job.ice[k], 16) / 8);
     });
     ground.left = ground.sum();
-    ground.total = Number.isFinite(job.total) ? between(job.total, ground.left, ground.units * 2) : Math.max(ground.total, ground.left);
+    ground.total = Number.isFinite(job.total) ? clamp(job.total, ground.left, ground.units * 2) : Math.max(ground.total, ground.left);
     this.clock = Number.isFinite(job.clock) && job.clock > 0 ? job.clock : 0;
     this.ridged = job.ridged === true;
     if (ground.hidden >= 0 && ground.snow[ground.hidden] < 0.1) ground.hidden = -1;
@@ -321,7 +319,7 @@ class Sim {
   get worth() { return (1 + 0.1 * this.ups.tips) * (1 + 0.05 * this.found.filter(Boolean).length) * (1 + this.winter); }
   get cocoaTime() { return COCOA + 2 * this.ups.cocoa; }
   get bonus() { return 1 + 0.1 * Math.min(5, this.streak); }
-  get progress() { return this.ground ? between(1 - this.ground.left / this.ground.total, 0, 1) : 0; }
+  get progress() { return this.ground ? clamp(1 - this.ground.left / this.ground.total, 0, 1) : 0; }
   // Nobody has to hunt for crumbs for ever.
   get enough() { return this.clock > this.par() * 2 ? DONE - 0.05 : DONE; }
   // The time for three stars, in seconds. Later places expect some upgrades, and every winter wants it quicker.

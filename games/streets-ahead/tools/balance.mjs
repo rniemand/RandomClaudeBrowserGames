@@ -1,6 +1,6 @@
 // Proves the rules, that every town can be won with the pieces it deals, and shows how simulated players do.
 // Usage: node games/streets-ahead/tools/balance.mjs [games for each player and town, normally 20]
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, median, spread, worker } from '../../../shared/tools/rules.mjs';
 
 const rules = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js', '../player.js', '../levels.js');
 const { Game, Player, PLAYERS, PACES, LEVELS, PARTS, LINKS, PLAIN, POINTS, SIDES, TILE, CELLS, WIDE, HIGH, dice, route, beside, across, resume, makeTown, hash, starMarks, dealer, isEnd, isTownId } = rules;
@@ -43,7 +43,6 @@ function follow(level, pieces) {
 
 // ---------------------------------------------------------------- one job: a town, both paces, every player
 
-const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 
 function job({ id, games }) {
   const level = townOf(id);

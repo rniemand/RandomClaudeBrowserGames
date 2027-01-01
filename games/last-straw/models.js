@@ -35,7 +35,7 @@ function rod(parent, paintwork, a, b, thick, end = thick) {
   m.position.copy(from3).addScaledVector(to3, long / 2);
   return m;
 }
-const lathe = (points, paintwork, parts = 28) => { const m = new THREE.Mesh(new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), parts), paintwork); m.castShadow = m.receiveShadow = true; return m; };
+const spun = (points, paintwork, parts = 28) => { const m = new THREE.Mesh(new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), parts), paintwork); m.castShadow = m.receiveShadow = true; return m; };
 
 // ---- animals ----
 function eyes(head, x, y, z, r, white = false) {
@@ -273,9 +273,9 @@ const FINDS = {
   yarn: g => { put(g, ROUND, fur(0xd9577b), [0, 0.24, 0], [0.22]); for (let i = 0; i < 9; i++) put(g, RING, fur(i % 2 ? 0xe87795 : 0xc24468), [0, 0.24, 0], [0.222, 0.222, 0.12], [i * 0.7, i * 1.1, 0]); },
   biscuit: g => { const shape = new THREE.Shape(); shape.absarc(0, 0, 0.25, 0.35, PI + 0.1); for (let i = 1; i < 7; i++) shape.lineTo(-0.25 + i * 0.07, i % 2 ? 0.05 : -0.03); put(g, new THREE.ExtrudeGeometry(shape, { depth: 0.07, bevelSize: 0.01, bevelThickness: 0.01 }), fur(0xd7a05a), [0, 0.1, 0]); for (const [x, y] of [[-0.1, 0.08], [0.06, 0.15], [-0.02, 0.19], [0.13, 0.08]]) put(g, ROUND, plain(0x4a2c1c), [x, 0.1 + y, 0.08], [0.03]); },
   bell: g => { put(g, new THREE.CylinderGeometry(0.13, 0.22, 0.34, 4), metal(0xd6a23c), [0, 0.25, 0], [1, 1, 0.75], [0, PI / 4, 0]); put(g, RING, metal(0xa97c28), [0, 0.46, 0], [0.07, 0.07, 0.1]); put(g, ROUND, plain(0x4a3a24), [0, 0.07, 0], [0.05]); },
-  disco: g => { const m = material('disco', () => standard({ color: 0xe6ecf5, metalness: 1, roughness: 0.12, flatShading: true })); put(g, new THREE.SphereGeometry(0.25, 14, 10), m, [0, 0.26, 0]); rod(g, plain(0x333333), [0, 0.5, 0], [0, 0.62, 0], 0.015); },
+  disco: g => { const m = keep('disco', () => standard({ color: 0xe6ecf5, metalness: 1, roughness: 0.12, flatShading: true })); put(g, new THREE.SphereGeometry(0.25, 14, 10), m, [0, 0.26, 0]); rod(g, plain(0x333333), [0, 0.5, 0], [0, 0.62, 0], 0.015); },
   banana: g => { const c = new THREE.CatmullRomCurve3([[-0.2, 0.42], [-0.14, 0.2], [0.05, 0.1], [0.26, 0.17]].map(([x, y]) => new THREE.Vector3(x, y, 0))); put(g, new THREE.TubeGeometry(c, 16, 0.07, 6), plain(0xf5cf3a), []); rod(g, plain(0x6b4d22), [-0.2, 0.41, 0], [-0.21, 0.52, 0], 0.03); put(g, ROUND, plain(0x6b4d22), [0.26, 0.17, 0], [0.065]); },
-  bottle: g => { g.add(lathe([[0, 0], [0.12, 0], [0.13, 0.04], [0.13, 0.3], [0.045, 0.42], [0.045, 0.53], [0, 0.53]], glassy(0x6fb98f, 0.5))); rod(g, plain(0xf6ecd2), [0.02, 0.05, 0], [-0.03, 0.34, 0], 0.05); rod(g, timber(0xc49a68), [0, 0.5, 0], [0, 0.6, 0], 0.045); },
+  bottle: g => { g.add(spun([[0, 0], [0.12, 0], [0.13, 0.04], [0.13, 0.3], [0.045, 0.42], [0.045, 0.53], [0, 0.53]], glassy(0x6fb98f, 0.5))); rod(g, plain(0xf6ecd2), [0.02, 0.05, 0], [-0.03, 0.34, 0], 0.05); rod(g, timber(0xc49a68), [0, 0.5, 0], [0, 0.6, 0], 0.045); },
   rubberduck: g => { put(g, ROUND, plain(0xffd23e, 0.3), [0, 0.18, 0], [0.19, 0.16, 0.24]); put(g, ROUND, plain(0xffd23e, 0.3), [0, 0.42, 0.1], [0.13]); put(g, ROUND, plain(0xf0812c, 0.3), [0, 0.4, 0.24], [0.06, 0.025, 0.07]); put(g, SPIKE, plain(0xffd23e, 0.3), [0, 0.27, -0.24], [0.08, 0.16, 0.06], [-0.9, 0, 0]); eyes(g, 0.06, 0.46, 0.2, 0.018); },
   map: g => { put(g, BOX, plain(0xecd9a8), [0, 0.28, 0], [0.5, 0.36, 0.012]); for (const s of [-1, 1]) put(g, TUBE, plain(0xdcc389), [s * 0.25, 0.28, 0], [0.03, 0.4, 0.03]); for (const a of [-1, 1]) put(g, BOX, plain(0xc43328), [0.1, 0.3, 0.01], [0.12, 0.025, 0.01], [0, 0, a * 0.8]); for (let i = 0; i < 5; i++) put(g, BOX, plain(0x7a5a30), [-0.18 + i * 0.05, 0.18 + Math.sin(i) * 0.03, 0.01], [0.03, 0.012, 0.01], [0, 0, 0.5]); },
   bauble: g => { put(g, ROUND, metal(0xd83a3a, 0.12), [0, 0.23, 0], [0.22]); put(g, TUBE, metal(0xe7bd4b), [0, 0.46, 0], [0.06, 0.07, 0.06]); put(g, RING, metal(0xe7bd4b), [0, 0.53, 0], [0.035, 0.035, 0.05]); put(g, RING, metal(0xf3e3b0), [0, 0.23, 0], [0.215, 0.215, 0.12], [PI / 2, 0, 0]); },
@@ -283,7 +283,7 @@ const FINDS = {
   cone: g => { for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) { const a = (i + j / 2) / 8 * 2 * PI, r = 0.15 * Math.sin((j + 1.6) / 8.5 * PI); put(g, ROUND, timber(j % 2 ? 0x8a5c34 : 0xa5713f), [Math.cos(a) * r, 0.06 + j * 0.06, Math.sin(a) * r], [0.055, 0.03, 0.055], [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]); } },
   balloon: g => { put(g, ROUND, plain(0xe23b4e, 0.15), [0, 0.5, 0], [0.19, 0.23, 0.19]); put(g, SPIKE, plain(0xe23b4e, 0.15), [0, 0.26, 0], [0.04, 0.06, 0.04]); rod(g, plain(0xf2ead8), [0, 0, 0], [0, 0.25, 0], 0.007); },
   apple: g => { for (const a of [0, 1, 2, 3, 4]) put(g, ROUND, plain(0xcf2f2b, 0.25), [Math.cos(a * 1.257) * 0.07, 0.2, Math.sin(a * 1.257) * 0.07], [0.15, 0.18, 0.15]); rod(g, timber(0x6b4a2e), [0, 0.32, 0], [0.03, 0.47, 0], 0.014); put(g, ROUND, plain(0x5a9a3c), [0.1, 0.43, 0], [0.08, 0.012, 0.04], [0, 0, 0.4]); },
-  umbrella: g => { for (let i = 0; i < 8; i++) { const s = new THREE.SphereGeometry(0.34, 6, 8, i * PI / 4, PI / 4, 0, PI / 2.3); put(g, s, material(`brolly${i % 2}`, () => standard({ color: i % 2 ? 0xf4ead5 : 0x2f79b8, side: THREE.DoubleSide, roughness: 0.6 })), [0, 0.25, 0]); } rod(g, timber(0x8a5c34), [0, 0, 0], [0, 0.64, 0], 0.014); put(g, RING, timber(0x8a5c34), [0.04, 0.0, 0], [0.04, 0.04, 0.08]); },
+  umbrella: g => { for (let i = 0; i < 8; i++) { const s = new THREE.SphereGeometry(0.34, 6, 8, i * PI / 4, PI / 4, 0, PI / 2.3); put(g, s, keep(`brolly${i % 2}`, () => standard({ color: i % 2 ? 0xf4ead5 : 0x2f79b8, side: THREE.DoubleSide, roughness: 0.6 })), [0, 0.25, 0]); } rod(g, timber(0x8a5c34), [0, 0, 0], [0, 0.64, 0], 0.014); put(g, RING, timber(0x8a5c34), [0.04, 0.0, 0], [0.04, 0.04, 0.08]); },
   helmet: g => { put(g, ROUND, plain(0xf4f4f2, 0.25), [0, 0.28, 0], [0.24]); put(g, ROUND, metal(0xe2a93b, 0.08), [0, 0.3, 0.09], [0.18, 0.15, 0.17]); put(g, TUBE, metal(), [0, 0.06, 0], [0.19, 0.06, 0.19]); rod(g, plain(0xd83a3a), [0.24, 0.28, 0], [0.27, 0.56, 0], 0.012); put(g, ROUND, plain(0xd83a3a), [0.27, 0.57, 0], [0.03]); },
   moonrock: g => { put(g, new THREE.DodecahedronGeometry(0.24, 1), fur(0xb9b8b0), [0, 0.23, 0], [1.1, 0.9, 1]); for (const [x, y, z, r] of [[0.1, 0.34, 0.16, 0.06], [-0.13, 0.27, 0.17, 0.045], [0.02, 0.15, 0.22, 0.05]]) put(g, ROUND, fur(0x85847e), [x, y, z], [r, r, r * 0.5]); },
   alien: g => { put(g, PILL, fur(0x7cc255), [0, 0.16, 0], [0.18, 0.15, 0.16]); put(g, ROUND, fur(0x7cc255), [0, 0.42, 0], [0.2, 0.16, 0.16]); for (const s of [-1, 1]) { put(g, ROUND, plain(BLACK, 0.05), [s * 0.08, 0.42, 0.13], [0.055, 0.075, 0.04], [0, 0, s * 0.5]); rod(g, fur(0x7cc255), [s * 0.07, 0.55, 0], [s * 0.12, 0.68, 0], 0.01); put(g, ROUND, lamp(0xf5e04a), [s * 0.12, 0.69, 0], [0.03]); put(g, PILL, fur(0x7cc255), [s * 0.14, 0.2, 0.02], [0.06, 0.1, 0.06], [0, 0, s * 0.7]); } },
@@ -315,17 +315,17 @@ const TOOL_MODELS = [
   g => { rod(g, plain(0x2b2d33), [0, 0, 0.1], [0, 0, -0.5], 0.05); rod(g, plain(0x2b2d33), [0, 0, -0.5], [0, 0, -0.75], 0.05, 0.075); put(g, SOFT, plain(0xf07d24, 0.35), [0, 0, 0.1], [0.19, 0.2, 0.3]); put(g, RING, plain(0x2b2d33), [0, 0.13, 0.1], [0.07, 0.05, 0.09], [0, PI / 2, 0]); hand(g, [0, 0.16, 0.12], 1); },
   g => { rod(g, metal(), [0, -0.05, 0.2], [0, 0, -0.65], 0.028); put(g, SOFT, plain(0xb02f4f, 0.3), [0, 0, -0.72], [0.38, 0.08, 0.16]); put(g, RING, plain(0x3a3d44), [0.02, -0.13, 0.28], [0.13, 0.13, 0.2], [0, PI / 2, 0]); hand(g, [0, -0.02, 0], 1, [0, 0, 0.2]); put(g, ROUND, plain(0xb02f4f, 0.3), [0.25, -0.22, 0.2], [0.17]); },
   g => { rod(g, metal(0xd9dde2, 0.2), [0, 0, 0.25], [0, 0, -0.5], 0.14, 0.17); put(g, RING, plain(0xd83a2d, 0.3), [0, 0, -0.5], [0.165, 0.165, 0.2]); for (let i = 0; i < 9; i++) put(g, BOX, metal(0x59616a), [Math.cos(i * 0.698) * 0.075, Math.sin(i * 0.698) * 0.075, -0.485], [0.14, 0.03, 0.008], [0.5, 0, i * 0.698]); put(g, SPIKE, metal(0x30353b), [0, 0, -0.5], [0.04, 0.09, 0.04], [-PI / 2, 0, 0]); rod(g, lamp(0xff8a2c, 1.4), [0, 0, 0.25], [0, 0, 0.3], 0.1); hand(g, [0.05, 0.17, 0], 1); },
-  g => { const jar = group(); jar.add(lathe([[0, 0], [0.12, 0], [0.13, 0.03], [0.13, 0.26], [0.09, 0.32], [0.09, 0.35]], glassy(0xcfeaf5, 0.4))); for (let i = 0; i < 6; i++) put(jar, RING, lamp(0x8fb6c9, 0.25), [Math.sin(i * 2) * 0.012, 0.04 + i * 0.045, 0], [0.018 + i * 0.014, 0.018 + i * 0.014, 0.05], [PI / 2, 0, 0]); jar.rotation.x = -1; jar.position.set(-0.02, 0.0, -0.22); g.add(jar); hand(g, [0.05, -0.08, -0.15], 1, [0.2, 0, -0.5]); },
+  g => { const jar = group(); jar.add(spun([[0, 0], [0.12, 0], [0.13, 0.03], [0.13, 0.26], [0.09, 0.32], [0.09, 0.35]], glassy(0xcfeaf5, 0.4))); for (let i = 0; i < 6; i++) put(jar, RING, lamp(0x8fb6c9, 0.25), [Math.sin(i * 2) * 0.012, 0.04 + i * 0.045, 0], [0.018 + i * 0.014, 0.018 + i * 0.014, 0.05], [PI / 2, 0, 0]); jar.rotation.x = -1; jar.position.set(-0.02, 0.0, -0.22); g.add(jar); hand(g, [0.05, -0.08, -0.15], 1, [0.2, 0, -0.5]); },
   g => { rod(g, plain(0xf4f4f2, 0.25), [0, 0, 0.2], [0, 0, -0.35], 0.085, 0.06); put(g, ROUND, plain(0x57b947, 0.25), [0, 0, 0.18], [0.12]); for (let i = 0; i < 3; i++) put(g, RING, lamp(0x76f05a, 1), [0, 0, -0.38 - i * 0.07], [0.15 - i * 0.04, 0.15 - i * 0.04, 0.1]); put(g, ROUND, lamp(0xb6ff8a, 1.6), [0, 0, -0.56], [0.03]); hand(g, [0.02, -0.11, 0.08], 1, [0.1, 0, -0.1]); },
 ];
 const toolModel = n => { const g = group(); TOOL_MODELS[n](g); return bake(g); };
 
 // ---- pictures for the shop that are not things in the game ----
 const PICTURES = {
-  grease: () => { const g = group(); g.add(lathe([[0, 0], [0.2, 0], [0.2, 0.28], [0.05, 0.4], [0.05, 0.46], [0, 0.46]], plain(0x3c8f55, 0.3))); rod(g, metal(0xe7bd4b), [0, 0.44, 0], [0.22, 0.62, 0], 0.03, 0.01); return g; },
+  grease: () => { const g = group(); g.add(spun([[0, 0], [0.2, 0], [0.2, 0.28], [0.05, 0.4], [0.05, 0.46], [0, 0.46]], plain(0x3c8f55, 0.3))); rod(g, metal(0xe7bd4b), [0, 0.44, 0], [0.22, 0.62, 0], 0.03, 0.01); return g; },
   wide: () => { const g = group(); hand(g, [0, 0.3, 0], 1, [1, 0.4, 0]); return g; },
   boots: () => { const g = group(); for (const x of [-0.16, 0.16]) { rod(g, plain(0xe2b72e, 0.25), [x, 0.16, 0], [x, 0.5, 0], 0.1); put(g, PILL, plain(0xe2b72e, 0.25), [x, 0.15, 0.1], [0.2, 0.18, 0.18], [PI / 2, 0, 0]); for (const y of [0, 0.04, 0.08]) put(g, RING, metal(), [x, y - 0.06, 0.05], [0.09, 0.09, 0.08], [PI / 2, 0, 0]); } return g; },
-  pepper: () => { const g = group(); g.add(lathe([[0, 0], [0.16, 0], [0.16, 0.06], [0.09, 0.2], [0.13, 0.34], [0.08, 0.42], [0, 0.42]], timber(0x9c5a2e))); put(g, ROUND, metal(), [0, 0.47, 0], [0.07]); return g; },
+  pepper: () => { const g = group(); g.add(spun([[0, 0], [0.16, 0], [0.16, 0.06], [0.09, 0.2], [0.13, 0.34], [0.08, 0.42], [0, 0.42]], timber(0x9c5a2e))); put(g, ROUND, metal(), [0, 0.47, 0], [0.07]); return g; },
   nose: () => { const g = group(); put(g, TUBE, fur(0xd94a5b), [0, 0.2, 0], [0.19, 0.24, 0.19], [PI / 2, 0, 0]); put(g, TUBE, fur(0xf7e7c4), [0, 0.2, 0.05], [0.195, 0.05, 0.195], [PI / 2, 0, 0]); put(g, TUBE, plain(0xe58d88), [0, 0.2, 0.09], [0.16, 0.12, 0.13], [PI / 2, 0, 0]); for (const a of [-1, 1]) put(g, ROUND, plain(0x8f4a4a), [a * 0.06, 0.2, 0.155], [0.03, 0.045, 0.012]); return g; },
   baler: () => balerModel(),
   egg,
@@ -339,7 +339,7 @@ const balePaint = once(() => standard({ map: strawMap(), bumpMap: strawMap(), bu
 function balerModel() {
   const g = group(), red = plain(0xc23a2c, 0.4), dark = plain(0x3a3d42);
   put(g, SOFT, red, [0, 0.95, 0], [1.3, 1, 1.9]);
-  put(g, new THREE.CylinderGeometry(0.95, 0.5, 0.6, 4, 1, true), material('hopper', () => standard({ color: 0xe2b43c, side: THREE.DoubleSide, roughness: 0.5 })), [0, 1.72, 0], [1, 1, 1], [0, PI / 4, 0]);
+  put(g, new THREE.CylinderGeometry(0.95, 0.5, 0.6, 4, 1, true), keep('hopper', () => standard({ color: 0xe2b43c, side: THREE.DoubleSide, roughness: 0.5 })), [0, 1.72, 0], [1, 1, 1], [0, PI / 4, 0]);
   for (const s of [-1, 1]) for (const z of [-0.6, 0.6]) { put(g, TUBE, dark, [s * 0.72, 0.38, z], [0.38, 0.18, 0.38], [0, 0, PI / 2]); put(g, TUBE, plain(0xe2b43c), [s * 0.82, 0.38, z], [0.17, 0.04, 0.17], [0, 0, PI / 2]); }
   put(g, BOX, dark, [0, 0.85, -1.05], [0.95, 0.65, 0.4]);
   rod(g, metal(0x555b63), [0.45, 1.4, 0.7], [0.45, 2.2, 0.7], 0.06);
@@ -398,8 +398,8 @@ function tractor() {
 }
 function rocket() {
   const g = group();
-  g.add(lathe([[0, 15], [0.7, 13.6], [1.5, 11], [1.9, 8], [1.9, 4.5], [1.35, 1.8], [0, 1.8]], plain(0xf6f3ec, 0.25), 36));
-  g.add(lathe([[0, 15.05], [0.72, 13.6], [1.2, 12.1], [0, 12.1]], plain(0xd83a2d, 0.3), 36));
+  g.add(spun([[0, 15], [0.7, 13.6], [1.5, 11], [1.9, 8], [1.9, 4.5], [1.35, 1.8], [0, 1.8]], plain(0xf6f3ec, 0.25), 36));
+  g.add(spun([[0, 15.05], [0.72, 13.6], [1.2, 12.1], [0, 12.1]], plain(0xd83a2d, 0.3), 36));
   for (let i = 0; i < 3; i++) { const f = group(); f.rotation.y = i * 2 * PI / 3 + 0.5; const s = new THREE.Shape([[0, 0], [2.6, -3.6], [2.6, -5], [1.1, -3.4], [0, -2.6]].map(([x, y]) => new THREE.Vector2(x, y))); put(f, new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false }), plain(0xd83a2d, 0.3), [1.4, 5, -0.12]); g.add(f); }
   put(g, RING, metal(0xe0b23f), [0, 9, 1.82], [0.72, 0.72, 0.8]);
   put(g, ROUND, plain(0x2b4a66, 0.08), [0, 9, 1.72], [0.66, 0.66, 0.2]);
@@ -412,7 +412,7 @@ function gramophone() {
   put(g, TUBE, plain(0x1d1d20, 0.25), [0, 0.95, 0], [0.42, 0.03, 0.42]);
   put(g, TUBE, plain(0xd94a35), [0, 0.96, 0], [0.13, 0.03, 0.13]);
   put(g, TUBE, timber(0x6b4a2e), [0, 0.3, 0], [0.6, 0.6, 0.6]);
-  const horn = lathe([[0.05, 0], [0.08, 0.5], [0.2, 0.85], [0.55, 1.1]], material('horn', () => standard({ color: 0xe7b93e, metalness: 0.9, roughness: 0.25, side: THREE.DoubleSide })));
+  const horn = spun([[0.05, 0], [0.08, 0.5], [0.2, 0.85], [0.55, 1.1]], keep('horn', () => standard({ color: 0xe7b93e, metalness: 0.9, roughness: 0.25, side: THREE.DoubleSide })));
   horn.position.set(-0.35, 0.95, -0.35);
   horn.rotation.set(0.75, 0.4, 0);
   g.add(horn);
@@ -442,7 +442,7 @@ function forest(places, kind) {
   const shape = mergeGeometries(kind === 'fir'
     ? [part(ROD, 0x6b4a2e, [0, 0.6, 0], [0.2, 1.2, 0.2]), ...[0, 1, 2, 3].map(i => part(SPIKE, [0x2c5f38, 0x336b3e, 0x3a7745, 0x42824c][i], [0, 1.9 + i * 1.05, 0], [1.6 - i * 0.33, 1.9, 1.6 - i * 0.33]))]
     : [part(ROD, 0x7a5838, [0, 1, 0], [0.24, 2, 0.24]), ...[[0, 3.2, 0, 1.5], [0.9, 2.7, 0.3, 1], [-0.8, 2.8, -0.4, 1.1], [0.2, 2.6, -0.9, 1], [-0.1, 4, 0.2, 1]].map(([x, y, z, r], i) => part(BALL, [0x5c8f3c, 0x528436, 0x649944, 0x4d7c33, 0x74a84e][i], [x, y, z], [r, r * 0.9, r]))]);
-  const mesh = new THREE.InstancedMesh(shape, material('forest', () => new THREE.MeshLambertMaterial({ vertexColors: true })), places.length), o = new THREE.Object3D();
+  const mesh = new THREE.InstancedMesh(shape, keep('forest', () => new THREE.MeshLambertMaterial({ vertexColors: true })), places.length), o = new THREE.Object3D();
   places.forEach(([x, z, s], i) => { o.position.set(x, 0, z); o.rotation.y = i * 2.4; o.scale.setScalar(s); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); });
   mesh.castShadow = true;
   mesh.frustumCulled = false;

@@ -48,8 +48,6 @@ function hash(seed, x, z) {
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;
 }
-const ease = t => t * t * (3 - 2 * t);
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // Smooth hills from 0 to 1, about `size` blocks across.
 function hills(seed, x, z, size) {

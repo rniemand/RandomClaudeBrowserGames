@@ -1,8 +1,8 @@
 // Plays Bone Idle with simulated players, and checks the rules and saves.
 // Usage: node games/bone-idle/tools/balance.mjs [hours of play, 10 by default]
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, KINDS, HIRED, IDEAS, TITLES, TOWNS, LAYERS, CLAIMS, LAST, LEAVE_FROM, BONES, OBJECTIONS, KINDS_OF_BONE, PARTS, MOST_BONES, PLASTER, dice } = R;
 const DT = 0.25;
 
@@ -145,7 +145,6 @@ class Player {
   }
 }
 
-const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 function run(job) {
   const p = new Player(job);
   const firstRun = [];

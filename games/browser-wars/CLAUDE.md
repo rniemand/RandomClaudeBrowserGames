@@ -36,7 +36,7 @@ Browser side:
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`. They are classic scripts, which load before the modules and give them `Synth`, `SaveSlot`, `runLoop()` and `clock()` as globals. `sim.js`, `ai.js`, `map.js`, `campaign.js` and `data.js` also run in Node as modules, for the tests, so they must not use them: that is why `clamp()` and `rng()` stay in `data.js`.
 
 - **Controller:** the map is at the end of `src/main.js`. See `CONTROLLER.md` in the root. It works the menus while a `.shade` is on the page.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

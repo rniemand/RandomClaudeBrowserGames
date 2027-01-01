@@ -269,8 +269,6 @@ function wallPaint(id) {
 }
 
 // ---- rooms and things ----
-const made = new Map();
-const keep = (key, make) => made.get(key) ?? made.set(key, make()).get(key);
 // Any plain thing: paint, cloth, plastic, metal.
 const stuff = (color, rough = 0.7, metal = 0, glow = 0) => keep(`stuff${[color, rough, metal, glow]}`, () => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, emissive: glow ? color : 0, emissiveIntensity: glow }));
 const glassy = (color, opacity = 0.45) => keep(`glass${color},${opacity}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.1, transparent: true, opacity }));

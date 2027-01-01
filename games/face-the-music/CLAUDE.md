@@ -13,7 +13,7 @@ Built in December 2026 on request: a game that plays like Clicker Heroes, with r
 - `main.js`: the page, input, hints, dialogs, saving, loop. `style.css`.
 - `tools/balance.mjs`: the check.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `HEARD` in `main.js` turns them into sound and pictures.
 

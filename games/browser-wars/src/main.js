@@ -1,6 +1,6 @@
 import { Renderer } from './render.js';
 import { Audio } from './audio.js';
-import { Game, fmt } from './game.js';
+import { Game } from './game.js';
 import { CAMPAIGNS, MISSIONS, DIFFS, makeSkirmish } from './campaign.js';
 import { SKIRMISH_MAPS, GameMap, T } from './map.js';
 import { World } from './sim.js';
@@ -8,21 +8,12 @@ import { TPS } from './data.js';
 
 const $ = s => document.querySelector(s),
   scr = $('#screen'),
-  KEY = 'embermarch.v1';
+  slot = new SaveSlot('embermarch.v1');
 let save = { done: {}, diff: 1, set: { sfx: 0.7, music: 0.45, edge: true, scroll: 1 } };
-try {
-  const s = JSON.parse(localStorage.getItem(KEY));
-  if (s && typeof s === 'object') save = { ...save, ...s, set: { ...save.set, ...s.set } };
-} catch {
-  /* first visit, or storage blocked */
-}
-const store = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(save));
-  } catch {
-    /* storage blocked: progress lasts for this visit */
-  }
-};
+const stored = slot.read();
+if (stored) save = { ...save, ...stored, set: { ...save.set, ...stored.set } };
+// Where storage is blocked, progress lasts for this visit.
+const store = () => slot.write(save);
 
 const render = new Renderer($('#view')),
   audio = new Audio();
@@ -30,12 +21,10 @@ Object.assign(audio.vol, { sfx: save.set.sfx, music: save.set.music });
 const game = new Game(render, audio, save.set, { pause: togglePause, over: showOver });
 let demo = null,
   current = null,
-  lastT = 0,
   demoAcc = 0;
 render.resize();
 addEventListener('resize', () => render.resize());
-addEventListener('pointerdown', () => audio.start());
-addEventListener('keydown', () => audio.start());
+audio.listen();
 
 // ---- a small endless battle behind the menus ----
 function startDemo() {
@@ -114,10 +103,7 @@ function startDemo() {
   w.events = [];
   demoAcc = 0;
 }
-function loop(t) {
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.1, (t - lastT) / 1000 || 0);
-  lastT = t;
+function tick(dt) {
   if (game.active) return game.update(dt);
   if (!demo) return;
   demoAcc += dt;
@@ -127,7 +113,8 @@ function loop(t) {
     for (const e of demo.events) render.fx(e);
     demo.events = [];
   }
-  const c = render.cam;
+  const c = render.cam,
+    t = performance.now();
   c.zoom = Math.max(1.25, innerWidth / 1150);
   c.x = 19 + Math.sin(t / 14000) * 1.6;
   c.y = 23.5 + Math.cos(t / 17000) * 1.6;
@@ -242,7 +229,7 @@ function togglePause() {
   }
   game.paused = true;
   h(
-    `<div class="shade full"><div class="panel small"><h1>Paused</h1><p class="lead">${game.title}, ${fmt(game.w.time)}</p><div class="menu"><button id="r" autofocus>Resume</button><button id="k">Controls</button><button id="o">Settings</button><button id="a">Restart</button><button id="q">Leave battle</button></div></div></div>`,
+    `<div class="shade full"><div class="panel small"><h1>Paused</h1><p class="lead">${game.title}, ${clock(game.w.time)}</p><div class="menu"><button id="r" autofocus>Resume</button><button id="k">Controls</button><button id="o">Settings</button><button id="a">Restart</button><button id="q">Leave battle</button></div></div></div>`,
     {
       '#r': togglePause,
       '#k': () => help(re),
@@ -280,7 +267,7 @@ function showOver(o) {
       .map(([t, k]) => `<tr><th>${t}</th><td>${a[k]}</td><td>${b[k]}</td></tr>`)
       .join(
         '',
-      )}</table><p class="lead">Time ${fmt(o.time)}${opt.length ? `. Optional goals ${opt.filter(q => q.done).length} of ${opt.length}` : ''}</p><div class="row">${o.win && m != null && !last ? '<button class="go" id="n" autofocus>Next mission</button>' : '<button class="go" id="a" autofocus>' + (o.win ? 'Play again' : 'Try again') + '</button>'}<button class="plain">Main menu</button></div></div></div>`,
+      )}</table><p class="lead">Time ${clock(o.time)}${opt.length ? `. Optional goals ${opt.filter(q => q.done).length} of ${opt.length}` : ''}</p><div class="row">${o.win && m != null && !last ? '<button class="go" id="n" autofocus>Next mission</button>' : '<button class="go" id="a" autofocus>' + (o.win ? 'Play again' : 'Try again') + '</button>'}<button class="plain">Main menu</button></div></div></div>`,
     {
       '#n': () => {
         game.unload();
@@ -342,7 +329,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.embermarch = { game, render, audio, begin, save }; // handy in the console
 title();
-requestAnimationFrame(loop);
+runLoop(tick);
 
 // ---- controller ----
 usePad({

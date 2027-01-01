@@ -17,8 +17,6 @@ const NIGHT = [
   { sky: '#e9a98a', sun: '#ffe0b0', power: 3, fill: '#ffe6d6', ground: '#a87a68', fillPower: 1.8 },
 ];
 
-const mix = (a, b, k) => a + (b - a) * k;
-const limit = (n, low, high) => Math.min(high, Math.max(low, n));
 
 // ---------------------------------------------------------------- the quilt's cloth
 
@@ -140,7 +138,7 @@ class World {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 80);
     this.toCamera = new THREE.Vector3(0, 0, 1); // along the ground, for turning faces to the player
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = calm;
     this.still = motion.matches;
     motion.addEventListener('change', () => (this.still = motion.matches));
     this.time = 0;
@@ -249,7 +247,7 @@ class World {
       let y = quilt.path.has(c + r * COLS) && c >= 0 && c < COLS ? 0.03 : puff * (TOP - 0.01);
       if (out > 0) y = 0.06 * Math.sin(Math.min(1, out) * Math.PI) - Math.max(0, out - 0.75) * 1.2;
       at.setY(i, y);
-      uv.setXY(i, limit(x / COLS, 0, 1), 1 - limit(z / ROWS, 0, 1));
+      uv.setXY(i, clamp(x / COLS, 0, 1), 1 - clamp(z / ROWS, 0, 1));
       const shade = out > 0 ? 1 : 0.78 + 0.22 * Math.min(1, y / 0.05);
       colors.fill(shade, i * 3, i * 3 + 3);
     }

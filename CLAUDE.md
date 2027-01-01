@@ -82,22 +82,24 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 
 ## Shared helpers
 
-`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how, and `shared/README.md` lists them by what you want to do. Every game uses `full-screen.js` and `pad.js`. Aloft, Angle of Repose, Clearfell, Counterpane, Crabwise, Embermarch, Drystone, Every Crumb, Hearsay, Lamplighter, Switchback, Syzygy and Undertow came first, use only those two, and keep their own copies of the rest.
+`shared/` holds code that several games had each copied. **Use it in new games instead of copying from an older one.** The header of each file says how, and `shared/README.md` lists them by what you want to do. Every game uses them, the oldest ones included since January 2027. Embermarch is made of ES modules, and its rules also run in Node as modules, so only its page uses them.
 
 | File | What it offers |
 |---|---|
+| `shared/basics.js` | `clamp()`, `mix()`, `ease()`, `smooth()`, `approach()`, `pacer()`, checks on what a save holds (`own()`, `isWhole()`, `whole()` and more), `once()`, `keep()`, `any()`. Needs no page, so rules may use it |
 | `shared/random.js` | `hash()` and `dice()`: seeded chance that is the same in every browser |
 | `shared/save.js` | `SaveSlot`: reads and writes a save, keeps a copy of a damaged one, merges with other tabs, copes with blocked storage |
 | `shared/sound.js` | `Synth`: synthesised tones and noise, started by the first press. A game's `Sound` extends it |
-| `shared/page.js` | `$`, `write()`, `element()`, `plural()`, `dialogOpen()`, `runLoop()` |
-| `shared/players.js` | Three players with a save each, saving when the page is left, stopping when another tab takes over, and asking before starting over |
-| `shared/messages.js` | `toast()` news that waits its turn, and `popUp()` words |
-| `shared/numbers.js` | `short()`, `tiny()`, `letters()`, `span()`, `clock()`: numbers and times as words |
-| `shared/textures.js` | three.js textures and seamless noise, and `clamp()`, `smooth()`, `mix()`, `once()` |
+| `shared/page.js` | `$`, `write()`, `element()`, `plural()`, `calm`, `coarse`, `grab()`, `replay()`, `differs()`, opening and closing dialogs, `runLoop()` |
+| `shared/players.js` | Three players with a save each, or one game that goes on while nobody is there. Saving when the page is left, stopping when another tab takes over, and asking before starting over |
+| `shared/messages.js` | `toast()` news that waits its turn, `notice()` lines in a list, and `popUp()` words |
+| `shared/numbers.js` | `short()`, `tiny()`, `letters()`, `compact()`, `span()`, `clock()`: numbers and times as words |
+| `shared/textures.js` | three.js textures and seamless noise |
 | `shared/full-screen.js` | Makes any `<button data-full-screen hidden>` work |
 | `shared/pad.js` | `usePad()`: a game controller, in the game and in its menus. See `CONTROLLER.md` |
-| `shared/scene.js` | three.js: `paint()`, `put()`, `part()`, `fitView()` and basic shapes |
-| `shared/tools/rules.mjs` | For a game's check script in Node: `loadRules()`, `check()`, `spread()` over threads |
+| `shared/scene.js` | three.js: `paint()`, `put()`, `part()`, `fitView()`, `onScreen()`, `drawMany()`, `lathe()` and basic shapes |
+| `shared/portraits.js` | three.js: `studio()` and `portraits()`, small pictures of models for buttons |
+| `shared/tools/rules.mjs` | For a game's check script in Node: `loadRules()`, `check()`, `same()`, `mean()`, `median()`, `spread()` over threads |
 
 - Load only the files a game needs, before its own scripts: `<script defer src="../../shared/random.js"></script>`. Publishing puts them in the single file.
 - They share globals with the game. Their names are declared with `const` or `class`, so a game that declares one of them again fails at once with a console error.
@@ -106,7 +108,7 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - **Changing a helper means checking every game that uses it.** Find them with `git grep "shared/" -- games`. Run `node shared/tools/check.mjs` (under a second, needs `npm install`), then each game's own check, then play each one.
 - **Changing `random.js` changes the generated puzzles and levels of every game that uses it, past ones included.** The check pins its results.
 - Add to `shared/` only what several games need in nearly the same form. If it would need many options to suit them, leave it in the games.
-- Do not convert an older game without being asked. Players have long-running saves, and daily puzzles depend on each game's own code.
+- Some games keep a version of their own where it really differs, such as a loop that makes up for missed frames. Their notes say so. Do not force those into the shared one: players have long-running saves, and daily puzzles must not change.
 
 ## Conventions
 

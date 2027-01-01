@@ -30,7 +30,7 @@ Controls: click the star or Space to strike, click a world or 1–8 to hold it, 
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
@@ -39,13 +39,13 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 
 - `localStorage` key `syzygy`. Saves every 10 s and when the page is hidden. The mute setting is part of the save.
 - `Sim.load()` lays the save over a new game, so new top-level fields get defaults, and rejects bad numbers and unknown types. Renaming a world type or star breaks saves that use it.
-- An unreadable save is copied to `syzygy.bad`.
+- An unreadable save is copied to `syzygy-damaged`. Before January 2027 it was `syzygy.bad`, which may still be there.
 - Time away pays half the idle rate for up to 8 hours, or all of it with the Long dream relic. `idleRate()` finds that rate by playing 240 beats on a copy of the state.
 - There is no export or import.
 
 ## Checking changes
 
-- There are no tests, balance tool or console hook here. `sim.js` loads in Node and most functions that use chance accept an `rng`, so a simulated player is easy to add.
+- There are no tests, balance tool or console hook here. `sim.js` loads in Node with `loadRules()` from `shared/tools/rules.mjs`, after `shared/page.js` and `shared/numbers.js`, and most functions that use chance accept an `rng`, so a simulated player is easy to add.
 
 ## Watch out for
 

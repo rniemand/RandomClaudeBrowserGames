@@ -2,7 +2,7 @@
 // Usage: node games/knock-knock/tools/balance.mjs [games per kind of player, 2 if left out]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const { Sim, UPS, WALLS, ROOMS, FINDS, JOKES, TOOLS, SIZE, WIDE, HIGH, DEEP, CELL, BITS, dice, at, across, up, into, spotX, spotY, spotZ } = R;
 const DT = 1 / 30, EYE = [0, 1.6, 4.4];
 

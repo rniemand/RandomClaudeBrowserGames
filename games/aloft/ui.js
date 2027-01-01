@@ -2,8 +2,7 @@
 (() => {
   'use strict';
   const { B, TERRAIN, RESEARCH, PERKS, CHARTERS } = Sim,
-    $ = id => document.getElementById(id),
-    KEY = 'aloft1';
+    slot = new SaveSlot('aloft1');
   const COLORS = {
     cottage: '#b8482f',
     market: '#a87406',
@@ -22,16 +21,10 @@
     if (n < 0) return '−' + fmt(-n);
     if (n < 10) return (Math.floor(n * 10 + 1e-6) / 10).toString();
     if (n < 1000) return Math.floor(n).toString();
-    const e = Math.min(11, Math.floor(Math.log10(n) / 3)),
-      v = n / 1000 ** e;
-    return (
-      (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v.toFixed(0)) +
-      ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'][e]
-    );
+    return compact(n, { ends: CAPITALS, digits: 2 });
   }
   const price = c => fmt(Math.ceil(c)),
     dur = s => (s >= 3600 ? (s / 3600).toFixed(1) + ' hours' : Math.max(1, Math.round(s / 60)) + ' minutes');
-  const cap = s => s[0].toUpperCase() + s.slice(1);
   // Only touch the DOM when something changed, so a button is never replaced mid-click.
   const was = new WeakMap();
   function put(el, html) {
@@ -47,87 +40,69 @@
   function save() {
     if (resetting) return;
     S.saved = Date.now();
-    try {
-      localStorage.setItem(KEY, JSON.stringify(S));
-    } catch (e) {
-      if (!save.told) {
-        save.told = true;
-        say('This browser is blocking saves. Your city will be lost when you close the page.');
-      }
+    if (!slot.write(S) && !save.told) {
+      save.told = true;
+      say('This browser is blocking saves. Your city will be lost when you close the page.');
     }
   }
   function load() {
-    let raw = null;
-    try {
-      raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
-      if (s.v !== 1 || !s.tiles) throw 0;
-      return s;
-    } catch (e) {
-      if (raw) localStorage.setItem(KEY + '-broken', raw);
-      return null;
-    }
+    const s = slot.read();
+    if (!s || (s.v === 1 && s.tiles)) return s;
+    slot.keepDamaged(s);
+    return null;
   }
 
   // ---- sound
-  let ac = null,
-    muted = false;
-  try {
-    muted = localStorage.getItem('aloft-muted') === '1';
-  } catch (e) {}
-  function tone(f, len = 0.3, type = 'sine', vol = 0.12, to = f, delay = 0) {
-    if (muted) return;
-    try {
-      ac ||= new AudioContext();
-      if (ac.state === 'suspended') ac.resume();
-      const t = ac.currentTime + delay,
-        o = ac.createOscillator(),
-        g = ac.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(to, t + len);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      o.connect(g).connect(ac.destination);
-      o.start(t);
-      o.stop(t + len + 0.05);
-    } catch (e) {}
-  }
   const PENTA = [0, 2, 4, 7, 9];
-  const sound = {
+  const MUTED = 'aloft-muted';
+  const sound = new (class extends Synth {
+    constructor() {
+      super();
+      this.level = 1;
+      try {
+        this.on = localStorage.getItem(MUTED) !== '1';
+      } catch {
+        /* storage blocked */
+      }
+    }
+    mixer() {
+      return this.ctx.destination;
+    }
+    note(freq, length = 0.3, shape = 'sine', volume = 0.12, to = freq, at = 0) {
+      if (this.ready('note')) this.tone(freq, { to, at, length, volume, shape, attack: 0.008 });
+    }
     ring(n) {
       const f = 330 * 2 ** ((PENTA[n % 5] + 12 * (Math.floor(n / 5) % 2)) / 12);
-      tone(f, 1.1, 'sine', 0.13);
-      tone(f * 2.76, 0.5, 'sine', 0.04);
-    },
+      this.note(f, 1.1, 'sine', 0.13);
+      this.note(f * 2.76, 0.5, 'sine', 0.04);
+    }
     miss() {
-      tone(140, 0.2, 'triangle', 0.1, 90);
-    },
+      this.note(140, 0.2, 'triangle', 0.1, 90);
+    }
     build() {
-      tone(180, 0.16, 'triangle', 0.18, 90);
-      tone(520, 0.12, 'sine', 0.05, 700, 0.05);
-    },
+      this.note(180, 0.16, 'triangle', 0.18, 90);
+      this.note(520, 0.12, 'sine', 0.05, 700, 0.05);
+    }
     up() {
-      tone(420, 0.1, 'triangle', 0.08, 620);
-    },
+      this.note(420, 0.1, 'triangle', 0.08, 620);
+    }
     study() {
-      [0, 4, 7].forEach((s, i) => tone(440 * 2 ** (s / 12), 0.5, 'sine', 0.07, undefined, i * 0.08));
-    },
+      [0, 4, 7].forEach((s, i) => this.note(440 * 2 ** (s / 12), 0.5, 'sine', 0.07, undefined, i * 0.08));
+    }
     whale() {
-      tone(150, 1.6, 'sine', 0.14, 260);
-      tone(262, 1.4, 'sine', 0.07, 170, 0.5);
-    },
+      this.note(150, 1.6, 'sine', 0.14, 260);
+      this.note(262, 1.4, 'sine', 0.07, 170, 0.5);
+    }
     storm() {
-      tone(70, 1.4, 'sawtooth', 0.12, 32);
-    },
+      this.note(70, 1.4, 'sawtooth', 0.12, 32);
+    }
     launch() {
       [0, 7, 12, 16, 19, 24].forEach((s, i) =>
-        tone(110 * 2 ** (s / 12), 5, 'triangle', 0.06, 220 * 2 ** (s / 12), i * 0.5),
+        this.note(110 * 2 ** (s / 12), 5, 'triangle', 0.06, 220 * 2 ** (s / 12), i * 0.5),
       );
-    },
-  };
+    }
+  })();
+  sound.listen();
 
   // ---- messages
   function say(text) {
@@ -391,7 +366,7 @@
               .map(x => item('disabled', 'plain done', x.n, S.sealed[x.id] ? 'Sealed' : 'Open', x.reward))
               .join('')
           : '') +
-        `<h3>Settings</h3><div class="row"><button data-do="mute">Sound ${muted ? 'off' : 'on'}</button>${Sim.perk(S, 'foreman') ? `<button data-do="foreman">Foreman ${S.foremanOn ? 'on' : 'off'}</button>` : ''}<button data-do="reset">Erase everything</button><button data-full-screen hidden>Full screen</button><a data-all-games href="../../index.html">All games</a></div>`,
+        `<h3>Settings</h3><div class="row"><button data-do="mute">Sound ${sound.on ? 'on' : 'off'}</button>${Sim.perk(S, 'foreman') ? `<button data-do="foreman">Foreman ${S.foremanOn ? 'on' : 'off'}</button>` : ''}<button data-do="reset">Erase everything</button><button data-full-screen hidden>Full screen</button><a data-all-games href="../../index.html">All games</a></div>`,
     );
   }
 
@@ -411,7 +386,7 @@
       b = Sim.bonuses(S, t),
       o = c.per[sel] || {};
     put($('iHead'), `<h2>${d.n}, level ${t.lv}</h2><p>Output doubles at level ${Sim.nextStep(t.lv)}.</p>`);
-    const rows = b.list.map(([n, v]) => `<li><span>${cap(n)}</span>${pct(v)}</li>`);
+    const rows = b.list.map(([n, v]) => `<li><span>${capital(n)}</span>${pct(v)}</li>`);
     if (b.amp > 1)
       rows.push(`<li><span>Spire strengthens all of these</span><b>×${b.amp.toFixed(2)}</b></li>`);
     if (t.t === 'skystone') rows.push('<li><span>On skystone</span><b>×2</b></li>');
@@ -523,7 +498,7 @@
       $('bellNote'),
       S.combo
         ? `Gold and insight +${S.combo * 2}%, limit ${Sim.comboCap(S) * 2}%`
-        : `Press when the ring closes${matchMedia('(pointer: coarse)').matches ? '' : ' (Space)'}`,
+        : `Press when the ring closes${coarse.matches ? '' : ' (Space)'}`,
     );
     $('whale').hidden = !S.whale || launching();
     let g = '';
@@ -690,10 +665,8 @@
       refresh();
     }
     if (d.do === 'mute') {
-      muted = !muted;
-      try {
-        localStorage.setItem('aloft-muted', muted ? '1' : '0');
-      } catch (x) {}
+      sound.setOn(!sound.on);
+      slot.put(MUTED, sound.on ? '0' : '1');
       refresh();
     }
     if (d.do === 'foreman') {
@@ -707,7 +680,7 @@
         'Erase',
         () => {
           resetting = true;
-          localStorage.removeItem(KEY);
+          localStorage.removeItem(slot.key);
           location.reload();
         },
       );

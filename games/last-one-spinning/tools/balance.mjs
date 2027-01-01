@@ -2,7 +2,7 @@
 // Usage: node games/last-one-spinning/tools/balance.mjs [hours of active play, 10 by default]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const { Sim, TOPS, PARTS, HEIRLOOMS, BOWLS, ROUNDS, PERFECT, dice, foePower, lineup } = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
+const { Sim, TOPS, PARTS, HEIRLOOMS, BOWLS, ROUNDS, PERFECT, dice, foePower, lineup } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const DT = 1 / 60;
 
 // hands: steers, lunges and times the launch. Without them the game plays itself, and only the shopping is done.

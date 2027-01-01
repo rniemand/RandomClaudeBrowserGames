@@ -1,86 +1,23 @@
 // Crabwise: sound effects and music, all synthesised. Nothing is loaded.
 
-class Sound {
+class Sound extends Synth {
   constructor() {
-    this.on = true;
-    this.last = {};
+    super();
+    this.level = 0.55;
   }
-  // Browsers only allow sound after a click or key press, so this is called from one.
-  start() {
-    if (this.ctx) {
-      if (this.on) this.ctx.resume();
-      return;
-    }
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (!Context) return;
-    this.ctx = new Context();
-    const squash = this.ctx.createDynamicsCompressor();
-    squash.connect(this.ctx.destination);
-    this.out = this.ctx.createGain();
-    this.out.gain.value = this.on ? 0.55 : 0;
-    this.out.connect(squash);
+  wire() {
     this.tune = this.ctx.createGain();
     this.tune.gain.value = 0.32;
     this.tune.connect(this.out);
-    const noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
-    const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    this.noise = noise;
     this.beat = 0;
     this.nextBeat = this.ctx.currentTime + 0.1;
   }
-  setOn(on) {
-    this.on = on;
-    if (this.ctx) this.out.gain.setTargetAtTime(on ? 0.55 : 0, this.ctx.currentTime, 0.03);
-  }
-
-  tone(
-    freq,
-    { to = freq, at = 0, length = 0.12, volume = 0.2, shape = 'triangle', out = this.out, attack = 0.005 } = {},
-  ) {
-    const t = this.ctx.currentTime + at;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = shape;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + length);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(volume, t + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(gain).connect(out);
-    osc.start(t);
-    osc.stop(t + length + 0.02);
-  }
-  hiss({ freq = 1200, at = 0, length = 0.08, volume = 0.2, q = 1, type = 'bandpass', out = this.out } = {}) {
-    const t = this.ctx.currentTime + at;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noise;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = type;
-    filter.frequency.value = freq;
-    filter.Q.value = q;
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(volume, t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    src.connect(filter).connect(gain).connect(out);
-    src.start(t, Math.random() * 0.8);
-    src.stop(t + length + 0.02);
-  }
-  // A crowd makes hundreds of sounds a second. This keeps each kind to a sensible number.
-  ready(name, gap) {
-    const now = this.ctx.currentTime;
-    if (now - (this.last[name] ?? -9) < gap) return false;
-    this.last[name] = now;
-    return true;
-  }
-
   shot() {
-    if (this.ctx && this.ready('shot', 0.065))
+    if (this.ready('shot', 0.065))
       this.hiss({ freq: 1500 + Math.random() * 900, length: 0.045, volume: 0.1 });
   }
   react(event) {
     if (!this.ctx) return;
-    const chord = (notes, gap, options) => notes.forEach((n, i) => this.tone(n, { at: i * gap, ...options }));
     switch (event.type) {
       case 'kill':
         if (this.ready('kill', 0.05))
@@ -100,18 +37,18 @@ class Sound {
         if (this.ready('charge', 0.05)) this.tone(520 + event.value * 38, { length: 0.09, volume: 0.12 });
         break;
       case 'gate':
-        if (event.offer.value < 0) chord([330, 247, 196], 0.09, { length: 0.2, volume: 0.2, shape: 'sawtooth' });
-        else chord([392, 523, 659, 784], 0.06, { length: 0.22, volume: 0.17 });
+        if (event.offer.value < 0) this.chord([330, 247, 196], 0.09, { length: 0.2, volume: 0.2, shape: 'sawtooth' });
+        else this.chord([392, 523, 659, 784], 0.06, { length: 0.22, volume: 0.17 });
         break;
       case 'wreck':
         this.hiss({ freq: 700, length: 0.3, volume: 0.35, type: 'lowpass' });
-        chord([523, 659, 880], 0.07, { length: 0.2, volume: 0.15 });
+        this.chord([523, 659, 880], 0.07, { length: 0.2, volume: 0.15 });
         break;
       case 'level':
-        chord([440, 554, 659, 880], 0.08, { length: 0.35, volume: 0.16 });
+        this.chord([440, 554, 659, 880], 0.08, { length: 0.35, volume: 0.16 });
         break;
       case 'boss':
-        chord([82, 78], 0.45, { length: 0.8, volume: 0.4, shape: 'sawtooth', attack: 0.05 });
+        this.chord([82, 78], 0.45, { length: 0.8, volume: 0.4, shape: 'sawtooth', attack: 0.05 });
         break;
       case 'crash':
       case 'slam':
@@ -126,7 +63,7 @@ class Sound {
         break;
       case 'bossDown':
         this.hiss({ freq: 260, length: 1, volume: 0.6, type: 'lowpass' });
-        chord([294, 370, 440, 587, 740, 880], 0.1, { length: 0.6, volume: 0.17 });
+        this.chord([294, 370, 440, 587, 740, 880], 0.1, { length: 0.6, volume: 0.17 });
         break;
       case 'horn':
         for (const [freq, volume] of [
@@ -137,10 +74,10 @@ class Sound {
           this.tone(freq, { to: freq * 0.96, length: 1.5, volume, shape: 'sawtooth', attack: 0.09 });
         break;
       case 'breach':
-        if (this.ready('breach', 0.25)) chord([196, 185], 0.11, { length: 0.14, volume: 0.22, shape: 'square' });
+        if (this.ready('breach', 0.25)) this.chord([196, 185], 0.11, { length: 0.14, volume: 0.22, shape: 'square' });
         break;
       case 'over':
-        chord([294, 262, 220, 147], 0.24, { length: 0.6, volume: 0.22 });
+        this.chord([294, 262, 220, 147], 0.24, { length: 0.6, volume: 0.22 });
         break;
     }
   }

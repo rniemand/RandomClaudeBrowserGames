@@ -1,26 +1,17 @@
 // Input, panels, dialogs, saving, time away and the main loop.
 
-const TAB = Math.random().toString(36).slice(2);
-const OPENED = Date.now();
-const slot = new SaveSlot('ai-slop-incremental-save');
+slot = new SaveSlot('ai-slop-incremental-save');
 const sound = new Sound();
 const hall = new Hall($('hall'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 let sim = null;
-let stopped = false;
 
 // ---------------------------------------------------------------- words and numbers
 
-const UNITS = ['', 'k', 'm', 'bn', 'tn', 'qd', 'qn', 'sx', 'sp', 'oc', 'no', 'dc'];
-function short(n) {
+function inShort(n) {
   if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
-  const e = Math.floor(Math.log10(n) / 3 + 1e-9);
-  if (e >= UNITS.length) return n.toExponential(1).replace('e+', 'e');
-  const v = n / 1000 ** e;
-  return `${v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)}${UNITS[e]}`;
+  return compact(n);
 }
-const cash = n => `$${short(n)}`;
+const cash = n => `$${inShort(n)}`;
 // Costs are rounded up, so that a price is never shown as affordable when it is not.
 const price = n => cash(n < 1000 ? Math.ceil(n) : n);
 const watts = w => {
@@ -30,17 +21,10 @@ const watts = w => {
 };
 const duration = s => (s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 360000 ? `${(s / 3600).toFixed(1).replace('.0', '')} h` : 'ages');
 const sentence = card => `${WHO[card.who]} ${WHAT[card.what]}`;
-const any = list => list[Math.floor(Math.random() * list.length)];
 
 function note(title, text = '', seconds = 6) {
-  const li = element('li', {}, element('b', {}, title), text);
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), seconds * 1000);
+  notice([element('b', {}, title), text], seconds);
 }
-const open = id => {
-  if (!$(id).open) $(id).showModal();
-};
 
 // ---------------------------------------------------------------- what happened
 
@@ -56,7 +40,7 @@ function hear() {
       const brings = newWith(e.model);
       note(`Model ${e.model}: ${name}`, `${says}${brings.length ? ` New: ${brings.join(', ')}.` : ''}`, 9);
       sound.play('model');
-      if (e.end) open('endBox');
+      if (e.end) openDialog('endBox');
       save();
     }
   }
@@ -84,9 +68,6 @@ function showPost(e) {
 
 // ---------------------------------------------------------------- posting
 
-const set = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 let lastPosted = 0;
 let queued = -1; // pressed while the last post was still going out
 const cards = ['A', 'S', 'D', 'F', 'G'].map((key, i) => {
@@ -138,7 +119,7 @@ function refreshCards() {
       c.b.classList.toggle('links', sim.links(card));
       c.b.setAttribute('aria-label', [sentence(card), `${+w.times.toFixed(2)} times the pay`, sim.isNew(card) && 'new', w.trends && 'trending', sim.links(card) && 'keeps the chain'].filter(Boolean).join(', '));
     }
-    set(c.times, `×${w.times < 10 ? +w.times.toFixed(2) : Math.round(w.times)}`);
+    setText(c.times, `×${w.times < 10 ? +w.times.toFixed(2) : Math.round(w.times)}`);
     c.b.classList.toggle('next', queued === i);
   });
 }
@@ -223,7 +204,7 @@ const owned = r => (r.kind === 'racks' ? sim.racks : r.kind === 'cloud' ? sim.cl
 // What buying it would do for the output, at a well-set clock speed.
 function change(r, q) {
   const g = sim.after(r.kind, r.id, q.n, q.out).peak / sim.now.peak - 1;
-  const text = Math.abs(g) < 0.0005 ? '±0%' : `${g > 0 ? '+' : '−'}${Math.abs(g) >= 9.995 ? short(Math.abs(g) * 100) : (Math.abs(g) * 100).toFixed(Math.abs(g) < 0.0995 ? 1 : 0)}%`;
+  const text = Math.abs(g) < 0.0005 ? '±0%' : `${g > 0 ? '+' : '−'}${Math.abs(g) >= 9.995 ? inShort(Math.abs(g) * 100) : (Math.abs(g) * 100).toFixed(Math.abs(g) < 0.0995 ? 1 : 0)}%`;
   return { text: `${text} output`, bad: g < -0.0005 };
 }
 // Shows a row, and says whether one of it can be bought.
@@ -237,12 +218,12 @@ function refreshRow(r) {
   const purse = r.kind === 'words' ? sim.buzz : sim.money;
   const q = sim.quote(r.kind, r.id, howMany(r.kind));
   r.b.setAttribute('aria-disabled', !(q.n && q.cost <= purse));
-  set(r.name, what.name);
+  setText(r.name, what.name);
   const n = r.kind === 'ideas' ? 0 : owned(r);
-  set(r.count, n ? String(n) : '');
-  const facts = r.kind === 'chips' ? `${short(what.c)} compute, ${watts(what.w)}. ` : r.kind === 'power' ? `${watts(what.w * sim.fx.power)}. ` : r.kind === 'cool' ? `Cools ${watts(what.w * sim.fx.cool)}. ` : r.kind === 'cloud' ? `Compute +${Math.round(CLOUD.share * 100)}%. ` : '';
-  set(r.text, `${facts}${what.text}`);
-  set(r.cost, q.n ? (r.kind === 'words' ? short(q.cost) : price(q.cost)) : r.kind === 'chips' ? 'No room' : r.kind === 'words' ? 'All' : '');
+  setText(r.count, n ? String(n) : '');
+  const facts = r.kind === 'chips' ? `${inShort(what.c)} compute, ${watts(what.w)}. ` : r.kind === 'power' ? `${watts(what.w * sim.fx.power)}. ` : r.kind === 'cool' ? `Cools ${watts(what.w * sim.fx.cool)}. ` : r.kind === 'cloud' ? `Compute +${Math.round(CLOUD.share * 100)}%. ` : '';
+  setText(r.text, `${facts}${what.text}`);
+  setText(r.cost, q.n ? (r.kind === 'words' ? inShort(q.cost) : price(q.cost)) : r.kind === 'chips' ? 'No room' : r.kind === 'words' ? 'All' : '');
   let more = q.n > 1 ? `for ${q.n}` : '';
   let bad = false;
   if (q.n && ['chips', 'power', 'cool', 'cloud'].includes(r.kind)) {
@@ -250,7 +231,7 @@ function refreshRow(r) {
     more = q.n > 1 ? `${q.n}: ${c.text}` : c.text;
     bad = c.bad;
   } else if (r.kind === 'racks') more = `+${SLOTS * q.n} chips`;
-  set(r.extra, more);
+  setText(r.extra, more);
   r.extra.classList.toggle('bad', bad);
   return q.n > 0 && sim.quote(r.kind, r.id).cost <= purse;
 }
@@ -266,15 +247,15 @@ function refreshShop() {
   write('room', `${sim.now.used} of ${sim.now.slots} slots used`);
   const next = sim.model < LAST ? newWith(sim.model + 1) : [];
   const soon = next.length ? `Model ${sim.model + 1} brings ${next.join(', ')}.` : '';
-  set(hints.chips, soon);
-  set(hints.power, `${sim.now.smoke > 0.001 ? `Smoke costs you ${Math.round(sim.now.smoke * 100)}% of your pay. ` : ''}${soon}`);
-  set(hints.ideas, left.length ? 'Each lasts as long as this company does.' : 'No ideas left. The next model will have some.');
+  setText(hints.chips, soon);
+  setText(hints.power, `${sim.now.smoke > 0.001 ? `Smoke costs you ${Math.round(sim.now.smoke * 100)}% of your pay. ` : ''}${soon}`);
+  setText(hints.ideas, left.length ? 'Each lasts as long as this company does.' : 'No ideas left. The next model will have some.');
   const { gain, goal } = sim;
-  set(popTitle, companyName(sim.pops));
+  setText(popTitle, companyName(sim.pops));
   const stale = sim.model < goal;
-  set(popSays, !gain ? `Investors want to see model ${goal}. Then you can pop the bubble: start a new company, with buzzwords that last.` : `${stale ? `Pop it now for ${plural(gain, 'buzzword')}. Investors have seen this before: model ${goal} would pay far more.` : `Pop it for ${plural(gain, 'buzzword')}. ${sim.model < LAST ? ' Training further makes more of them.' : ''}`}`);
+  setText(popSays, !gain ? `Investors want to see model ${goal}. Then you can pop the bubble: start a new company, with buzzwords that last.` : `${stale ? `Pop it now for ${plural(gain, 'buzzword')}. Investors have seen this before: model ${goal} would pay far more.` : `Pop it for ${plural(gain, 'buzzword')}. ${sim.model < LAST ? ' Training further makes more of them.' : ''}`}`);
   popGo.setAttribute('aria-disabled', !gain);
-  set(hints.words, `${plural(sim.buzz, 'buzzword')} to spend. These are for good.`);
+  setText(hints.words, `${plural(sim.buzz, 'buzzword')} to spend. These are for good.`);
   if (gain && !stale) can.words = true;
   const shown = { chips: true, power: true, ideas: sim.pops > 0 || sim.stats.earned > 60, words: sim.pops > 0 || sim.model >= 3 };
   if (!shown[tab]) tab = 'chips';
@@ -368,16 +349,16 @@ function tipText() {
 // ---------------------------------------------------------------- menus
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
-$('menu').onclick = () => open('menuBox');
+$('menu').onclick = () => openDialog('menuBox');
 const swap = (from, to) => {
   $(from).close();
-  open(to);
+  openDialog(to);
 };
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('albumOpen').onclick = () => {
   write('albumText', `${sim.albumSize} of 64 pictures made. Together they add ${sim.albumSize}% to all pay, for good.`);
   $('album').replaceChildren(...Object.keys(WHO).flatMap(who => Object.keys(WHAT).map(what => (sim.album[`${who} ${what}`] ? element('img', { src: pictureOf({ who, what }), alt: sentence({ who, what }), title: sentence({ who, what }) }) : element('i')))));
-  swap('menuBox', 'albumBox');
+  swapDialog('menuBox', 'albumBox');
 };
 $('statsOpen').onclick = () => {
   const s = sim.stats;
@@ -385,7 +366,7 @@ $('statsOpen').onclick = () => {
     ['Best model', `${sim.top}, ${MODELS[sim.top].name}`], ['Bubbles popped', sim.pops], ['Places left behind', `${sim.stars.length} of ${Object.keys(SITES).length}`], ['Pictures in the album', `${sim.albumSize} of 64`],
     ['Posts by hand', s.posts.toLocaleString()], ['Went viral', s.virals.toLocaleString()], ['Chips bought', s.chips.toLocaleString()], ['Earned in all', cash(s.earned)], ['Time at work', duration(s.time)],
   ].map(([name, value]) => element('tr', {}, element('td', {}, name), element('td', {}, String(value)))));
-  swap('menuBox', 'statsBox');
+  swapDialog('menuBox', 'statsBox');
 };
 function askPop() {
   const { gain } = sim;
@@ -399,7 +380,7 @@ function askPop() {
     const been = sim.stars.includes(k) || k === sim.site;
     return element('label', {}, input, element('b', {}, SITES[k].name), element('span', {}, can ? `${SITES[k].text}${been ? '' : ` Popping one here adds ${Math.round(STAR_PAY * 100)}% to all pay and training.`}` : `Opens after ${plural(SITES[k].open - 1, 'more bubble')}.`));
   }));
-  open('popBox');
+  openDialog('popBox');
 }
 $('popGo').onclick = () => {
   const site = document.querySelector('[name=site]:checked')?.value;
@@ -425,7 +406,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -462,7 +443,7 @@ const KEYS = {
     setSound(!sound.on);
     note(sound.on ? 'Sound is on' : 'Sound is off', '', 2);
   },
-  escape: () => open('menuBox'),
+  escape: () => openDialog('menuBox'),
 };
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || stopped) return;
@@ -481,10 +462,7 @@ document.addEventListener('keydown', e => {
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   sound.on = sim.settings.sound;
@@ -497,18 +475,10 @@ function use(next) {
   refresh();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5) return;
@@ -517,32 +487,20 @@ function passTime(seconds) {
   refresh();
   if (r.time < 120 || !r.money) return;
   write('awayText', `You were gone for ${duration(seconds)}. The machines made ${cash(r.money)} without you${r.models ? `, and trained ${plural(r.models, 'model')}` : ''}.${seconds > sim.fx.awayTime ? ` They stopped after ${Math.round(sim.fx.awayTime / 3600)} hours, when nobody pressed “still watching”.` : ''}`);
-  if (!dialogOpen()) open('awayBox');
+  if (!dialogOpen()) openDialog('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  // A page saves as it is left, and that can arrive here after a reload. It is not another tab.
-  if (!other || other.tab === TAB || !(other.saved > OPENED)) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
 
 let refreshIn = 0;
 let saveIn = 10;
-let clock = 0;
+let age = 0;
 // Moves the game on by hand, for tests.
 function advance(seconds) {
   sim.step(seconds);
@@ -555,10 +513,10 @@ function tick(dt) {
   const gap = (Date.now() - lastSeen) / 1000;
   lastSeen = Date.now();
   if (gap > 5) passTime(gap);
-  clock += dt;
+  age += dt;
   advance(dt);
-  hall.calm = still.matches;
-  hall.draw(sim, dt, clock);
+  hall.calm = calm.matches;
+  hall.draw(sim, dt, age);
   refreshMood();
   if ((refreshIn -= dt) <= 0) {
     refreshIn = 0.15;

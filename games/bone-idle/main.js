@@ -1,49 +1,32 @@
 // Input, panels, dialogs, saving, time away and the main loop.
 
-const TAB = Math.random().toString(36).slice(2);
-const OPENED = Date.now();
-const slot = new SaveSlot('bone-idle-save');
+slot = new SaveSlot('bone-idle-save');
 const sound = new Sound();
 const gallery = new Gallery($('gallery'));
 const bench = new Bench($('bench'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 let sim = null;
-let stopped = false;
 
 // ---------------------------------------------------------------- words and numbers
 
-const UNITS = ['', 'k', 'm', 'bn', 'tn', 'qd', 'qn', 'sx', 'sp', 'oc', 'no', 'dc'];
-function short(n) {
+function inShort(n) {
   if (n < 1000) return n > 0.05 && n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
-  const e = Math.floor(Math.log10(n) / 3 + 1e-9);
-  if (e >= UNITS.length) return n.toExponential(1).replace('e+', 'e');
-  const v = n / 1000 ** e;
-  return `${v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)}${UNITS[e]}`;
+  return compact(n);
 }
-const cash = n => `£${short(n)}`;
+const cash = n => `£${inShort(n)}`;
 // Costs are rounded up, so that a price is never shown as affordable when it is not.
 const price = n => cash(n < 1000 ? Math.ceil(n) : n);
 const duration = s => (s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : s < 360000 ? `${(s / 3600).toFixed(1).replace('.0', '')} h` : 'ages');
-const any = list => list[Math.floor(Math.random() * list.length)];
 const boneName = b => (b === 'plaster' ? 'Plaster' : BONES[kindOf(b)][partOf(b)]);
 const crazeName = k => (PARTS[k] ? `${PARTS[k]}s` : `${KINDS_OF_BONE[k].name.toLowerCase()} bones`);
 
 function note(title, text = '', seconds = 6, bad = false) {
-  const li = element('li', { className: bad ? 'bad' : '' }, element('b', {}, title), text);
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), seconds * 1000);
+  const line = notice([element('b', {}, title), text], seconds);
+  if (bad) line.className = 'bad';
 }
-const open = id => {
-  if (!$(id).open) $(id).showModal();
-};
 let letterLeft = 0;
 function letter(text, small, seconds = 6) {
   $('letter').replaceChildren(text, element('small', {}, small));
-  $('letter').classList.remove('new');
-  void $('letter').offsetWidth; // starts the animation again
-  $('letter').classList.add('new');
+  replay($('letter'), 'new');
   letterLeft = seconds;
 }
 function coin(text, from) {
@@ -91,7 +74,7 @@ function hear() {
       const brings = newWith(e.layer);
       note(`Layer ${e.layer}: ${name}`, `${says}${brings.length ? ` New: ${brings.join(', ')}.` : ''}`, 9);
       sound.play('layer');
-      if (e.end) open('endBox');
+      if (e.end) openDialog('endBox');
       save();
     }
   }
@@ -99,9 +82,6 @@ function hear() {
 
 // ---------------------------------------------------------------- the workbench
 
-const set = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 const level = doubt => (doubt >= 20 ? 'much' : doubt >= 10 ? 'some' : '');
 let queued = -1; // pressed while the last bone was still being glued
 const cards = ['A', 'S', 'D', 'F'].map((key, i) => {
@@ -150,10 +130,10 @@ function refreshCards() {
     const more = Math.round(w.wow) - Math.round(sim.wow);
     const plaster = card === 'plaster';
     c.img.src = boneUrl(card);
-    set(c.name, boneName(card));
+    setText(c.name, boneName(card));
     c.wow.replaceChildren(plaster ? 'No wow' : `+${more} `, element('small', {}, plaster ? '' : w.whole ? 'wow, whole!' : 'wow'));
     const risk = plaster || sim.bones.length ? w.doubt : 0;
-    set(c.doubt, `${Math.round(risk)}% doubt`);
+    setText(c.doubt, `${Math.round(risk)}% doubt`);
     c.b.className = `card ${level(risk)} ${w.craze ? 'craze' : ''}`;
     c.b.setAttribute('aria-disabled', full && !plaster);
     c.b.setAttribute('aria-label', plaster ? `Plaster, brings doubt down to ${Math.round(w.doubt)}%` : [boneName(card), `${more} more wow`, `${Math.round(risk)}% chance that it falls apart`, w.craze && 'in fashion', w.whole && 'completes the beast'].filter(Boolean).join(', '));
@@ -174,8 +154,8 @@ function refreshBench() {
   write('showPay', n ? `+${cash(sim.rush(beast.wow))}` : '–');
   write('showSays', !n ? 'Nothing on the bench' : !sim.fits(beast) ? 'One evening only: no plinth' : sim.show.length < sim.plinths ? 'Gets an empty plinth' : 'Takes the worst one’s plinth');
   const dug = sim.paper(beast.wow);
-  write('paperPay', !n || last ? '–' : sim.now.dig ? `+${duration(dug / sim.now.dig)}` : `+${short(dug)} dug`);
-  write('paperSays', last ? 'Nothing left to dig' : !n ? 'Nothing on the bench' : sim.now.dig ? 'of digging, at once' : `of ${short(sim.need)} to the next layer`);
+  write('paperPay', !n || last ? '–' : sim.now.dig ? `+${duration(dug / sim.now.dig)}` : `+${inShort(dug)} dug`);
+  write('paperSays', last ? 'Nothing left to dig' : !n ? 'Nothing on the bench' : sim.now.dig ? 'of digging, at once' : `of ${inShort(sim.need)} to the next layer`);
 }
 function refreshCraze() {
   if ($('craze').dataset.now !== String(sim.craze)) {
@@ -230,7 +210,7 @@ hint('town');
 Object.keys(TITLES).forEach(k => row('town', 'titles', k));
 for (const pane of ['rooms', 'trust', 'digs', 'ideas']) hint(pane);
 
-const percent = g => (Math.abs(g) < 0.0005 ? '+0%' : `+${g >= 9.995 ? short(g * 100) : (g * 100).toFixed(g < 0.0995 ? 1 : 0)}%`);
+const percent = g => (Math.abs(g) < 0.0005 ? '+0%' : `+${g >= 9.995 ? inShort(g * 100) : (g * 100).toFixed(g < 0.0995 ? 1 : 0)}%`);
 // What a row gives, in the figure that matters to it.
 function gives(r, q) {
   if (r.kind === 'plinths') return `+${q.n} on show`;
@@ -241,7 +221,7 @@ function gives(r, q) {
   if (r.kind === 'diggers') return sim.now.dig ? `${percent(then.dig / sim.now.dig - 1)} digging` : 'starts digging';
   return '';
 }
-const facts = { rooms: w => `Room for ${short(w.n * sim.fx.room)}. `, trust: w => `Trust for ${short(w.n * sim.fx.trust)}. `, diggers: w => `Digs ${short(w.n * sim.fx.dig)} a second. ` };
+const facts = { rooms: w => `Room for ${inShort(w.n * sim.fx.room)}. `, trust: w => `Trust for ${inShort(w.n * sim.fx.trust)}. `, diggers: w => `Digs ${inShort(w.n * sim.fx.dig)} a second. ` };
 // Shows a row, and says whether one of it can be bought.
 function refreshRow(r) {
   const wanted = r.kind !== 'ideas' || r.id;
@@ -252,12 +232,12 @@ function refreshRow(r) {
   const purse = r.kind === 'titles' ? sim.letters : sim.money;
   const q = sim.quote(r.kind, r.id, howMany(r.kind));
   r.b.setAttribute('aria-disabled', !(q.n && q.cost <= purse));
-  set(r.name, what.name);
+  setText(r.name, what.name);
   const n = r.kind === 'ideas' ? 0 : r.kind === 'plinths' ? sim.plinths : r.kind === 'helpers' ? sim.helpers : sim.owned(r.kind, r.id);
-  set(r.count, n ? String(n) : '');
-  set(r.text, `${facts[r.kind]?.(what) ?? ''}${what.text}`);
-  set(r.cost, q.n ? (r.kind === 'titles' ? plural(q.cost, 'letter') : price(q.cost)) : 'All');
-  set(r.extra, q.n ? `${q.n > 1 ? `${q.n}: ` : ''}${gives(r, q)}` : '');
+  setText(r.count, n ? String(n) : '');
+  setText(r.text, `${facts[r.kind]?.(what) ?? ''}${what.text}`);
+  setText(r.cost, q.n ? (r.kind === 'titles' ? plural(q.cost, 'letter') : price(q.cost)) : 'All');
+  setText(r.extra, q.n ? `${q.n > 1 ? `${q.n}: ` : ''}${gives(r, q)}` : '');
   return q.n > 0 && sim.quote(r.kind, r.id).cost <= purse;
 }
 function refreshShop() {
@@ -269,19 +249,19 @@ function refreshShop() {
   // Something for sale is only news in the last two tabs: elsewhere there always is.
   can.rooms = can.trust = can.digs = false;
   const { now } = sim;
-  write('stock', { rooms: `Room for ${short(now.room)}`, trust: `Trust for ${short(now.trust)}`, digs: `${short(now.dig)} dug a second` }[tab] ?? '');
+  write('stock', { rooms: `Room for ${inShort(now.room)}`, trust: `Trust for ${inShort(now.trust)}`, digs: `${inShort(now.dig)} dug a second` }[tab] ?? '');
   const next = sim.layer < LAST ? newWith(sim.layer + 1) : [];
   const soon = next.length ? `Layer ${sim.layer + 1} brings ${next.join(', ')}.` : '';
-  set(hints.rooms, `${now.draw > now.room ? 'People are turned away. ' : 'There is room to spare. '}${soon}`);
-  set(hints.trust, `Now enough for ${CLAIMS[now.safe].name.toLowerCase()} signs. ${soon}`);
-  set(hints.digs, soon);
-  set(hints.ideas, left.length ? 'Each lasts as long as this museum does.' : 'No ideas left. The next layer will have some.');
+  setText(hints.rooms, `${now.draw > now.room ? 'People are turned away. ' : 'There is room to spare. '}${soon}`);
+  setText(hints.trust, `Now enough for ${CLAIMS[now.safe].name.toLowerCase()} signs. ${soon}`);
+  setText(hints.digs, soon);
+  setText(hints.ideas, left.length ? 'Each lasts as long as this museum does.' : 'No ideas left. The next layer will have some.');
   const { gain, goal } = sim;
   const stale = sim.layer < goal;
-  set(awayTitle, `${TOWNS[sim.town].name}${gain ? ' is getting suspicious' : ''}`);
-  set(awaySays, !gain ? `Dig down to layer ${goal}. Then you can leave town with letters after your name, and spend them on titles that last.` : stale ? `Leave now for ${plural(gain, 'letter')}. You have been this deep before: layer ${goal} would pay far more.` : `Leave now for ${plural(gain, 'letter')}.${sim.layer < LAST ? ' Digging further makes more of them.' : ''}`);
+  setText(awayTitle, `${TOWNS[sim.town].name}${gain ? ' is getting suspicious' : ''}`);
+  setText(awaySays, !gain ? `Dig down to layer ${goal}. Then you can leave town with letters after your name, and spend them on titles that last.` : stale ? `Leave now for ${plural(gain, 'letter')}. You have been this deep before: layer ${goal} would pay far more.` : `Leave now for ${plural(gain, 'letter')}.${sim.layer < LAST ? ' Digging further makes more of them.' : ''}`);
   awayGo.setAttribute('aria-disabled', !gain);
-  set(hints.town, `${plural(sim.letters, 'letter')} to spend. Titles are for good.`);
+  setText(hints.town, `${plural(sim.letters, 'letter')} to spend. Titles are for good.`);
   if (gain && !stale) can.town = true;
   const shown = { rooms: true, trust: true, digs: true, ideas: sim.moves > 0 || sim.stats.earned > 60, town: sim.moves > 0 || sim.layer >= 3 };
   if (!shown[tab]) tab = 'rooms';
@@ -340,9 +320,9 @@ function refresh() {
 
   const full = now.draw > now.room;
   $('crowdDial').classList.toggle('full', full);
-  write('crowdNow', `${short(now.visitors)} of ${short(now.room)}`);
+  write('crowdNow', `${inShort(now.visitors)} of ${inShort(now.room)}`);
   $('crowdFill').style.transform = `scaleX(${Math.min(1, now.draw / now.room)})`;
-  write('crowdSays', full ? `${short(now.draw - now.room)} more in the queue` : 'Better beasts draw more');
+  write('crowdSays', full ? `${inShort(now.draw - now.room)} more in the queue` : 'Better beasts draw more');
   const claim = CLAIMS[sim.claim];
   const bad = now.load > now.trust;
   $('signDial').classList.toggle('bad', bad);
@@ -382,12 +362,12 @@ function tipText() {
 // ---------------------------------------------------------------- menus
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
-$('menu').onclick = () => open('menuBox');
+$('menu').onclick = () => openDialog('menuBox');
 const swap = (from, to) => {
   $(from).close();
-  open(to);
+  openDialog(to);
 };
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('bookOpen').onclick = () => {
   const n = Object.keys(sim.species).length;
   write('bookText', `${n} of 64 species invented. A species is a head, any limb and a tail: the first head and the first tail count. Together they add ${n}% to all pay, for good.`);
@@ -396,14 +376,14 @@ $('bookOpen').onclick = () => {
     const name = beastName([bones[0], bones[3]]);
     return sim.species[`${a} ${b}`] ? element('img', { src: beastUrl(bones), alt: name, title: name }) : element('i', { title: `${boneName(bones[0])} and ${boneName(bones[3]).toLowerCase()}` });
   })));
-  swap('menuBox', 'bookBox');
+  swapDialog('menuBox', 'bookBox');
 };
 $('lettersOpen').onclick = () => {
   const all = Object.keys(OBJECTIONS);
   const got = all.filter(k => sim.objections[k]);
   write('lettersText', `${got.length} of ${all.length} objections. Each bone that was one too many has its own, and adds 1% to all pay, for good.`);
   $('lettersList').replaceChildren(...all.map(k => (sim.objections[k] ? element('li', {}, element('img', { src: boneUrl(k), alt: boneName(k) }), element('span', {}, OBJECTIONS[k])) : element('li', { className: 'none' }, element('span'), element('span', {}, 'He has not written about this one yet.')))));
-  swap('menuBox', 'lettersBox');
+  swapDialog('menuBox', 'lettersBox');
 };
 $('statsOpen').onclick = () => {
   const s = sim.stats;
@@ -411,7 +391,7 @@ $('statsOpen').onclick = () => {
     ['Deepest layer', `${sim.top}, ${LAYERS[sim.top].name}`], ['Towns left in a hurry', sim.moves], ['Places with your picture on the wall', `${sim.stars.length} of ${Object.keys(TOWNS).length}`],
     ['Beasts finished', s.beasts.toLocaleString()], ['Beasts fallen apart', s.wrecks.toLocaleString()], ['Best beast', `wow ${Math.round(s.best)}`], ['Good visits by the Professor', s.visits.toLocaleString()], ['Scandals', s.scandals.toLocaleString()], ['Earned in all', cash(s.earned)], ['Time at work', duration(s.time)],
   ].map(([name, value]) => element('tr', {}, element('td', {}, name), element('td', {}, String(value)))));
-  swap('menuBox', 'statsBox');
+  swapDialog('menuBox', 'statsBox');
 };
 function askLeave() {
   const { gain } = sim;
@@ -426,7 +406,7 @@ function askLeave() {
     const been = sim.stars.includes(k) || k === sim.town;
     return element('label', {}, input, element('b', {}, TOWNS[k].name), element('span', {}, can ? `${TOWNS[k].text}${been ? '' : ` Leaving here one day adds ${Math.round(STAR_PAY * 100)}% to all pay and digging.`}` : `Opens after ${plural(TOWNS[k].open - 1 - sim.moves, 'more move')}.`));
   }));
-  open('leaveBox');
+  openDialog('leaveBox');
 }
 $('leaveGo').onclick = () => {
   const town = document.querySelector('[name=town]:checked')?.value;
@@ -453,7 +433,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -491,7 +471,7 @@ const KEYS = {
     setSound(!sound.on);
     note(sound.on ? 'Sound is on' : 'Sound is off', '', 2);
   },
-  escape: () => open('menuBox'),
+  escape: () => openDialog('menuBox'),
 };
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || stopped) return;
@@ -507,10 +487,7 @@ document.addEventListener('keydown', e => {
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   sound.on = sim.settings.sound;
@@ -524,18 +501,10 @@ function use(next) {
   refresh();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5) return;
@@ -544,32 +513,20 @@ function passTime(seconds) {
   refresh();
   if (r.time < 120 || !r.money) return;
   write('awayText', `You were gone for ${duration(seconds)}. The museum made ${cash(r.money)} without you${r.layers ? `, and dug down ${plural(r.layers, 'layer')}` : ''}.${seconds > sim.fx.awayTime ? ` It closed after ${Math.round(sim.fx.awayTime / 3600)} hours, when the last guide fell asleep.` : ''}`);
-  if (!dialogOpen()) open('awayBox');
+  if (!dialogOpen()) openDialog('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  // A page saves as it is left, and that can arrive here after a reload. It is not another tab.
-  if (!other || other.tab === TAB || !(other.saved > OPENED)) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
 
 let refreshIn = 0;
 let saveIn = 10;
-let clock = 0;
+let age = 0;
 // Moves the game on by hand, for tests.
 function advance(seconds) {
   sim.step(seconds);
@@ -582,12 +539,12 @@ function tick(dt) {
   const gap = (Date.now() - lastSeen) / 1000;
   lastSeen = Date.now();
   if (gap > 5) passTime(gap);
-  clock += dt;
+  age += dt;
   // The Professor waits while a dialog is open, and so does everything else.
   if (!dialogOpen()) advance(dt);
-  gallery.calm = bench.calm = still.matches;
-  gallery.draw(sim, dt, clock);
-  bench.draw(sim, dt, clock);
+  gallery.calm = bench.calm = calm.matches;
+  gallery.draw(sim, dt, age);
+  bench.draw(sim, dt, age);
   if ((letterLeft -= dt) <= 0 && $('letter').firstChild) $('letter').replaceChildren();
   if ((refreshIn -= dt) <= 0) {
     refreshIn = 0.15;

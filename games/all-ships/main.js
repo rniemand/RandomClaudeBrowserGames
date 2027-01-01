@@ -24,8 +24,6 @@ const store = () => slot.write(save, takeResults);
 const sound = new Sound();
 sound.on = save.sound;
 const art = new Art($('table'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 const newGame = () => new Game((Math.random() * 2 ** 32) >>> 0);
 let game = newGame();
 let playing = false; // false until the first game starts, and once a game is over
@@ -254,7 +252,7 @@ function advance(seconds) {
 function tick(dt) {
   clock += dt;
   if (playing && !dialogOpen()) advance(dt);
-  art.calm = still.matches;
+  art.calm = calm.matches;
   art.draw(game, dt, clock);
   refresh();
 }

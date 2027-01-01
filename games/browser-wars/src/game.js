@@ -8,7 +8,6 @@ const $ = s => document.querySelector(s),
     if (h != null) e.innerHTML = h;
     return e;
   };
-export const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const glyphs = {},
   GL = {
     attack: ['#6e2a22', 'M20 76 62 24l14-6-4 15-44 50zM14 66l20 18M24 78 12 88'],
@@ -1110,14 +1109,14 @@ export class Game {
     tx('#r-wood', String(Math.floor(P.wood)));
     tx('#r-sup', `${P.sup}/${P.cap}`);
     $('.res.sup').classList.toggle('short', P.sup >= P.cap);
-    tx('#clock', fmt(w.time));
+    tx('#clock', clock(w.time));
     const idle = w.units.filter(u => u.owner === 0 && u.def.role === 'worker' && !u.order).length;
     tx('#idle b', String(idle));
     $('#idle').classList.toggle('none', !idle);
     const cd = $('#countdown');
     cd.hidden = !w.countdown && !w.status;
     if (w.status) tx('#countdown', w.status);
-    else if (w.countdown) tx('#countdown', `${w.countdown.text} ${fmt(Math.max(0, w.countdown.t - w.time))}`);
+    else if (w.countdown) tx('#countdown', `${w.countdown.text} ${clock(Math.max(0, w.countdown.t - w.time))}`);
     const gs = w.objectives.map(o => o.text + o.done).join();
     if (gs !== this.goalSig || force) {
       this.goalSig = gs;

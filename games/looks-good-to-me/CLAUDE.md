@@ -13,7 +13,7 @@ The user asked for it in December 2026: an incremental about being an AI merging
 - `main.js`: input, panels, dialogs, the page between projects (`showSchool`), saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the text and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and `tools/rules.mjs`. No three.js.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. No three.js.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, notes and pictures.
 

@@ -14,7 +14,7 @@ Built in December 2026 on request. It takes the shape of the genre (classes, ran
 - `sound.js`, `main.js` (fingers, mouse, keys, dialogs, saving, loop), `style.css`.
 - `tools/balance.mjs`: the check. `tools/player.mjs`: simulated players. `tools/demo.js`: helpers for the console.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and, in the check, `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
 
 These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures, words and sound. The page gives orders through `sim.want` (go, foe, use, stand), `sim.push` (stick or WASD) and `sim.cast()`.
 

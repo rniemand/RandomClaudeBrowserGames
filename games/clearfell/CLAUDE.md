@@ -34,7 +34,7 @@ Turning and zooming: drag the sky, use two fingers, the right mouse button or th
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
@@ -44,7 +44,7 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 - `localStorage` key `clearfell-save`, version `SAVE_VERSION`. Saves every 10 s and when the page is hidden.
 - `Sim.load()` checks and limits every value, because saves can be pasted in. Missing upgrades and totals load as 0, so adding one is safe.
 - Felled trees are saved by index, and the globe is rebuilt from its seed. **Changing how `Globe` places trees, or a world's `count` or `size`, scrambles the current world in existing saves.**
-- An unreadable save is copied to `clearfell-save-unreadable`.
+- An unreadable save is copied to `clearfell-save-damaged`. Before January 2027 it was `clearfell-save-unreadable`, which may still be there.
 - Another tab taking over stops this one (`storage` event and the `tab` id).
 - Time away is really simulated, in small bites with `sim.quiet` set: 8 hours at half pace, improved by Night shift. The first five minutes count in full, and a clock that went backwards counts as none.
 - More has export, import and a confirmed reset.
@@ -58,7 +58,7 @@ From `shared/` it uses only `full-screen.js` and `pad.js`.
 
 - `sim.quiet` skips events and amber trees, and lets the crew take several swings in one step. Anything new that costs time per step also slows catching up after 8 to 28 hours away.
 - Clearing a world can happen in the middle of a chain of falling trees or a crew step, so check `this.cleared` or that `this.globe` is unchanged before going on.
-- The first animation frame can carry a slightly negative time step; `frame()` limits it to zero.
+- The panels are written with `update()`, which skips a value it has already written. `write()` in `shared/page.js` only does plain text.
 
 ## Status
 

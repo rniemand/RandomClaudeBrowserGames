@@ -99,7 +99,7 @@ class World {
     this.scene.add(this.sun, this.sun.target);
     this.wind = { value: 0 };
     this.quality = 1;
-    this.slow = 0;
+    this.tooSlow = pacer({ frame: 1 / 32, after: 3 });
     this.time = 0;
     this.sway = 0;
     this.garden();
@@ -122,10 +122,10 @@ class World {
     const far = 75, g = new THREE.PlaneGeometry(far * 2, far * 2, 190, 190).rotateX(-Math.PI / 2);
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
     const soil = pixels(i => 0.68 + FINE[i] * 0.26 + BROAD[i] * 0.14 - pit(i) * 0.2, { repeat: 95 }), bump = pixels(i => FINE[i], { data: true, repeat: 95 });
-    this.ground = put(this.scene, g, standard({ map: soil, bumpMap: bump, bumpScale: 3, roughness: 1, vertexColors: true }));
+    this.ground = put(this.scene, g, matter({ map: soil, bumpMap: bump, bumpScale: 3, roughness: 1, vertexColors: true }));
     this.ground.castShadow = false;
     this.scene.add(landmarks());
-    this.fence = new THREE.InstancedMesh(upright(worn(7.9, 30, 1.2, 0.25)), standard({ map: WOOD.clone(), color: 0xd2b48e, roughness: 0.95 }), 46);
+    this.fence = new THREE.InstancedMesh(upright(worn(7.9, 30, 1.2, 0.25)), matter({ map: WOOD.clone(), color: 0xd2b48e, roughness: 0.95 }), 46);
     this.fence.material.map.repeat.set(0.03, 0.09);
     for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, r = 60; pose(tmp.o, [Math.sin(a) * r, 13 + Math.sin(i * 7.3) * 0.7, Math.cos(a) * r], [1], [0, a, Math.sin(i * 3.1) * 0.008]); tmp.o.updateMatrix(); this.fence.setMatrixAt(i, tmp.o.matrix); }
     this.scene.add(this.fence);
@@ -136,7 +136,7 @@ class World {
     const col = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) { const v = 0.42 + p.getY(i) * 0.75; col.set([v, v, v], i * 3); }
     blade.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    this.grassStuff = standard({ side: THREE.DoubleSide, roughness: 0.62, vertexColors: true });
+    this.grassStuff = matter({ side: THREE.DoubleSide, roughness: 0.62, vertexColors: true });
     this.grassStuff.onBeforeCompile = s => {
       s.uniforms.uWind = this.wind;
       s.vertexShader = `uniform float uWind;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27;\ntransformed.z += position.y * position.y * (sin(uWind * 1.3 + ph) * 0.09 + sin(uWind * 2.9 + ph * 3.0) * 0.03);');
@@ -160,15 +160,15 @@ class World {
     stone.computeVertexNormals();
     const pebbles = [];
     for (let i = 0; i < 2600 && pebbles.length < 520; i++) { const a = fraction() * 6.283, r = 2 + fraction() * 28, x = Math.sin(a) * r, z = Math.cos(a) * r, on = this.path(x, z); if (on > 0.12 && on < 0.6 && clear(x, z, -0.4)) pebbles.push([x, z, 0.05 + fraction() ** 3 * 0.24]); }
-    const stones = new THREE.InstancedMesh(metric(stone), standard({ map: CLAY, bumpMap: CLAY_BUMP, roughness: 0.85 }), pebbles.length);
+    const stones = new THREE.InstancedMesh(metric(stone), matter({ map: CLAY, bumpMap: CLAY_BUMP, roughness: 0.85 }), pebbles.length);
     pebbles.forEach(([x, z, r], i) => { pose(tmp.o, [x, r * 0.25, z], [r], [0, fraction() * 6, 0]); tmp.o.updateMatrix(); stones.setMatrixAt(i, tmp.o.matrix); stones.setColorAt(i, tmp.c.set([0xb9b2a4, 0x9b958c, 0xc9b99b, 0x857f7a][i % 4])); });
     stones.castShadow = stones.receiveShadow = true;
     this.scene.add(stones);
     const petals = [], stalks = [], petal = new THREE.SphereGeometry(1, 5, 3);
     for (let i = 0; i < 18; i++) petals.push(tint(placed(petal, [Math.sin(i * 0.349) * 0.62, 0.02, Math.cos(i * 0.349) * 0.62], [0, i * 0.349, 0], [0.13, 0.025, 0.42]), 0xffffff));
     petals.push(tint(placed(DOT, [0, 0.04, 0], [], [0.27, 0.13, 0.27]), 0xf0b020));
-    this.flowers = new THREE.InstancedMesh(mergeGeometries(petals), standard({ vertexColors: true, roughness: 0.7 }), 90);
-    const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), standard({ color: 0x5f8a3c }), 90);
+    this.flowers = new THREE.InstancedMesh(mergeGeometries(petals), matter({ vertexColors: true, roughness: 0.7 }), 90);
+    const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), matter({ color: 0x5f8a3c }), 90);
     for (let i = 0; i < 90; i++) {
       const garden = i >= 46, a = garden ? 0 : i / 46 * 6.283 + fraction() * 0.1, r = 32.5 + fraction() * 9, x = Math.sin(a) * r, z = Math.cos(a) * r, h = 3 + fraction() * 4.5, size = 0.9 + fraction() * 0.8;
       stalks.push({ x, z, h, size, tilt: fraction() * 0.6 - 0.3, garden });
@@ -180,7 +180,7 @@ class World {
     this.flowers.castShadow = stem.castShadow = true;
     this.flowers.frustumCulled = stem.frustumCulled = false;
     this.scene.add(this.flowers, stem);
-    const cap = lathe([[0, 0.9], [0.5, 0.82], [0.95, 0.45], [1.08, 0.08], [0.95, 0], [0.2, 0.1]], 26), foot = standard({ color: 0xeee3cc, roughness: 0.8 }), red = standard({ color: 0xc23a2c, roughness: 0.35, side: THREE.DoubleSide }), spot = standard({ color: 0xf6efe0 });
+    const cap = lathe([[0, 0.9], [0.5, 0.82], [0.95, 0.45], [1.08, 0.08], [0.95, 0], [0.2, 0.1]], 26), foot = matter({ color: 0xeee3cc, roughness: 0.8 }), red = matter({ color: 0xc23a2c, roughness: 0.35, side: THREE.DoubleSide }), spot = matter({ color: 0xf6efe0 });
     for (const [x, z, h] of [[-9, -28, 2.6], [-7.2, -29, 1.5], [29.5, 6, 2.8], [28.5, 8.5, 1.7], [-22.5, 20.5, 2.4], [-21, 22.4, 3.4], [8.5, 29, 1.8]]) {
       put(this.scene, ROD, foot, [x, h / 2, z], [h * 0.13, h, h * 0.13]);
       put(this.scene, cap, red, [x, h * 0.86, z], [h * 0.52]);
@@ -237,7 +237,7 @@ class World {
 
   // ---- those who move ----
   actors() {
-    const { body, coat, arm, leg } = mouseParts(), n = 32, fur = standard({ vertexColors: true, roughness: 0.95 }), cloth = standard({ vertexColors: true, roughness: 0.9 });
+    const { body, coat, arm, leg } = mouseParts(), n = 32, fur = matter({ vertexColors: true, roughness: 0.95 }), cloth = matter({ vertexColors: true, roughness: 0.9 });
     const many = (g, m, count) => { const mesh = new THREE.InstancedMesh(g, m, count); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; this.scene.add(mesh); return mesh; };
     this.mice = { body: many(body, fur, n), coat: many(coat, cloth, n), arm: many(arm, fur, n * 2), leg: many(leg, fur, n * 2), hat: many(tint(metric(lathe([[0.22, 0], [0.22, 0.02], [0.16, 0.03], [0.145, 0.1], [0.09, 0.15], [0, 0.165]], 16).toNonIndexed()), 0xd8452f), cloth, 6) };
     for (let i = 0; i < n; i++) {
@@ -249,11 +249,11 @@ class World {
     }
     this.snail = snailModel();
     this.scene.add(this.snail);
-    this.ants = many(mergeGeometries([[0, 0, 0.06, 0.05], [0, 0.01, 0, 0.035], [0, 0, -0.08, 0.06]].map(([x, y, z, r]) => placed(BALL, [x, y, z], [], [r, r * 0.8, r * 1.25]))), standard({ color: 0x2a1a14, roughness: 0.25 }), 60);
+    this.ants = many(mergeGeometries([[0, 0, 0.06, 0.05], [0, 0.01, 0, 0.035], [0, 0, -0.08, 0.06]].map(([x, y, z, r]) => placed(BALL, [x, y, z], [], [r, r * 0.8, r * 1.25]))), matter({ color: 0x2a1a14, roughness: 0.25 }), 60);
     this.ants.count = 0;
     // Your own paws, under the stack.
     this.paws = [-1, 1].map(s => {
-      const g = new THREE.Group(), furry = standard({ color: 0xa98262, roughness: 0.95 }), pad = standard({ color: 0xe7a79a, roughness: 0.6 });
+      const g = new THREE.Group(), furry = matter({ color: 0xa98262, roughness: 0.95 }), pad = matter({ color: 0xe7a79a, roughness: 0.6 });
       put(g, BALL, furry, [0, 0, 0.16], [0.055, 0.05, 0.2]);
       put(g, BALL, pad, [0, 0.005, -0.04], [0.06, 0.035, 0.065]);
       for (let i = -1; i <= 1; i++) put(g, BALL, pad, [i * 0.036, 0.012, -0.1], [0.017, 0.017, 0.035]);
@@ -322,8 +322,8 @@ class World {
     return { x: v.x, y: v.y, z: v.z };
   }
   onScreen(x, y, z) {
-    const v = tmp.v.set(x, y, z).project(this.camera);
-    return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 ? [v.x / 2 + 0.5, 0.5 - v.y / 2] : null;
+    const at = onScreen(tmp.v.set(x, y, z), this.camera, { w: 1, h: 1 });
+    return !at.behind && at.x > 0 && at.x < 1 && at.y > 0 && at.y < 1 ? [at.x, at.y] : null;
   }
   eyes(sim, dt) {
     const m = sim.me, c = this.camera;
@@ -505,7 +505,7 @@ class World {
     // Never so near that its basket fills the screen.
     const ax = a[0] - m.x, az = a[1] - m.z, off = Math.hypot(ax, az) || 1;
     if (off < 3) { a[0] = m.x + ax / off * 3; a[1] = m.z + az / off * 3; }
-    const stretch = 1 + Math.sin(this.time * 6) * 0.05 * Math.min(1, Math.max(0, d - 1.1));
+    const stretch = 1 + Math.sin(this.time * 6) * 0.05 * clamp(d - 1.1);
     const heap = sim.sites.reduce((y, s) => Math.max(y, s.done ? 0 : s.mound(a[0], a[1])), 0);
     this.snail.position.set(a[0], (this.snail.position.y || 0) + (heap - (this.snail.position.y || 0)) * Math.min(1, dt * 6), a[1]);
     this.snail.rotation.y = a[2];
@@ -565,9 +565,7 @@ class World {
   }
   // Gives up some sharpness, and then shadows, if the machine cannot keep up.
   pace(dt) {
-    this.slow = dt > 1 / 32 ? this.slow + dt : Math.max(0, this.slow - dt * 0.5);
-    if (this.slow < 3) return;
-    this.slow = 0;
+    if (!this.tooSlow(dt)) return;
     if (this.quality > 0.55) { this.quality -= 0.15; this.resize(); } else if (this.renderer.shadowMap.enabled) {
       this.renderer.shadowMap.enabled = false;
       this.sun.castShadow = false;

@@ -26,7 +26,7 @@ class World {
     this.size = { w: 1, h: 1 };
     this.time = 0;
     this.v = new THREE.Vector3();
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calm = calm.matches;
     this.puffs = Array.from({ length: PUFFS }, () => {
       const m = new THREE.Mesh(LUMP, new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, depthWrite: false }));
       m.visible = false;
@@ -115,8 +115,7 @@ class World {
   }
   // Where a spot on the map is on the screen, in pixels.
   spot(x, y, height) {
-    this.v.set(x, height, y).project(this.camera);
-    return { x: (this.v.x + 1) / 2 * this.size.w, y: (1 - this.v.y) / 2 * this.size.h };
+    return onScreen(this.v.set(x, height, y), this.camera, this.size);
   }
   arrangeStops() {
     const { w, h } = this.size;
@@ -157,9 +156,7 @@ class World {
     if (e.type === 'bump') for (let i = 0; i < 16; i++) this.puff(e.x + Math.random() - 0.5, e.y + Math.random() - 0.5, 0.6 + Math.random(), { size: 0.7, life: 2 + Math.random(), color: i % 3 ? 0xf4f1ea : 0x9a938c, spread: 2 });
     if (e.type === 'home' && e.prompt) {
       const s = this.stops.find(q => q.n === e.node);
-      s.el.classList.remove('cheer');
-      void s.el.offsetWidth; // starts the animation again
-      s.el.classList.add('cheer');
+      replay(s.el, 'cheer');
     }
   }
 
@@ -182,7 +179,7 @@ class World {
   }
   drawBadge(el, t) {
     const left = 1 - (this.shift.time - t.due) / t.allowed;
-    el.style.setProperty('--left', Math.min(1, Math.max(0, left)).toFixed(3));
+    el.style.setProperty('--left', clamp(left).toFixed(3));
     el.classList.toggle('late', left <= 0);
     el.classList.toggle('soon', left > 0 && left < 0.3);
   }

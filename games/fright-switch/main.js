@@ -2,9 +2,7 @@
 
 const sound = new Sounds();
 sound.listen();
-const PLAYER = 'fright-switch-player';
 let player = 1;
-let slot;
 let save;
 let room = null; // The room on the screen, or null at the house.
 let board;
@@ -21,7 +19,6 @@ let wasOn = '';
 
 const store = () => slot.write(save, other => takeStars(save, other));
 const wait = ms => new Promise(done => setTimeout(done, ms));
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const low = ch => PARTS[ch].name.toLowerCase();
 
 function choosePlayer(n) {
@@ -31,7 +28,7 @@ function choosePlayer(n) {
   if (data && data.version !== 1) slot.keepDamaged(data);
   save = loadSave(data);
   sound.setOn(save.sound);
-  try { localStorage.setItem(PLAYER, n); } catch { /* blocked: ask again next time */ }
+  rememberPlayer('fright-switch', n);
   showHome();
 }
 
@@ -45,12 +42,7 @@ function showHome() {
   room = null;
   $('home').hidden = false;
   $('work').hidden = true;
-  $('players').replaceChildren(...[1, 2, 3].map(n => {
-    const b = element('button', {}, `Player ${n}`);
-    b.ariaPressed = n === player;
-    b.onclick = () => choosePlayer(n);
-    return b;
-  }));
+  $('players').replaceChildren(...playerButtons(player, choosePlayer));
   // The hall is at the bottom, as in a house. For a keyboard it still comes first.
   $('floors').replaceChildren(...FLOORS.map((floor, f) => {
     const row = element('div', { className: 'floor' }, element('p', {}, element('b', {}, floor.name), ` ${floor.about}`));
@@ -137,7 +129,7 @@ function draw() {
       const ends = across ? `M${x - 50} ${y}h14M${x + 50} ${y}h-14` : `M${x} ${y - 50}v14M${x} ${y + 50}v-14`;
       const shape = kind === 'wire' ? d : kind === 'gadget' ? (across ? `M${x - 50} ${y}h26M${x + 50} ${y}h-26` : `M${x} ${y - 50}v26M${x} ${y + 50}v-26`) : ends;
       wires.push(`<path d="${shape}" class="wire${mine ? ' mine' : ''}"/>`);
-      if (Math.abs(flow) > 0.005 && kind === 'wire') wires.push(`<path d="${d}" class="flow${flow < 0 ? ' back' : ''}" style="animation-duration:${Math.min(2.5, Math.max(0.12, 0.12 / Math.abs(flow))).toFixed(2)}s"/>`);
+      if (Math.abs(flow) > 0.005 && kind === 'wire') wires.push(`<path d="${d}" class="flow${flow < 0 ? ' back' : ''}" style="animation-duration:${clamp(0.12 / Math.abs(flow), 0.12, 2.5).toFixed(2)}s"/>`);
       if (kind !== 'wire') {
         const turn = (across ? 0 : -90) + (ch === 'b' ? 180 : 0);
         const upright = across || kind === 'gadget' || kind === 'battery';
@@ -259,7 +251,7 @@ $('board').addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   const at = toBoard(e);
   Object.assign(drag, { on: true, moved: false, at, id: e.pointerId, nail: held === '*' && !room.guess ? nearNail(at, 0.5) : null });
-  $('board').setPointerCapture(e.pointerId);
+  grab($('board'), e.pointerId);
 });
 $('board').addEventListener('pointermove', e => {
   if (!drag.on || busy || e.pointerId !== drag.id) return;
@@ -443,7 +435,7 @@ $('yes').onclick = () => {
   $('sure').close();
   showHome();
 };
-document.querySelectorAll('dialog .close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+closeButtons();
 document.querySelectorAll('.soundButton').forEach(b => {
   b.onclick = () => {
     save.sound = !save.sound;
@@ -457,9 +449,7 @@ window.addEventListener('pagehide', () => {
   store();
 });
 
-let last = 1;
-try { last = Number(localStorage.getItem(PLAYER)); } catch { /* blocked */ }
-choosePlayer([1, 2, 3].includes(last) ? last : 1);
+choosePlayer(lastPlayer('fright-switch'));
 
 // ---- controller ----
 usePad({ x: ['#go', 'Let them in'], y: ['#help', 'Help'], b: null, start: null });

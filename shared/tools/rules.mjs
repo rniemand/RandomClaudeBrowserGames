@@ -8,6 +8,8 @@
 //                                       top-level names are wanted. A name that does not exist is an error.
 //                                       Paths are relative to the script that calls it.
 // check(ok, what)                       stops with the message `what` unless `ok`.
+// same(a, b)                            true if two lumps of plain data are alike.
+// mean(list), median(list)              0 for an empty list, and the upper one of two in the middle.
 //
 // To play many games at once, let the script start copies of itself. Everything passed must be plain data.
 //
@@ -26,6 +28,10 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 export function check(ok, what) {
   if (!ok) throw new Error(what);
 }
+
+export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
+export const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 
 export function loadRules(from, ...files) {
   const code = files.map(file => readFileSync(new URL(file, from), 'utf8')).join('\n');

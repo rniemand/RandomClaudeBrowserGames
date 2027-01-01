@@ -1,28 +1,12 @@
 // Undertow: input, the control panel, playing turns back, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'undertow-save';
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+const slot = new SaveSlot('undertow-save');
 const STATION_KEYS = ['q', 'w', 'e', 't', 'y', 'u', 'i'];
 
 // ---------------------------------------------------------------- saving
 
 // `ranks` is the hardest rank open to each boat. `reached` is the furthest zone ever seen, and decides which boats are open.
 const save = { version: 1, sound: true, boat: 'dogfish', rank: 0, ranks: {}, reached: 0, deepest: 0, dives: 0, wins: 0, helped: false, run: null };
-function readSave() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-    return text ? JSON.parse(text) : null;
-  } catch {
-    // Blocked storage leaves no text. Anything else is damaged, so a copy is kept.
-    if (text) keepDamaged(text);
-    return null;
-  }
-}
-function keepDamaged(text) {
-  try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
-}
 // Takes the lasting results from stored data, checking each and keeping the better one.
 function takeResults(data) {
   const best = (k, high) => { if (Number.isInteger(data?.[k]) && data[k] >= 0 && data[k] <= high) save[k] = Math.max(save[k], data[k]); };
@@ -37,8 +21,8 @@ function takeResults(data) {
 }
 const isOpen = id => save.reached > (BOATS[id].unlock ?? -1);
 function loadSave() {
-  const data = readSave();
-  if (!data || typeof data !== 'object') return;
+  const data = slot.read();
+  if (!data) return;
   save.sound = data.sound !== false;
   save.helped = data.helped === true;
   takeResults(data);
@@ -46,18 +30,10 @@ function loadSave() {
   if (Number.isInteger(data.rank) && data.rank >= 0) save.rank = Math.min(data.rank, save.ranks[save.boat] || 0);
   if (data.run) {
     if (Game.load(data.run)) save.run = data.run;
-    else keepDamaged(JSON.stringify(data));
+    else slot.keepDamaged(data);
   }
 }
-function store() {
-  // Another tab may have got further since.
-  takeResults(readSave());
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {
-    // Storage can be full or blocked; the game still plays.
-  }
-}
+const store = () => slot.write(save, takeResults);
 
 // ---------------------------------------------------------------- state
 
@@ -78,7 +54,6 @@ let note = ''; // a message that replaces the usual hint until the next action
 let plates = [];
 let cubes = [];
 
-const write = (id, text) => { const el = $(id); if (el.textContent !== text) el.textContent = text; };
 
 // ---------------------------------------------------------------- playing events back
 
@@ -173,9 +148,7 @@ function float(foe, text, look = '') {
 }
 function call(text) {
   write('call', text);
-  $('call').classList.remove('on');
-  void $('call').offsetWidth;
-  $('call').classList.add('on');
+  replay($('call'), 'on');
 }
 
 // ---------------------------------------------------------------- the end of a dive
@@ -353,7 +326,7 @@ function hold(el, i) {
   el.onpointerdown = e => {
     if (e.button || theirs || !canPick(i)) return;
     from = [e.clientX, e.clientY];
-    el.setPointerCapture(e.pointerId);
+    grab(el, e.pointerId);
   };
   const over = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.station');
   el.onpointermove = e => {
@@ -676,7 +649,7 @@ function setSound(on) {
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, () => sound.start(), { capture: true });
 
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || document.querySelector('dialog[open]')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || dialogOpen()) return;
   const key = e.key.toLowerCase();
   if (key === 'm') { setSound(!save.sound); return; }
   if (screen === 'title' || !game) return;
@@ -701,16 +674,8 @@ document.addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- main loop
 
-let lastTime = performance.now();
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
-  lastTime = now;
-  tick(dt);
-}
 function tick(dt) {
-  if (game && !document.querySelector('dialog[open]')) pump(dt);
+  if (game && !dialogOpen()) pump(dt);
   world.draw(dt);
   if (screen === 'dive') placePlates();
 }
@@ -718,11 +683,11 @@ new ResizeObserver(() => world.resize()).observe($('stage'));
 
 drawSound();
 toTitle();
-requestAnimationFrame(frame);
+runLoop(tick);
 
 // ---- controller ----
 usePad({
-  play: () => screen !== 'title' && !document.querySelector('dialog[open]'),
+  play: () => screen !== 'title' && !dialogOpen(),
   x: ['KeyR', 'Roll again'],
   y: ['Enter', 'End the turn'],
   lb: ['KeyA', 'Aim at the next one'],

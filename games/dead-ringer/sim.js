@@ -6,7 +6,7 @@ const LEVEL_MAX = 60, BAG = 35, STASH = 56, TOLL_LEVELS = 16, TOLL_MAX = 9, FLAS
 const TAU = Math.PI * 2;
 const foeLife = l => 18 * 1.19 ** Math.min(l - 1, 14) * 1.16 ** Math.max(0, l - 15);
 // The last floors of the First Toll bite a little harder, when heroes have found their feet.
-const foeHurt = l => 7.5 * 1.112 ** (l - 1) * (1 + 0.055 * Math.min(8, Math.max(0, l - 7)));
+const foeHurt = l => 7.5 * 1.112 ** (l - 1) * (1 + 0.055 * clamp(l - 7, 0, 8));
 const foeXp = l => 10 * 1.15 ** (l - 1);
 const needXp = l => Math.round(foeXp(l) * (12 + l * 2.6));
 const angleTo = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
@@ -26,14 +26,13 @@ function newHero(cls, chance = Math.random) {
 }
 
 // Checks a stored item or hero, and returns it or null. Unknown fields are left out.
-const wholeIn = (v, low, high, or) => (Number.isInteger(v) && v >= low && v <= high ? v : or);
 function reviveItem(d, cls) {
   if (!d || typeof d !== 'object' || !SLOTS[d.slot]) return null;
   const kind = d.slot === 'weapon' ? d.kind : d.slot;
   if (!BASES[kind] || (d.slot === 'weapon' && !WEAPONS[kind]) || (cls && d.slot === 'weapon' && !CLASSES[cls].weapons.includes(kind)) || !Array.isArray(d.mods)) return null;
   if (d.legend !== undefined && LEGENDS[d.legend]?.slot !== d.slot) return null;
-  const item = { slot: d.slot, kind, tier: wholeIn(d.tier, 0, TIERS.length - 1, 0), level: wholeIn(d.level, 1, 200, 1), rarity: wholeIn(d.rarity, 0, 3, 0), up: wholeIn(d.up, 0, UP_MAX, 0) };
-  item.mods = d.mods.filter(m => m && MODS[m.k] && Number.isFinite(m.v) && m.v > 0 && (m.k !== 'skill' || wholeIn(m.s, 0, 5, -1) >= 0)).slice(0, 6).map(m => (m.k === 'skill' ? { k: m.k, s: m.s, v: m.v } : { k: m.k, v: m.v }));
+  const item = { slot: d.slot, kind, tier: wholeOr(d.tier, 0, TIERS.length - 1, 0), level: wholeOr(d.level, 1, 200, 1), rarity: wholeOr(d.rarity, 0, 3, 0), up: wholeOr(d.up, 0, UP_MAX, 0) };
+  item.mods = d.mods.filter(m => m && MODS[m.k] && Number.isFinite(m.v) && m.v > 0 && (m.k !== 'skill' || wholeOr(m.s, 0, 5, -1) >= 0)).slice(0, 6).map(m => (m.k === 'skill' ? { k: m.k, s: m.s, v: m.v } : { k: m.k, v: m.v }));
   if (d.slot === 'weapon') item.hit = Number.isFinite(d.hit) && d.hit > 0 ? d.hit : 8;
   else if (Number.isFinite(d.armour) && d.armour > 0) item.armour = d.armour;
   if (d.legend) item.legend = d.legend;
@@ -45,23 +44,23 @@ function reviveItem(d, cls) {
 function reviveHero(d) {
   if (!d || typeof d !== 'object' || !Object.hasOwn(CLASSES, d.cls)) return null;
   const hero = newHero(d.cls), cls = CLASSES[d.cls];
-  hero.lvl = wholeIn(d.lvl, 1, LEVEL_MAX, 1);
+  hero.lvl = wholeOr(d.lvl, 1, LEVEL_MAX, 1);
   hero.xp = Number.isFinite(d.xp) && d.xp >= 0 ? d.xp : 0;
-  for (const k of ['gold', 'kills', 'deaths', 'beaten']) hero[k] = wholeIn(d[k], 0, Number.MAX_SAFE_INTEGER, 0);
+  for (const k of ['gold', 'kills', 'deaths', 'beaten']) hero[k] = wholeOr(d[k], 0, Number.MAX_SAFE_INTEGER, 0);
   for (const k of ['time', 'luck']) hero[k] = Number.isFinite(d[k]) && d[k] >= 0 ? d[k] : 0;
-  hero.top = wholeIn(d.top, 1, TOLL_MAX, 1);
-  hero.toll = wholeIn(d.toll, 1, hero.top, 1);
-  hero.downed = wholeIn(d.downed, 0, FLOORS.length, 0);
-  hero.deep = wholeIn(d.deep, 0, LAST, 0);
+  hero.top = wholeOr(d.top, 1, TOLL_MAX, 1);
+  hero.toll = wholeOr(d.toll, 1, hero.top, 1);
+  hero.downed = wholeOr(d.downed, 0, FLOORS.length, 0);
+  hero.deep = wholeOr(d.deep, 0, LAST, 0);
   // Before version 2 there were five floors. The Foundry was the fourth and the Belfry the fifth.
   if (d.v !== 2) {
     hero.downed = [0, 1, 2, 3, 5, 8][hero.downed] ?? 0;
     hero.deep = [0, 1, 2, 4, 7][hero.deep] ?? 0;
   }
-  hero.right = wholeIn(d.right, 1, 5, 1);
+  hero.right = wholeOr(d.right, 1, 5, 1);
   let spent = 0;
   for (const t of [...cls.skills, ...cls.traits]) {
-    const n = wholeIn(d.ranks?.[t.id], 0, RANK_MAX, 0);
+    const n = wholeOr(d.ranks?.[t.id], 0, RANK_MAX, 0);
     if (n && spent + n <= hero.lvl - 1) { hero.ranks[t.id] = n; spent += n; }
   }
   for (const s of cls.skills) if (d.twist?.[s.id] === 0 || d.twist?.[s.id] === 1) hero.twist[s.id] = d.twist[s.id];
@@ -72,12 +71,12 @@ function reviveHero(d) {
   hero.melted = ids(d.melted, id => Object.hasOwn(LEGENDS, id) && !LEGENDS[id].set && (LEGENDS[id].for ?? d.cls) === d.cls);
   hero.lit = ids(d.lit, id => hero.melted.includes(id)).slice(0, POT);
   hero.saved = ids(d.saved, id => Object.hasOwn(LOST, id));
-  hero.night = wholeIn(d.night, 0, 999, 0);
+  hero.night = wholeOr(d.night, 0, 999, 0);
   if (typeof d.brew === 'string' && Object.hasOwn(BREWS, d.brew)) hero.brew = d.brew;
-  if (Array.isArray(d.jobs)) hero.jobs = d.jobs.filter(j => j && Object.hasOwn(JOBS, j.k) && wholeIn(j.n, 1, 99, 0) && (j.k !== 'kill' || (Object.hasOwn(FOES, j.foe) && !FOES[j.foe].boss))).slice(0, 3).map(j => ({ k: j.k, n: j.n, got: wholeIn(j.got, 0, j.n, 0), ...(j.k === 'kill' ? { foe: j.foe } : {}) }));
+  if (Array.isArray(d.jobs)) hero.jobs = d.jobs.filter(j => j && Object.hasOwn(JOBS, j.k) && wholeOr(j.n, 1, 99, 0) && (j.k !== 'kill' || (Object.hasOwn(FOES, j.foe) && !FOES[j.foe].boss))).slice(0, 3).map(j => ({ k: j.k, n: j.n, got: wholeOr(j.got, 0, j.n, 0), ...(j.k === 'kill' ? { foe: j.foe } : {}) }));
   for (const [id, { kit }] of Object.entries(COMPANIONS)) for (const slot of kit) { const item = reviveItem(d.mates?.[id]?.[slot]); if (item?.slot === slot) (hero.mates[id] ??= {})[slot] = item; }
   if (typeof d.mate === 'string' && Object.hasOwn(COMPANIONS, d.mate) && canCome(hero, d.mate)) hero.mate = d.mate;
-  if (d.day && /^\d{4}-\d\d-\d\d$/.test(d.day.d)) hero.day = { d: d.day.d, best: wholeIn(d.day.best, 0, 999, 0), paid: d.day.paid === true };
+  if (d.day && /^\d{4}-\d\d-\d\d$/.test(d.day.d)) hero.day = { d: d.day.d, best: wholeOr(d.day.best, 0, 999, 0), paid: d.day.paid === true };
   if (typeof d.mode === 'string' && Object.hasOwn(MODES, d.mode)) hero.mode = d.mode;
   // Heroes from before there was news know the village already.
   hero.heard = Array.isArray(d.heard) ? ids(d.heard, id => NEWS.some(n => n.id === id)) : NEWS.filter(n => !n.fresh && n.when(hero)).map(n => n.id);
@@ -180,7 +179,7 @@ class Sim {
     const first = c.pick(all.filter(id => (FOES[id].pack ?? 1) >= 1)), foes = [first, ...c.shuffle(all.filter(id => id !== first)).slice(0, 3)];
     const twists = c.shuffle(Object.keys(TWISTS)).slice(0, 1 + NIGHT.more.filter(n => depth >= n).length);
     // Every tenth floor belongs to the Ringer.
-    return { day, base, seed: day ? hash(of) % 1e6 : this.seed, level: Math.max(1, Math.min(190, (day ? base : NIGHT.level) + NIGHT.step * depth)), depth, floor, foes, twists, boss: depth % 10 ? FLOORS[c.upTo(LAST)].boss : FLOORS[LAST].boss };
+    return { day, base, seed: day ? hash(of) % 1e6 : this.seed, level: clamp((day ? base : NIGHT.level) + NIGHT.step * depth, 1, 190), depth, floor, foes, twists, boss: depth % 10 ? FLOORS[c.upTo(LAST)].boss : FLOORS[LAST].boss };
   }
   furnish(f) {
     const night = f === 'night' ? this.planNight(this.nightAt) : null, key = f;

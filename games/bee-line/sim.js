@@ -342,7 +342,7 @@ class Flight {
       else {
         a.z += (this.scroll + k.speed * (this.boss ? 2.4 : 1)) * dt * (a.slow > 0 ? 0.6 : 1);
         // Ants turn towards the swarm once they are close.
-        if (a.kind === 'ant' && a.z > -9 && a.z < this.z) a.x += Math.max(-1, Math.min(1, left - a.x)) * 1.1 * dt;
+        if (a.kind === 'ant' && a.z > -9 && a.z < this.z) a.x += clamp(left - a.x, -1, 1) * 1.1 * dt;
       }
       const key = Math.round(a.x) * 1000 + Math.round(a.z);
       const list = cells.get(key);
@@ -606,7 +606,7 @@ class Flight {
       if (b.turn++ % 3 < 2) {
         // Its tongue: straight down the path, at where the swarm is.
         b.act = 'tongue';
-        b.goal = Math.max(-4, Math.min(4, this.x));
+        b.goal = clamp(this.x, -4, 4);
         this.strip(this.x, 1.25, 0.95, { by: 'tongue' });
         b.wait = 1.9 * hurry;
       } else {
@@ -624,7 +624,7 @@ class Flight {
       if (what < 2) {
         // A row of stings with one way through.
         b.act = 'row';
-        const gap = Math.max(-5, Math.min(5, this.x + c.between(-3, 3)));
+        const gap = clamp(this.x + c.between(-3, 3), -5, 5);
         for (let x = -7; x <= 7; x += 0.7) if (Math.abs(x - gap) > 1.3) this.stings.push({ x, z: b.z + 1, vx: 0, vz: 8.5 });
         b.wait = 1.9 * hurry;
       } else {
@@ -709,7 +709,7 @@ class Pilot {
   value(x, line) {
     const f = this.flight, n = f.bees.length;
     const W = line ? (f.abreast - 1) * 0.17 + 0.25 : 0.36 * Math.sqrt(n) + 0.2;
-    const share = (at, half) => Math.max(0, Math.min(1, (Math.min(x + W, at + half) - Math.max(x - W, at - half)) / (2 * W)));
+    const share = (at, half) => clamp((Math.min(x + W, at + half) - Math.max(x - W, at - half)) / (2 * W));
     let good = -Math.abs(x - f.x) * 0.12 - (line === f.line ? 0 : 0.6);
     const soon = (z, speed, far = 1.7) => {
       const t = (f.z - z) / Math.max(1, speed);

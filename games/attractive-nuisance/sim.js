@@ -102,7 +102,6 @@ const GOLDS = {
 
 // ---------------------------------------------------------------- small helpers
 
-const limit = (v, low, high) => Math.min(high, Math.max(low, v));
 const around = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 for (const k in THINGS) {
   const t = THINGS[k];
@@ -325,7 +324,7 @@ class Sim {
   add(kind, x, y, state = 'fall') {
     const t = THINGS[kind];
     const it = {
-      kind, t, r: t.r, x: limit(x, 4 + t.r, this.where.width - 4 - t.r), y: 0, state, loose: 0, vx: 0, vy: 0,
+      kind, t, r: t.r, x: clamp(x, 4 + t.r, this.where.width - 4 - t.r), y: 0, state, loose: 0, vx: 0, vy: 0,
       tilt: (this.chance() - 0.5) * 2.4, born: this.time, shiny: this.chance() < this.fx.shiny, depth: 0, shake: 0, fuse: t.fuse ?? 0, carried: 0,
       rest: t.r * (0.35 + 0.6 * this.chance()),
     };
@@ -472,9 +471,9 @@ class Sim {
     const up = this.target.y < m.y;
     most *= 1 - fx.drag * Math.min(1, heavy) * (up ? 1 : 0.4);
     if (heavy > 1) most *= 0.8;
-    let dx = limit(this.target.x, 6, this.where.width - 6) - m.x;
+    let dx = clamp(this.target.x, 6, this.where.width - 6) - m.x;
     const floor = this.bed(m.x) - MAGNET + 1;
-    let dy = limit(this.target.y, this.surface - 9, floor) - m.y;
+    let dy = clamp(this.target.y, this.surface - 9, floor) - m.y;
     const far = Math.hypot(dx, dy);
     const want = Math.min(most, far * 9);
     if (far > 0.01) {
@@ -494,7 +493,7 @@ class Sim {
     }
     // The clump swings behind the magnet.
     m.spin += (-m.swing * 26 - m.spin * 3.4 + ((m.vx - before) / Math.max(dt, 1e-3)) * 0.012) * dt;
-    m.swing = limit(m.swing + m.spin * dt, -0.6, 0.6);
+    m.swing = clamp(m.swing + m.spin * dt, -0.6, 0.6);
     this.place3(m);
 
     if (heavy > 1) {
@@ -649,7 +648,7 @@ class Sim {
         it.vy += (sinks - it.vy) * (1 - Math.exp(-dt * 4));
         it.vx *= Math.exp(-dt * 2);
         const wet = it.y < this.surface;
-        it.x = limit(it.x + it.vx * dt, 4 + it.r, this.where.width - 4 - it.r);
+        it.x = clamp(it.x + it.vx * dt, 4 + it.r, this.where.width - 4 - it.r);
         it.y += it.vy * dt;
         if (wet && it.y >= this.surface) this.events.push({ type: 'splash', x: it.x });
         const rest = this.bed(it.x) - it.rest;
@@ -686,7 +685,7 @@ class Sim {
     it.state = 'stuck';
     it.stuckAt = this.time;
     it.carried = 0;
-    m.spin += limit((-dx * it.t.kg) / Math.max(this.fx.lift, 1) / 14, -0.6, 0.6);
+    m.spin += clamp((-dx * it.t.kg) / Math.max(this.fx.lift, 1) / 14, -0.6, 0.6);
     this.stuck.push(it);
     this.events.push({ type: 'stick', it, count: this.stuck.length });
   }
@@ -898,14 +897,14 @@ class Sim {
   }
   pullPlug(dt) {
     const m = this.magnet;
-    const up = this.held ? limit((this.plugY - this.target.y) / 30, -0.5, 1) : 0.6;
+    const up = this.held ? clamp((this.plugY - this.target.y) / 30, -0.5, 1) : 0.6;
     // Pulling well to one side lets go.
     if (this.held && Math.abs(this.target.x - this.plug.x) > 40) {
       this.plug.held = 0;
       this.plug.rest = this.time + 1.5;
       return;
     }
-    this.plug.held = limit(this.plug.held + up * dt * 0.42, 0.01, 1);
+    this.plug.held = clamp(this.plug.held + up * dt * 0.42, 0.01, 1);
     m.x = this.plug.x + Math.sin(this.time * 34) * 0.7 * this.plug.held;
     m.y = this.plugY - MAGNET - 7 * this.plug.held;
     if (this.plug.held >= 1) this.unplug();
@@ -1139,7 +1138,7 @@ class Sim {
     for (const k in HANDS) this.hands[k] = whole(own(d.hands, k), 5000);
     this.time = amount(d.time) % 1e7;
     this.loosened = Math.min(1e6, amount(d.loosened));
-    this.charge = limit(amount(d.charge), 0, 1);
+    this.charge = clamp(amount(d.charge), 0, 1);
     this.refresh();
     const l = d.last;
     this.last = l && Object.hasOwn(PLACES, l.place) ? { place: l.place, time: amount(l.time), polish: whole(l.polish), mud: whole(l.mud), lap: whole(l.lap, 60) } : null;

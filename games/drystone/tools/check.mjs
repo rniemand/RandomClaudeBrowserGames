@@ -1,15 +1,11 @@
 // Checks world making, light, the shapes drawn, collision, digging and building, and saves.
 // Usage: node games/drystone/tools/check.mjs [worlds]
 // It fails with a message at the first thing that is wrong.
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { check, loadRules } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const names = 'WIDE, HIGH, CHUNK, ACROSS, LAYER, SEA, FULL, B, BLOCKS, HOTBAR, BODY, LEAP, World, Player, makeWorld, cellAt, inside, isSolid, isOpaque, readSave, packSave, packEdits, readEdits';
 const { WIDE, HIGH, CHUNK, ACROSS, LAYER, SEA, FULL, B, BLOCKS, HOTBAR, BODY, World, Player, makeWorld, cellAt, inside, isSolid, isOpaque, readSave, packSave, packEdits, readEdits } =
-  vm.runInThisContext(`(() => {${code}; return { ${names} }; })()`);
+  loadRules(import.meta.url, '../../../shared/basics.js', '../sim.js');
 
-const check = (ok, what) => { if (!ok) throw new Error(what); };
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 let state = 12345;
 const chance = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };

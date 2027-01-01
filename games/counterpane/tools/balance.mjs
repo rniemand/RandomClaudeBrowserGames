@@ -1,15 +1,9 @@
 // Plays every quilt with simulated players and prints how they do. Use it after changing numbers in sim.js.
 // Usage: node games/counterpane/tools/balance.mjs [games per player and quilt]
 // VERBOSE=1 also lists what each kind of player ended up with and the winks lost by wave.
-import { readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import vm from 'node:vm';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Game, FORMS, FOES, SHOP, QUILTS, COLS, ROWS, LAST_WAVE, WINKS, WAVES, waveGroups, waveScale, matchup, ARMOUR_POWER } = vm.runInThisContext(
-  `(() => {${code}; return { Game, FORMS, FOES, SHOP, QUILTS, COLS, ROWS, LAST_WAVE, WINKS, WAVES, waveGroups, waveScale, matchup, ARMOUR_POWER }; })()`,
-);
+const { Game, FORMS, FOES, SHOP, QUILTS, COLS, ROWS, LAST_WAVE, WINKS, WAVES, waveGroups, waveScale, matchup, ARMOUR_POWER, dice } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 
 // One family is everything that can grow from one thing in the shop.
 const family = root => {
@@ -25,15 +19,6 @@ const PLAYERS = {
 };
 for (const { form } of SHOP) PLAYERS[`only ${FORMS[form].name}`] = { ...PLAYERS.keen, only: [...family(form)] };
 for (const id of ['candelabra', 'mobile', 'cocoa']) PLAYERS[`no ${FORMS[id].name}`] = { ...PLAYERS.keen, never: [id] };
-
-function random(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // How much of the path a thing at (c, r) with this range covers, in patches.
 const covers = new Map();
@@ -140,7 +125,7 @@ function shop(game, who, chance) {
 
 function play(name, quilt, seed) {
   const who = PLAYERS[name];
-  const chance = random(seed * 7919 + quilt);
+  const chance = dice(seed * 7919 + quilt).fraction;
   const game = new Game(quilt);
   const lost = {};
   // Somebody who sticks to one thing has it from the start, or they would only be testing the wait for it.
@@ -166,7 +151,9 @@ function play(name, quilt, seed) {
   return { won: game.over === 'won', wave: game.wave, winks: game.winks, stars: game.over === 'won' ? game.stars : 0, time: game.time, forms, lost };
 }
 
-if (isMainThread) {
+if (worker) {
+  worker(({ name, quilt, from, to }) => Array.from({ length: to - from }, (_, i) => play(name, quilt, from + i + 1)));
+} else {
   const games = Number(process.argv[2]) || 20;
   const began = Date.now();
   const jobs = [];
@@ -174,16 +161,7 @@ if (isMainThread) {
     for (let quilt = 0; quilt < QUILTS.length; quilt++)
       for (let from = 0; from < games; from += 5) jobs.push({ name, quilt, from, to: Math.min(games, from + 5) });
   const results = {};
-  const next = async () => {
-    for (let job; (job = jobs.shift()); ) {
-      const found = await new Promise((resolve, reject) => {
-        const worker = new Worker(new URL(import.meta.url), { workerData: job });
-        worker.once('message', resolve).once('error', reject);
-      });
-      (results[`${job.name}/${job.quilt}`] ||= []).push(...found);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, next));
+  (await spread(import.meta.url, jobs)).forEach((found, i) => (results[`${jobs[i].name}/${jobs[i].quilt}`] ||= []).push(...found));
   const middle = (all, key) => all.map(r => r[key]).sort((a, b) => a - b)[Math.floor((all.length - 1) / 2)];
   console.log(`${games} games each. Won, median wave reached of ${LAST_WAVE}, median winks left of ${WINKS}, median stars, time at normal speed\n`);
   for (const name of Object.keys(PLAYERS)) {
@@ -205,9 +183,4 @@ if (isMainThread) {
     }
   }
   console.log(`\n${((Date.now() - began) / 1000).toFixed(0)} s`);
-} else {
-  const { name, quilt, from, to } = workerData;
-  const found = [];
-  for (let i = from; i < to; i++) found.push(play(name, quilt, i + 1));
-  parentPort.postMessage(found);
 }

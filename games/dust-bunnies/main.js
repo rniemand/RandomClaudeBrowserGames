@@ -1,6 +1,6 @@
 // The page: fingers, dialogs, saving and the main loop.
 
-const SLOTS = ['dust-bunnies-1', 'dust-bunnies-2', 'dust-bunnies-3'];
+const SLOTS = saveSlots('dust-bunnies');
 const settingsSlot = new SaveSlot('dust-bunnies');
 const settings = { sound: true, players: 1 };
 {
@@ -15,7 +15,6 @@ sound.on = settings.sound;
 sound.listen();
 
 let sim = new Sim();
-let slot = null; // The save in use. Nothing is stored before a game is picked.
 let playing = false;
 let world = null;
 try {
@@ -26,7 +25,7 @@ try {
   $('game').hidden = true;
 }
 const two = () => sim.players.length === 2;
-const store = () => { if (slot && playing) slot.write(sim.save()); };
+const store = () => { if (slot && playing && !stopped) slot.write(sim.save()); };
 
 // ---- fingers ----
 // A finger anywhere steers: the stick appears under it, and comes along if the finger goes far.
@@ -56,7 +55,7 @@ const pads = [...document.querySelectorAll('.pad')].map((el, i) => {
     if (pad.id !== null) return void sim.hop(i);
     [pad.x, pad.y] = point(e);
     Object.assign(pad, { id: e.pointerId, at: performance.now(), far: 0 });
-    el.setPointerCapture(e.pointerId);
+    grab(el, e.pointerId);
     pad.stick.classList.remove('rest');
     show(pad.x, pad.y, 0, 0);
   });
@@ -142,17 +141,9 @@ const pop = (i, text) => {
   pads[i].pops.replaceChildren(b); // A newer one takes the place of an older one.
   setTimeout(() => b.remove(), 1300);
 };
-let toastLeft = 0;
-const toast = (image, text) => {
-  $('toast').querySelector('img').src = image;
-  $('toast').querySelector('p').textContent = text;
-  $('toast').classList.add('on');
-  toastLeft = 4;
-};
+const tell = (image, text) => toast(text, image, 4, true);
 const bump = () => {
-  $('coins').classList.remove('bump');
-  void $('coins').offsetWidth;
-  $('coins').classList.add('bump');
+  replay($('coins'), 'bump');
 };
 const binName = () => (sim.moon.bins > 1 ? 'nearest bin' : 'rocket');
 // Tips for somebody new, one at a time.
@@ -179,7 +170,7 @@ function happen(e) {
     world.puff(world.spot(moon, e.at, 1), 40, { color: 0xff8ae2, speed: 5, up: 3, size: 0.2, life: 1 });
   } else if (e.type === 'chest') sim.players.forEach((_, i) => say(i, 'You found a buried present!'));
   else if (e.type === 'hat') {
-    toast(hatPicture(e.hat.id), `You found: ${e.hat.name}!`);
+    tell(hatPicture(e.hat.id), `You found: ${e.hat.name}!`);
     world.puff(world.spot(moon, e.at, 0.7), 40, { color: 0xff8fb3, speed: 4, up: 4, size: 0.18, life: 1.1 });
     world.dress(sim);
     store();
@@ -228,9 +219,7 @@ function showShop() {
       card.onclick = () => {
         if (!sim.buy(id)) return sound.play('squeak');
         sound.play('buy');
-        card.classList.remove('bought');
-        void card.offsetWidth;
-        card.classList.add('bought');
+        replay(card, 'bought');
         store();
         showShop();
       };
@@ -310,27 +299,28 @@ $('sound').onclick = () => {
   $('sound').textContent = settings.sound ? 'Sound: on' : 'Sound: off';
 };
 $('toStart').onclick = () => { store(); $('menu').close(); showStart(); };
-$('reset').onclick = () => { $('sure').hidden = false; $('sure').scrollIntoView(); };
-$('no').onclick = () => { $('sure').hidden = true; };
-$('yes').onclick = () => { $('menu').close(); begin(slot, {}); };
-for (const b of document.querySelectorAll('dialog .close')) b.onclick = () => b.closest('dialog').close();
+askFirst(() => { $('menu').close(); begin(slot, {}); });
+closeButtons();
 // These two must be answered, so Escape does not close them.
-for (const id of ['start', 'done', 'elsewhere']) $(id).addEventListener('cancel', e => e.preventDefault());
+keepOpen('start', 'done', 'elsewhere');
 
 function showStart() {
+  slot = null;
   playing = false;
   for (const b of $('count').children) b.setAttribute('aria-pressed', Number(b.dataset.count) === settings.players);
-  $('slots').replaceChildren(...SLOTS.map((key, i) => {
-    const s = new SaveSlot(key), stored = s.read();
-    const look = { fur: whole(stored?.looks?.[0]?.fur, 0, FURS.length - 1, [0, 5, 4][i]), hat: HATS.find(h => h.id === stored?.looks?.[0]?.hat)?.id ?? null };
-    const b = element('button', {}, element('img', { src: bunnyPicture(0, look), alt: '' }), `Game ${i + 1}`, element('small', {}, stored ? `Moon ${whole(stored.moon, 0, 1e6) + 1}` : 'New'));
-    b.onclick = () => {
+  // Who the first player was last, or a rabbit of another colour for each new game.
+  const look = (stored, i) => ({ fur: wholeOr(stored?.looks?.[0]?.fur, 0, FURS.length - 1, [0, 5, 4][i]), hat: HATS.find(h => h.id === stored?.looks?.[0]?.hat)?.id ?? null });
+  showPlayers(SLOTS, {
+    name: 'Game',
+    fresh: 'New',
+    art: (stored, i) => bunnyPicture(0, look(stored, i)),
+    about: stored => `Moon ${wholeOr(stored.moon, 0, 1e6) + 1}`,
+    open(s) {
+      const { fur } = look(null, SLOTS.indexOf(s));
       $('start').close();
-      begin(s, stored ?? { looks: [{ fur: look.fur }, { fur: (look.fur + 4) % FURS.length }] });
-    };
-    return b;
-  }));
-  $('start').showModal();
+      begin(s, s.read() ?? { looks: [{ fur }, { fur: (fur + 4) % FURS.length }] });
+    },
+  });
 }
 for (const b of $('count').children) b.onclick = () => {
   settings.players = Number(b.dataset.count);
@@ -352,20 +342,7 @@ function begin(s, stored) {
   store();
 }
 
-// Two tabs with the same game would undo each other's progress, so the older one stops.
-addEventListener('storage', e => {
-  if (!playing || e.key !== slot?.key) return;
-  playing = false;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  $('elsewhere').showModal();
-});
-$('reload').onclick = () => location.reload();
-addEventListener('pagehide', store);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  letGo();
-  store();
-});
+guardSave(store, { hide: letGo, stop: () => { playing = false; } });
 
 // ---- the loop ----
 let shown = 0, saveIn = 10, known = null;
@@ -398,7 +375,7 @@ function hud(dt) {
     if (pad.bag.lastChild.textContent !== text) pad.bag.lastChild.textContent = text;
     if (pad.quiet > 0 && (pad.quiet -= dt) <= 0) pad.say.classList.remove('on');
   });
-  if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').classList.remove('on');
+  messageTick(dt);
 }
 function tick(dt) {
   if (!world) return;

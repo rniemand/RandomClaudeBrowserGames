@@ -33,7 +33,7 @@ try {
 let begun = false;
 function stopHere() {
   play.on = false;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  closeAll();
   $('elsewhere').showModal();
 }
 function store() {
@@ -125,7 +125,7 @@ const point = e => {
 pad.addEventListener('pointerdown', e => {
   if (finger !== null || (e.pointerType === 'mouse' && e.button)) return;
   finger = e.pointerId;
-  pad.setPointerCapture(e.pointerId);
+  grab(pad, e.pointerId);
   point(e);
   // A finger lands anywhere. It must not sweep on its way there.
   const { hand } = play.sim;
@@ -391,7 +391,7 @@ function tick(dt) {
   }
 }
 const bar = (id, part, text) => {
-  const el = $(id), p = Math.max(0, Math.min(1, part));
+  const el = $(id), p = clamp(part);
   el.firstElementChild.style.transform = `scaleX(${p})`;
   if (el.lastElementChild.textContent !== text) el.lastElementChild.textContent = text;
   el.setAttribute('aria-valuenow', Math.round(p * 100));

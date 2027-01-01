@@ -4,7 +4,6 @@ const slot = new SaveSlot('knight-mail');
 // so two tabs can never spend the same stamps twice or lose something that was bought.
 const save = { version: 1, sound: true, earned: 0, best: 0, runs: 0, owned: [], worn: [], seen: [] };
 
-const whole = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 const known = (list, ids) => (Array.isArray(list) ? ids.filter(id => list.includes(id)) : []);
 const KIT_IDS = KIT.map(k => k.id), SHOP_IDS = SHOP.map(s => s.id);
 function takeResults(data) {
@@ -122,8 +121,7 @@ function shout(text, kind = '') {
   const el = $('shout');
   el.textContent = text;
   el.className = '';
-  void el.offsetWidth; // starts the animation again
-  el.className = `go ${kind}`;
+  replay(el, `go ${kind}`);
 }
 function happen(e) {
   world.happen(e, run);

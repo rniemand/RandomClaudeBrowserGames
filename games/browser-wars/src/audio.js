@@ -1,29 +1,23 @@
-// Every sound is synthesised. Nothing is loaded.
-export class Audio {
+// Every sound is synthesised. Nothing is loaded. Synth comes from shared/sound.js, a classic script in index.html.
+export class Audio extends Synth {
   constructor() {
+    super();
+    this.level = 1;
     this.vol = { sfx: 0.7, music: 0.45 };
-    this.last = {};
     this.heat = 0;
   }
-  start() {
-    if (this.c) {
-      if (this.c.state === 'suspended') this.c.resume();
-      return;
-    }
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return;
-    const c = (this.c = new C()),
-      k = c.createDynamicsCompressor();
+  mixer() {
+    const k = super.mixer();
     k.threshold.value = -16;
-    k.connect(c.destination);
+    return k;
+  }
+  // Effects and music are apart, each with its own loudness. The music echoes.
+  wire() {
+    const c = this.ctx;
     this.sfx = c.createGain();
     this.mus = c.createGain();
-    this.sfx.connect(k);
-    this.mus.connect(k);
-    const n = c.sampleRate * 1.5,
-      b = (this.noise = c.createBuffer(1, n, c.sampleRate)),
-      d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.sfx.connect(this.out);
+    this.mus.connect(this.out);
     const L = c.sampleRate * 1.8,
       ir = c.createBuffer(2, L, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -43,19 +37,13 @@ export class Audio {
     this.timer = setInterval(() => this.compose(), 100);
   }
   apply() {
-    if (this.c) {
+    if (this.ctx) {
       this.sfx.gain.value = this.vol.sfx;
       this.mus.gain.value = this.vol.music * 0.55;
     }
   }
-  ok(k, gap) {
-    const t = performance.now();
-    if (t - (this.last[k] || 0) < gap) return false;
-    this.last[k] = t;
-    return true;
-  }
   tone(f, d, { type = 'sine', v = 0.2, to = f, a = 0.004, at = 0, out = this.sfx, lp = 0, rev = 0 } = {}) {
-    const c = this.c,
+    const c = this.ctx,
       t = c.currentTime + at,
       o = c.createOscillator(),
       g = c.createGain();
@@ -79,7 +67,7 @@ export class Audio {
     o.stop(t + d + 0.05);
   }
   hiss(d, { v = 0.2, f = 1500, to = f, q = 1, type = 'bandpass', at = 0, out = this.sfx } = {}) {
-    const c = this.c,
+    const c = this.ctx,
       t = c.currentTime + at,
       s = c.createBufferSource(),
       b = c.createBiquadFilter(),
@@ -94,82 +82,83 @@ export class Audio {
     s.connect(b);
     b.connect(g);
     g.connect(out);
+    s.loop = true;
     s.start(t, Math.random());
     s.stop(t + d + 0.02);
   }
   play(k, v = 1) {
-    if (!this.c || v < 0.03) return;
+    if (!this.ctx || v < 0.03) return;
     const r = 0.9 + Math.random() * 0.2;
     switch (k) {
       case 'hit':
-        if (this.ok(k, 45)) {
+        if (this.ready(k, 0.045)) {
           this.tone(1900 * r, 0.09, { type: 'triangle', v: 0.09 * v, to: 1200 });
           this.tone(3300 * r, 0.06, { v: 0.05 * v });
           this.hiss(0.05, { v: 0.16 * v, f: 3200 });
         }
         break;
       case 'thud':
-        if (this.ok(k, 60)) this.hiss(0.09, { v: 0.3 * v, f: 420 * r, q: 0.8 });
+        if (this.ready(k, 0.06)) this.hiss(0.09, { v: 0.3 * v, f: 420 * r, q: 0.8 });
         break;
       case 'arrow':
-        if (this.ok(k, 50)) this.hiss(0.13, { v: 0.13 * v, f: 2600 * r, to: 900, q: 2 });
+        if (this.ready(k, 0.05)) this.hiss(0.13, { v: 0.13 * v, f: 2600 * r, to: 900, q: 2 });
         break;
       case 'ember':
-        if (this.ok(k, 60)) this.hiss(0.2, { v: 0.13 * v, f: 700 * r, to: 1800, q: 1 });
+        if (this.ready(k, 0.06)) this.hiss(0.2, { v: 0.13 * v, f: 700 * r, to: 1800, q: 1 });
         break;
       case 'hex':
-        if (this.ok(k, 80)) this.tone(520 * r, 0.25, { type: 'sawtooth', v: 0.05 * v, to: 190, lp: 1400 });
+        if (this.ready(k, 0.08)) this.tone(520 * r, 0.25, { type: 'sawtooth', v: 0.05 * v, to: 190, lp: 1400 });
         break;
       case 'launch':
-        if (this.ok(k, 90)) {
+        if (this.ready(k, 0.09)) {
           this.tone(120, 0.22, { type: 'triangle', v: 0.22 * v, to: 60 });
           this.hiss(0.2, { v: 0.12 * v, f: 500 });
         }
         break;
       case 'boom':
-        if (this.ok(k, 80)) {
+        if (this.ready(k, 0.08)) {
           this.hiss(0.55, { v: 0.55 * v, f: 700, to: 70, type: 'lowpass', q: 0.3 });
           this.tone(95, 0.45, { v: 0.4 * v, to: 32 });
         }
         break;
       case 'chop':
-        if (this.ok(k, 120)) {
+        if (this.ready(k, 0.12)) {
           this.hiss(0.05, { v: 0.16 * v, f: 1100 * r, q: 2 });
           this.tone(230 * r, 0.06, { type: 'triangle', v: 0.1 * v, to: 140 });
         }
         break;
       case 'mine':
-        if (this.ok(k, 160)) this.tone(2300 * r, 0.1, { type: 'triangle', v: 0.05 * v });
+        if (this.ready(k, 0.16)) this.tone(2300 * r, 0.1, { type: 'triangle', v: 0.05 * v });
         break;
       case 'hammer':
-        if (this.ok(k, 140)) {
+        if (this.ready(k, 0.14)) {
           this.tone(900 * r, 0.06, { type: 'square', v: 0.03 * v });
           this.hiss(0.04, { v: 0.14 * v, f: 1800, q: 2 });
         }
         break;
       case 'coin':
-        if (this.ok(k, 140)) {
+        if (this.ready(k, 0.14)) {
           this.tone(1500, 0.07, { v: 0.05 * v });
           this.tone(2100, 0.12, { v: 0.05 * v, at: 0.05 });
         }
         break;
       case 'die':
-        if (this.ok(k, 90)) {
+        if (this.ready(k, 0.09)) {
           this.tone(190 * r, 0.28, { type: 'sawtooth', v: 0.1 * v, to: 80, lp: 800 });
           this.hiss(0.12, { v: 0.15 * v, f: 300 });
         }
         break;
       case 'growl':
-        if (this.ok(k, 90)) this.tone(130 * r, 0.32, { type: 'sawtooth', v: 0.13 * v, to: 55, lp: 600 });
+        if (this.ready(k, 0.09)) this.tone(130 * r, 0.32, { type: 'sawtooth', v: 0.13 * v, to: 55, lp: 600 });
         break;
       case 'heal':
-        if (this.ok(k, 260)) [660, 880].forEach((f, i) => this.tone(f, 0.3, { v: 0.035 * v, at: i * 0.07 }));
+        if (this.ready(k, 0.26)) [660, 880].forEach((f, i) => this.tone(f, 0.3, { v: 0.035 * v, at: i * 0.07 }));
         break;
       case 'built':
         [392, 523, 659].forEach((f, i) => this.tone(f, 0.3, { type: 'triangle', v: 0.11, at: i * 0.08 }));
         break;
       case 'ready':
-        if (this.ok(k, 300)) {
+        if (this.ready(k, 0.3)) {
           this.tone(587, 0.16, { type: 'triangle', v: 0.1 });
           this.tone(784, 0.24, { type: 'triangle', v: 0.1, at: 0.1 });
         }
@@ -180,7 +169,7 @@ export class Audio {
         );
         break;
       case 'err':
-        if (this.ok(k, 300)) {
+        if (this.ready(k, 0.3)) {
           this.tone(170, 0.13, { type: 'square', v: 0.06, lp: 900 });
           this.tone(130, 0.18, { type: 'square', v: 0.06, at: 0.1, lp: 900 });
         }
@@ -189,7 +178,7 @@ export class Audio {
         this.tone(700, 0.035, { type: 'triangle', v: 0.07 });
         break;
       case 'horn':
-        if (this.ok(k, 5000))
+        if (this.ready(k, 5))
           for (const [f, a, d] of [
             [147, 0, 0.5],
             [220, 0.4, 1],
@@ -234,7 +223,7 @@ export class Audio {
   }
   // Short wordless reply, pitched by unit type.
   voice(type, cmd) {
-    if (!this.c || !this.ok('voice', 420)) return;
+    if (!this.ctx || !this.ready('voice', 0.42)) return;
     const base =
         {
           worker: 190,
@@ -250,7 +239,7 @@ export class Audio {
       cin = type[0] === 'c',
       f = base * (cin ? 0.72 : 1) * (0.94 + Math.random() * 0.12),
       n = cmd ? 2 : 1 + (Math.random() < 0.5),
-      c = this.c;
+      c = this.ctx;
     for (let i = 0; i < n; i++) {
       const t = c.currentTime + i * 0.12,
         o = c.createOscillator(),
@@ -289,7 +278,7 @@ export class Audio {
   }
   compose() {
     // D dorian lute over a drone; drums join when fighting is close
-    const c = this.c;
+    const c = this.ctx;
     if (c.state !== 'running' || this.vol.music <= 0) {
       this.nt = c.currentTime + 0.2;
       return;

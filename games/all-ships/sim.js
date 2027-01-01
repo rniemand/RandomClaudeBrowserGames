@@ -334,7 +334,7 @@ class Game {
       const range = FLIPPER.down - FLIPPER.up;
       // Speeding up on the way keeps the ball on the flipper for a while, so when it was hit decides where it goes.
       f.rate = to ? Math.max(FLIPPER.start, f.rate) + FLIPPER.push * dt : -FLIPPER.fall;
-      f.lift = Math.max(0, Math.min(1, f.lift + (f.rate / range) * dt));
+      f.lift = clamp(f.lift + (f.rate / range) * dt);
       if (f.lift === 0 || f.lift === 1) f.rate = 0;
       f.speed = ((f.lift - before) * -range) / dt;
     }
@@ -493,7 +493,7 @@ class Game {
     if (w.rock !== undefined && !this.rocks[w.rock]) return;
     const ux = w.b[0] - w.a[0];
     const uy = w.b[1] - w.a[1];
-    const t = Math.max(0, Math.min(1, ((b.x - w.a[0]) * ux + (b.y - w.a[1]) * uy) / (ux * ux + uy * uy)));
+    const t = clamp(((b.x - w.a[0]) * ux + (b.y - w.a[1]) * uy) / (ux * ux + uy * uy));
     const dx = b.x - w.a[0] - ux * t;
     const dy = b.y - w.a[1] - uy * t;
     const d = Math.hypot(dx, dy) || 0.001;
@@ -526,7 +526,7 @@ class Game {
     const tip = flipperTip(f);
     const ux = tip.x - f.x;
     const uy = tip.y - f.y;
-    const t = Math.max(0, Math.min(1, ((b.x - f.x) * ux + (b.y - f.y) * uy) / (ux * ux + uy * uy)));
+    const t = clamp(((b.x - f.x) * ux + (b.y - f.y) * uy) / (ux * ux + uy * uy));
     const px = f.x + ux * t;
     const py = f.y + uy * t;
     const d = Math.hypot(b.x - px, b.y - py) || 0.001;

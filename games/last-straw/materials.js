@@ -10,17 +10,14 @@ const grainMap = once(() => pixels(i => [FINE[i], FINE[i], FINE[i]], { data: tru
 const woodMap = once(() => pixels(i => { const v = 0.55 + STREAKS[i] * 0.3 + BROAD[i] * 0.15; return [v, v * 0.97, v * 0.93]; }, { repeat: 1 }));
 // Upright boards with a dark gap between them.
 const boardMap = once(() => pixels((i, x, y) => { const k = x % 32, v = (k < 2 ? 0.32 : 0.72 + (Math.floor(x / 32) * 37 % 11) / 11 * 0.2) + STREAKS[x * GRAIN + y] * 0.16; return [v, v, v]; }, { repeat: 1 }));
-const made = new Map();
-const material = (key, make) => made.get(key) ?? made.set(key, make()).get(key);
-const standard = options => new THREE.MeshStandardMaterial(options);
-const plain = (color, roughness = 0.6) => material(`plain${color},${roughness}`, () => standard({ color, roughness }));
-const fur = color => material(`fur${color}`, () => standard({ color, bumpMap: grainMap(), bumpScale: 2.5, roughness: 0.95 }));
-const metal = (color = 0xb9bec4, roughness = 0.3) => material(`metal${color},${roughness}`, () => standard({ color, roughness, metalness: 0.9 }));
-const timber = color => material(`wood${color}`, () => standard({ color, map: woodMap(), roughness: 0.85 }));
-const planks = (color, u = 1, v = 1) => material(`planks${color},${u},${v}`, () => { const map = boardMap().clone(); map.repeat.set(u, v); return standard({ color, map, roughness: 0.85 }); });
-const lamp = (color, glow = 1.2) => material(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 }));
-const glassy = (color, opacity = 0.35) => material(`glass${color},${opacity}`, () => standard({ color, roughness: 0.05, transparent: true, opacity, depthWrite: false }));
-const ground = (key, wide, each) => material(`ground${key}${wide}`, () => { const map = pixels(each, { repeat: 1 }); map.repeat.setScalar(wide); return standard({ map, roughness: 1 }); });
+const plain = (color, roughness = 0.6) => keep(`plain${color},${roughness}`, () => standard({ color, roughness }));
+const fur = color => keep(`fur${color}`, () => standard({ color, bumpMap: grainMap(), bumpScale: 2.5, roughness: 0.95 }));
+const metal = (color = 0xb9bec4, roughness = 0.3) => keep(`metal${color},${roughness}`, () => standard({ color, roughness, metalness: 0.9 }));
+const timber = color => keep(`wood${color}`, () => standard({ color, map: woodMap(), roughness: 0.85 }));
+const planks = (color, u = 1, v = 1) => keep(`planks${color},${u},${v}`, () => { const map = boardMap().clone(); map.repeat.set(u, v); return standard({ color, map, roughness: 0.85 }); });
+const lamp = (color, glow = 1.2) => keep(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.4 }));
+const glassy = (color, opacity = 0.35) => keep(`glass${color},${opacity}`, () => standard({ color, roughness: 0.05, transparent: true, opacity, depthWrite: false }));
+const ground = (key, wide, each) => keep(`ground${key}${wide}`, () => { const map = pixels(each, { repeat: 1 }); map.repeat.setScalar(wide); return standard({ map, roughness: 1 }); });
 const grass = wide => ground('grass', wide, i => { const v = FINE[i] * 0.3 + BROAD[i] * 0.4; return [0.27 + v * 0.3, 0.43 + v * 0.3, 0.13 + v * 0.16]; });
 const earth = wide => ground('earth', wide, i => { const v = FINE[i] * 0.3 + BROAD[i] * 0.35; return [0.47 + v * 0.32, 0.36 + v * 0.3, 0.24 + v * 0.25]; });
 

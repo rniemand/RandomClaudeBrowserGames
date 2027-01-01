@@ -145,7 +145,6 @@ const unpack = text => {
   for (let c = 0; c < N * N; c++) grid[c] = INSIDE[c] & parseInt(text[c >> 2], 16) >> (c & 3);
   return grid;
 };
-const whole = (v, most = Number.MAX_SAFE_INTEGER) => (Number.isFinite(v) && v > 0 ? Math.min(most, Math.floor(v)) : 0);
 
 class Sim {
   // `data` is what save() returned, or anything at all: every value is checked.

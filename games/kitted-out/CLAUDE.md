@@ -14,7 +14,7 @@ Built in December 2026 on request ("an idle\incremental game about collecting sk
 - `style.css`: the looks, movements and layouts.
 - `tools/check.mjs`: the check.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, only in the check, `random.js` and `tools/rules.mjs`. No library.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash.
 

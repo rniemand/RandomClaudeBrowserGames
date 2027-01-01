@@ -14,7 +14,7 @@ The user asked for it in December 2026: "an epic 3d idle/incremental game where 
 - `main.js`: input, cards, shop, dialogs, saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`. three.js comes from jsdelivr, with bloom from its addons.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. three.js comes from jsdelivr, with bloom from its addons.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, effects and notes.
 

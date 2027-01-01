@@ -1,12 +1,8 @@
 // Plays many runs with simple bots and prints how far they get. Use it after changing numbers in sim.js.
 // Usage: node games/crabwise/tools/balance.mjs [runs]
-import { readFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
-import vm from 'node:vm';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const { Run, HARBOUR } = vm.runInThisContext(`(() => {${code}; return { Run, HARBOUR }; })()`);
+const { Run, HARBOUR } = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 
 const worth = o => {
   if (o.kind === 'crew') return o.value * { hand: 1, harpooner: 1.4, stoker: 1.5, gunner: 2 }[o.unit];
@@ -78,7 +74,9 @@ function report(all) {
   );
 }
 
-if (isMainThread) {
+if (worker) {
+  worker(({ label, bot, from, to }) => Array.from({ length: to - from }, (_, i) => play(bot, 1000 + from + i, HARBOURS[label])));
+} else {
   // Runs do not depend on each other, so each worker takes a share of the seeds.
   const runs = Number(process.argv[2]) || 40;
   const jobs = [];
@@ -86,22 +84,8 @@ if (isMainThread) {
     for (const bot of Object.keys(BOTS))
       for (let i = 0; i < runs; i += 5) jobs.push({ label, bot, from: i, to: Math.min(runs, i + 5) });
   const results = {};
-  const next = async () => {
-    for (let job; (job = jobs.shift());) {
-      const found = await new Promise((resolve, reject) => {
-        const worker = new Worker(new URL(import.meta.url), { workerData: job });
-        worker.once('message', resolve).once('error', reject);
-      });
-      (results[`${job.label}, ${job.bot}`] ||= []).push(...found);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, next));
+  (await spread(import.meta.url, jobs)).forEach((found, i) => (results[`${jobs[i].label}, ${jobs[i].bot}`] ||= []).push(...found));
   for (const label of Object.keys(HARBOURS))
     for (const bot of Object.keys(BOTS))
       console.log(`${`${label}, ${bot}`.padEnd(21)} ${report(results[`${label}, ${bot}`])}`);
-} else {
-  const { label, bot, from, to } = workerData;
-  const found = [];
-  for (let i = from; i < to; i++) found.push(play(bot, 1000 + i, HARBOURS[label]));
-  parentPort.postMessage(found);
 }

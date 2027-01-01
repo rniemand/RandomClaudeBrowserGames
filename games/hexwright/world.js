@@ -10,7 +10,6 @@ const AIM = 0xf0263c;
 const GLOWS = { fly: 0xffffff, spell: 0xffe14a, chosen: 0xffffff, hot: AIM };
 
 const dot = n => Array.from({ length: n }, () => element('i'));
-const easing = k => k * k * (3 - 2 * k);
 
 class World {
   constructor(canvas, marks) {
@@ -78,7 +77,7 @@ class World {
     this.v = new THREE.Vector3();
     this.caster = new THREE.Raycaster();
     this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.1);
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.calm = calm.matches;
   }
 
   // ---------------------------------------------------------------- camera
@@ -110,8 +109,7 @@ class World {
     this.marks.style.setProperty('--unit', `${unit.toFixed(1)}px`);
   }
   spot(x, y, z) {
-    this.v.set(x, y, z).project(this.camera);
-    return { x: (this.v.x + 1) / 2 * this.size.w, y: (1 - this.v.y) / 2 * this.size.h };
+    return onScreen(this.v.set(x, y, z), this.camera, this.size);
   }
   // The hex at a spot on the screen, or -1. `wanted` says which hexes would make sense: a tap on a tall hat counts for its owner.
   hexAt(x, y, wanted = () => false) {
@@ -295,7 +293,7 @@ class World {
     m.at = to;
     if (face && Math.hypot(c.x - a.x, c.z - a.z) > 0.1) m.turnTo = -Math.atan2(c.z - a.z, c.x - a.x);
     return this.tween(length, k => {
-      const e = easing(k);
+      const e = ease(k);
       m.g.position.set(a.x + (c.x - a.x) * e, Math.sin(k * Math.PI) * high, a.z + (c.z - a.z) * e);
     });
   }
@@ -395,7 +393,7 @@ class World {
         const n = this.makeUnit({ id: e.id, side: FOE, type: e.type, at: e.at, hp: e.hp, max: e.hp, ward: false, ice: false });
         n.turn = n.turnTo = Math.PI / 2 * -1;
         this.burst(e.at, 0x5b3a2f, 14);
-        return this.tween(0.35, k => { n.g.position.y = -1.2 * (1 - easing(k)); });
+        return this.tween(0.35, k => { n.g.position.y = -1.2 * (1 - ease(k)); });
       }
       case 'walk': return m ? this.glide(m, e.to, 0.36, flies(m) ? 0.7 : 0.18, true) * 0.6 : 0;
       case 'dawn': {

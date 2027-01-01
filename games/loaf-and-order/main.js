@@ -36,16 +36,11 @@ guardSave(save, { hide: () => { if (shift?.phase === 'bake' && !dialogOpen()) op
 keepOpen('start', 'kitchen', 'end', 'won', 'elsewhere');
 
 // ---- messages ----
-let toastFor = 0;
-const waiting = [];
-function toast(title, text = '', pic = null, seconds = 2.4) {
-  if (toastFor > 0.3) { if (waiting.length < 4) waiting.push([title, text, pic, seconds]); return; }
-  $('toast').replaceChildren(...(pic ? [picture(pic)] : []), element('b', {}, title), text);
-  $('toast').classList.add('on');
-  toastFor = seconds;
-}
+messages.hurry = Infinity;
+messages.most = 4;
+const tell = (title, text = '', pic = null, seconds = 2.4) => toast(`${pic ? `<img src="${world.pics[pic]}" alt="">` : ''}<b>${title}</b>${text}`, null, seconds);
 let goldPay = 0, goldFor = 0;
-const quiet = () => { goldPay = 0; waiting.length = 0; toastFor = 0; $('toast').classList.remove('on'); };
+const hush = () => { goldPay = 0; quiet(); };
 function pop(text, x, y, z, kind = '') {
   while ($('pops').children.length > 12) $('pops').firstChild.remove();
   const [px, py] = world.onPage(x, y, z), b = element('b', { className: kind }, text);
@@ -67,16 +62,16 @@ function happen(e) {
   else if (e.type === 'special') sound.play(e.id);
   else if (e.type === 'out') {
     sound.play(e.saved ? 'saved' : 'out');
-    if (!e.saved) { pop(`−${BUNS[e.kind].cost * shift.mood.cost}`, e.x, 1, e.z, 'out'); const o = $('order'); o.classList.remove('hit'); void o.offsetWidth; o.classList.add('hit'); }
-  } else if (e.type === 'boss') { sound.play('boss'); toast(e.boss.name, `A ringleader! It ${e.boss.text}.`, `bun-boss${shift.tin}`, 3); } else if (e.type === 'trick') sound.play('trick');
-  else if (e.type === 'bossDown') { sound.play('bossDown'); toast('Case closed!', `${e.boss.name} is baked.`); } else if (e.type === 'find') { sound.play('find'); toast(e.find.name, `Lost in the dough! ${e.find.text}.`, `find-${e.find.id}`, 3); } else if (e.type === 'start') sound.play('start');
+    if (!e.saved) { pop(`−${BUNS[e.kind].cost * shift.mood.cost}`, e.x, 1, e.z, 'out'); replay($('order'), 'hit'); }
+  } else if (e.type === 'boss') { sound.play('boss'); tell(e.boss.name, `A ringleader! It ${e.boss.text}.`, `bun-boss${shift.tin}`, 3); } else if (e.type === 'trick') sound.play('trick');
+  else if (e.type === 'bossDown') { sound.play('bossDown'); tell('Case closed!', `${e.boss.name} is baked.`); } else if (e.type === 'find') { sound.play('find'); tell(e.find.name, `Lost in the dough! ${e.find.text}.`, `find-${e.find.id}`, 3); } else if (e.type === 'start') sound.play('start');
   else if (e.type === 'end') { sound.play(e.won ? 'won' : 'lost'); save(); hold = {}; later = e.won ? 1.3 : 0.9; then = showEnd; }
 }
 
 // ---- a shift ----
 function enter(stage, over = false) {
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  quiet();
+  closeAll();
+  hush();
   night = over;
   if (!over) bakery.stage = stage;
   shift = new Shift(bakery, stage, { overtime: over });
@@ -89,7 +84,7 @@ function enter(stage, over = false) {
   world.setTin(shift.tin);
   showReady();
   const fresh = !over && MIX.find(m => m[1] === stage && stage), sort = fresh && BUNS[BUN[fresh[0]]];
-  if (sort && !bakery.stages[stage]) toast(`New: ${sort.name}`, sort.text, `bun-${sort.id}`, 4);
+  if (sort && !bakery.stages[stage]) tell(`New: ${sort.name}`, sort.text, `bun-${sort.id}`, 4);
   save();
 }
 const spares = () => Object.keys(TOOLS).filter(id => shift.spare(id) > 0 && shift.tray.spots.some(s => shift.fits(s)));
@@ -175,7 +170,7 @@ function special(id, here) {
 // ---- fingers and mouse ----
 const pad = $('pad');
 const toolAt = (x, y) => {
-  let best = null, d = matchMedia('(pointer: coarse)').matches ? 34 : 28;
+  let best = null, d = coarse.matches ? 34 : 28;
   for (const t of shift.tools) { const [px, py] = world.onPage(t.x, 0.7, t.z), e = len(px - x, py - y); if (e < d) { d = e; best = t; } }
   return best;
 };
@@ -196,7 +191,7 @@ pad.addEventListener('pointerdown', e => {
   if (e.button || !canPlay() || (press && press.id !== e.pointerId && !press.stale)) return;
   const { clientX: x, clientY: y } = e;
   press = { id: e.pointerId, x, y };
-  try { pad.setPointerCapture(e.pointerId); } catch { /* A made-up press in a test has no pointer to hold on to. */ }
+  grab(pad, e.pointerId);
   if (hold.type) { hold.spot = aimSpot(x, y); press.place = true; return; }
   if (hold.special) { aimRing(x, y); press.special = true; return; }
   const t = onBun(x, y) ? null : toolAt(x, y);
@@ -329,7 +324,7 @@ function showEnd() {
   $('endKitchen').className = can ? 'main' : '';
   $('endAgain').className = can ? '' : 'main';
   $('endAgain').onclick = () => (on ? enter(s.stage + 1) : enter(s.stage, s.overtime));
-  quiet();
+  hush();
   if (grand) { write('wonText', `${plural(bakery.stats.baked, 'bun')} baked so far. There is overtime in every tin, things are still lost in the dough, and a million buns is a fine thing to aim for.`); $('won').showModal(); $('wonOn').onclick = () => { $('won').close(); $('end').showModal(); }; } else $('end').showModal();
   $(can ? 'endKitchen' : 'endAgain').focus({ preventScroll: true });
 }
@@ -506,7 +501,7 @@ $('kitchenMenu').onclick = openMenu;
 $('closeMenu').onclick = () => $('menu').close();
 $('sound').onclick = () => { settings.sound = !settings.sound; sound.setOn(settings.sound); saveSettings(); showMenu(); };
 $('leave').onclick = () => { $('menu').close(); if (shift.phase === 'bake') shift.end(false); else openKitchen(); };
-$('toStart').onclick = () => { $('menu').close(); if ($('kitchen').open) $('kitchen').close(); later = 0; quiet(); showStart(); };
+$('toStart').onclick = () => { $('menu').close(); if ($('kitchen').open) $('kitchen').close(); later = 0; hush(); showStart(); };
 $('wipe').onclick = () => { $('sure').hidden = false; $('wipeNo').focus(); };
 $('wipeNo').onclick = () => { $('sure').hidden = true; };
 $('wipeYes').onclick = () => { slot.write(new Bakery({ mood: bakery.mood }).save()); $('menu').close(); if ($('kitchen').open) $('kitchen').close(); later = 0; open(slot); };
@@ -518,7 +513,7 @@ function tick(dt) {
   const still = dialogOpen();
   if (!still) {
     notesFor -= dt; goldFor -= dt;
-    if (toastFor > 0) { toastFor -= dt; if (toastFor <= 0) { $('toast').classList.remove('on'); if (waiting.length) toast(...waiting.shift()); } }
+    messageTick(dt);
     if (press?.poke) poke(press.nowX ?? press.x, press.nowY ?? press.y);
     const time = dt * settings.speed, steps = Math.max(1, Math.ceil(time * 30 - 0.01));
     for (let i = 0; i < steps; i++) shift.step(time / steps);

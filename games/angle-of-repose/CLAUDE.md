@@ -34,7 +34,7 @@ Controls: click a tile, or arrows with Enter or Space; 1–5 choose a monument; 
 
 ## Controls
 
-From `shared/` it uses only `full-screen.js` and `pad.js`.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`.
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root. It cannot answer the browser's own `confirm()`, which erasing and importing use.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

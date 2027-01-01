@@ -2,13 +2,11 @@
 // Usage: node games/deadweight/tools/balance.mjs [voyages per ship and player, 8 by default]
 // It fails if a stack that should stand creeps, sinks in or falls, if skill does not pay, if anything becomes a bad
 // number, if a voyage never ends, if a day differs from itself, or if a save does not survive.
-import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
+import { check, loadRules, mean, same, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const rules = loadRules(import.meta.url, '../../../shared/random.js', '../physics.js', '../sim.js');
+const rules = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../physics.js', '../sim.js');
 const { Body, Space, Voyage, TICK, CARGO, SHIPS, PLAYERS, MARKS, PIECES, TIDE, STORM, CRANE, DEGREE, GRAVITY, dice, slab, kindOf, bodyOf, daily, isDay, makeManifest, simulate, newSave, loadSave, takeResults, settle, marksFor } = rules;
 const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
-const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const voyages = Math.max(4, Number(process.argv[2]) || 8);
 
 // ---------------------------------------------------------------- stacks on a tilting deck

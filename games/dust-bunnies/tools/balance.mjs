@@ -2,8 +2,8 @@
 // Usage: node games/dust-bunnies/tools/balance.mjs [games per kind of player, 3 if left out]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../sim.js');
-const { Sim, Moon, MOONS, HATS, UPS, dice, along, mix, dot, cross } = R;
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
+const { Sim, Moon, MOONS, HATS, UPS, dice, along, blend, dot, cross } = R;
 const DT = 1 / 30;
 
 // skill: how straight they steer. idle: share of the time standing still. shop: seconds between looks at the shop.
@@ -36,7 +36,7 @@ function play({ kid, seed, moons = 9 }) {
         if (fraction() < hops * m.think) sim.hop(i);
       }
       if (m.rest || !m.to) return sim.steer(i, 0, 0);
-      const d = along(mix(m.to, 1, p.at, -1), p.at);
+      const d = along(blend(m.to, 1, p.at, -1), p.at);
       const a = Math.atan2(dot(d, cross(p.cam, p.at)), dot(d, p.cam)) + m.wobble;
       sim.steer(i, Math.sin(a), Math.cos(a));
     });
@@ -76,7 +76,7 @@ function checks() {
     const { index3, points } = m;
     for (let t = 0; t < index3.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map(k => m.cell(index3[t + k]));
-      if (dot(cross(mix(b, 1, a, -1), mix(c, 1, a, -1)), a) <= 0) shut++;
+      if (dot(cross(blend(b, 1, a, -1), blend(c, 1, a, -1)), a) <= 0) shut++;
     }
     check(!shut && index3.length / 3 === points.length / 3 * 2 - 4, 'The ball of triangles has holes or faces inwards');
   }

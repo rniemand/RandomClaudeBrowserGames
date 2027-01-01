@@ -14,7 +14,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `main.js`: input, menus, lessons, saving, main loop.
 - `tools/balance.mjs`: checks the physics, plays simulated voyages, tests saves.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js`, `scene.js` and `tools/rules.mjs`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
 These are classic scripts sharing globals, so top-level names must not clash. The world is flat: `x` is right, `y` is up, water is at 0, and angles grow anticlockwise. Drawing adds depth.
 

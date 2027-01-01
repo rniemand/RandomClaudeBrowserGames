@@ -29,8 +29,8 @@ class World {
     this.scene.add(this.sun, this.sun.target);
     this.time = 0;
     this.sharp = Math.min(devicePixelRatio, 2);
-    this.slow = 0;
-    this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.tooSlow = pacer();
+    this.calm = calm.matches;
     this.v = new THREE.Vector3();
     this.shake = 0;
     this.aside = 0;
@@ -331,7 +331,7 @@ class World {
     this.renderer.setPixelRatio(this.sharp);
     this.renderer.setSize(w, h, false);
     // Upright screens see less to the sides, so they get a wider view.
-    this.camera.fov = Math.max(58, Math.min(80, 2 * Math.atan(Math.tan(0.52) / (w / h)) * 180 / Math.PI));
+    this.camera.fov = clamp(2 * Math.atan(Math.tan(0.52) / (w / h)) * 180 / Math.PI, 58, 80);
     this.camera.updateProjectionMatrix();
   }
 
@@ -499,7 +499,7 @@ class World {
     // The cans on it: whole, being squashed, or flat until the next pull.
     const full = s?.done ? s.n : Math.min(sim.hopper, sim.plate);
     const most = nx * nz * ny, n = Math.min(most, sim.plate >= 100 ? Math.ceil(full / sim.plate * most) : full);
-    const room = press.ram.position.y - ANVIL, high = Math.min(1, room / (size * ny)), flat = s?.done ? 1 : Math.max(0, Math.min(1, (1 - high) / 0.85));
+    const room = press.ram.position.y - ANVIL, high = Math.min(1, room / (size * ny)), flat = s?.done ? 1 : clamp((1 - high) / 0.85);
     const stepX = Math.min(size * 0.72, press.wide * 1.7 / nx), stepZ = Math.min(size * 0.72, 0.72 / nz);
     this.fresh = Math.min(1, this.fresh + (s?.done && t < 0.72 ? 0 : dt * 5));
     const drop = s?.done ? 0 : (1 - this.fresh) ** 2;
@@ -615,9 +615,7 @@ class World {
   }
   // Gives up some sharpness, and then shadows, if the machine cannot keep up.
   pace(dt) {
-    this.slow = Math.max(0, this.slow + (dt > 1 / 38 ? dt : -dt * 0.5));
-    if (this.slow < 2.5) return;
-    this.slow = 0;
+    if (!this.tooSlow(dt)) return;
     if (this.sharp > 1) {
       this.sharp = Math.max(1, this.sharp - 0.35);
       this.resize();
@@ -626,33 +624,7 @@ class World {
 }
 
 // Small pictures of models for buttons, drawn once each by a renderer that is then thrown away.
-function pictures(makers, size = 144) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
-  renderer.setSize(size, size, false);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 0.1, 500), sun = new THREE.DirectionalLight(0xffffff, 2.4);
-  sun.position.set(2, 4, 5);
-  scene.add(sun);
-  scene.environment = sky();
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
-  const box = new THREE.Box3(), mid = new THREE.Vector3(), all = new THREE.Vector3(), out = {};
-  for (const [id, make] of Object.entries(makers)) {
-    const g = make();
-    scene.add(g);
-    g.updateMatrixWorld(true);
-    box.setFromObject(g);
-    // The Moon's rope would make the Moon tiny.
-    if (id === 'moon') box.max.y = 18.5;
-    box.getCenter(mid);
-    box.getSize(all);
-    const far = Math.max(all.length() * 2.05, all.y * 2.6);
-    camera.position.set(mid.x + far * 0.42, mid.y + far * 0.3, mid.z + far * 0.86);
-    camera.lookAt(mid);
-    renderer.render(scene, camera);
-    out[id] = renderer.domElement.toDataURL();
-    scene.remove(g);
-  }
-  renderer.dispose();
-  renderer.forceContextLoss();
-  return out;
-}
+const pictures = makers => portraits(makers, {
+  sky: sky(), sun: 2.4, exposure: 1.25, back: 2.05,
+  trim(id, box) { if (id === 'moon') box.max.y = 18.5; }, // its rope would make the Moon tiny
+});

@@ -4,9 +4,8 @@
 
 const TICK = 1 / 60;
 const DEGREE = Math.PI / 180;
-const limit = (n, low, high) => Math.min(high, Math.max(low, n));
 const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
-const turnTo = (from, to, most) => from + limit(wrap(to - from), -most, most);
+const turnTo = (from, to, most) => from + clamp(wrap(to - from), -most, most);
 
 const CAT = { r: 0.26, walk: 2.4, dash: 4.2, heard: 4, reach: 1.3, still: 0.35, squeak: 3.5 };
 const GUARD = {
@@ -167,7 +166,7 @@ class Night {
     const moving = push > 0.1;
     cat.dash = moving && want.dash;
     const speed = moving ? (cat.dash ? CAT.dash : CAT.walk * Math.max(0.45, push)) : 0;
-    cat.speed += limit(speed - cat.speed, -40 * TICK, 28 * TICK);
+    cat.speed += clamp(speed - cat.speed, -40 * TICK, 28 * TICK);
     if (moving) {
       this.begun = true;
       const a = Math.atan2(want.y, want.x);
@@ -181,7 +180,7 @@ class Night {
       // Out of whatever is in the way, sliding along it.
       for (let n = 0; n < 3; n++) for (let y = Math.floor(cat.y) - 1; y <= cat.y + 1; y++) for (let x = Math.floor(cat.x) - 1; x <= cat.x + 1; x++) {
         if (this.tile(x + 0.5, y + 0.5).cat) continue;
-        const dx = cat.x - limit(cat.x, x, x + 1), dy = cat.y - limit(cat.y, y, y + 1), far = Math.hypot(dx, dy);
+        const dx = cat.x - clamp(cat.x, x, x + 1), dy = cat.y - clamp(cat.y, y, y + 1), far = Math.hypot(dx, dy);
         if (far >= CAT.r) continue;
         if (far > 1e-6) { cat.x += (dx / far) * (CAT.r - far); cat.y += (dy / far) * (CAT.r - far); } else { cat.x = was.x; cat.y = was.y; }
       }
@@ -353,7 +352,6 @@ const COATS = [
 ];
 
 const newSave = () => ({ version: 1, sound: true, swap: false, coat: 'soot', broken: 0, floors: {} });
-const isObject = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const floorOf = id => FLOORS.find(f => f.id === id);
 const badgeCount = save => Object.values(save.floors).reduce((n, r) => n + r.swift + r.unseen + r.tidy, 0);
 const opened = save => { let n = 0; while (n < FLOORS.length && Object.hasOwn(save.floors, FLOORS[n].id)) n++; return Math.min(n + 1, FLOORS.length); };

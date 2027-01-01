@@ -90,7 +90,6 @@ const FIZZ_FILL = 24; // Seconds of pulling that fill the fizz.
 const FIZZ_LAST = 8;
 const AWAY_MOST = 3600; // Helpers go on for this long after the game is closed, at half speed.
 
-const whole = (v, most = Number.MAX_SAFE_INTEGER) => (Number.isFinite(v) && v > 0 ? Math.min(most, Math.floor(v)) : 0);
 
 class Sim {
   // `data` is a save, in which nothing is trusted.
@@ -210,7 +209,7 @@ class Sim {
   }
   look(dx, dy) {
     this.me.yaw += dx;
-    this.me.pitch = Math.max(-1.2, Math.min(1.1, this.me.pitch + dy));
+    this.me.pitch = clamp(this.me.pitch + dy, -1.2, 1.1);
   }
   turnTo(id) {
     const p = PLACES[id], { me } = this;

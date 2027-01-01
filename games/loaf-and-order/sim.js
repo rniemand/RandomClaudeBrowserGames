@@ -17,7 +17,6 @@ const CELL = 0.4, BIN = 0.8;
 const LOSS_HELP = 0.91;                                // buns get softer after each lost try at a stage, up to 6 times
 const RESTLESS = { from: 22, until: 50 };               // after so many seconds in the tin, cold and steam hold a bun back less and less
 const TAU = Math.PI * 2;
-const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
 
 // ---- the tin ----
 class Tray {
@@ -160,23 +159,22 @@ const trays = [];
 const trayOf = i => (trays[i] ??= new Tray(TINS[i]));
 
 // ---- a player ----
-const whole = (v, low, high, or) => (Number.isFinite(v) ? clamp(Math.floor(v), low, high) : or);
 class Bakery {
   constructor(data = {}) {
     if (!data || typeof data !== 'object') data = {};
     const s = data.stats && typeof data.stats === 'object' ? data.stats : {}, list = v => (Array.isArray(v) ? v : []), map = v => (v && typeof v === 'object' ? v : {});
-    this.coins = whole(data.coins, 0, 1e15, 0);
+    this.coins = wholeIn(data.coins, 0, 1e15, 0);
     this.mood = Object.hasOwn(MOODS, data.mood) ? data.mood : 'usual';
-    this.stages = Array.from({ length: LAST_STAGE + 1 }, (_, i) => whole(list(data.stages)[i], 0, 2, 0));     // 0 not done, 1 done, 2 without a bun lost
+    this.stages = Array.from({ length: LAST_STAGE + 1 }, (_, i) => wholeIn(list(data.stages)[i], 0, 2, 0));     // 0 not done, 1 done, 2 without a bun lost
     for (let i = 1, gap = !this.stages[0]; i <= LAST_STAGE; i++) { if (gap) this.stages[i] = 0; else gap = !this.stages[i]; }
-    this.losses = this.stages.map((done, i) => (done ? 0 : whole(list(data.losses)[i], 0, 99, 0)));
-    this.overtime = TINS.map((_, i) => whole(list(data.overtime)[i], 0, 1e6, 0));
+    this.losses = this.stages.map((done, i) => (done ? 0 : wholeIn(list(data.losses)[i], 0, 99, 0)));
+    this.overtime = TINS.map((_, i) => wholeIn(list(data.overtime)[i], 0, 1e6, 0));
     this.recipes = { toaster: 1 };
     // Only what can be reached counts, so go round until nothing is added.
     for (let more = true; more;) {
       more = false;
       for (const [id, r] of Object.entries(RECIPES)) {
-        const n = whole(map(data.recipes)[id], 0, r.max, 0);
+        const n = wholeIn(map(data.recipes)[id], 0, r.max, 0);
         if (n && !this.recipes[id] && this.recipes[r.from]) { this.recipes[id] = n; more = true; }
       }
     }
@@ -185,8 +183,8 @@ class Bakery {
     this.masters = {};
     for (const id in MASTERS) { const m = map(data.masters)[id]; if (MASTERS[id].some(k => k.id === m) && this.starsLeft >= MASTER_COST) this.masters[id] = m; }
     this.layouts = TINS.map((_, i) => list(list(data.layouts)[i]).filter(l => Array.isArray(l) && Object.hasOwn(TOOLS, l[0]) && Number.isInteger(l[1])).slice(0, 60).map(l => [l[0], l[1]]));
-    this.stats = { baked: whole(s.baked, 0, 1e12, 0), poked: whole(s.poked, 0, 1e12, 0), gold: whole(s.gold, 0, 1e12, 0), burst: whole(s.burst, 0, 1e5, 0), earned: whole(s.earned, 0, 1e18, 0), time: whole(s.time, 0, 1e9, 0), shifts: whole(s.shifts, 0, 1e9, 0), bosses: TINS.map((_, i) => i).filter(i => list(s.bosses).includes(i)) };
-    this.stage = whole(data.stage, 0, this.open, this.open);
+    this.stats = { baked: wholeIn(s.baked, 0, 1e12, 0), poked: wholeIn(s.poked, 0, 1e12, 0), gold: wholeIn(s.gold, 0, 1e12, 0), burst: wholeIn(s.burst, 0, 1e5, 0), earned: wholeIn(s.earned, 0, 1e18, 0), time: wholeIn(s.time, 0, 1e9, 0), shifts: wholeIn(s.shifts, 0, 1e9, 0), bosses: TINS.map((_, i) => i).filter(i => list(s.bosses).includes(i)) };
+    this.stage = wholeIn(data.stage, 0, this.open, this.open);
     this.sum();
   }
   save() {

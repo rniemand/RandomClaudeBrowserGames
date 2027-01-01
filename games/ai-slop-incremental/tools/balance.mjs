@@ -2,7 +2,7 @@
 // Usage: node games/ai-slop-incremental/tools/balance.mjs [hours of play, 10 by default]
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, CHIPS, POWER, COOL, IDEAS, WORDS, SITES, MODELS, WHO, WHAT, LAST, KINDS, POP_FROM, SLOTS, dice } = R;
 const DT = 0.25;
 

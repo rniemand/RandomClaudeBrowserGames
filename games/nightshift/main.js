@@ -224,7 +224,6 @@ function readInput() {
   night.want = { x, y, dash };
 }
 // The finger may already be gone, and then there is nothing to hold on to.
-const grab = (el, id) => { try { el.setPointerCapture(id); } catch { /* It still works while the finger stays on it. */ } };
 $('view').onpointerdown = e => {
   if (!playing()) return;
   const mouse = e.pointerType === 'mouse';
@@ -263,7 +262,7 @@ const isTouch = on => {
   arrange();
 };
 addEventListener('pointerdown', e => { if (e.pointerType !== 'pen') isTouch(e.pointerType === 'touch'); }, true);
-isTouch(matchMedia('(pointer: coarse)').matches);
+isTouch(coarse.matches);
 
 document.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();

@@ -881,11 +881,10 @@ class Sim {
 }
 
 // ---- reading a save ----
-const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
 const amount = v => (Number.isFinite(v) && v >= 0 ? v : 0);
 const levels = (data, known) => {
   const out = {};
-  for (const [id, max] of known) if (whole(data?.[id], 1, max)) out[id] = data[id];
+  for (const [id, max] of known) if (isWhole(data?.[id], 1, max)) out[id] = data[id];
   return out;
 };
 // Takes whatever makes sense, and the start of a new game for the rest.
@@ -895,14 +894,14 @@ function checkState(data) {
   for (const key of ['mulch', 'rate', 'time', 'dry']) s[key] = amount(data[key]);
   for (const key of ['seeds', 'rosettes', 'shredded']) s[key] = Math.floor(amount(data[key]));
   s.ended = data.ended === true;
-  s.done = whole(data.done, 0, 500) ? data.done : 0;
-  s.best = Math.max(s.done, whole(data.best, 0, 500) ? data.best : 0);
-  s.season = whole(data.season, 1, 1e6) ? data.season : 1;
+  s.done = isWhole(data.done, 0, 500) ? data.done : 0;
+  s.best = Math.max(s.done, isWhole(data.best, 0, 500) ? data.best : 0);
+  s.season = isWhole(data.season, 1, 1e6) ? data.season : 1;
   s.tree = levels(data.tree, TREE.map(n => [n.id, Math.min(n.max, 500)]));
   s.crew = levels(data.crew, Object.keys(CREW).map(id => [id, CREW_MAX]));
   s.finds = levels(data.finds, Object.keys(FINDS).map(id => [id, FIND_MAX]));
   s.perks = levels(data.perks, PERKS.map(p => [p.id, p.max]));
-  s.dial = whole(data.dial, 0, s.tree.feed ?? 0) ? data.dial : 0;
+  s.dial = isWhole(data.dial, 0, s.tree.feed ?? 0) ? data.dial : 0;
   if (Array.isArray(data.worn)) s.worn = [...new Set(data.worn)].filter(id => typeof id === 'string' && s.finds[id]).slice(0, 3 + (s.tree.pocket ?? 0));
   for (const [kind, list] of Object.entries(STRAINS)) {
     const mine = Array.isArray(data.strains?.[kind]) ? list.map(x => x.id).filter(id => data.strains[kind].includes(id)) : [];

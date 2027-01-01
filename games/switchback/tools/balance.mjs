@@ -3,18 +3,14 @@
 // It fails if a road cannot be finished or comes too close to itself, if medal times are out of reach or out of order,
 // if clean driving is not the quickest, if the same inputs give a different run, or if a ghost does not load again.
 import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
+import { check, loadRules, median } from '../../../shared/tools/rules.mjs';
 
-const code = readFileSync(new URL('../sim.js', import.meta.url), 'utf8');
-const names = 'Run, Driver, BAKERS, KINDS, MEDALS, OLD_ROADS, FIRST_WEEK, CLEAR, STEP, GAP, addWeeks, weekOf, isWeek, isRoad, makeRoad, simulate, clearance, medalFor, packTrail, unpackTrail, ghostAt, sine, cosine, dice';
 const { Run, Driver, BAKERS, KINDS, MEDALS, OLD_ROADS, FIRST_WEEK, CLEAR, STEP, GAP, addWeeks, weekOf, isWeek, isRoad, makeRoad, simulate, clearance, medalFor, packTrail, unpackTrail, ghostAt, sine, cosine, dice } =
-  vm.runInThisContext(`(() => {${code}; return { ${names} }; })()`);
-const check = (ok, what) => { if (!ok) throw new Error(what); };
-const middle = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+  loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../sim.js');
 const weeks = Number(process.argv[2]) || 60;
 
 // Nothing that may differ between browsers.
-const plain = code.replace(/\/\/.*/g, '');
+const plain = readFileSync(new URL('../sim.js', import.meta.url), 'utf8').replace(/\/\/.*/g, '');
 check(!/Math\.(sin|cos|tan|a?tan2?|pow|exp|log\w*|hypot|cbrt|random)\b|\*\*/.test(plain), 'sim.js uses arithmetic that can differ between browsers');
 for (let x = -20; x < 20; x += 0.01) check(Math.abs(sine(x) - Math.sin(x)) < 1e-7 && Math.abs(cosine(x) - Math.cos(x)) < 1e-7, `sine is wrong at ${x}`);
 
@@ -110,7 +106,7 @@ for (const turn of [0, 1.6, 3.1, -1.6]) {
   check(run.s > roads[2].start + 25, `A cart left facing ${turn} does not get going`);
 }
 
-const at = name => middle(results[name].ratio);
+const at = name => median(results[name].ratio);
 check(at('never slides') > 1.01, 'Sliding is not worth it');
 for (const name of ['never brakes', 'brakes everywhere', 'slides everywhere', 'weaves on straights']) check(at(name) > at('never slides') + 0.03, `${name} is too quick`);
 check(results['steady on keys'].medals[3] <= weeks * 0.1, 'Medals are out of reach on keys');
@@ -118,10 +114,10 @@ check(results['steady on keys'].medals[3] <= weeks * 0.1, 'Medals are out of rea
 for (const kind of ['lesson', ...Object.keys(KINDS)]) {
   const some = roads.filter(r => r.kind === kind);
   if (!some.length) continue;
-  const of = f => middle(some.map(f));
+  const of = f => median(some.map(f));
   console.log(`${kind.padEnd(8)}${String(some.length).padStart(3)} roads  ${of(r => r.finish)} m  ${of(r => r.marks.filter(m => m.what === 'hairpin').length)} hairpins  baker ${of(r => r.baker.time).toFixed(1)} s, ${of(r => r.baker.kicks)} kicks  medals ${[0, 1, 2].map(i => of(r => r.medals[i]).toFixed(1)).join(' / ')}`);
 }
 console.log(`\n${'driver'.padEnd(21)}time against the baker   walls  gold/silver/bronze/none`);
-for (const [name, r] of Object.entries(results)) console.log(`${name.padEnd(21)}${at(name).toFixed(2)} (${Math.min(...r.ratio).toFixed(2)} to ${Math.max(...r.ratio).toFixed(2)})`.padEnd(46), String(middle(r.hits)).padStart(4), ` ${r.medals.join(' / ')}`);
+for (const [name, r] of Object.entries(results)) console.log(`${name.padEnd(21)}${at(name).toFixed(2)} (${Math.min(...r.ratio).toFixed(2)} to ${Math.max(...r.ratio).toFixed(2)})`.padEnd(46), String(median(r.hits)).padStart(4), ` ${r.medals.join(' / ')}`);
 console.log(`\nClosest a road comes to itself: ${Math.min(...roads.map(r => clearance(r))).toFixed(0)} m. Slowest road to make: ${slowest.made.toFixed(0)} ms. Largest ghost: ${(slowest.ghost / 1024).toFixed(1)} KB.`);
 console.log('All checks passed.');

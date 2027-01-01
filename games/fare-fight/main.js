@@ -1,7 +1,7 @@
 // The page of Fare Fight: fingers and keys, the depot, the shop, saving, and the loop.
 
 const SLOTS = saveSlots('fare-fight'), settingsSlot = new SaveSlot('fare-fight');
-const kept = settingsSlot.read() ?? {}, settings = { sound: kept.sound !== false, numbers: kept.numbers !== false };
+const stored = settingsSlot.read() ?? {}, settings = { sound: stored.sound !== false, numbers: stored.numbers !== false };
 const sound = new Sound();
 sound.on = settings.sound;
 sound.listen();
@@ -46,15 +46,9 @@ function facts(w) {
 }
 const familyName = id => STATS[WEAPONS[id].family].name;
 
-let toastFor = 0;
-const waiting = [];
-function toast(title, text = '', seconds = 2.6) {
-  if (toastFor > 0.4) { if (waiting.length < 3) waiting.push([title, text, seconds]); toastFor = Math.min(toastFor, 1.6); return; }
-  $('toast').replaceChildren(...(title ? [element('b', { textContent: title })] : []), text);
-  $('toast').classList.add('on');
-  toastFor = seconds;
-}
-const quiet = () => { waiting.length = 0; toastFor = 0; $('toast').classList.remove('on'); };
+messages.hurry = 1.6;
+messages.most = 3;
+const tell = (title, text = '', seconds = 2.6) => toast(`${title && `<b>${title}</b>`}${text}`, null, seconds);
 
 // ---- what happens on the way ----
 const SAME = ['bang', 'dodge', 'down', 'up', 'child', 'fetch', 'board', 'level', 'fuse', 'alarm', 'honk', 'trick', 'slam', 'note', 'spit', 'bell', 'start', 'splat', 'over', 'boss'];
@@ -71,23 +65,23 @@ function happen(e) {
   if (e.type === 'take') sound.play(e.kind === 'ticket' ? 'ticket' : 'take');
   if (e.type === 'ouch') { sound.play('ouch'); $('hurt').classList.add('on'); setTimeout(() => $('hurt').classList.remove('on'), 90); }
   if (e.type === 'start') {
-    toast(`Stop ${e.stop}`, e.stop === 1 ? 'Keep them off the bus!' : isBoss(e.stop) ? 'Somebody big is coming.' : '', 2);
-    if (e.stop === 1 && novice) toast('', matchMedia('(pointer: coarse)').matches ? 'Slide a thumb anywhere to run. Weapons work by themselves.' : 'Run with WASD or the arrow keys. Weapons work by themselves.', 4);
+    tell(`Stop ${e.stop}`, e.stop === 1 ? 'Keep them off the bus!' : isBoss(e.stop) ? 'Somebody big is coming.' : '', 2);
+    if (e.stop === 1 && novice) tell('', coarse.matches ? 'Slide a thumb anywhere to run. Weapons work by themselves.' : 'Run with WASD or the arrow keys. Weapons work by themselves.', 4);
   }
-  if (e.type === 'fresh' && TIPS[e.kind]) toast('', TIPS[e.kind], 3.4);
-  if (e.type === 'child' && novice) toast('A child is waiting!', 'Walk up to it, then lead it back to the bus.', 3.4);
-  if (e.type === 'wallet') toast('A lost wallet!', 'Catch it before it is gone.', 2.6);
-  if (e.type === 'boss') toast(FOES[e.kind].name, 'wants the whole back row', 2.8);
-  if (e.type === 'down') toast('', 'Phew. Sit down for a moment.', 1.8);
+  if (e.type === 'fresh' && TIPS[e.kind]) tell('', TIPS[e.kind], 3.4);
+  if (e.type === 'child' && novice) tell('A child is waiting!', 'Walk up to it, then lead it back to the bus.', 3.4);
+  if (e.type === 'wallet') tell('A lost wallet!', 'Catch it before it is gone.', 2.6);
+  if (e.type === 'boss') tell(FOES[e.kind].name, 'wants the whole back row', 2.8);
+  if (e.type === 'down') tell('', 'Phew. Sit down for a moment.', 1.8);
   if (e.type === 'level') marks.numbers.push({ text: 'Level up!', color: '#a5e4ff', size: 22, x: run.me.x, y: 2.2, z: run.me.z, t: -0.4 });
-  if (e.type === 'tow') { sound.play('honk'); toast('Breakdown cover!', 'The bus is going again.', 2.4); }
-  if (e.type === 'bell') { release(); toast('All clear!', '', 1.7); }
+  if (e.type === 'tow') { sound.play('honk'); tell('Breakdown cover!', 'The bus is going again.', 2.4); }
+  if (e.type === 'bell') { release(); tell('All clear!', '', 1.7); }
   if (e.type === 'over') {
     // Kept at once, so that closing the page now loses nothing.
     release();
     const done = profile.finish();
     save();
-    toast('The bus has broken down', '', 2);
+    tell('The bus has broken down', '', 2);
     later = 2.2;
     then = () => showEnd(done, `As far as stop ${run.stop}`, run.stop > STOPS ? 'Quite some overtime. The breakdown truck is on its way.' : 'The breakdown truck is on its way. Spend your stars in the workshop, and you will get further next time.');
   }
@@ -436,7 +430,7 @@ pad.addEventListener('pointerdown', e => {
   if (finger !== null || !playing() || e.button > 0) return;
   e.preventDefault();
   finger = e.pointerId;
-  try { pad.setPointerCapture(finger); } catch { /* The finger is gone already. */ }
+  grab(pad, finger);
   from = [e.clientX, e.clientY];
   stick = [0, 0];
   showStick();
@@ -477,29 +471,28 @@ function steer() {
 }
 
 // ---- what is shown over the street ----
-const shown = {};
-const changed = (key, value) => shown[key] !== value && ((shown[key] = value), true);
+const changed = (key, value) => drawn[key] !== value && ((drawn[key] = value), true);
 const fill = (id, part, low) => {
-  if (changed(id, Math.round(clamp(part, 0, 1) * 200))) $(id).firstElementChild.style.transform = `scaleX(${shown[id] / 200})`;
-  if (changed(`${id}Low`, low)) $(id).classList.toggle('low', low);
+  if (differs(id, Math.round(clamp(part, 0, 1) * 200))) $(id).firstElementChild.style.transform = `scaleX(${drawn[id] / 200})`;
+  if (differs(`${id}Low`, low)) $(id).classList.toggle('low', low);
 };
 function hud() {
-  if (changed('away', !out || !playingPhase() && run.phase !== 'over')) document.body.classList.toggle('away', shown.away);
-  if (shown.away) return;
+  if (differs('away', !out || !playingPhase() && run.phase !== 'over')) document.body.classList.toggle('away', drawn.away);
+  if (drawn.away) return;
   const { me } = run, hull = Math.max(0, Math.ceil(run.hull)), boss = run.foes.filter(f => f.boss);
   fill('busBar', run.hull / run.busMax, run.hull < run.busMax * 0.3);
-  if (changed('busText', `Bus ${hull}/${run.busMax}${run.bubbles > 0 ? ` +${run.bubbles}` : ''}`)) { $('busBar').lastElementChild.textContent = shown.busText; $('busBar').setAttribute('aria-label', shown.busText); }
+  if (differs('busText', `Bus ${hull}/${run.busMax}${run.bubbles > 0 ? ` +${run.bubbles}` : ''}`)) { $('busBar').lastElementChild.textContent = drawn.busText; $('busBar').setAttribute('aria-label', drawn.busText); }
   fill('meBar', me.down > 0 ? 0 : me.energy / run.maxEnergy, me.energy < run.maxEnergy * 0.3);
-  if (changed('meText', me.down > 0 ? 'Sitting down' : `You ${Math.ceil(me.energy)}/${run.maxEnergy}`)) { $('meBar').lastElementChild.textContent = shown.meText; $('meBar').setAttribute('aria-label', shown.meText); }
+  if (differs('meText', me.down > 0 ? 'Sitting down' : `You ${Math.ceil(me.energy)}/${run.maxEnergy}`)) { $('meBar').lastElementChild.textContent = drawn.meText; $('meBar').setAttribute('aria-label', drawn.meText); }
   fill('levelBar', run.xp / levelNeeds(run.level), false);
-  if (changed('level', run.level)) $('levelBar').setAttribute('aria-label', `Level ${run.level}`);
+  if (differs('level', run.level)) $('levelBar').setAttribute('aria-label', `Level ${run.level}`);
   const left = Math.ceil(run.left);
   write('clock', run.phase === 'bell' ? '✓' : isBoss(run.stop) ? 'Boss' : String(left));
   $('clock').className = left <= 5 && run.phase === 'fight' && !isBoss(run.stop) ? 'last' : '';
   write('stopText', run.stop > STOPS ? `Stop ${run.stop}, overtime` : `Stop ${run.stop} of ${STOPS}`);
   write('tickets', run.tickets.toLocaleString('en'));
   write('aboard', `${run.aboard} aboard`);
-  if (changed('boss', boss.map(f => FOES[f.kind].name).join(' and '))) { $('boss').hidden = !boss.length; $('boss').firstElementChild.textContent = shown.boss; }
+  if (differs('boss', boss.map(f => FOES[f.kind].name).join(' and '))) { $('boss').hidden = !boss.length; $('boss').firstElementChild.textContent = drawn.boss; }
   if (boss.length) $('boss').lastElementChild.firstElementChild.style.transform = `scaleX(${boss.reduce((n, f) => n + Math.max(0, f.hp), 0) / boss.reduce((n, f) => n + f.max, 0)})`;
 }
 
@@ -518,10 +511,7 @@ function tick(dt) {
     if (was === 'bell' && run.phase !== 'bell') afterStop();
     if (later > 0 && (later -= dt) <= 0) then();
   }
-  if (toastFor > 0 && !open && (toastFor -= dt) <= 0) {
-    $('toast').classList.remove('on');
-    if (waiting.length) toast(...waiting.shift());
-  }
+  if (!open) messageTick(dt);
   hud();
   // The street stands still behind the menu.
   world.draw(run, open && out ? 0 : dt, !out);

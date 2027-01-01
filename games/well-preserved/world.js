@@ -11,7 +11,6 @@ const LOOKS = {
 const TILT = 0.98; // how far down the camera looks, in radians
 const WIDE = 0.56; // of a belt
 const BRIDGE = 0.36; // how high a belt that crosses another goes
-const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 const TURN = [-Math.PI / 2, Math.PI, Math.PI / 2, 0]; // turns something that points up the screen into a direction
 
 // Many copies of one shape, drawn in one go. Fill it with add() between start() and end().
@@ -45,17 +44,6 @@ class Crowd {
 }
 Crowd.dummy = new THREE.Object3D();
 Crowd.color = new THREE.Color();
-
-const canvasTexture = (w, h, draw) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  draw(canvas.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(canvas);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-};
 
 class World {
   constructor(canvas) {
@@ -377,7 +365,7 @@ class World {
   // Keeps the garden in view.
   hold() {
     const { look, sim } = this, most = Math.max(this.farFor(sim.w + 2), (sim.h + 5) / (2 * Math.tan((this.camera.fov * Math.PI) / 360) * 1.05));
-    look.far = clamp(look.far, this.farFor(Math.max(4.5, this.size.w / 130)), most);
+    look.far = clamp(look.far, Math.min(most, this.farFor(Math.max(4.5, this.size.w / 130))), most);
     const cells = this.cells, side = Math.max(0, sim.w / 2 - cells / 2 + 1.5);
     look.x = clamp(look.x, (sim.w - 1) / 2 - side, (sim.w - 1) / 2 + side);
     const deep = (cells / this.camera.aspect) / Math.sin(TILT), end = Math.max(0, sim.h / 2 - deep / 2 + 2.6);
@@ -408,8 +396,8 @@ class World {
     this.hold();
   }
   screen(x, y, z) {
-    const v = this.spotVector.set(x, y, z).project(this.camera);
-    return [((v.x + 1) / 2) * this.size.w, ((1 - v.y) / 2) * this.size.h];
+    const at = onScreen(this.spotVector.set(x, y, z), this.camera, this.size);
+    return [at.x, at.y];
   }
 
   // ---------------------------------------------------------------- effects
@@ -645,31 +633,10 @@ class World {
 }
 
 // Small pictures of models, for buttons. Each is made once.
-const pictures = new Map();
-let studio = null;
-function picture(key, make, turn = [0.45, -0.6], size = 1.15) {
-  if (pictures.has(key)) return pictures.get(key);
-  if (!studio) {
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setSize(144, 144, false);
-    const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffffff, 2.3);
-    sun.position.set(-2, 4, 4);
-    scene.add(sun, new THREE.HemisphereLight(0xffffff, 0xc9a58a, 1.8));
-    studio = { renderer, scene, camera: new THREE.PerspectiveCamera(24, 1, 0.1, 100), material: new THREE.MeshLambertMaterial({ vertexColors: true }) };
-  }
-  const { renderer, scene, camera, material } = studio, holder = new THREE.Group();
-  holder.rotation.set(turn[0], turn[1], 0);
-  for (const g of make()) holder.add(g.isObject3D ? g : new THREE.Mesh(g, material));
-  scene.add(holder);
-  const ball = new THREE.Box3().setFromObject(holder).getBoundingSphere(new THREE.Sphere());
-  camera.position.copy(ball.center).add(new THREE.Vector3(0, 0, (ball.radius * 4.9) / size));
-  camera.lookAt(ball.center);
-  renderer.render(scene, camera);
-  const url = renderer.domElement.toDataURL();
-  scene.remove(holder);
-  pictures.set(key, url);
-  return url;
-}
+const snap = studio({ size: 144, sun: 2.3, sunAt: [-2, 4, 4], ground: 0xc9a58a, glow: 1.8, far: 100 });
+const plainPaint = once(() => new THREE.MeshLambertMaterial({ vertexColors: true }));
+// `make` gives a list of shapes and models.
+const picture = (key, make, turn = [0.45, -0.6], size) => snap(key, () => new THREE.Group().add(...make().map(g => (g.isObject3D ? g : new THREE.Mesh(g, plainPaint())))), turn, size);
 const moved = (g, y) => { const m = g.clone(); m.translate(0, y, 0); return m; };
 const thingPicture = (k, level = 0) => picture(`thing ${k} ${level}`, () => {
   const top = { slinger: ['slingerHead', 0.52], ladle: ['ladleHead', 0.6], sprinkler: ['sprinklerHead', 0.52], pan: ['paddle', 0.42], blender: ['blade', 0.62], picker: ['glove', 0.6] }[k];

@@ -5,8 +5,7 @@ const FLAT = 13.5; // the ground is level with the road this far out, so that it
 const CHUNK = 130; // scenery is grouped by this many metres, so that what is out of sight is not drawn
 const PUFFS = 150;
 const SKIDS = 500;
-const smoothly = t => { const n = limit(t, 0, 1); return n * n * (3 - 2 * n); };
-const nearer = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt)); // moves smoothly, whatever the frame rate
+const smoothly = t => { const n = clamp(t, 0, 1); return n * n * (3 - 2 * n); };
 const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
 
 // Light and colour. A road's `light` picks one.
@@ -33,7 +32,7 @@ class World {
     this.sun.shadow.normalBias = 0.05;
     Object.assign(this.sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 5, far: 190 });
     this.scene.add(this.sky, this.sun, this.sun.target);
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = calm;
     this.still = motion.matches;
     motion.addEventListener('change', () => { this.still = motion.matches; });
 
@@ -59,14 +58,7 @@ class World {
   // ---------------------------------------------------------------- small parts
 
   picture(w, h, draw) {
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    draw(canvas.getContext('2d'), w, h);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
+    return canvasTexture(w, h, draw, { sharp: 4 });
   }
   makeDome() {
     const geometry = new THREE.SphereGeometry(1400, 24, 16);
@@ -275,7 +267,7 @@ class World {
         const wild = road.y[along] + (road.x[along] - x) * 0.16 + lumps * smoothly((near - 20) / 40);
         const tame = weight ? sum / weight + lumps * 0.4 * smoothly((near - 16) / 20) : wild;
         const i = b * (nx + 1) + a;
-        high[i] = Math.min(most, blend(tame, wild, smoothly((near - 28) / 60)));
+        high[i] = Math.min(most, mix(tame, wild, smoothly((near - 28) / 60)));
         away[i] = near;
       }
     }
@@ -288,7 +280,7 @@ class World {
       const right = high[a < nx ? i + 1 : i], down = high[b < nz ? i + nx + 1 : i];
       const steep = Math.hypot(right - high[i], down - high[i]) / CELL;
       const patch = Math.sin(a * 0.21 + bump[0]) * Math.sin(b * 0.17 + bump[1]);
-      this.tone.lerpColors(grassy, dry, limit(0.5 + patch * 0.5 + upTo(20) / 100, 0, 1));
+      this.tone.lerpColors(grassy, dry, clamp(0.5 + patch * 0.5 + upTo(20) / 100, 0, 1));
       if (patch < -0.45) this.tone.lerp(rust, 0.35);
       this.tone.lerp(rock, smoothly((steep - 0.55) / 0.4)).multiplyScalar(0.94 + upTo(12) / 100);
       tones.set([this.tone.r, this.tone.g, this.tone.b], i * 3);
@@ -306,9 +298,9 @@ class World {
   // The height of the ground, or how far it is from the road, at any point.
   read(list, x, z) {
     const { x0, z0, nx, nz } = this.map;
-    const a = limit((x - x0) / CELL, 0, nx - 0.001), b = limit((z - z0) / CELL, 0, nz - 0.001);
+    const a = clamp((x - x0) / CELL, 0, nx - 0.001), b = clamp((z - z0) / CELL, 0, nz - 0.001);
     const i = Math.floor(b) * (nx + 1) + Math.floor(a), p = a % 1, q = b % 1;
-    return blend(blend(list[i], list[i + 1], p), blend(list[i + nx + 1], list[i + nx + 2], p), q);
+    return mix(mix(list[i], list[i + 1], p), mix(list[i + nx + 1], list[i + nx + 2], p), q);
   }
   // A point beside the road: `i` samples along it and `d` metres right of the middle.
   beside(i, d) { const { road } = this; return [road.x[i] - road.fz[i] * d, road.y[i], road.z[i] + road.fx[i] * d]; }
@@ -530,12 +522,12 @@ class World {
   draw(dt, cart, ghost, view) {
     this.t += dt;
     const { t, camera, road } = this;
-    const fast = limit(cart.speed / 32, 0, 1);
+    const fast = clamp(cart.speed / 32, 0, 1);
     const [fx, fz] = [Math.sin(cart.a), -Math.cos(cart.a)];
     this.rolled = (this.rolled ?? 0) + cart.speed * dt * (cart.brake ? 0.25 : 1);
-    this.lean = nearer(this.lean, limit(cart.turn * cart.speed * 0.008 + cart.slip * -0.12, -0.28, 0.28), 9, dt);
-    this.nod = nearer(this.nod, cart.brake ? -0.07 : 0, 8, dt);
-    const slope = (road.drop[limit(Math.round(cart.s / GAP), 0, road.n - 1)] ?? 0) * Math.cos(wrap(cart.a - road.a[limit(Math.round(cart.s / GAP), 0, road.n - 1)]));
+    this.lean = approach(this.lean, clamp(cart.turn * cart.speed * 0.008 + cart.slip * -0.12, -0.28, 0.28), 9, dt);
+    this.nod = approach(this.nod, cart.brake ? -0.07 : 0, 8, dt);
+    const slope = (road.drop[clamp(Math.round(cart.s / GAP), 0, road.n - 1)] ?? 0) * Math.cos(wrap(cart.a - road.a[clamp(Math.round(cart.s / GAP), 0, road.n - 1)]));
     const rattle = this.still || !dt ? 0 : Math.sin(t * 61) * 0.012 * fast * (cart.verge ? 4 : 1);
     this.cart.position.set(cart.x, cart.y + rattle, cart.z);
     this.cart.rotation.set(-Math.atan(slope) * (cart.air ? 0.4 : 1), -cart.a, 0, 'YXZ');
@@ -564,13 +556,13 @@ class World {
       this.ghost.rotation.set(-0.12, -ghost.a, 0, 'YXZ');
       this.ghost.userData.pose({ rolled: this.rolled, t, wind: 0.8 });
       // It fades when it is close, so that it does not hide the road.
-      this.ghostPaint.opacity = limit((Math.hypot(ghost.x - cart.x, ghost.z - cart.z) - 1.8) / 9, 0, 0.46);
+      this.ghostPaint.opacity = clamp((Math.hypot(ghost.x - cart.x, ghost.z - cart.z) - 1.8) / 9, 0, 0.46);
     }
 
     // The camera follows where the cart is going rather than where it points, so that a slide can be seen.
     const tallView = this.w / this.h < 0.8;
     const going = cart.speed > 2 ? Math.atan2(cart.vx, -cart.vz) : cart.a;
-    const want = going + limit(wrap(cart.a - going), -1, 1) * 0.3 + cart.turn * 0.1;
+    const want = going + clamp(wrap(cart.a - going), -1, 1) * 0.3 + cart.turn * 0.1;
     this.eye = this.eye === null ? want : this.eye + wrap(want - this.eye) * (1 - Math.exp(-5.5 * dt));
     let [angle, back, up, ahead] = [this.eye, tallView ? 8.6 : 7, tallView ? 4.6 : 3.3, 7];
     if (view === 'tour') [angle, back, up, ahead] = [this.eye + 0.55 + Math.sin(t * 0.11) * 0.5, 13, 5.5, 2];
@@ -583,7 +575,7 @@ class World {
     camera.position.set(cx + Math.sin(t * 47) * jolt, Math.max(cart.y + up, floor) + Math.sin(t * 59) * jolt, cz);
     camera.lookAt(this.v.set(cart.x + sx * ahead, cart.y + (view === 'chase' ? 0.7 : 1), cart.z + sz * ahead));
     const open = (tallView ? 74 : 60) + (view === 'chase' && !this.still ? fast * fast * 13 : 0);
-    camera.fov = dt ? nearer(camera.fov, open, 5, dt) : open;
+    camera.fov = dt ? approach(camera.fov, open, 5, dt) : open;
     camera.aspect = this.w / this.h;
     // Menus cover part of the view, so the cart is moved into the rest.
     if (this.inset.left || this.inset.bottom) camera.setViewOffset(this.w, this.h, -this.inset.left / 2, this.inset.bottom / 2, this.w, this.h);

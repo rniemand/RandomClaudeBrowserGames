@@ -3,7 +3,7 @@
 // VERBOSE=1 lists every stretch of canal.
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const rules = loadRules(import.meta.url, '../../../shared/random.js', '../things.js', '../sim.js');
+const rules = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../things.js', '../sim.js');
 const { Sim, THINGS, REUNIONS, PLACES, GEAR, HANDS, CHARMS, GOLDS, STEPS, FRIDGE_COLUMNS, dice } = rules;
 const DT = 0.05;
 

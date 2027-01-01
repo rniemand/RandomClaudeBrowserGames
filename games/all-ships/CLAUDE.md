@@ -12,7 +12,7 @@ Built in December 2026. The user picked pinball from a short list and left the d
 - `main.js`: input, the board, dialogs, saving, main loop. `advance(seconds)` moves the game on by hand, for tests.
 - `tools/balance.mjs`: checks the table and the rules, then simulated players.
 
-From `shared/` it uses `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `tools/rules.mjs`. No library.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. No library.
 
 These are classic scripts sharing globals, so top-level names must not clash. The game pushes to `game.events`, and `hear()` in `main.js` turns them into sound, light and news.
 

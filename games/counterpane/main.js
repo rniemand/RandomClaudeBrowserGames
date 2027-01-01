@@ -1,9 +1,7 @@
 // Counterpane: input, panels, dialogs, saving and the main loop.
 
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'counterpane-save';
+const slot = new SaveSlot('counterpane-save');
 const SPEEDS = [1, 2, 3];
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 // Each element has a shape as well as a colour.
 const ICON = {
@@ -17,17 +15,6 @@ const kindName = id => `<span class="kind ${id}">${KINDS[id].name}</span>`;
 // ---------------------------------------------------------------- saving
 
 const save = { version: 1, sound: true, speed: 1, stars: {}, best: {}, seen: [], run: null };
-function readSave() {
-  let text = null;
-  try {
-    text = localStorage.getItem(SAVE_KEY);
-    return text ? JSON.parse(text) : null;
-  } catch {
-    // Blocked storage leaves no text. Anything else is damaged, so a copy is kept.
-    if (text) try { localStorage.setItem(`${SAVE_KEY}-damaged`, text); } catch { /* Nothing more to try. */ }
-    return null;
-  }
-}
 // Takes the lasting results from stored data, checking each and keeping the better one.
 function takeResults(data) {
   for (const { id } of QUILTS) {
@@ -37,26 +24,18 @@ function takeResults(data) {
   }
 }
 function loadSave() {
-  const data = readSave();
-  if (!data || typeof data !== 'object') return;
+  const data = slot.read();
+  if (!data) return;
   save.sound = data.sound !== false;
   if (SPEEDS.includes(data.speed)) save.speed = data.speed;
   if (Array.isArray(data.seen)) save.seen = data.seen.filter(id => Object.hasOwn(FOES, id));
   takeResults(data);
   if (data.run) {
     if (Game.load(data.run)) save.run = data.run;
-    else try { localStorage.setItem(`${SAVE_KEY}-damaged`, JSON.stringify(data)); } catch { /* As above. */ }
+    else slot.keepDamaged(data);
   }
 }
-function store() {
-  // Another tab may have won something since.
-  takeResults(readSave());
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch {
-    // Storage can be full or blocked; the game still plays.
-  }
-}
+const store = () => slot.write(save, takeResults);
 // The night in play is kept as it stood between waves.
 function keepRun() {
   if (screen !== 'play' || !game.building) return;
@@ -80,7 +59,6 @@ let hover = null; // the patch under the pointer or the arrow keys
 let card = null; // the dream described on the card
 let panel = ''; // what the dock was last drawn from
 
-const paused = () => !!document.querySelector('dialog[open]');
 
 // Behind the title the quilt defends itself.
 function demo(quilt) {
@@ -108,7 +86,7 @@ function demo(quilt) {
 function show(next) {
   screen = next;
   document.body.dataset.screen = next;
-  for (const box of document.querySelectorAll('dialog[open]')) box.close();
+  closeAll();
   armed = chosen = spotAt = hover = null;
   panel = '';
   $('boss').hidden = true;
@@ -228,7 +206,7 @@ let press = null;
 view.addEventListener('pointerdown', e => {
   if (screen !== 'play' || e.button) return;
   press = e.pointerId;
-  view.setPointerCapture(e.pointerId);
+  grab(view, e.pointerId);
   hover = world.pick(e.clientX, e.clientY, game, !armed);
 });
 view.addEventListener('pointermove', e => {
@@ -253,7 +231,7 @@ view.addEventListener('contextmenu', e => {
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 addEventListener('keydown', e => {
-  if (screen !== 'play' || paused() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (screen !== 'play' || dialogOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
   const onButton = e.target.closest?.('button, a');
   if (e.key in ARROWS) {
     e.preventDefault();
@@ -261,7 +239,7 @@ addEventListener('keydown', e => {
     // On a tall screen the pillow is at the top, so the directions turn with it.
     if (world.tall) [x, y] = [-y, x];
     const from = hover || spotAt || { c: 5, r: 3 };
-    hover = { c: limit(from.c + x, 0, COLS - 1), r: limit(from.r + y, 0, ROWS - 1) };
+    hover = { c: clamp(from.c + x, 0, COLS - 1), r: clamp(from.r + y, 0, ROWS - 1) };
     view.focus({ preventScroll: true });
   } else if (e.key === 'Enter' && !onButton) tap(hover, e.shiftKey);
   else if (e.key === ' ') {
@@ -283,7 +261,7 @@ addEventListener('keydown', e => {
 });
 // Space also "clicks" a focused button when released, but in play it only starts waves.
 addEventListener('keyup', e => {
-  if (e.key === ' ' && screen === 'play' && !paused()) e.preventDefault();
+  if (e.key === ' ' && screen === 'play' && !dialogOpen()) e.preventDefault();
 });
 
 $('shop').onclick = e => {
@@ -314,7 +292,6 @@ const BLOCKS = {
   'flying-geese': '<path fill="#583e69" d="M0 0h60v60H0z"/><path fill="#cbbdb4" d="M0 20L30 0l30 20z"/><path fill="#3f8286" d="M0 40l30-20 30 20z"/><path fill="#c77a6a" d="M0 60l30-20 30 20z"/>',
 };
 const isOpen = i => i === 0 || !!save.stars[QUILTS[i - 1].id];
-const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const hourOf = wave => {
   const minutes = (NIGHT_START + wave * WAVE_MINUTES) % 1440;
   const hour = Math.floor(minutes / 60);
@@ -352,7 +329,7 @@ $('openHelp').onclick = $('menuHelp').onclick = () => $('helpBox').showModal();
 $('elements').innerHTML = Object.entries(ELEMENTS).map(([id, e]) => `<li>${icon(id)}<span><b>${e.name}</b> does double to ${kindName(e.beats)} and half to ${kindName(e.poor)}.</span></li>`).join('');
 
 function openMenu() {
-  if (paused() || game.over) return;
+  if (dialogOpen() || game.over) return;
   $('menuText').textContent = game.out.length ? 'The night is saved between waves, so leaving now goes back to the start of this one.' : 'This night is saved. You can leave and carry on later.';
   $('menuBox').showModal();
 }
@@ -467,27 +444,24 @@ function hear() {
 
 // ---------------------------------------------------------------- the bar and the dock
 
-const drawn = {}; // last value written to each element, so unchanged ones are left alone
-function write(id, value, apply = (el, v) => (el.textContent = v)) {
-  if (drawn[id] === value) return;
-  drawn[id] = value;
-  apply($(id), value);
+function update(id, value, apply = setText) {
+  if (differs(id, value)) apply($(id), value);
 }
 const html = (el, v) => (el.innerHTML = v);
 const cost = form => `<span class="cost">${FORMS[form].elements.map(icon).join('')}${FORMS[form].cost}</span>`;
 
 function drawBar() {
-  write('winks', String(game.winks));
+  update('winks', String(game.winks));
   $('winksBox').classList.toggle('hurt', game.winks <= 10);
-  write('buttons', game.buttons.toLocaleString());
-  write('hour', game.endless ? 'Sleeping in' : hourOf(Math.max(0, game.wave - (game.out.length ? 1 : 0))));
-  write('wave', game.endless ? `Wave ${game.wave}` : game.wave ? `Wave ${game.wave} of ${LAST_WAVE}` : `${LAST_WAVE} waves until morning`);
+  update('buttons', game.buttons.toLocaleString());
+  update('hour', game.endless ? 'Sleeping in' : hourOf(Math.max(0, game.wave - (game.out.length ? 1 : 0))));
+  update('wave', game.endless ? `Wave ${game.wave}` : game.wave ? `Wave ${game.wave} of ${LAST_WAVE}` : `${LAST_WAVE} waves until morning`);
   const boss = game.foes.filter(f => FOES[f.type].boss).sort((a, b) => b.d - a.d)[0];
-  write('boss', !boss, (el, v) => (el.hidden = v));
+  update('boss', !boss, (el, v) => (el.hidden = v));
   if (boss) {
-    write('bossName', FOES[boss.type].name);
-    write('bossKind', `${kindName(boss.kind)}, weak to ${icon(KINDS[boss.kind].weakTo)} ${ELEMENTS[KINDS[boss.kind].weakTo].name}`, html);
-    write('bossBar', Math.round((boss.hp / boss.maxHp) * 200) / 200, (el, v) => (el.style.transform = `scaleX(${v})`));
+    update('bossName', FOES[boss.type].name);
+    update('bossKind', `${kindName(boss.kind)}, weak to ${icon(KINDS[boss.kind].weakTo)} ${ELEMENTS[KINDS[boss.kind].weakTo].name}`, html);
+    update('bossBar', Math.round((boss.hp / boss.maxHp) * 200) / 200, (el, v) => (el.style.transform = `scaleX(${v})`));
   }
 }
 function describe(form) {
@@ -507,8 +481,8 @@ function drawDock() {
 
   const next = game.wave + 1;
   const more = game.endless || next <= LAST_WAVE;
-  write('nextTitle', more ? `Next: wave ${next}` : 'No more waves tonight');
-  write('chips', !more ? '' : waveGroups(next).map(([id, n]) => {
+  update('nextTitle', more ? `Next: wave ${next}` : 'No more waves tonight');
+  update('chips', !more ? '' : waveGroups(next).map(([id, n]) => {
     const { kind, name } = FOES[id];
     return `<li><button data-foe="${id}" title="${name}${kind ? `, weak to ${ELEMENTS[KINDS[kind].weakTo].name}` : ''}"><img src="${pictures[`foe ${id}`]}" alt="${name}">${n}${kind && id !== 'mare' ? icon(KINDS[kind].weakTo) : ''}</button></li>`;
   }).join(''), html);
@@ -522,16 +496,16 @@ function drawDock() {
     else if (spotAt) info = 'Now pick what to put on that patch.';
     else if (!game.towers.length) info = '<b>Pick a Pincushion</b>, then a patch beside the path.';
     else if (!game.wave) info = 'Add another if you like, then start the first wave.';
-    write('info', `<span>${info}</span>`, html);
-    write('shop', SHOP.map(({ form, from }) => {
+    update('info', `<span>${info}</span>`, html);
+    update('shop', SHOP.map(({ form, from }) => {
       if (!game.available(form)) return `<button class="thing-card" disabled><img src="${pictures[form]}" alt=""><b>${FORMS[form].name}</b><span class="cost">Wave ${from}</span></button>`;
       return `<button class="thing-card ${armed === form ? 'on' : can(form) ? '' : 'poor'}" data-form="${form}" aria-pressed="${armed === form}"><img src="${pictures[form]}" alt=""><b>${FORMS[form].name}</b>${cost(form)}</button>`;
     }).join(''), keepFocus);
   }
   const early = game.out.length > 0;
-  write('start', !more ? 'Hold on until morning' : !game.canStart ? 'Wave on its way' : `Start wave ${next}${early ? `<small>+${EARLY_PAY(game.wave)} for starting early</small>` : ''}`, html);
+  update('start', !more ? 'Hold on until morning' : !game.canStart ? 'Wave on its way' : `Start wave ${next}${early ? `<small>+${EARLY_PAY(game.wave)} for starting early</small>` : ''}`, html);
   $('start').disabled = !game.canStart;
-  write('speed', `Speed ${save.speed}×`);
+  update('speed', `Speed ${save.speed}×`);
 }
 // Replaces a row of buttons without dropping the keyboard focus.
 function keepFocus(el, v) {
@@ -541,10 +515,10 @@ function keepFocus(el, v) {
 }
 function drawThing() {
   const form = FORMS[chosen.form];
-  write('thingName', form.name);
+  update('thingName', form.name);
   const damage = Math.round(chosen.dealt);
-  write('thingStats', `${form.elements.map(id => icon(id)).join('')} ${form.puddle ? `${Math.round(form.puddle.dps)} a second in puddles` : `${Math.round(form.dmg)} damage${form.shots > 1 ? ` × ${form.shots}` : ''}`}<span class="more">, reach ${form.range.toFixed(1)}. ${plural(chosen.popped, 'dream')} popped, ${damage.toLocaleString()} done.</span>`, html);
-  write('upgrades', form.next.map(id => {
+  update('thingStats', `${form.elements.map(id => icon(id)).join('')} ${form.puddle ? `${Math.round(form.puddle.dps)} a second in puddles` : `${Math.round(form.dmg)} damage${form.shots > 1 ? ` × ${form.shots}` : ''}`}<span class="more">, reach ${form.range.toFixed(1)}. ${plural(chosen.popped, 'dream')} popped, ${damage.toLocaleString()} done.</span>`, html);
+  update('upgrades', form.next.map(id => {
     const f = FORMS[id];
     const lacks = game.missing(chosen, id);
     const off = lacks || game.buttons < f.cost;
@@ -552,24 +526,16 @@ function drawThing() {
   }).join('') || '<p>Nothing left to improve. It will be handed down for generations.</p>', keepFocus);
   const aims = aimsOf(chosen);
   $('aim').hidden = !aims.length;
-  write('aim', `Aim: ${AIMS[chosen.aim]}`);
-  write('sell', `${chosen.fresh ? 'Return' : 'Sell'} for ${game.sellPrice(chosen)}`);
+  update('aim', `Aim: ${AIMS[chosen.aim]}`);
+  update('sell', `${chosen.fresh ? 'Return' : 'Sell'} for ${game.sellPrice(chosen)}`);
 }
 
 // ---------------------------------------------------------------- main loop
 
-let lastTime = performance.now();
 let owed = 0; // game time not yet stepped
-function frame(now) {
-  requestAnimationFrame(frame);
-  // The first frame can be stamped slightly before the script ran, hence the lower limit.
-  const dt = limit((now - lastTime) / 1000, 0, 0.1);
-  lastTime = now;
-  tick(dt);
-}
 function tick(dt) {
   const live = screen === 'play';
-  const moving = live ? !paused() && !game.over : !world.still;
+  const moving = live ? !dialogOpen() && !game.over : !world.still;
   if (moving) {
     owed += dt * (live ? save.speed : 1);
     for (; owed >= TICK; owed -= TICK) game.step();
@@ -589,7 +555,7 @@ function tick(dt) {
       marks.bad = !!hover && (!game.open(hover.c, hover.r) || game.buttons < FORMS[armed].cost);
     } else marks.patch = spotAt || (hover && (game.open(hover.c, hover.r) || game.towerAt(hover.c, hover.r)) ? hover : null);
   }
-  world.draw(game, moving ? owed / TICK : 1, paused() ? 0 : dt, marks);
+  world.draw(game, moving ? owed / TICK : 1, dialogOpen() ? 0 : dt, marks);
   if (live) {
     drawBar();
     drawDock();
@@ -599,11 +565,11 @@ new ResizeObserver(() => world.resize()).observe($('stage'));
 
 drawSound();
 toTitle();
-requestAnimationFrame(frame);
+runLoop(tick);
 
 // ---- controller ----
 usePad({
-  play: () => screen === 'play' && !paused(),
+  play: () => screen === 'play' && !dialogOpen(),
   x: ['Space', 'Start the wave'],
   y: ['KeyF', 'Speed'],
   lb: ['KeyT', 'What it aims at'],

@@ -66,12 +66,7 @@ const setSpeed = n => {
 
 // ---------------------------------------------------------------- short messages
 
-let toastLeft = 0;
-const toast = text => {
-  $('toast').textContent = text;
-  $('toast').classList.add('on');
-  toastLeft = 2.6;
-};
+const tell = (text, seconds = 2.6) => toast(text, null, seconds, true);
 const pop = (x, y, z, text, bad = false) => {
   if ($('pops').children.length > 9) return;
   const [px, py] = world.screen(x, y, z), b = element('b', { className: bad ? 'bad' : '' }, element('span', {}, text));
@@ -80,11 +75,9 @@ const pop = (x, y, z, text, bad = false) => {
   setTimeout(() => b.remove(), 1100);
 };
 const bump = id => {
-  $(id).classList.remove('bump');
-  void $(id).offsetWidth;
-  $(id).classList.add('bump');
+  replay($(id), 'bump');
 };
-const no = text => { sound.play('no'); toast(text); };
+const no = text => { sound.play('no'); tell(text); };
 
 // ---------------------------------------------------------------- building by hand
 
@@ -179,7 +172,7 @@ function move(e) {
     if (b) {
       const mid = [(a.x + b.x) / 2, (a.y + b.y) / 2], wide = Math.hypot(a.x - b.x, a.y - b.y);
       Object.assign(old, { x: e.clientX, y: e.clientY });
-      world.drag(mid, [(a.x + b.x) / 2, (a.y + b.y) / 2], Math.min(1.25, Math.max(0.8, Math.hypot(a.x - b.x, a.y - b.y) / Math.max(20, wide))));
+      world.drag(mid, [(a.x + b.x) / 2, (a.y + b.y) / 2], clamp(Math.hypot(a.x - b.x, a.y - b.y) / Math.max(20, wide), 0.8, 1.25));
     }
     return;
   }
@@ -249,14 +242,14 @@ const overDock = y => y > $('dock').getBoundingClientRect().top - 6;
 function tap(i) {
   if (i < 0) return pick(null);
   sound.play('tap');
-  if (sim.hidden[i]) { toast('Too misty to see. A lantern nearby would help'); return pick(null); }
+  if (sim.hidden[i]) { tell('Too misty to see. A lantern nearby would help'); return pick(null); }
   const b = sim.at[i];
   if (b) pick(picked?.b === b ? null : { b });
   else if (sim.belts[i] || sim.bush[i]) pick(picked?.i === i ? null : { i });
   else pick(null);
 }
 canvas.addEventListener('pointerdown', e => {
-  try { canvas.setPointerCapture(e.pointerId); } catch { /* It may be gone already. */ }
+  grab(canvas, e.pointerId);
   down(e);
 });
 addEventListener('pointermove', e => { dockDrag(e); move(e); });
@@ -264,7 +257,7 @@ addEventListener('pointerup', e => { held = null; up(e); setTimeout(() => { skip
 addEventListener('pointercancel', e => { held = null; up(e); });
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  if (started) world.drag([e.clientX, e.clientY], [e.clientX, e.clientY], Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.0022));
+  if (started) world.drag([e.clientX, e.clientY], [e.clientX, e.clientY], Math.exp(-clamp(e.deltaY, -60, 60) * 0.0022));
 }, { passive: false });
 // Keeps an iPad from zooming, selecting or showing its magnifier.
 canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
@@ -481,19 +474,18 @@ function hear() {
     } else if (e.type === 'light') {
       world.dirty = true;
       sound.play('light');
-      if (sim.hives.some(n => e.cells.includes(n.x + n.y * sim.w))) toast('There is a nest! Lead a belt that way');
+      if (sim.hives.some(n => e.cells.includes(n.x + n.y * sim.w))) tell('There is a nest! Lead a belt that way');
     } else if (e.type === 'tin') world.puff(e.i % sim.w, 0.5, Math.floor(e.i / sim.w), 26, { color: 0xffd23f, speed: 2.4, up: 3.5, size: 0.1, life: 0.8 });
     else if (e.type === 'knock') { world.puff(e.n.x + 0.5, 0.9, e.n.y + 0.5, 2, { color: 0xc9ab80, spread: 0.7, size: 0.08 }); sound.play('knock'); }
-    else if (e.type === 'stir') { toast('The nest is stirring!'); sound.play('stir'); }
+    else if (e.type === 'stir') { tell('The nest is stirring!'); sound.play('stir'); }
     else if (e.type === 'nestDown') {
       world.dirty = true;
       world.puff(e.n.x + 0.5, 0.8, e.n.y + 0.5, 90, { color: 0xc9ab80, speed: 4, up: 4.5, size: 0.2, life: 1.1, spread: 0.6 });
       sound.play('nestDown');
-      if (sim.hives.some(n => n.hp > 0)) toast('One nest down. The other is still at it');
+      if (sim.hives.some(n => n.hp > 0)) tell('One nest down. The other is still at it');
     } else if (e.type === 'boss') {
       sound.play('boss');
-      toast(`Here comes ${PESTS[e.k].name}. ${PESTS[e.k].about}`);
-      toastLeft = 6;
+      tell(`Here comes ${PESTS[e.k].name}. ${PESTS[e.k].about}`, 6);
     } else if (e.type === 'dawn') {
       sound.play('dawn');
       if (save.dawnStop) setSpeed(0);
@@ -684,7 +676,7 @@ function advice() {
   if (tool === 'picker' && !pickers) return 'Now press one of the raspberry bushes with a ring.';
   if (sim.index === 0 && !wonAt(GARDENS[0], 0)) {
     if (!pickers) return 'Press Picker below, then a raspberry bush beside your stall.';
-    if (!belts && !sim.things.some(b => b.to?.length)) return 'Put your finger on the picker and drag to the stall. That lays a belt.'.replace('Put your finger on the picker and drag', matchMedia('(pointer: coarse)').matches ? 'Put your finger on the picker and drag' : 'Drag from the picker');
+    if (!belts && !sim.things.some(b => b.to?.length)) return 'Put your finger on the picker and drag to the stall. That lays a belt.'.replace('Put your finger on the picker and drag', coarse.matches ? 'Put your finger on the picker and drag' : 'Drag from the picker');
     if (sim.things.some(b => b.out && !b.to.length)) return 'The orange mark says it has nowhere to put its fruit. Drag from it to the belt or the stall.';
     if (pickers < 3) return 'Good. Two more pickers. Beside a belt they join it by themselves; from anywhere else, drag a belt.';
     if (!towers.length) return 'Now a Slinger, on a cell beside the belt and near the path. It helps itself to whatever goes by.';
@@ -716,7 +708,7 @@ function hud(dt) {
     earned = 0;
     earnedIn = 0.9;
   }
-  if (toastLeft > 0 && (toastLeft -= dt) <= 0) $('toast').classList.remove('on');
+  messageTick(dt);
   const key = [sim.night, sim.dark, sim.boss, sim.index, sim.seed, $('dock').children.length, Object.keys(THINGS).map(k => sim.cost(k) + (sim.coins >= sim.cost(k) ? 'y' : 'n'))].join();
   if (key !== hudKey) {
     hudKey = key;

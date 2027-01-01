@@ -16,7 +16,6 @@ function crate(parent, material, at, [w, h, d], turn) {
   if (!boxes.has(key)) boxes.set(key, new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.14));
   return put(parent, boxes.get(key), material, at, [1], turn);
 }
-const turned = (outline, sides = 26) => new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), sides);
 // Joins what shares a material, so that detail costs little to draw. Whatever moves by itself needs a group of its own.
 function bake(g) {
   g.updateMatrixWorld(true);
@@ -35,9 +34,9 @@ function bake(g) {
 }
 
 // ---- what stands about in rooms ----
-const BARREL = turned([[0, 0], [0.25, 0], [0.31, 0.25], [0.32, 0.45], [0.31, 0.65], [0.25, 0.9], [0, 0.9]]);
-const JAR = turned([[0, 0], [0.9, 0], [1, 0.1], [1, 1.5], [0.7, 1.75], [0.7, 1.95], [0.78, 1.95], [0.78, 2.15], [0, 2.15]], 16);
-const VASE = turned([[0, 0], [0.13, 0], [0.16, 0.04], [0.24, 0.3], [0.2, 0.5], [0.09, 0.62], [0.13, 0.72], [0, 0.72]]);
+const BARREL = lathe([[0, 0], [0.25, 0], [0.31, 0.25], [0.32, 0.45], [0.31, 0.65], [0.25, 0.9], [0, 0.9]], 26);
+const JAR = lathe([[0, 0], [0.9, 0], [1, 0.1], [1, 1.5], [0.7, 1.75], [0.7, 1.95], [0.78, 1.95], [0.78, 2.15], [0, 2.15]], 16);
+const VASE = lathe([[0, 0], [0.13, 0], [0.16, 0.04], [0.24, 0.3], [0.2, 0.5], [0.09, 0.62], [0.13, 0.72], [0, 0.72]], 26);
 const PILE = new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
 const barrel = (g, x, z, y = 0) => { put(g, BARREL, timber(), [x, y, z]); for (const h of [0.16, 0.74]) put(g, ROD, stuff(0x3c3f42, 0.5, 0.8), [x, y + h, z], [0.318, 0.05, 0.318]); };
 const shelf = (g, x, z, turn, fill, color = 0x7d5836) => {
@@ -102,7 +101,7 @@ const ROOM_LOOKS = [
     for (let i = 0; i < 3; i++) washer(g, -4.1, 1 + i * 0.84, Math.PI / 2); washer(g, 4.1, 4.9, -Math.PI / 2);
     put(g, ROD, stuff(0xd9d4c6), [4.1, 2.35, 2.2], [0.012, 3.6, 0.012], [Math.PI / 2, 0, 0]);
     [0xc4473f, 0xf0ead8, 0x3f6fa8, 0xe0b03c].forEach((c, i) => { crate(g, stuff(c, 0.9), [4.1, 1.98, 0.9 + i * 0.8], [0.03, 0.7, 0.44]); for (const s of [-1, 1]) crate(g, stuff(c, 0.9), [4.1, 2.18, 0.9 + i * 0.8 + s * 0.28], [0.03, 0.3, 0.2], [s * 0.5, 0, 0]); });
-    put(g, turned([[0, 0], [0.3, 0], [0.38, 0.45], [0.34, 0.45], [0.28, 0.06], [0, 0.06]]), stuff(0xc59a5d, 0.9), [3.9, 0, 3.4]); put(g, PILE, stuff(0xe8e4da, 0.95), [3.9, 0.36, 3.4], [0.33, 0.22, 0.33]);
+    put(g, lathe([[0, 0], [0.3, 0], [0.38, 0.45], [0.34, 0.45], [0.28, 0.06], [0, 0.06]], 26), stuff(0xc59a5d, 0.9), [3.9, 0, 3.4]); put(g, PILE, stuff(0xe8e4da, 0.95), [3.9, 0.36, 3.4], [0.33, 0.22, 0.33]);
   } },
   { wall: ['bricks', 0x7a3f32, 0x4c3a34], floor: ['plain', 0x57534e], glow: 0xff9a4a, things(g) {
     const red = stuff(0xa33a2b, 0.45, 0.3), cu = stuff(0xb8703c, 0.3, 0.9);
@@ -233,7 +232,7 @@ function toolModel(id, sleeve = true) {
     return g;
   } else if (id === 'horn') {
     const tube = (p, r = 0.014) => put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(v => new THREE.Vector3(...v))), 24, r, 8), brass);
-    put(g, turned([[0.014, 0], [0.018, 0.2], [0.035, 0.33], [0.08, 0.42], [0.15, 0.46], [0.145, 0.465], [0.07, 0.42]]), brass, [0, 0.07, -0.05], [1], [-Math.PI / 2, 0, 0]);
+    put(g, lathe([[0.014, 0], [0.018, 0.2], [0.035, 0.33], [0.08, 0.42], [0.15, 0.46], [0.145, 0.465], [0.07, 0.42]], 26), brass, [0, 0.07, -0.05], [1], [-Math.PI / 2, 0, 0]);
     tube([[0, 0.07, -0.05], [0, 0.07, 0.3], [0, 0, 0.4], [0, -0.05, 0.3], [0, -0.05, -0.1]]);
     hand(0, -0.05, 0.12);
     bake(g);

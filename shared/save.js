@@ -15,12 +15,14 @@
 // write(data, take)  stores `data`. Another tab may have got further since, so what is stored now goes to `take` first,
 //                    which should add it to `data`. Returns false if storage is full or blocked; the game can still be played.
 // keepDamaged(data)  copies a save that could be read but makes no sense to the game.
+// damaged            true once either of the two has found a damaged save, so that the player can be told.
 //
 // What is read is only known to be an object. The game must check every value in it.
 
 class SaveSlot {
   constructor(key) {
     this.key = key;
+    this.damaged = false;
   }
   read() {
     let text = null;
@@ -41,6 +43,7 @@ class SaveSlot {
     return this.put(this.key, data);
   }
   keepDamaged(data) {
+    this.damaged = true;
     return this.put(`${this.key}-damaged`, data);
   }
   put(key, data) {

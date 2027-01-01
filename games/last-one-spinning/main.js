@@ -1,34 +1,21 @@
 // Input, panels, dialogs, saving, time away and the main loop.
 
-const TAB = Math.random().toString(36).slice(2);
-const OPENED = Date.now();
-const slot = new SaveSlot('last-one-spinning-save');
+slot = new SaveSlot('last-one-spinning-save');
 const sound = new Sound();
 const arena = new Arena($('bowl'));
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-const coarse = matchMedia('(pointer: coarse)');
 let sim = null;
-let stopped = false;
 
 // ---------------------------------------------------------------- words and numbers
 
-const UNITS = ['', 'k', 'm', 'bn', 'tn', 'qd', 'qn', 'sx', 'sp', 'oc', 'no', 'dc'];
-function short(n) {
-  if (!Number.isFinite(n)) return '∞';
+function inShort(n) {
   if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
-  const e = Math.min(UNITS.length - 1, Math.floor(Math.log10(n) / 3 + 1e-9));
-  const v = n / 1000 ** e;
-  if (v >= 1000) return n.toExponential(1).replace('e+', 'e');
-  return `${v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)}${UNITS[e]}`;
+  return compact(n);
 }
 const duration = s => (s < 90 ? `${Math.round(s)} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : `${(s / 3600).toFixed(1).replace('.0', '')} hours`);
 const possessive = name => (name === 'you' ? 'Your' : `${name[0].toUpperCase()}${name.slice(1)}’s`);
 
 function note(title, text = '', top = null, seconds = 6) {
-  const li = element('li', {}, ...(top ? [element('img', { src: picture(top), alt: '' })] : []), element('div', {}, element('b', {}, title), text));
-  $('notes').append(li);
-  while ($('notes').children.length > 2) $('notes').firstChild.remove();
-  setTimeout(() => li.remove(), seconds * 1000);
+  notice([...(top ? [element('img', { src: picture(top), alt: '' })] : []), element('div', {}, element('b', {}, title), text)], seconds);
 }
 const open = id => {
   letGo();
@@ -46,7 +33,7 @@ function hear() {
     if (e.type === 'lunge') sound.play('lunge', e.t === sim.me);
     else if (e.type === 'won' || e.type === 'lost') {
       sound.play(e.type, e.top || isChampion(e.round));
-      $('result').replaceChildren(e.type === 'won' ? 'Last one spinning!' : 'Knocked out', element('small', {}, `+${short(e.paid)} marbles`));
+      $('result').replaceChildren(e.type === 'won' ? 'Last one spinning!' : 'Knocked out', element('small', {}, `+${inShort(e.paid)} marbles`));
       if (e.top) {
         note(`You won ${TOPS[e.top].name}`, `${TOPS[e.top].text}. Wind it up on the shelf, or send it into the bowl.`, e.top, 9);
         save();
@@ -54,7 +41,7 @@ function hear() {
       if (e.end) setTimeout(() => open('endBox'), 1200);
     } else {
       sound.play(e.type, e);
-      if (e.type === 'hit' && e.hard && !still.matches) freeze = 0.05;
+      if (e.type === 'hit' && e.hard && !calm.matches) freeze = 0.05;
     }
   }
 }
@@ -99,7 +86,7 @@ $('bowl').addEventListener('pointerdown', e => {
   if (sim.phase === 'ready') return press();
   pointer = { x: e.clientX, y: e.clientY, id: e.pointerId, left: Infinity, since: performance.now() };
   try {
-    $('bowl').setPointerCapture(e.pointerId);
+    grab($('bowl'), e.pointerId);
   } catch {
     // The finger has already gone.
   }
@@ -168,9 +155,6 @@ const AMOUNTS = ['1', '10', 'Most'];
 let tab = 'parts';
 let amount = '1';
 const rows = { parts: {}, shelf: {}, heirlooms: {} };
-const set = (el, text) => {
-  if (el.textContent !== text) el.textContent = text;
-};
 // A row is never rebuilt or really disabled, so it keeps the keyboard focus.
 function row(kind, id, number, name) {
   const b = element('button', { className: 'buy' });
@@ -240,28 +224,28 @@ function choose(id) {
 
 // `now` is what a part does at its present level.
 const partNow = {
-  ring: () => `${short(sim.fx.atk)} a hit`,
-  cord: () => `${short(sim.fx.spin)} spin`,
-  weight: () => `×${short(sim.fx.guard)}`,
+  ring: () => `${inShort(sim.fx.atk)} a hit`,
+  cord: () => `${inShort(sim.fx.spin)} spin`,
+  weight: () => `×${inShort(sim.fx.guard)}`,
   grip: () => `lunges every ${sim.fx.wait.toFixed(1)} s`,
   tip: () => `${(100 * sim.fx.decay).toFixed(1)}% a second`,
-  polish: () => `×${short(sim.fx.pay)} pay`,
+  polish: () => `×${inShort(sim.fx.pay)} pay`,
 };
 function refreshRow(kind, id, count, text) {
   const r = rows[kind][id];
   const { n, cost } = sim.price(kind, id, kind === 'heirlooms' ? 1 : howMany());
   const can = n > 0 && cost <= (kind === 'heirlooms' ? sim.stories : sim.marbles);
   r.b.setAttribute('aria-disabled', !can);
-  set(r.count, count ? String(count) : '');
-  set(r.text, text);
-  set(r.price, n ? short(Math.ceil(cost)) : 'Best');
-  set(r.extra, n > 1 ? `for ${n}` : '');
+  setText(r.count, count ? String(count) : '');
+  setText(r.text, text);
+  setText(r.price, n ? inShort(Math.ceil(cost)) : 'Best');
+  setText(r.extra, n > 1 ? `for ${n}` : '');
   return n > 0 && sim.price(kind, id).cost <= (kind === 'heirlooms' ? sim.stories : sim.marbles);
 }
 function refreshShop() {
   const can = { parts: false, shelf: false, heirlooms: false };
   for (const k in PARTS) can.parts = refreshRow('parts', k, sim.parts[k], `${PARTS[k].text}. Now ${partNow[k]()}`) || can.parts;
-  set(partsHint, sim.fx.shelf || sim.stats.wins > 8 ? '' : 'Marbles come from hitting other tops, and more of them from winning.');
+  setText(partsHint, sim.fx.shelf || sim.stats.wins > 8 ? '' : 'Marbles come from hitting other tops, and more of them from winning.');
   for (const k of TOP_IDS) {
     const r = rows.shelf[k];
     const has = sim.owned.includes(k);
@@ -269,19 +253,19 @@ function refreshShop() {
     if (!has) continue;
     const n = sim.shelf[k];
     const each = sim.fx.each[k];
-    can.shelf = refreshRow('shelf', k, n, `${TOPS[k].text}. ${n ? `Earns ${short(each * n)} a second, double at ${(Math.floor(n / SHELF_DOUBLE) + 1) * SHELF_DOUBLE}` : `One wind earns ${short(each)} a second`}`) || can.shelf;
+    can.shelf = refreshRow('shelf', k, n, `${TOPS[k].text}. ${n ? `Earns ${inShort(each * n)} a second, double at ${(Math.floor(n / SHELF_DOUBLE) + 1) * SHELF_DOUBLE}` : `One wind earns ${inShort(each)} a second`}`) || can.shelf;
     const mine = sim.fighter === k;
     r.fight.setAttribute('aria-pressed', mine);
     r.fight.setAttribute('aria-label', mine ? `${TOPS[k].name} is in the bowl` : `Send ${TOPS[k].name} into the bowl`);
-    set(r.fight, mine ? 'In the bowl' : 'Send in');
+    setText(r.fight, mine ? 'In the bowl' : 'Send in');
   }
   const next = TOP_IDS.find(k => !sim.owned.includes(k));
-  set(shelfHint, next ? `Tops on the shelf earn marbles once wound up, also while you are away. Beat the champion in round ${TOP_IDS.indexOf(next) * ROUNDS} for another.` : 'Tops on the shelf earn marbles once wound up, also while you are away. You have them all.');
+  setText(shelfHint, next ? `Tops on the shelf earn marbles once wound up, also while you are away. Beat the champion in round ${TOP_IDS.indexOf(next) * ROUNDS} for another.` : 'Tops on the shelf earn marbles once wound up, also while you are away. You have them all.');
   const gain = sim.storiesFor;
-  set(handTitle, `${sim.heir.name}, ${sim.heir.year}`);
-  set(handSays, gain ? `Hand your tops down to somebody new, with ${plural(gain, 'story', 'stories')} to tell. Every round further makes more of them.` : `Win round ${MIN_HAND_DOWN} and you can hand your tops down to somebody new, with stories to tell. Stories buy heirlooms.`);
+  setText(handTitle, `${sim.heir.name}, ${sim.heir.year}`);
+  setText(handSays, gain ? `Hand your tops down to somebody new, with ${plural(gain, 'story', 'stories')} to tell. Every round further makes more of them.` : `Win round ${MIN_HAND_DOWN} and you can hand your tops down to somebody new, with stories to tell. Stories buy heirlooms.`);
   handGo.setAttribute('aria-disabled', !gain);
-  set(storiesHint, `${sim.stories === 1 ? 'One story' : `${short(sim.stories)} stories`} to spend. Heirlooms are kept for good.`);
+  setText(storiesHint, `${sim.stories === 1 ? 'One story' : `${inShort(sim.stories)} stories`} to spend. Heirlooms are kept for good.`);
   for (const k in HEIRLOOMS) can.heirlooms = refreshRow('heirlooms', k, sim.heirlooms[k], HEIRLOOMS[k].text) || can.heirlooms;
   for (const b of document.querySelectorAll('[data-open]')) {
     b.setAttribute('aria-pressed', b.dataset.open === tab);
@@ -296,8 +280,8 @@ function refreshShop() {
 const pips = Array.from({ length: ROUNDS }, () => element('i'));
 $('pips').append(...pips);
 function refresh() {
-  write('marbles', short(sim.marbles));
-  write('income', sim.fx.shelf ? `+${short(sim.fx.shelf)} a second` : 'marbles');
+  write('marbles', inShort(sim.marbles));
+  write('income', sim.fx.shelf ? `+${inShort(sim.fx.shelf)} a second` : 'marbles');
   // During a fight sim.round is already where the next one will be.
   const { round } = sim;
   const bowl = bowlOf(round);
@@ -338,18 +322,14 @@ function refreshPress() {
 
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 $('menu').onclick = () => open('menuBox');
-const swap = (from, to) => {
-  $(from).close();
-  open(to);
-};
-$('helpOpen').onclick = () => swap('menuBox', 'helpBox');
+$('helpOpen').onclick = () => swapDialog('menuBox', 'helpBox');
 $('statsOpen').onclick = () => {
   const s = sim.stats;
   $('statsList').replaceChildren(...[
-    ['Furthest round won', sim.record], ['Tops won', `${sim.owned.length} of ${TOP_IDS.length}`], ['Times handed down', sim.gen], ['Fights won', `${short(s.wins)} of ${short(s.fights)}`], ['Hits', short(s.hits)],
-    ['Perfect launches', short(s.perfects)], ['Knocked over the rim', short(s.ringOuts)], ['Marbles won', short(s.marbles)], ['Time by the bowl', duration(s.time)],
+    ['Furthest round won', sim.record], ['Tops won', `${sim.owned.length} of ${TOP_IDS.length}`], ['Times handed down', sim.gen], ['Fights won', `${inShort(s.wins)} of ${inShort(s.fights)}`], ['Hits', inShort(s.hits)],
+    ['Perfect launches', inShort(s.perfects)], ['Knocked over the rim', inShort(s.ringOuts)], ['Marbles won', inShort(s.marbles)], ['Time by the bowl', duration(s.time)],
   ].map(([name, value]) => element('tr', {}, element('td', {}, name), element('td', {}, String(value)))));
-  swap('menuBox', 'statsBox');
+  swapDialog('menuBox', 'statsBox');
 };
 function askHand() {
   const gain = sim.storiesFor;
@@ -381,7 +361,7 @@ $('keepOpen').onclick = () => {
   write('keepSays', '');
   sure = false;
   write('keepReset', 'Start over');
-  swap('menuBox', 'keepBox');
+  swapDialog('menuBox', 'keepBox');
 };
 $('keepText').onfocus = () => $('keepText').select();
 $('keepLoad').onclick = () => {
@@ -411,10 +391,7 @@ $('keepReset').onclick = () => {
 // ---------------------------------------------------------------- saving
 
 let lastSeen = Date.now();
-function save() {
-  if (stopped || !sim) return;
-  slot.write({ saved: Date.now(), tab: TAB, state: sim.save() });
-}
+const save = () => { if (sim) keepGame(sim.save()); };
 function use(next) {
   sim = next;
   sound.on = sim.settings.sound;
@@ -427,43 +404,24 @@ function use(next) {
   refresh();
 }
 function start() {
-  const stored = slot.read();
-  let next;
-  if (stored) {
-    try {
-      next = new Sim(stored.state);
-    } catch {
-      slot.keepDamaged(stored);
-    }
-  }
-  if (stored && !next) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
-  use(next ?? new Sim());
-  if (next && Number.isFinite(stored.saved)) passTime((Date.now() - stored.saved) / 1000);
+  const { game, away, damaged } = loadGame(Sim);
+  if (damaged) setTimeout(() => note('The save was damaged. A copy of it was kept.'));
+  use(game);
+  passTime(away);
 }
 function passTime(seconds) {
   if (seconds < 5) return;
   const r = sim.catchUp(seconds);
   if (r.time < 120 || !r.marbles) return;
-  write('awayText', `You were gone for ${duration(seconds)}. The tops on the shelf earned ${short(r.marbles)} marbles.${seconds > sim.fx.away ? ` They run down after ${Math.round(sim.fx.away / 3600)} hours.` : ''}`);
+  write('awayText', `You were gone for ${duration(seconds)}. The tops on the shelf earned ${inShort(r.marbles)} marbles.${seconds > sim.fx.away ? ` They run down after ${Math.round(sim.fx.away / 3600)} hours.` : ''}`);
   if (!dialogOpen()) open('awayBox');
 }
-addEventListener('storage', e => {
-  if (e.key !== slot.key || stopped) return;
-  const other = slot.read();
-  // A page saves as it is left, and that can arrive here after a reload. It is not another tab.
-  if (!other || other.tab === TAB || !(other.saved > OPENED)) return;
-  stopped = true;
-  for (const d of document.querySelectorAll('dialog[open]')) d.close();
-  open('otherBox');
-});
-$('otherBox').onclose = () => {
-  stopped = false;
-  start();
-  save();
-};
-addEventListener('pagehide', save);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
+guardGame(save, {
+  stop: letGo,
+  again() {
+    start();
+    save();
+  },
 });
 
 // ---------------------------------------------------------------- the loop
@@ -472,7 +430,7 @@ const STEP = 1 / 60;
 let owed = 0;
 let refreshIn = 0;
 let saveIn = 10;
-let clock = 0;
+let age = 0;
 // Moves the game on by hand, for tests.
 function advance(seconds) {
   owed += seconds;
@@ -488,15 +446,15 @@ function tick(dt) {
   const gap = (Date.now() - lastSeen) / 1000;
   lastSeen = Date.now();
   if (gap > 5) passTime(gap);
-  clock += dt;
+  age += dt;
   // Fights wait while a dialog is open.
   if (!dialogOpen()) {
     steer(dt);
     if (freeze > 0) freeze -= dt;
     else advance(dt);
   }
-  arena.calm = still.matches;
-  arena.draw(sim, dt, clock);
+  arena.calm = calm.matches;
+  arena.draw(sim, dt, age);
   refreshPress();
   if ((refreshIn -= dt) <= 0) {
     refreshIn = 0.12;

@@ -87,7 +87,7 @@ for (const g of GOOD_IDS) {
   pictures[g] = canvas;
 }
 
-const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+const blend = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
 const ENVELOPES = { margaret: ['#c8402c', '#f4ead2'], thoughts: ['#e09a26', '#22304a'], talk: ['#2c7f78', '#ffd98a'], piano: ['#2b2f45', '#e8e2d0'] };
 const ROOFS = ['#b83623', '#3d6d8c', '#7a4a78', '#c07a26', '#2c7f6a'];
 
@@ -133,8 +133,8 @@ class Chart {
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     const late = Math.min(1, day / DAYS);
     const sky = c.createLinearGradient(0, 0, 0, this.h);
-    sky.addColorStop(0, mix([104, 170, 184], [66, 84, 124], late));
-    sky.addColorStop(1, mix([247, 216, 168], [196, 206, 224], late));
+    sky.addColorStop(0, blend([104, 170, 184], [66, 84, 124], late));
+    sky.addColorStop(1, blend([247, 216, 168], [196, 206, 224], late));
     c.fillStyle = sky;
     c.fillRect(0, 0, this.w, this.h);
     c.setTransform(this.ratio * k, 0, 0, this.ratio * k, this.ratio * this.ox, this.ratio * this.oy);
@@ -250,7 +250,7 @@ class Chart {
     // Text is drawn in screen pixels, so that it stays sharp and a readable size.
     c.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     c.textAlign = 'center';
-    const size = Math.max(12, Math.min(17, k * 2));
+    const size = clamp(k * 2, 12, 17);
     c.lineJoin = 'round';
     const boxes = [];
     run.towns.forEach((t, i) => {

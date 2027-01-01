@@ -52,7 +52,6 @@ const hose = (parent, material, points, r) => {
   return put(parent, new THREE.TubeGeometry(path, 20, r, 8), material);
 };
 // A round thing from its outline: [radius, height] from the bottom up.
-const turned = (outline, sides = 28) => new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), sides);
 // A flat outline made `deep` thick, with soft edges.
 function slab(points, deep, soft = 0.02) {
   const s = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -124,7 +123,7 @@ function sign(lines, w, h, back, ink) {
 const INKS = [0xa5161c, 0x123f86, 0x17683a, 0xd2600f, 0xbfc4c9, 0x1b1c20, 0x7a1638, 0x0f6f78];
 const CAN_EDGE = 0.06; // This much of the picture, at the bottom, is bare metal for the ends.
 const CAN = (() => {
-  const g = turned([[0, -0.45], [0.17, -0.47], [0.205, -0.5], [0.225, -0.49], [0.288, -0.415], [0.288, 0.375], [0.235, 0.465], [0.242, 0.498], [0.222, 0.5], [0.214, 0.462], [0, 0.462]], 13), { position: p, uv } = g.attributes;
+  const g = lathe([[0, -0.45], [0.17, -0.47], [0.205, -0.5], [0.225, -0.49], [0.288, -0.415], [0.288, 0.375], [0.235, 0.465], [0.242, 0.498], [0.222, 0.5], [0.214, 0.462], [0, 0.462]], 13), { position: p, uv } = g.attributes;
   for (let i = 0; i < uv.count; i++) {
     const y = p.getY(i), wall = Math.hypot(p.getX(i), p.getZ(i)) > 0.28;
     uv.setY(i, wall ? CAN_EDGE + 0.02 + (1 - CAN_EDGE - 0.03) * (y + 0.415) / 0.79 : CAN_EDGE * 0.4);
@@ -134,7 +133,7 @@ const CAN = (() => {
 })();
 // Pressed flat: 0.15 high, its wall folded up like a concertina and nowhere quite round.
 const FLAT_CAN = (() => {
-  const g = turned([[0, -0.066], [0.22, -0.072], [0.27, -0.052], [0.345, -0.045], [0.27, -0.022], [0.365, -0.008], [0.28, 0.012], [0.35, 0.03], [0.262, 0.046], [0.236, 0.07], [0.215, 0.054], [0, 0.05]], 15), { position: p, uv } = g.attributes;
+  const g = lathe([[0, -0.066], [0.22, -0.072], [0.27, -0.052], [0.345, -0.045], [0.27, -0.022], [0.365, -0.008], [0.28, 0.012], [0.35, 0.03], [0.262, 0.046], [0.236, 0.07], [0.215, 0.054], [0, 0.05]], 15), { position: p, uv } = g.attributes;
   for (let i = 0; i < uv.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x), wall = r > 0.255;
     const dent = wall ? 1 + Math.sin(a * 3 + y * 40) * 0.05 + Math.sin(a * 7 - y * 90) * 0.045 : 1 + Math.sin(a * 2 + 1) * 0.03;
@@ -372,7 +371,7 @@ function pressModel(level) {
   return { group: g, ram, lever, motor, wheel, wide };
 }
 // An open drum, `r` wide and `h` high.
-const drumShape = turned([[0, 0.02], [0.97, 0.02], [0.97, 1], [1.02, 1.01], [1.03, 0.985], [1, 0.97], [1, 0.69], [1.03, 0.67], [1, 0.65], [1, 0.36], [1.03, 0.34], [1, 0.32], [1, 0.02], [1.02, 0], [0, 0]], 32);
+const drumShape = lathe([[0, 0.02], [0.97, 0.02], [0.97, 1], [1.02, 1.01], [1.03, 0.985], [1, 0.97], [1, 0.69], [1.03, 0.67], [1, 0.65], [1, 0.36], [1.03, 0.34], [1, 0.32], [1, 0.02], [1.02, 0], [0, 0]], 32);
 function tubModel(color, r, h) {
   const g = group();
   put(g, drumShape, worn(color), [0, 0, 0], [r, h, r]);
@@ -380,15 +379,15 @@ function tubModel(color, r, h) {
 }
 
 // ---- what cans are carried in ----
-const TYRE = turned([[0.55, -0.42], [0.8, -0.5], [0.95, -0.42], [1, -0.2], [1, 0.2], [0.95, 0.42], [0.8, 0.5], [0.55, 0.42]], 30);
-const RIM = turned([[0, -0.1], [0.3, -0.1], [0.5, 0.12], [0.55, 0.4], [0.6, 0.42], [0.6, -0.42], [0, -0.42]], 24);
+const TYRE = lathe([[0.55, -0.42], [0.8, -0.5], [0.95, -0.42], [1, -0.2], [1, 0.2], [0.95, 0.42], [0.8, 0.5], [0.55, 0.42]], 30);
+const RIM = lathe([[0, -0.1], [0.3, -0.1], [0.5, 0.12], [0.55, 0.4], [0.6, 0.42], [0.6, -0.42], [0, -0.42]], 24);
 function wheelAt(parent, x, y, z, r, w, turn = [0, 0, Math.PI / 2], hub = steel(0x8f9397)) {
   put(parent, TYRE, rubber(), [x, y, z], [r, w, r], turn);
   put(parent, RIM, hub, [x, y, z], [r, w, r], turn);
 }
 // A thin plastic bag that sags, open at the top.
 const BAG = (() => {
-  const g = turned([[0, -0.5], [0.6, -0.49], [0.92, -0.38], [1.02, -0.12], [0.95, 0.2], [0.84, 0.5]], 26), p = g.attributes.position;
+  const g = lathe([[0, -0.5], [0.6, -0.49], [0.92, -0.38], [1.02, -0.12], [0.95, 0.2], [0.84, 0.5]], 26), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + Math.sin(a * 5 + y * 7) * 0.045 + Math.sin(a * 11 - y * 5) * 0.03;
     p.setXYZ(i, x * k, y + Math.sin(a * 4) * 0.02 * (y + 0.5), z * k);
@@ -477,7 +476,7 @@ function carryModel(level) {
   }
   if (level === 7) {
     const enamel = plain(0xe4e2da, { roughness: 0.16, both: true });
-    put(g, turned([[0, 0.25], [0.55, 0.26], [0.8, 0.34], [0.93, 0.55], [1, 0.78], [1.06, 0.8], [1.07, 0.775], [1.02, 0.75]], 36), enamel, [0, 0, 0], [0.42, 1, 0.72]);
+    put(g, lathe([[0, 0.25], [0.55, 0.26], [0.8, 0.34], [0.93, 0.55], [1, 0.78], [1.06, 0.8], [1.07, 0.775], [1.02, 0.75]], 36), enamel, [0, 0, 0], [0.42, 1, 0.72]);
     strut(g, chrome(), [0, 0.6, -0.72], [0, 1.02, -0.72], 0.02);
     hose(g, chrome(), [[0, 1, -0.72], [0, 1.1, -0.69], [0, 1.1, -0.58], [0, 1.03, -0.55]], 0.018);
     for (const x of [-0.08, 0.08]) strut(g, chrome(), [x, 0.93, -0.72], [x * 1.8, 0.93, -0.72], 0.014);
@@ -494,7 +493,7 @@ function carryModel(level) {
 }
 // A leather work glove, half closed, and a sleeve.
 function handModel(side) {
-  const g = group(), hide = material('hide', () => standard({ color: 0x7d5c3c, ...leather(), roughness: 0.9 })), cuff = material('cuff', () => standard({ color: 0x2f3a48, ...rustGrain(), roughness: 0.95 }));
+  const g = group(), hide = keep('hide', () => standard({ color: 0x7d5c3c, ...leather(), roughness: 0.9 })), cuff = keep('cuff', () => standard({ color: 0x2f3a48, ...rustGrain(), roughness: 0.95 }));
   const bone = (a, b, r) => {
     along.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const m = put(g, new THREE.CapsuleGeometry(r, along.length(), 6, 14), hide, a.map((v, i) => (v + b[i]) / 2));
@@ -511,8 +510,8 @@ function handModel(side) {
   bone([-side * 0.066, -0.012, -0.012], [-side * 0.052, -0.026, -0.05], 0.016);
   const arm = group(g, 0, -0.01, 0.07);
   arm.rotation.x = Math.PI / 2 - 0.28;
-  put(arm, turned([[0.04, -0.03], [0.047, 0.02], [0.056, 0.08], [0.059, 0.085], [0.054, 0.09]], 20), hide);
-  put(arm, turned([[0.046, 0.07], [0.05, 0.09], [0.052, 0.2], [0.058, 0.3], [0.066, 0.6], [0.075, 1.15]], 20), cuff);
+  put(arm, lathe([[0.04, -0.03], [0.047, 0.02], [0.056, 0.08], [0.059, 0.085], [0.054, 0.09]], 20), hide);
+  put(arm, lathe([[0.046, 0.07], [0.05, 0.09], [0.052, 0.2], [0.058, 0.3], [0.066, 0.6], [0.075, 1.15]], 20), cuff);
   bake(g);
   g.scale.setScalar(1.18);
   g.traverse(m => { m.castShadow = false; });
@@ -525,7 +524,7 @@ function magpieModel() {
   // The body leans, from the tail up to the neck.
   const body = group(g, 0, 0.27, 0);
   body.rotation.x = 0.62;
-  put(body, turned([[0, -0.2], [0.05, -0.16], [0.095, -0.07], [0.112, 0.02], [0.1, 0.1], [0.07, 0.17], [0, 0.22]], 22), black);
+  put(body, lathe([[0, -0.2], [0.05, -0.16], [0.095, -0.07], [0.112, 0.02], [0.1, 0.1], [0.07, 0.17], [0, 0.22]], 22), black);
   put(body, BALL, white, [0, -0.02, 0.035], [0.099, 0.13, 0.092]);
   fix(body, BOX, black, [0, -0.36, -0.045], [0.062, 0.42, 0.012], [0.05, 0, 0]);
   fix(body, BOX, plain(0x123a34, { roughness: 0.25, metalness: 0.4 }), [0, -0.33, -0.054], [0.04, 0.36, 0.01], [0.05, 0, 0]);
@@ -819,7 +818,7 @@ function stuffed(g, { coat, belly, beak, legs, long = [0.022, 0.09], lean = 0.6,
   b.scale.setScalar(size);
   const body = group(b, 0, 0.2, -0.02);
   body.rotation.x = lean;
-  put(body, turned([[0, -0.17], [0.045, -0.13], [0.084, -0.06], [0.1, 0.01], [0.09, 0.08], [0.062, 0.14], [0, 0.18]], 24), feathers);
+  put(body, lathe([[0, -0.17], [0.045, -0.13], [0.084, -0.06], [0.1, 0.01], [0.09, 0.08], [0.062, 0.14], [0, 0.18]], 24), feathers);
   put(body, BALL, under, [0, 0.0, 0.028], [0.085, 0.12, 0.08]);
   fix(body, BOX, feathers, [0, -0.13 - tail / 2, -0.035], [0.055, tail, 0.012]);
   const top = [0, 0.33 + neck, 0.1 + neck * 0.35];
@@ -839,16 +838,16 @@ function stuffed(g, { coat, belly, beak, legs, long = [0.022, 0.09], lean = 0.6,
 const FIND_MODELS = {
   candle(g) {
     const wax = plain(0xe4d9bd, { roughness: 0.55 });
-    put(g, turned([[0, 0.01], [0.17, 0.01], [0.21, 0.045], [0.2, 0.05], [0.16, 0.025], [0, 0.025]]), steel(0xa38a55), [0, 0, 0]);
+    put(g, lathe([[0, 0.01], [0.17, 0.01], [0.21, 0.045], [0.2, 0.05], [0.16, 0.025], [0, 0.025]], 28), steel(0xa38a55), [0, 0, 0]);
     put(g, RING, steel(0xa38a55), [0.23, 0.05, 0], [0.04, 0.04, 0.05]);
-    put(g, turned([[0, 0.02], [0.095, 0.02], [0.082, 0.05], [0.076, 0.1], [0.074, 0.36], [0.062, 0.375], [0.05, 0.355], [0, 0.35]]), wax, [0, 0, 0]);
+    put(g, lathe([[0, 0.02], [0.095, 0.02], [0.082, 0.05], [0.076, 0.1], [0.074, 0.36], [0.062, 0.375], [0.05, 0.355], [0, 0.35]], 28), wax, [0, 0, 0]);
     for (const [a, y] of [[0.4, 0.27], [2.1, 0.2], [3.9, 0.3]]) put(g, BALL, wax, [Math.cos(a) * 0.073, y, Math.sin(a) * 0.073], [0.012, 0.07, 0.012]);
     fix(g, ROD, plain(0x1a1614), [0, 0.38, 0], [0.004, 0.06, 0.004]);
-    put(g, turned([[0, 0], [0.018, 0.02], [0.02, 0.04], [0.01, 0.08], [0, 0.11]], 12), lamp(0xffb45a, 2.2), [0, 0.39, 0]);
+    put(g, lathe([[0, 0], [0.018, 0.02], [0.02, 0.04], [0.01, 0.08], [0, 0.11]], 12), lamp(0xffb45a, 2.2), [0, 0.39, 0]);
   },
   candy(g) {
     const path = new THREE.CatmullRomCurve3([[0, 0.02, 0], [0, 0.2, 0], [0, 0.4, 0], [0.025, 0.48, 0], [0.09, 0.52, 0], [0.155, 0.48, 0], [0.17, 0.41, 0]].map(p => new THREE.Vector3(...p)));
-    const skin = material('candy', () => standard({ roughness: 0.18, map: canvasTexture(256, 64, c => {
+    const skin = keep('candy', () => standard({ roughness: 0.18, map: canvasTexture(256, 64, c => {
       c.fillStyle = '#ece6da';
       c.fillRect(0, 0, 256, 64);
       for (let i = -1; i < 9; i++) for (const [o, w, color] of [[0, 15, '#a3161a'], [21, 3, '#a3161a']]) {
@@ -868,7 +867,7 @@ const FIND_MODELS = {
   cannon(g) {
     const iron = worn(0x33363a), gun = group(g, 0, 0.27, 0);
     gun.rotation.x = Math.PI / 2 - 0.22;
-    put(gun, turned([[0, -0.3], [0.03, -0.29], [0.03, -0.25], [0.1, -0.23], [0.1, -0.19], [0.088, -0.18], [0.082, 0], [0.09, 0.005], [0.09, 0.025], [0.074, 0.03], [0.062, 0.26], [0.078, 0.29], [0.078, 0.32], [0.04, 0.325], [0.038, 0.2], [0, 0.2]]), iron);
+    put(gun, lathe([[0, -0.3], [0.03, -0.29], [0.03, -0.25], [0.1, -0.23], [0.1, -0.19], [0.088, -0.18], [0.082, 0], [0.09, 0.005], [0.09, 0.025], [0.074, 0.03], [0.062, 0.26], [0.078, 0.29], [0.078, 0.32], [0.04, 0.325], [0.038, 0.2], [0, 0.2]], 28), iron);
     fix(g, ROD, iron, [0, 0.21, 0.02], [0.018, 0.36, 0.018], [0, 0, Math.PI / 2]);
     for (const x of [-0.06, 0.06]) strut(g, timber(0x7d5f45), [x, 0.22, 0.05], [x * 0.6, 0.03, -0.36], 0.024);
     for (const x of [-0.16, 0.16]) {
@@ -878,7 +877,7 @@ const FIND_MODELS = {
     }
   },
   cantaloupe(g) {
-    const rind = material('rind', () => {
+    const rind = keep('rind', () => {
       const lines = (c, back, ink) => {
         const { fraction } = dice(9);
         c.fillStyle = back;
@@ -914,7 +913,7 @@ const FIND_MODELS = {
       p.setXYZ(i, u * 0.42 * (1 - Math.abs(Math.cos(a)) * 0.05), 0.2 + Math.abs(u) ** 4 * 0.07 - Math.cos(a) * (0.05 + k * 0.09), Math.sin(a) * 0.115 * k);
     }
     shape.computeVertexNormals();
-    put(g, shape, material('hull', () => { const m = timber(0x9a6a44).clone(); m.side = THREE.DoubleSide; m.roughness = 0.45; return m; }));
+    put(g, shape, keep('hull', () => { const m = timber(0x9a6a44).clone(); m.side = THREE.DoubleSide; m.roughness = 0.45; return m; }));
     for (const x of [-0.17, 0.17]) fix(g, BOX, timber(0xb79a6c), [x, 0.19, 0], [0.05, 0.012, 0.19]);
     for (const x of [-0.2, 0.2]) fix(g, BOX, timber(0x6b4a33), [x, 0.045, 0], [0.03, 0.09, 0.16]);
     strut(g, timber(0xb79a6c), [-0.3, 0.2, 0.05], [0.24, 0.27, -0.04], 0.009);
@@ -925,12 +924,12 @@ const FIND_MODELS = {
     put(b, BALL, plain(0xc29a55, { roughness: 0.5 }), [0, top[1] - 0.045, top[2] + 0.13], [0.022, 0.04, 0.1], [0.12, 0, 0]);
   },
   candelabra(g) {
-    const wax = plain(0xe4d9bd, { roughness: 0.55 }), flame = turned([[0, 0], [0.011, 0.012], [0.012, 0.025], [0.006, 0.05], [0, 0.068]], 10);
-    put(g, turned([[0, 0], [0.14, 0], [0.14, 0.015], [0.09, 0.03], [0.03, 0.06], [0.018, 0.1], [0.03, 0.13], [0.018, 0.16], [0.014, 0.26], [0.028, 0.29], [0.014, 0.32], [0.014, 0.37], [0, 0.37]]), GOLD);
+    const wax = plain(0xe4d9bd, { roughness: 0.55 }), flame = lathe([[0, 0], [0.011, 0.012], [0.012, 0.025], [0.006, 0.05], [0, 0.068]], 10);
+    put(g, lathe([[0, 0], [0.14, 0], [0.14, 0.015], [0.09, 0.03], [0.03, 0.06], [0.018, 0.1], [0.03, 0.13], [0.018, 0.16], [0.014, 0.26], [0.028, 0.29], [0.014, 0.32], [0.014, 0.37], [0, 0.37]], 28), GOLD);
     for (const s of [-1, 1]) hose(g, GOLD, [[0, 0.24, 0], [s * 0.08, 0.19, 0], [s * 0.17, 0.2, 0], [s * 0.21, 0.29, 0]], 0.011);
     for (const x of [-0.21, 0, 0.21]) {
       const y = x ? 0.29 : 0.37;
-      put(g, turned([[0, 0], [0.02, 0], [0.05, 0.02], [0.046, 0.022], [0.024, 0.012], [0.024, 0.04], [0, 0.04]], 18), GOLD, [x, y, 0]);
+      put(g, lathe([[0, 0], [0.02, 0], [0.05, 0.02], [0.046, 0.022], [0.024, 0.012], [0.024, 0.04], [0, 0.04]], 18), GOLD, [x, y, 0]);
       fix(g, ROD, wax, [x, y + 0.09, 0], [0.016, 0.13, 0.016]);
       put(g, flame, lamp(0xffb45a, 2.2), [x, y + 0.158, 0]);
     }
@@ -939,10 +938,10 @@ const FIND_MODELS = {
   cancan(g) {
     const bronze = steel(0x8a5f38, 0.6);
     fix(g, ROD, stone(0x4a4a4a), [0, 0.025, 0], [0.13, 0.05, 0.13]);
-    const skirt = turned([[0.1, 0.17], [0.15, 0.165], [0.19, 0.2], [0.13, 0.25], [0.07, 0.3], [0.036, 0.335], [0.04, 0.37], [0.047, 0.41], [0.03, 0.435], [0.014, 0.445], [0.013, 0.465], [0, 0.465]], 48), p = skirt.attributes.position;
+    const skirt = lathe([[0.1, 0.17], [0.15, 0.165], [0.19, 0.2], [0.13, 0.25], [0.07, 0.3], [0.036, 0.335], [0.04, 0.37], [0.047, 0.41], [0.03, 0.435], [0.014, 0.445], [0.013, 0.465], [0, 0.465]], 48), p = skirt.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + Math.sin(Math.atan2(z, x) * 12) * 0.11 * smooth(0.3, 0.2, y); p.setXYZ(i, x * k, y + (z > 0 ? z * smooth(0.32, 0.2, y) * 0.5 : 0), z * k); }
     skirt.computeVertexNormals();
-    const both = material('bronze', () => { const m = bronze.clone(); m.side = THREE.DoubleSide; return m; });
+    const both = keep('bronze', () => { const m = bronze.clone(); m.side = THREE.DoubleSide; return m; });
     put(g, skirt, both);
     put(g, BALL, bronze, [0, 0.495, 0.004], [0.028, 0.035, 0.031]);
     put(g, BALL, bronze, [0, 0.525, -0.014], [0.024, 0.02, 0.024]);
@@ -998,9 +997,9 @@ const PICTURES = {
   speed() {
     // An oil can with a long spout.
     const g = group(), tin = worn(0x8d2a22);
-    put(g, turned([[0, 0], [0.29, 0], [0.31, 0.02], [0.31, 0.05], [0.295, 0.07], [0.295, 0.3], [0.31, 0.32], [0.3, 0.35], [0.2, 0.44], [0.1, 0.5], [0.075, 0.52], [0.075, 0.58], [0, 0.58]], 36), tin);
+    put(g, lathe([[0, 0], [0.29, 0], [0.31, 0.02], [0.31, 0.05], [0.295, 0.07], [0.295, 0.3], [0.31, 0.32], [0.3, 0.35], [0.2, 0.44], [0.1, 0.5], [0.075, 0.52], [0.075, 0.58], [0, 0.58]], 36), tin);
     strut(g, steel(), [0, 0.56, 0], [0.12, 0.72, 0], 0.03);
-    put(g, turned([[0.03, 0], [0.012, 0.62], [0.009, 0.62], [0, 0.6]], 16), steel(), [0.12, 0.72, 0], [1], [0, 0, -0.75]);
+    put(g, lathe([[0.03, 0], [0.012, 0.62], [0.009, 0.62], [0, 0.6]], 16), steel(), [0.12, 0.72, 0], [1], [0, 0, -0.75]);
     hose(g, tin, [[-0.29, 0.28, 0], [-0.45, 0.34, 0], [-0.44, 0.52, 0], [-0.24, 0.53, 0], [-0.07, 0.53, 0]], 0.02);
     put(g, BALL, plain(0x2a1c0a, { roughness: 0.06 }), [0.555, 1.06, 0], [0.024, 0.034, 0.024]);
     return g;

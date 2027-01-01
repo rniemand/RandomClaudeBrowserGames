@@ -13,7 +13,7 @@ Built in December 2026, when the user asked for any incremental and left every c
 - `main.js`: input, panels, dialogs, the shed between canals (`showShed`), saving, time away, main loop. `advance(seconds)` moves the game on by hand, for tests.
 - `tools/balance.mjs`: simulated players, and checks of the data and saves.
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `full-screen.js`, `pad.js` and, in the check, `random.js` and `tools/rules.mjs`. No three.js or other library.
+From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`. No three.js or other library.
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound and notes.
 

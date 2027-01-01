@@ -2,7 +2,6 @@
 
 const PITCH = 63 * DEGREE, FOV = 17 * DEGREE;
 const RAYS = 44;
-const smooth = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
 class World {
   constructor(canvas, marks) {
@@ -190,10 +189,10 @@ class World {
     const px = follow ? Math.max(whole, Math.min(w, h) < 520 ? 33 : 38) : whole;
     const far = h / (2 * Math.tan(FOV / 2) * px);
     const spanX = roomW / px / 1.06 - 0.3, spanZ = (roomH / px - 1) / 0.95;
-    const within = (at, size, span) => (span >= size ? size / 2 : limit(at, span / 2, size - span / 2));
+    const within = (at, size, span) => (span >= size ? size / 2 : clamp(at, span / 2, size - span / 2));
     const x = within(cat.x, night.w, spanX), z = within(cat.y, night.h, spanZ);
-    this.look.x = this.snap ? x : smooth(this.look.x, x, 7, dt);
-    this.look.z = this.snap ? z : smooth(this.look.z, z, 7, dt);
+    this.look.x = this.snap ? x : approach(this.look.x, x, 7, dt);
+    this.look.z = this.snap ? z : approach(this.look.z, z, 7, dt);
     this.snap = false;
     const c = this.camera;
     c.position.set(this.look.x, Math.sin(PITCH) * far, this.look.z + Math.cos(PITCH) * far);
@@ -203,8 +202,7 @@ class World {
   }
   // Where the page shows a point of the map.
   spot(x, y, up = 0) {
-    this.v.set(x, up, y).project(this.camera);
-    return { x: ((this.v.x + 1) / 2) * this.size.w, y: ((1 - this.v.y) / 2) * this.size.h };
+    return onScreen(this.v.set(x, up, y), this.camera, this.size);
   }
   between(o, part) {
     const was = o.was ?? o;
@@ -223,10 +221,10 @@ class World {
     this.facing += wrap(night.cat.a - this.facing) * (1 - Math.exp(-18 * dt));
     const here = night.tile(night.cat.x, night.cat.y), low = here.hides || here.flap ? 0.78 : 1;
     const up = here.plinth ? 0.23 : 0;
-    model.position.set(cat.x, smooth(model.position.y, up, 16, dt), cat.y);
+    model.position.set(cat.x, approach(model.position.y, up, 16, dt), cat.y);
     model.rotation.y = -this.facing;
-    this.sit = smooth(this.sit, night.cat.posing ? 1 : 0, 12, dt);
-    model.scale.set(1, smooth(model.scale.y, low, 14, dt), 1);
+    this.sit = approach(this.sit, night.cat.posing ? 1 : 0, 12, dt);
+    model.scale.set(1, approach(model.scale.y, low, 14, dt), 1);
     this.stride += night.cat.speed * dt * 7;
     const pace = Math.min(1, night.cat.speed / 2);
     model.legs.forEach((leg, i) => { leg.position.y = 0.08 + Math.max(0, Math.sin(this.stride + (i === 0 || i === 3 ? 0 : Math.PI))) * 0.07 * pace; });
@@ -237,7 +235,7 @@ class World {
     this.under.position.set(cat.x, up + 0.045, cat.y);
     this.under.material.color.setHex(night.cat.hidden ? 0x8ff0c4 : 0xffffff);
     this.under.material.opacity = night.cat.hidden ? 0.75 : 0.35;
-    if (this.house.tables) this.house.tables.material.opacity = smooth(this.house.tables.material.opacity, playing && here.hides ? 0.22 : 1, 12, dt);
+    if (this.house.tables) this.house.tables.material.opacity = approach(this.house.tables.material.opacity, playing && here.hides ? 0.22 : 1, 12, dt);
 
     // Things.
     if (!night.has) { this.loot.rotation.y = t * 0.9; this.loot.position.y = 0.2 + Math.sin(t * 2) * 0.05; }
@@ -263,7 +261,7 @@ class World {
       const swing = g.walking ? Math.sin(look.step) : 0;
       model.feet.forEach((f, n) => { f.position.x = 0.06 + swing * (n ? 0.12 : -0.12); });
       model.body.position.y = g.asleep ? -0.12 + Math.sin(t * 1.6) * 0.012 : Math.abs(swing) * 0.03;
-      model.body.rotation.z = smooth(model.body.rotation.z, g.asleep ? -0.22 : g.mode === 'chase' ? -0.14 : 0, 10, dt);
+      model.body.rotation.z = approach(model.body.rotation.z, g.asleep ? -0.22 : g.mode === 'chase' ? -0.14 : 0, 10, dt);
       beam.visible = !g.asleep;
       const hot = g.mode === 'chase', wary = g.mode !== 'patrol';
       if (beam.visible) this.drawBeam(beam, { x: at.x, y: at.y, a: at.a }, GUARD, hot ? [1, 0.16, 0.08] : wary ? [1, 0.36, 0.03] : [1, 0.68, 0.1], hot ? 0.75 : 0.85);

@@ -475,7 +475,7 @@ class World {
       const p = this.cellAt(cell);
       return [p.x, -p.y];
     };
-    const rnd = random(77);
+    const rnd = dice(77).fraction;
     const blob = (x, y, w, h) => {
       g.beginPath();
       g.ellipse(x, y, w, h, 0, 0, TURN);

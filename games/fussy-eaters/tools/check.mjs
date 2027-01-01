@@ -2,7 +2,7 @@
 import { check, loadRules } from '../../../shared/tools/rules.mjs';
 
 const { KINDS, GUESTS, SHOP, STOPS, TOP, SHIFT, SLICES, START, dice, makeProblem, nextProblem, judge, readNumber, show, learn, planShift, burpPower, coins, freshSave, loadSave, takeResults } =
-  loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+  loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const EACH = 1500; // Problems of every kind at every level.
 
 // The most any number in a problem may be, by level: [answer or target].

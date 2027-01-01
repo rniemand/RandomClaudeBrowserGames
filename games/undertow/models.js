@@ -1,30 +1,8 @@
 // Undertow: the boats and creatures, all built from simple shapes.
 // Boats face +x and creatures face -x. Each is centred on its own middle and has `move(t)` to keep it alive.
 
-const paints = new Map();
-function paint(color, { glow = 0, flat = false, clear = 1 } = {}) {
-  const key = [color, glow, flat, clear].join();
-  if (!paints.has(key)) {
-    paints.set(key, new THREE.MeshLambertMaterial({
-      color, flatShading: flat, emissive: glow ? color : 0, emissiveIntensity: glow,
-      transparent: clear < 1, opacity: clear, depthWrite: clear === 1, side: clear < 1 ? THREE.DoubleSide : THREE.FrontSide,
-    }));
-  }
-  return paints.get(key);
-}
-function put(parent, geometry, material, [x = 0, y = 0, z = 0] = [], [sx = 1, sy = sx, sz = sx] = [], [rx = 0, ry = 0, rz = 0] = []) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x, y, z);
-  mesh.scale.set(sx, sy, sz);
-  mesh.rotation.set(rx, ry, rz);
-  parent.add(mesh);
-  return mesh;
-}
-const BALL = new THREE.SphereGeometry(1, 20, 14);
 const LUMP = new THREE.IcosahedronGeometry(1, 1);
-const BOX = new THREE.BoxGeometry(1, 1, 1);
-const ROD = new THREE.CylinderGeometry(1, 1, 1, 14);
-const SPIKE = new THREE.ConeGeometry(1, 1, 8);
+const THORN = new THREE.ConeGeometry(1, 1, 8);
 const RING = new THREE.TorusGeometry(1, 0.12, 8, 24);
 const DOME = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
 
@@ -56,7 +34,7 @@ function chain(parent, at, { joints = 6, radius = 0.12, length = 0.3, color, tur
 function teeth(parent, n, radius, y, down, size = 0.1, color = 0xf3ecd2) {
   for (let i = 0; i < n; i++) {
     const a = Math.PI * (0.62 + (0.76 * i) / (n - 1));
-    put(parent, SPIKE, paint(color), [Math.cos(a) * radius, y, Math.sin(a) * radius], [size * 0.4, size * 2, size * 0.4], [down ? Math.PI : 0, 0, 0]);
+    put(parent, THORN, paint(color), [Math.cos(a) * radius, y, Math.sin(a) * radius], [size * 0.4, size * 2, size * 0.4], [down ? Math.PI : 0, 0, 0]);
   }
 }
 const model = (build, height) => ({ build, height });
@@ -97,7 +75,7 @@ function buildBoat(id) {
   put(boat, BALL, paint(0xfff0b8, { glow: 1 }), [long + fat * 0.72 + 0.14, -fat * 0.62, 0], [0.12]);
   if (id === 'cuttle') for (const z of [0.55, -0.55]) {
     put(boat, ROD, steel, [0.9, -0.5, z], [0.05, 0.9, 0.05], [0, 0, 1.1]);
-    put(boat, SPIKE, trim, [1.42, -0.28, z], [0.12, 0.3, 0.12], [0, 0, -1.2]);
+    put(boat, THORN, trim, [1.42, -0.28, z], [0.12, 0.3, 0.12], [0, 0, -1.2]);
   }
   if (id === 'marigold') for (const z of [0.5, -0.5]) put(boat, new THREE.CapsuleGeometry(0.17, 1.5, 6, 12), paint(0xc8ced0), [-0.2, -0.36, z], [1], [0, 0, Math.PI / 2]);
   boat.userData.lamp = [long + fat * 0.8, -fat * 0.62, 0];
@@ -115,17 +93,17 @@ const MONSTERS = {
     put(jaw, BALL, belly, [-0.2, -0.2, 0], [0.66, 0.26, 0.48]);
     teeth(jaw, 7, 0.5, -0.02, false, 0.09);
     put(g, BALL, paint(0x541f23), [-0.32, -0.08, 0], [0.46, 0.22, 0.42]);
-    const tail = put(g, SPIKE, skin, [1.35, 0.05, 0], [0.5, 0.7, 0.08], [0, 0, Math.PI / 2]);
-    put(g, SPIKE, paint(0x5d7a44), [0.3, 0.8, 0], [0.5, 0.5, 0.06]);
+    const tail = put(g, THORN, skin, [1.35, 0.05, 0], [0.5, 0.7, 0.08], [0, 0, Math.PI / 2]);
+    put(g, THORN, paint(0x5d7a44), [0.3, 0.8, 0], [0.5, 0.5, 0.06]);
     for (const z of [0.4, -0.4]) eye(g, [-0.42, 0.36, z], 0.15);
     return t => { jaw.rotation.z = 0.12 + Math.sin(t * 1.6) * 0.14; tail.rotation.y = Math.sin(t * 5) * 0.4; };
   }, 0.95),
   needle: model(g => {
     const skin = paint(0x9fc4d3);
     put(g, BALL, skin, [0.1, 0, 0], [0.8, 0.2, 0.15]);
-    put(g, SPIKE, paint(0xe8e3c9), [-0.98, 0, 0], [0.07, 0.75, 0.07], [0, 0, Math.PI / 2]);
-    const tail = put(g, SPIKE, paint(0x5f93ab), [1.0, 0, 0], [0.24, 0.4, 0.04], [0, 0, Math.PI / 2]);
-    put(g, SPIKE, paint(0x5f93ab), [0.3, 0.24, 0], [0.2, 0.28, 0.03], [0, 0, -0.5]);
+    put(g, THORN, paint(0xe8e3c9), [-0.98, 0, 0], [0.07, 0.75, 0.07], [0, 0, Math.PI / 2]);
+    const tail = put(g, THORN, paint(0x5f93ab), [1.0, 0, 0], [0.24, 0.4, 0.04], [0, 0, Math.PI / 2]);
+    put(g, THORN, paint(0x5f93ab), [0.3, 0.24, 0], [0.2, 0.28, 0.03], [0, 0, -0.5]);
     for (const z of [0.12, -0.12]) eye(g, [-0.44, 0.06, z], 0.075);
     return t => { tail.rotation.y = Math.sin(t * 11) * 0.5; g.rotation.y = Math.sin(t * 5.5) * 0.06; };
   }, 0.55),
@@ -146,14 +124,14 @@ const MONSTERS = {
     put(g, BALL, paint(0x8c93a0), [0, -0.12, 0], [0.8, 0.18, 0.58]);
     put(g, BOX, paint(0xeeeadb), [-0.62, -0.02, 0], [0.12, 0.14, 0.3]);
     const legs = [];
-    for (let i = 0; i < 6; i++) legs.push(put(g, SPIKE, leg, [-0.45 + (i % 3) * 0.45, -0.5, i < 3 ? 0.5 : -0.5], [0.08, 0.75, 0.08], [i < 3 ? Math.PI - 0.5 : Math.PI + 0.5, 0, 0]));
+    for (let i = 0; i < 6; i++) legs.push(put(g, THORN, leg, [-0.45 + (i % 3) * 0.45, -0.5, i < 3 ? 0.5 : -0.5], [0.08, 0.75, 0.08], [i < 3 ? Math.PI - 0.5 : Math.PI + 0.5, 0, 0]));
     const claws = [0.42, -0.42].map(z => {
       const claw = new THREE.Group();
       claw.position.set(-0.75, -0.2, z);
       g.add(claw);
       put(claw, BALL, leg, [-0.2, 0, 0], [0.3, 0.2, 0.14]);
-      put(claw, SPIKE, shell, [-0.52, 0.09, 0], [0.09, 0.4, 0.09], [0, 0, 1.4]);
-      put(claw, SPIKE, shell, [-0.5, -0.08, 0], [0.08, 0.34, 0.08], [0, 0, 1.75]);
+      put(claw, THORN, shell, [-0.52, 0.09, 0], [0.09, 0.4, 0.09], [0, 0, 1.4]);
+      put(claw, THORN, shell, [-0.5, -0.08, 0], [0.08, 0.34, 0.08], [0, 0, 1.75]);
       return claw;
     });
     for (const z of [0.18, -0.18]) { put(g, ROD, leg, [-0.6, 0.24, z], [0.03, 0.34, 0.03]); eye(g, [-0.62, 0.42, z], 0.09); }
@@ -168,15 +146,15 @@ const MONSTERS = {
     put(g, RING, iron, [0.4, 0.5, 0.97], [0.36]);
     put(g, BALL, flesh, [-0.75, -0.05, 0], [0.62, 0.5, 0.6]);
     const legs = [];
-    for (let i = 0; i < 6; i++) legs.push(put(g, SPIKE, flesh, [-0.8 + (i % 3) * 0.55, -0.85, i < 3 ? 0.6 : -0.6], [0.14, 1.2, 0.14], [i < 3 ? Math.PI - 0.45 : Math.PI + 0.45, 0, 0]));
+    for (let i = 0; i < 6; i++) legs.push(put(g, THORN, flesh, [-0.8 + (i % 3) * 0.55, -0.85, i < 3 ? 0.6 : -0.6], [0.14, 1.2, 0.14], [i < 3 ? Math.PI - 0.45 : Math.PI + 0.45, 0, 0]));
     const claws = [[0.62, 1.25], [-0.62, 0.85]].map(([z, size]) => {
       const claw = new THREE.Group();
       claw.position.set(-1.15, -0.2, z);
       claw.scale.setScalar(size);
       g.add(claw);
       put(claw, BALL, flesh, [-0.35, 0, 0], [0.5, 0.36, 0.26]);
-      put(claw, SPIKE, paint(0xf0d3ae), [-0.95, 0.16, 0], [0.16, 0.75, 0.16], [0, 0, 1.35]);
-      put(claw, SPIKE, paint(0xf0d3ae), [-0.9, -0.15, 0], [0.14, 0.6, 0.14], [0, 0, 1.8]);
+      put(claw, THORN, paint(0xf0d3ae), [-0.95, 0.16, 0], [0.16, 0.75, 0.16], [0, 0, 1.35]);
+      put(claw, THORN, paint(0xf0d3ae), [-0.9, -0.15, 0], [0.14, 0.6, 0.14], [0, 0, 1.8]);
       return claw;
     });
     for (const z of [0.26, -0.26]) { put(g, ROD, flesh, [-1.1, 0.5, z], [0.05, 0.5, 0.05]); eye(g, [-1.13, 0.78, z], 0.14); }
@@ -197,21 +175,21 @@ const MONSTERS = {
     put(jaw, BALL, skin, [-0.3, -0.18, 0], [0.75, 0.24, 0.62]);
     teeth(jaw, 9, 0.68, 0.06, false, 0.17);
     teeth(g, 7, 0.62, 0.16, true, 0.13);
-    const tail = put(g, SPIKE, fin, [1.4, 0.05, 0], [0.55, 0.7, 0.06], [0, 0, Math.PI / 2]);
+    const tail = put(g, THORN, fin, [1.4, 0.05, 0], [0.55, 0.7, 0.06], [0, 0, Math.PI / 2]);
     const rod = new THREE.Group();
     rod.position.set(-0.1, 0.85, 0);
     g.add(rod);
     put(rod, ROD, fin, [-0.3, 0.28, 0], [0.03, 0.85, 0.03], [0, 0, 0.85]);
     const bulb = put(rod, BALL, paint(0x9dffe0, { glow: 1.2 }), [-0.66, 0.5, 0], [0.17]);
-    put(rod, BALL, paint(0x9dffe0, { glow: 0.7, clear: 0.2 }), [-0.66, 0.5, 0], [0.4]);
+    put(rod, BALL, paint(0x9dffe0, { glow: 0.7, clear: 0.2, both: true }), [-0.66, 0.5, 0], [0.4]);
     for (const z of [0.5, -0.5]) eye(g, [-0.42, 0.42, z], 0.12, 0xe8ffd8, 0.6);
     return t => { jaw.rotation.z = 0.1 + Math.sin(t * 1.2) * 0.12; tail.rotation.y = Math.sin(t * 3) * 0.4; rod.rotation.z = Math.sin(t * 1.4) * 0.12; bulb.scale.setScalar(0.17 + Math.sin(t * 5) * 0.015); };
   }, 1.25),
   vesper: model(g => {
     const skin = paint(0xa8466a), pale = paint(0xe5a3a6);
-    put(g, SPIKE, skin, [0.75, 0.25, 0], [0.45, 1.5, 0.4], [0, 0, -Math.PI / 2 + 0.25]);
+    put(g, THORN, skin, [0.75, 0.25, 0], [0.45, 1.5, 0.4], [0, 0, -Math.PI / 2 + 0.25]);
     put(g, BALL, skin, [0.05, 0.05, 0], [0.5, 0.42, 0.42]);
-    const fins = [1, -1].map(z => put(g, SPIKE, pale, [1.05, 0.33, z * 0.28], [0.35, 0.5, 0.04], [z * 1.2, 0, -1.2]));
+    const fins = [1, -1].map(z => put(g, THORN, pale, [1.05, 0.33, z * 0.28], [0.35, 0.5, 0.04], [z * 1.2, 0, -1.2]));
     const bends = [];
     for (let i = 0; i < 8; i++) bends.push(chain(g, [-0.25, -0.05 + Math.sin(i * 0.8) * 0.18, Math.cos(i * 0.8) * 0.25], { joints: 6, radius: 0.09, length: 0.22 + (i % 4 === 0 ? 0.08 : 0), color: i % 2 ? 0xa8466a : 0xe5a3a6, turn: [0, 0, -1.25 - Math.sin(i * 0.8) * 0.4] }));
     for (const z of [0.36, -0.36]) eye(g, [-0.08, 0.12, z], 0.17, 0xffe9a8, 0.7);
@@ -221,7 +199,7 @@ const MONSTERS = {
     const bell = new THREE.Group();
     bell.position.y = 0.35;
     g.add(bell);
-    put(bell, DOME, paint(0x8fd0ff, { glow: 0.35, clear: 0.55 }), [0, 0, 0], [0.68, 0.72, 0.68]);
+    put(bell, DOME, paint(0x8fd0ff, { glow: 0.35, clear: 0.55, both: true }), [0, 0, 0], [0.68, 0.72, 0.68]);
     put(bell, DOME, paint(0xffb3e6, { glow: 0.6 }), [0, 0.02, 0], [0.32, 0.4, 0.32]);
     put(bell, RING, paint(0xd4f1ff, { glow: 0.6 }), [0, 0, 0], [0.66, 0.66, 0.5], [Math.PI / 2, 0, 0]);
     const bends = [];
@@ -239,7 +217,7 @@ const MONSTERS = {
       put(part, BALL, skin, [-0.65, y * 0.12, 0], [0.8, 0.13, 0.5]);
       put(part, BALL, paint(0x7c2740), [-0.62, y * 0.03, 0], [0.7, 0.08, 0.43]);
     }
-    put(g, BALL, paint(0x3b6066, { clear: 0.85 }), [0.35, -0.3, 0], [0.55, 0.5, 0.42]);
+    put(g, BALL, paint(0x3b6066, { clear: 0.85, both: true }), [0.35, -0.3, 0], [0.55, 0.5, 0.42]);
     for (const z of [0.24, -0.24]) eye(upper, [-1.1, 0.28, z], 0.1, 0xfff2a8, 0.8);
     return t => { bend(t, 0.13, 2); const open = 0.38 + Math.sin(t * 1.3) * 0.16; upper.rotation.z = -open * 0.7; lower.rotation.z = open; };
   }, 1.1),
@@ -259,11 +237,11 @@ const MONSTERS = {
     return t => { bends.forEach((bend, i) => bend(t + i * 0.8, 0.2, 1.1)); wires.forEach((w, i) => w(t + i, 0.12, 0.9)); };
   }, 2.0),
   glass: model(g => {
-    const clear = paint(0xa9e4ee, { glow: 0.22, clear: 0.42 }), bone = paint(0xf2f7ee, { glow: 0.35 });
+    const clear = paint(0xa9e4ee, { glow: 0.22, clear: 0.42, both: true }), bone = paint(0xf2f7ee, { glow: 0.35 });
     put(g, BALL, clear, [0, 0, 0], [1.5, 0.5, 0.42]);
-    put(g, SPIKE, clear, [0.1, 0.62, 0], [0.42, 0.7, 0.06], [0, 0, -0.45]);
-    const tail = put(g, SPIKE, clear, [1.65, 0.12, 0], [0.75, 0.7, 0.05], [0, 0, Math.PI / 2]);
-    for (const z of [1, -1]) put(g, SPIKE, clear, [-0.2, -0.32, z * 0.55], [0.3, 0.8, 0.05], [z * 1.9, 0, -0.4]);
+    put(g, THORN, clear, [0.1, 0.62, 0], [0.42, 0.7, 0.06], [0, 0, -0.45]);
+    const tail = put(g, THORN, clear, [1.65, 0.12, 0], [0.75, 0.7, 0.05], [0, 0, Math.PI / 2]);
+    for (const z of [1, -1]) put(g, THORN, clear, [-0.2, -0.32, z * 0.55], [0.3, 0.8, 0.05], [z * 1.9, 0, -0.4]);
     for (let i = 0; i < 11; i++) {
       const x = -0.75 + i * 0.2;
       put(g, BALL, bone, [x, 0.05, 0], [0.07]);
@@ -324,7 +302,7 @@ const MONSTERS = {
     for (let i = 0; i < 7; i++) plates.push(put(g, DOME, paint(i % 2 ? 0xb9b3a8 : 0x9a948c, { flat: true }), [-0.6 + i * 0.2, -0.2, 0], [0.24, 0.62 - Math.abs(i - 3) * 0.07, 0.62 - Math.abs(i - 3) * 0.06]));
     put(g, BALL, paint(0x807a72), [0, -0.22, 0], [0.85, 0.1, 0.55]);
     const legs = [];
-    for (let i = 0; i < 10; i++) legs.push(put(g, SPIKE, paint(0xd8cfbd), [-0.55 + (i % 5) * 0.27, -0.45, i < 5 ? 0.42 : -0.42], [0.05, 0.5, 0.05], [i < 5 ? Math.PI - 0.6 : Math.PI + 0.6, 0, 0]));
+    for (let i = 0; i < 10; i++) legs.push(put(g, THORN, paint(0xd8cfbd), [-0.55 + (i % 5) * 0.27, -0.45, i < 5 ? 0.42 : -0.42], [0.05, 0.5, 0.05], [i < 5 ? Math.PI - 0.6 : Math.PI + 0.6, 0, 0]));
     for (const z of [0.25, -0.25]) { eye(g, [-0.76, 0.0, z], 0.1, 0xb8ffea, 0.8); put(g, ROD, paint(0xd8cfbd), [-1.0, 0.05, z], [0.02, 0.6, 0.02], [0, z, 1.2]); }
     return t => { legs.forEach((l, i) => { l.rotation.z = Math.sin(t * 5 + i * 1.2) * 0.25; }); plates.forEach((p, i) => { p.position.y = -0.2 + Math.sin(t * 2 - i * 0.6) * 0.03; }); };
   }, 0.75),

@@ -1,6 +1,5 @@
 // Draws a Shift and never changes it. Crowds and everything small are `Stamps`: one shape each, drawn many at a time.
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const PALE = [0.95, 0.8, 0.56], BROWN = [0.82, 0.45, 0.17], GOLDEN = [1.5, 1.1, 0.25];
 const LIMIT = { ghosts: 200, bits: 260, puffs: 220, coins: 90, rings: 40 };      // at most so many at once, whatever happens
 const BIG = 1.22;                 // tools are drawn a little larger than life
@@ -35,10 +34,8 @@ class Stamps {
     for (const id in this.kinds) {
       const k = this.kinds[id], m = k.mesh;
       if (!m) continue;
-      m.count = k.n;
       m.visible = k.n > 0;
-      if (!k.n) continue;
-      for (const [a, size] of [[m.instanceMatrix, 16], [m.instanceColor, 3]]) { a.clearUpdateRanges(); a.addUpdateRange(0, k.n * size); a.needsUpdate = true; }
+      if (k.n) drawMany(m, k.n);
     }
   }
   // Turned only round the upright axis, which is all a crowd needs and much cheaper.
@@ -185,7 +182,7 @@ class World {
     const v = this.point.set(px / this.w * 2 - 1, 1 - py / this.h * 2, 0.5).unproject(this.camera).sub(this.camera.position), k = (height - this.camera.position.y) / v.y;
     return [this.camera.position.x + v.x * k, this.camera.position.z + v.z * k];
   }
-  onPage(x, y, z) { const v = this.point.set(x, y, z).project(this.camera); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
+  onPage(x, y, z) { const at = onScreen(this.point.set(x, y, z), this.camera, this); return [at.x, at.y]; }
   // Draws less sharply, then without shadows, on a machine that cannot keep up.
   pace(dt) {
     if (dt <= 0 || dt >= 0.1 || document.hidden) return;

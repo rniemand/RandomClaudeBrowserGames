@@ -479,9 +479,8 @@
   }
 
   // Throws on a save this version can't run; the caller keeps the raw text.
-  function load(text) {
-    const d = JSON.parse(text),
-      s = { ...newGame(), ...d };
+  function load(d) {
+    const s = { ...newGame(), ...d };
     s.up = { ...freshStar().up, ...d.up };
     const nums = [
       s.light,
@@ -503,13 +502,9 @@
     return s;
   }
 
-  const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
   function fmt(n) {
     if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : String(Math.floor(n));
-    const e = Math.floor(Math.log10(n) / 3 + 1e-9);
-    if (e >= UNITS.length) return n.toExponential(2).replace('e+', 'e');
-    const m = n / 1000 ** e;
-    return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : m.toFixed(0)) + UNITS[e];
+    return compact(n, { ends: CAPITALS, digits: 2 });
   }
 
   const Sim = {
@@ -556,6 +551,5 @@
     buyRelic,
     pairs,
   };
-  if (typeof module !== 'undefined') module.exports = Sim;
-  else globalThis.Sim = Sim;
+  globalThis.Sim = Sim;
 })();

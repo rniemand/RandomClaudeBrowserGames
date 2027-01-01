@@ -245,7 +245,7 @@ class Run {
   }
   moveHorde(dt) {
     // When the front is far away the whole horde runs, so that there is never nothing to do.
-    const hurry = Math.max(0, Math.min(1, (-22 - this.front) / 10));
+    const hurry = clamp((-22 - this.front) / 10);
     this.speed = 1.25 * (1 + hurry * 5);
     this.tail += this.speed * dt;
     this.fill();

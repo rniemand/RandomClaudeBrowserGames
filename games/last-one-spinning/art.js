@@ -29,13 +29,13 @@ const foeLook = (type, seed) => {
   return { base: t.colours[seed % 3], mark: MARKS[seed % 5], trim: '#20243a', style: t.styles[seed % 2], n: 3 + (seed % 5), teeth: t.teeth[seed % 2] };
 };
 
-const mix = (hex, to, share) => {
+const tinted = (hex, to, share) => {
   const a = parseInt(hex.slice(1), 16);
   const b = parseInt(to.slice(1), 16);
   const part = s => Math.round(((a >> s) & 255) * (1 - share) + ((b >> s) & 255) * share);
   return `rgb(${part(16)},${part(8)},${part(0)})`;
 };
-const darker = (hex, by = 0.35) => mix(hex, '#10122a', by);
+const darker = (hex, by = 0.35) => tinted(hex, '#10122a', by);
 const TAU = Math.PI * 2;
 
 function outline(g, r, teeth) {
@@ -118,7 +118,7 @@ function drawTop(g, look, x, y, r, { angle = 0, lean = 0, phase = 0, fast = 0, f
       // At speed the pattern runs together into rings.
       if (fast > 0.05) {
         g.globalAlpha = fast * 0.45;
-        g.fillStyle = mix(look.base, look.mark.length === 7 ? look.mark : '#ffffff', 0.4);
+        g.fillStyle = tinted(look.base, look.mark.length === 7 ? look.mark : '#ffffff', 0.4);
         g.beginPath();
         g.arc(0, 0, r * 0.86, 0, TAU);
         g.fill();
@@ -154,7 +154,7 @@ function drawTop(g, look, x, y, r, { angle = 0, lean = 0, phase = 0, fast = 0, f
   g.fillRect(-r * 0.1, up - r * 0.42, r * 0.2, r * 0.42);
   g.fillStyle = darker(look.trim, 0.35);
   g.fillRect(r * 0.02, up - r * 0.42, r * 0.08, r * 0.42);
-  g.fillStyle = mix(look.trim, '#ffffff', 0.35);
+  g.fillStyle = tinted(look.trim, '#ffffff', 0.35);
   g.beginPath();
   g.ellipse(0, up - r * 0.44, r * 0.17, r * 0.13, 0, 0, TAU);
   g.fill();
@@ -393,10 +393,10 @@ class Arena {
       const y = cy + (1 - s * s) * r * DEPTH;
       const light = g.createLinearGradient(0, y - r * s * TILT, 0, y + r * s * TILT + 0.1);
       const at = (i / steps) ** 0.8;
-      const tone = mix(d.inside[0], d.inside[1], at);
-      light.addColorStop(0, mix(d.inside[0], '#1d2350', 0.2 * (1 - at * 0.4) + at * 0.1));
+      const tone = tinted(d.inside[0], d.inside[1], at);
+      light.addColorStop(0, tinted(d.inside[0], '#1d2350', 0.2 * (1 - at * 0.4) + at * 0.1));
       light.addColorStop(0.5, tone);
-      light.addColorStop(1, mix(d.inside[0], d.inside[1], at * 0.6));
+      light.addColorStop(1, tinted(d.inside[0], d.inside[1], at * 0.6));
       blob(g, cx, y, r * s, r * s * TILT, light);
     }
     const ring = (s, colour, wide) => {
@@ -498,7 +498,7 @@ class Arena {
       if (e.t.team && (e.share > 0.02)) {
         const p = this.at(e.t.x, e.t.y);
         const big = e.how === 'lunge' || e.how === 'lucky';
-        this.say(p.x + (Math.random() - 0.5) * 20, p.y - this.r * 0.24, `${e.how === 'lucky' ? 'Lucky! ' : ''}${short(e.loss)}`, big ? '#ffe45c' : '#fff', big ? 20 : 14);
+        this.say(p.x + (Math.random() - 0.5) * 20, p.y - this.r * 0.24, `${e.how === 'lucky' ? 'Lucky! ' : ''}${inShort(e.loss)}`, big ? '#ffe45c' : '#fff', big ? 20 : 14);
       }
     } else if (e.type === 'zap') {
       const a = this.at(e.t.x, e.t.y);
@@ -506,12 +506,12 @@ class Arena {
       this.bolt = { a, b, life: 1 };
     } else if (e.type === 'marble') {
       const p = this.at(e.x, e.y);
-      this.say(p.x, p.y - 14, `+${short(e.n)}`, '#aef5c0', 17);
+      this.say(p.x, p.y - 14, `+${inShort(e.n)}`, '#aef5c0', 17);
       this.burst(p, 9, MARBLES, this.r * 0.7);
     } else if (e.type === 'fall') {
       const p = this.at(e.t.x, e.t.y);
       this.burst(p, 24, ['#fff', LOOKS[e.t.id]?.base ?? '#ffd23f', '#ffd23f'], this.r);
-      if (e.over) this.say(limit(p.x, 70, this.w - 70), limit(p.y, 60, this.h - 40), 'Over the rim!', '#ffe45c', 22);
+      if (e.over) this.say(clamp(p.x, 70, this.w - 70), clamp(p.y, 60, this.h - 40), 'Over the rim!', '#ffe45c', 22);
       this.shake = 1;
     } else if (e.type === 'revive') {
       const p = this.at(e.t.x, e.t.y);
@@ -568,7 +568,7 @@ class Arena {
     const s = t.size * r;
     blob(g, p.x, p.y + s * 0.1, s * 1.05, s * 0.62, 'rgba(15,10,35,.32)');
     const wide = s * 1.45;
-    const share = limit(t.spin / t.max, 0, 1);
+    const share = clamp(t.spin / t.max, 0, 1);
     g.lineCap = 'round';
     g.lineWidth = Math.max(4, s * 0.2);
     g.strokeStyle = 'rgba(20,18,50,.7)';
@@ -598,7 +598,7 @@ class Arena {
   top(t, sim, dt, clock) {
     const { g, r } = this;
     const look = t.id ? LOOKS[t.id] : foeLook(t.type, t.look);
-    const share = limit(t.spin / t.max, 0, 1);
+    const share = clamp(t.spin / t.max, 0, 1);
     t.angle = (t.angle ?? 0) + (sim.phase === 'ready' ? 0 : (2 + 17 * share) * dt);
     t.flash = Math.max(0, (t.flash ?? 0) - dt * 7);
     let p = this.at(t.x, t.y);
@@ -615,7 +615,7 @@ class Arena {
       }
       lean = 1.6;
       t.fallen ??= clock;
-      g.globalAlpha = limit(2.2 - t.gone * 1.8, 0, 1);
+      g.globalAlpha = clamp(2.2 - t.gone * 1.8, 0, 1);
     }
     if (t.lunge > 0 && !t.out) for (let i = 3; i > 0; i--) {
       const q = this.at(t.x - t.vx * i * 0.035, t.y - t.vy * i * 0.035);

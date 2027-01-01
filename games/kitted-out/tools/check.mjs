@@ -2,7 +2,7 @@
 // Usage: node games/kitted-out/tools/check.mjs
 import { check, loadRules, spread, worker } from '../../../shared/tools/rules.mjs';
 
-const R = loadRules(import.meta.url, '../../../shared/random.js', '../text.js', '../sim.js');
+const R = loadRules(import.meta.url, '../../../shared/basics.js', '../../../shared/random.js', '../text.js', '../sim.js');
 const { Sim, SKINS, SKIN, SLOTS, WORLDS, UPS, PATCHES, TOP, AWAY, HOLD, dice } = R;
 const DT = 0.05;
 

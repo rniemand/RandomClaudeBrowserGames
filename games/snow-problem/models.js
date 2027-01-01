@@ -38,7 +38,6 @@ function strut(parent, material, a, b, r, shape = ROD) {
   return m;
 }
 // A round thing from its outline: [radius, height] from the bottom up.
-const turned = (outline, sides = 20) => new THREE.LatheGeometry(outline.map(([r, y]) => new THREE.Vector2(r, y)), sides);
 // A flat outline made `deep` thick along z.
 const slab = (points, deep) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth: deep, bevelEnabled: false }).translate(0, 0, -deep / 2);
 
@@ -99,7 +98,7 @@ function kidModel(color, hands, sit = false) {
     return leg;
   });
   const body = group(g);
-  put(body, turned([[0, 0.42], [0.19, 0.43], [0.205, 0.5], [0.19, 0.7], [0.175, 0.86], [0.12, 0.96], [0, 0.98]]), coat);
+  put(body, lathe([[0, 0.42], [0.19, 0.43], [0.205, 0.5], [0.19, 0.7], [0.175, 0.86], [0.12, 0.96], [0, 0.98]], 20), coat);
   put(body, RING, cloth(0x2a2f38), [0, 0.455, 0], [0.195, 0.195, 0.22], [Math.PI / 2, 0, 0]);
   put(body, RING, cloth(0xd8b23c), [0, 0.965, -0.02], [0.105, 0.105, 0.36], [Math.PI / 2, 0, 0]);
   put(body, BALL, coat, [0, 1.12, 0.02], [0.155, 0.17, 0.16]);
@@ -120,8 +119,8 @@ function kidModel(color, hands, sit = false) {
 const mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
 
 // ---- what clears the snow ----
-const TYRE = turned([[0.62, -0.5], [0.95, -0.5], [1, -0.4], [1, 0.4], [0.95, 0.5], [0.62, 0.5]], 26).rotateZ(Math.PI / 2);
-const HUB = turned([[0, -0.3], [0.25, -0.34], [0.3, -0.2], [0.64, -0.44], [0.64, 0.44], [0.3, 0.2], [0.25, 0.34], [0, 0.3]], 18).rotateZ(Math.PI / 2);
+const TYRE = lathe([[0.62, -0.5], [0.95, -0.5], [1, -0.4], [1, 0.4], [0.95, 0.5], [0.62, 0.5]], 26).rotateZ(Math.PI / 2);
+const HUB = lathe([[0, -0.3], [0.25, -0.34], [0.3, -0.2], [0.64, -0.44], [0.64, 0.44], [0.3, 0.2], [0.25, 0.34], [0, 0.3]], 18).rotateZ(Math.PI / 2);
 // A wheel with its tread. It rolls about x.
 function wheel(parent, x, z, r, wide, rim = steel(0xb9bec3)) {
   const g = group(parent, x, r, z);
@@ -289,7 +288,7 @@ function truck(n, out, body, fixed, edge) {
     // The jet engine, blowing out over the cab.
     fix(hide, BOX, dark, [0, deck + 0.4, rearMid], [wide * 0.85, 0.5, rear]);
     const jet = group(hide, 0, deck + 2.1, rearMid);
-    put(jet, turned([[0.9, -2.4], [1.25, -2.1], [1.35, -0.8], [1.2, 1.2], [0.85, 2.3], [0.78, 2.35], [0.7, 1.6], [0, 1.5]], 26).rotateX(-Math.PI / 2), steel(0xc3c8cc));
+    put(jet, lathe([[0.9, -2.4], [1.25, -2.1], [1.35, -0.8], [1.2, 1.2], [0.85, 2.3], [0.78, 2.35], [0.7, 1.6], [0, 1.5]], 26).rotateX(-Math.PI / 2), steel(0xc3c8cc));
     put(jet, ROD, lamp(0xff7a2a, 2), [0, 0, -1.7], [0.7, 0.1, 0.7], [Math.PI / 2, 0, 0]);
     for (const z of [-1, 1]) fix(jet, BOX, dark, [0, -1.25, z], [1.6, 0.9, 0.3]);
   } else {
@@ -350,14 +349,14 @@ const THING_MODELS = {
   },
   plane(g, k) {
     const white = plain(0xdfe4e8, 0.35), tail = worn([0xa8261f, 0x2c5f94, 0x3f7a4c][k % 3], 0.35);
-    put(g, turned([[0, -18], [0.5, -17.6], [1.3, -16.4], [1.95, -14], [2.1, -11], [2.1, 8], [1.7, 12], [0.9, 15.5], [0.25, 17]], 24).rotateX(Math.PI / 2), white, [0, 3.6, 0]);
+    put(g, lathe([[0, -18], [0.5, -17.6], [1.3, -16.4], [1.95, -14], [2.1, -11], [2.1, 8], [1.7, 12], [0.9, 15.5], [0.25, 17]], 24).rotateX(Math.PI / 2), white, [0, 3.6, 0]);
     put(g, slab([[0, 0], [17, 6.5], [17, 8.5], [0, 6]], 0.35).rotateX(Math.PI / 2), white, [1.2, 3.2, -4]);
     put(g, slab([[0, 0], [-17, 6.5], [-17, 8.5], [0, 6]], 0.35).rotateX(Math.PI / 2), white, [-1.2, 3.2, -4]);
     put(g, slab([[0, 0], [5.5, 2.4], [5.5, 3.8], [-5.5, 3.8], [-5.5, 2.4]], 0.22).rotateX(Math.PI / 2), white, [0, 4.4, 12.6]);
     put(g, slab([[0, 0], [4.4, 0], [5.6, 6.5], [3.6, 6.5]], 0.3).rotateY(-Math.PI / 2), tail, [0, 5, 11.6]);
     fix(g, BOX, drift(), [0, 5.68, -1], [1.5, 0.2, 19]);
     for (const s of [-1, 1]) {
-      put(g, turned([[0.7, -1.7], [0.95, -1.5], [1, 0], [0.6, 1.8], [0, 1.7]], 20).rotateX(Math.PI / 2), tail, [s * 6, 2, -2.6]);
+      put(g, lathe([[0.7, -1.7], [0.95, -1.5], [1, 0], [0.6, 1.8], [0, 1.7]], 20).rotateX(Math.PI / 2), tail, [s * 6, 2, -2.6]);
       for (let i = 0; i < 22; i++) fix(g, BOX, glass(), [s * 2.06, 4.1, -11 + i * 0.95], [0.08, 0.4, 0.3]);
       for (const z of [1, 2]) put(g, TYRE, rubber(), [s * 2.4, 0.5, z], [0.4, 0.5, 0.5]);
       strut(g, steel(), [s * 2.4, 0.5, 1.5], [s * 2, 3, 1.5], 0.16);
@@ -376,7 +375,7 @@ const THING_MODELS = {
   },
   hydrant(g) {
     const c = worn(0xb5342c);
-    put(g, turned([[0.16, 0], [0.16, 0.06], [0.11, 0.08], [0.11, 0.5], [0.15, 0.52], [0.13, 0.62], [0.05, 0.7], [0, 0.72]]), c);
+    put(g, lathe([[0.16, 0], [0.16, 0.06], [0.11, 0.08], [0.11, 0.5], [0.15, 0.52], [0.13, 0.62], [0.05, 0.7], [0, 0.72]], 20), c);
     for (const t of [0, 1]) fix(g, ROD, c, [0, 0.4, 0], [0.055, 0.34, 0.055], [Math.PI / 2, 0, t * 1.57]);
     put(g, BALL, drift(), [0, 0.68, 0], [0.13, 0.07, 0.13]);
   },
@@ -387,7 +386,7 @@ const THING_MODELS = {
     fix(g, BOX, drift(), [0, 1.23, 0], [0.23, 0.08, 0.44]);
   },
   pot(g) {
-    put(g, turned([[0, 0], [0.13, 0], [0.19, 0.3], [0.22, 0.3], [0.22, 0.36], [0, 0.36]]), plaster(0xa8593a));
+    put(g, lathe([[0, 0], [0.13, 0], [0.19, 0.3], [0.22, 0.3], [0.22, 0.36], [0, 0.36]], 20), plaster(0xa8593a));
     put(g, SPIKE, cloth(0x2f4a33), [0, 0.68, 0], [0.19, 0.7, 0.19]);
     put(g, SPIKE, drift(), [0, 0.85, 0], [0.12, 0.38, 0.12]);
   },
@@ -432,7 +431,7 @@ const THING_MODELS = {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 2, uv.getX(i) * 12);
     put(g, tube, striped());
     put(g, BALL, lamp(0xffe2ad, 2), [3.3, 7.2, 0], [0.55]);
-    put(g, turned([[1.3, 0], [1.1, 0.5], [0, 0.7]]), drift());
+    put(g, lathe([[1.3, 0], [1.1, 0.5], [0, 0.7]], 20), drift());
   },
 };
 const thingModel = (what, k, size = 1) => { const g = group(); THING_MODELS[what](g, k, size); return g; };
@@ -574,11 +573,11 @@ function gantryModel(w, lines) {
 // ---- lost things ----
 const FIND_MODELS = {
   mitten(g) { const c = cloth(0xa8261f); put(g, FAT, c, [0, 0.3, 0], [0.16, 0.2, 0.09]); put(g, FAT, c, [0.17, 0.26, 0], [0.055, 0.09, 0.06], [0, 0, -0.6]); put(g, ROD, cloth(0xe7e5de), [0, 0.06, 0], [0.15, 0.13, 0.095]); for (const s of [-1, 1]) fix(g, BOX, cloth(0xe7e5de), [0, 0.32, 0.09], [0.16, 0.03, 0.02], [0, 0, s * 0.78]); },
-  gnome(g) { put(g, turned([[0, 0], [0.18, 0], [0.19, 0.12], [0.13, 0.36], [0, 0.4]]), plaster(0x2c5f94)); put(g, BALL, plaster(0xc99b7d), [0, 0.43, 0.02], [0.09]); put(g, SPIKE, plaster(0xe7e5de), [0, 0.33, 0.1], [0.1, 0.26, 0.06], [Math.PI, 0, 0]); put(g, SPIKE, plaster(0xa8261f), [0, 0.64, 0], [0.13, 0.36, 0.13]); put(g, BALL, plaster(0xb5745a), [0, 0.43, 0.12], [0.03]); },
+  gnome(g) { put(g, lathe([[0, 0], [0.18, 0], [0.19, 0.12], [0.13, 0.36], [0, 0.4]], 20), plaster(0x2c5f94)); put(g, BALL, plaster(0xc99b7d), [0, 0.43, 0.02], [0.09]); put(g, SPIKE, plaster(0xe7e5de), [0, 0.33, 0.1], [0.1, 0.26, 0.06], [Math.PI, 0, 0]); put(g, SPIKE, plaster(0xa8261f), [0, 0.64, 0], [0.13, 0.36, 0.13]); put(g, BALL, plaster(0xb5745a), [0, 0.43, 0.12], [0.03]); },
   skate(g) { const c = plain(0xe3e3df); fix(g, BOX, c, [0, 0.24, 0], [0.15, 0.13, 0.44]); fix(g, BOX, c, [0, 0.42, 0.13], [0.15, 0.32, 0.18]); for (const z of [-0.13, 0.13]) fix(g, BOX, steel(), [0, 0.13, z], [0.03, 0.12, 0.06]); fix(g, BOX, steel(0xdfe2e4), [0, 0.05, 0], [0.018, 0.06, 0.52]); for (let i = 0; i < 4; i++) fix(g, BOX, cloth(0x23282f), [0, 0.32 + i * 0.07, 0.03], [0.1, 0.018, 0.03]); },
   stick(g) { strut(g, timber(0xc39a62), [-0.5, 1.15, 0], [0.12, 0.05, 0], 0.022); fix(g, BOX, timber(0x3a3d42), [0.28, 0.05, 0], [0.36, 0.1, 0.03], [0, 0, 0.1]); put(g, ROD, rubber(), [0.55, 0.03, 0.15], [0.09, 0.05, 0.09]); },
   lunch(g) { fix(g, BOX, worn(0x2f6b45), [0, 0.2, 0], [0.52, 0.34, 0.22]); fix(g, BOX, worn(0xd0a021), [0, 0.3, 0], [0.53, 0.03, 0.23]); put(g, new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI), rubber(), [0, 0.37, 0]); for (const x of [-0.15, 0.15]) fix(g, BOX, steel(), [x, 0.29, 0.12], [0.05, 0.08, 0.02]); },
-  cone(g) { fix(g, BOX, rubber(0x2a2b2e), [0, 0.03, 0], [0.5, 0.06, 0.5]); put(g, turned([[0.19, 0.05], [0.035, 0.75], [0, 0.75]]), plain(0xd9541c, 0.6)); put(g, turned([[0.145, 0.28], [0.1, 0.48]]), plain(0xf1f1ec)); },
+  cone(g) { fix(g, BOX, rubber(0x2a2b2e), [0, 0.03, 0], [0.5, 0.06, 0.5]); put(g, lathe([[0.19, 0.05], [0.035, 0.75], [0, 0.75]], 20), plain(0xd9541c, 0.6)); put(g, lathe([[0.145, 0.28], [0.1, 0.48]], 20), plain(0xf1f1ec)); },
   cart(g) { const m = steel(0xb9bec3); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) strut(g, m, [s * 0.25, 0.42, -0.4 + i * 0.13], [s * 0.3, 0.85, -0.45 + i * 0.15], 0.008); for (const y of [0.42, 0.62, 0.85]) for (const s of [-1, 1]) strut(g, m, [s * 0.28, y, -0.45], [s * 0.28, y, 0.45], 0.012); for (const z of [-0.42, 0.42]) for (let i = 0; i < 6; i++) strut(g, m, [-0.25 + i * 0.1, 0.42, z], [-0.25 + i * 0.1, 0.85, z], 0.008); strut(g, plain(0xa8261f), [-0.28, 0.98, 0.6], [0.28, 0.98, 0.6], 0.024); for (const s of [-1, 1]) { strut(g, m, [s * 0.28, 0.85, 0.45], [s * 0.28, 0.98, 0.6], 0.012); for (const z of [-0.35, 0.35]) { strut(g, m, [s * 0.25, 0.42, z], [s * 0.25, 0.1, z], 0.012); put(g, TYRE, rubber(), [s * 0.25, 0.07, z], [0.05, 0.07, 0.07]); } } },
   antler(g) { const c = plaster(0xa98a64); put(g, BALL, c, [0.3, 0.5, 0], [0.32, 0.18, 0.05], [0, 0, 0.7]); strut(g, c, [0, 0.05, 0], [0.15, 0.35, 0], 0.045, FAT); for (let i = 0; i < 6; i++) { const a = 0.1 + i * 0.36; strut(g, c, [0.3 + Math.cos(a) * 0.2, 0.52 + Math.sin(a) * 0.15, 0], [0.33 + Math.cos(a) * 0.46, 0.55 + Math.sin(a) * 0.4, 0.05], 0.026, FAT); } },
   suitcase(g) { fix(g, BOX, worn(0x8a5a33), [0, 0.3, 0], [0.8, 0.54, 0.24]); for (const x of [-0.25, 0.25]) fix(g, BOX, worn(0x4f331d), [x, 0.3, 0], [0.06, 0.56, 0.26]); put(g, new THREE.TorusGeometry(0.1, 0.022, 8, 16, Math.PI), worn(0x4f331d), [0, 0.57, 0]); fix(g, BOX, plain(0x2b8088), [0.02, 0.36, 0.122], [0.2, 0.13, 0.01], [0, 0, 0.2]); fix(g, BOX, plain(0xd0a021), [-0.03, 0.18, 0.122], [0.13, 0.13, 0.01], [0, 0, -0.3]); },
@@ -606,7 +605,7 @@ const PICTURES = {
   arm: () => { const g = group(); for (const [x, y, r] of [[-0.45, 0.15, 0.15], [-0.15, 0.45, 0.12], [0.18, 0.55, 0.1], [0.48, 0.4, 0.08], [0.66, 0.12, 0.06]]) put(g, BALL, drift(), [x, y, 0], [r]); return g; },
   salt: () => { const g = group(); strut(g, timber(0xb98d5a), [-0.35, 0.9, 0], [0.2, 0.2, 0], 0.025); fix(g, BOX, steel(), [0.27, 0.12, 0], [0.3, 0.24, 0.03], [0, 0, 0.66]); put(g, NUT, standard({ color: 0x8fc3de, roughness: 0.1 }), [0.35, 0.04, 0.2], [0.18, 0.12, 0.14], [0.2, 0.3, 0]); return g; },
   tips: () => { const g = group(); for (let i = 0; i < 6; i++) put(g, ROD, GOLD, [Math.sin(i * 2) * 0.03, 0.04 + i * 0.07, 0], [0.24, 0.06, 0.24]); put(g, ROD, GOLD, [0.33, 0.24, 0.1], [0.24, 0.05, 0.24], [1.3, 0, -0.3]); return g; },
-  cocoa: () => { const g = group(); put(g, turned([[0, 0], [0.25, 0], [0.27, 0.05], [0.27, 0.55], [0.24, 0.55], [0.23, 0.46], [0, 0.46]]), plain(0xa8261f, 0.25)); put(g, RING, plain(0xa8261f, 0.25), [0.32, 0.29, 0], [0.14, 0.17, 0.22]); put(g, ROD, plain(0x4a2a1a), [0, 0.46, 0], [0.235, 0.02, 0.235]); for (const [x, z] of [[-0.07, 0.04], [0.08, 0.08], [0.02, -0.09]]) fix(g, BOX, drift(), [x, 0.5, z], [0.11, 0.09, 0.11], [0, x * 9, 0.1]); return g; },
+  cocoa: () => { const g = group(); put(g, lathe([[0, 0], [0.25, 0], [0.27, 0.05], [0.27, 0.55], [0.24, 0.55], [0.23, 0.46], [0, 0.46]], 20), plain(0xa8261f, 0.25)); put(g, RING, plain(0xa8261f, 0.25), [0.32, 0.29, 0], [0.14, 0.17, 0.22]); put(g, ROD, plain(0x4a2a1a), [0, 0.46, 0], [0.235, 0.02, 0.235]); for (const [x, z] of [[-0.07, 0.04], [0.08, 0.08], [0.02, -0.09]]) fix(g, BOX, drift(), [x, 0.5, z], [0.11, 0.09, 0.11], [0, x * 9, 0.1]); return g; },
   friends: () => { const g = toolModel(0, COATS[1]).group; g.rotation.y = Math.PI * 0.82; const p = group(); p.add(g); return p; },
   auto: () => { const g = group(); for (const s of [-1, 1]) { const pts = Array.from({ length: 60 }, (_, i) => new THREE.Vector3(s * 0.28 + Math.cos(i * 0.6) * 0.1, 0.06 + i * 0.009, Math.sin(i * 0.6) * 0.1)); put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.018, 6), steel()); } fix(g, BOX, worn(0xd0a021), [0, 0.64, 0], [1, 0.08, 0.3]); fix(g, BOX, worn(0x24272b), [0, 0.03, 0], [1, 0.06, 0.3]); return g; },
   flake: () => flakeModel(),

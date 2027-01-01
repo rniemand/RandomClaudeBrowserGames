@@ -154,17 +154,13 @@ const HULLS = {
   agatha: { color: 'ink', outlines: [[[-5.1, 0.22], [-4.5, -2.9], [4.5, -2.9], [5.1, 0.22], [4.9, 0.22], [4.9, 0], [-4.9, 0], [-4.9, 0.22]]], funnel: true, sign: -3.1 },
 };
 const signPaint = (text, color) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 80;
-  const c = canvas.getContext('2d');
-  c.fillStyle = color;
-  c.font = '700 62px "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif';
-  c.textBaseline = 'middle';
-  c.letterSpacing = '6px';
-  c.fillText(text.toUpperCase(), 4, 44, 500);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
+  const map = canvasTexture(512, 80, c => {
+    c.fillStyle = color;
+    c.font = '700 62px "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif';
+    c.textBaseline = 'middle';
+    c.letterSpacing = '6px';
+    c.fillText(text.toUpperCase(), 4, 44, 500);
+  });
   return new THREE.MeshBasicMaterial({ map, transparent: true });
 };
 const SHIP_DEEP = 4.4, SHIP_BACK = -1; // she reaches further back than forward
