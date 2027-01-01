@@ -298,7 +298,7 @@ class World {
   }
   shade(x, z, r) { if (!this.renderer.shadowMap.enabled) this.lay('shade', x, z, r, 0x000000); }
   drawPeople(run, dt) {
-    const { me } = run, p = this.person, moving = Math.min(1, Math.hypot(me.vx, me.vz) / 4.9);
+    const { me } = run, p = this.person, moving = Math.min(1, Math.hypot(me.vx, me.vz) / WALK);
     this.step = (this.step ?? 0) + Math.hypot(me.vx, me.vz) * dt;
     const turn = Math.atan2(Math.sin(me.yaw - (this.yaw ?? 0)), Math.cos(me.yaw - (this.yaw ?? 0)));
     this.yaw = (this.yaw ?? 0) + turn * Math.min(1, dt * 14);

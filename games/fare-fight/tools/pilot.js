@@ -33,7 +33,7 @@ class Pilot {
     if ((this.t -= dt) > 0) return;
     this.t = this.every * (0.7 + this.chance() * 0.6);
     if (run.time < 1 || this.chance() < 0.05) this.keenNow = this.chance() < this.fetch;
-    const { me, input } = run, g = this.goal(run), v = 4.9 * (1 + run.s.walk / 100), ahead = 0.4;
+    const { me, input } = run, g = this.goal(run), v = WALK * (1 + run.s.walk / 100), ahead = 0.4;
     const [wx, wz] = wayTo(me.x, me.z, g.x, g.z, 0.5), direct = wx === g.x && wz === g.z;
     let best = -Infinity;
     for (let i = 0; i <= 16; i++) {

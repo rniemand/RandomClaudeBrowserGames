@@ -37,17 +37,19 @@ These are classic scripts sharing globals. `run` pushes to `run.events`, and `ha
 
 ## Balance
 
-Simulated players on the first route, 16 trips each:
+The first route (Morning Run) is for learning the game: its lost property is slower, weaker and hits less hard (`pace`, `hp`, `hurt` and `crowd` in `ROUTES`). In December 2026 it was made easier and the driver faster (`WALK`, 4.9 to 5.7 metres a second) because its owner found it hard to play. Keep the challenge in the later routes and overtime.
 
-| Player | Workshop | Reach the school | Middle last stop |
-|---|---|---|---|
-| Beginner | empty | 0% | 7 |
-| Usual | empty | 13% | 9 |
-| Beginner, gentle | empty | 44% | 14 |
-| Usual | half | 38% | 12 |
-| Usual | full | 100% | 15 |
+Simulated players on the first route, 40 trips each:
 
-A keen player with everything reaches the school on the later routes in 88, 63, 50 and 13% of trips. With so few trips these move by 10 or more from one version to the next. A trip to the end is about 8 minutes of fighting, plus the shops.
+| Player | Workshop | Reach the school | Before the change | Middle last stop |
+|---|---|---|---|---|
+| Beginner | empty | 30% | 0% | 13 |
+| Usual | empty | 78% | 13% | 15 |
+| Beginner, gentle | empty | 80% | 40% | 15 |
+| Usual | half | 93% | 50% | 15 |
+| Usual | full | 100% | 100% | 15 |
+
+A keen player with everything reaches the school on the later routes in 80, 60, 45 and 15% of trips. These move by 10 or more from one version to the next. A trip to the end is about 8 minutes of fighting, plus the shops.
 
 ## Controls
 

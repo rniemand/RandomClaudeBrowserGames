@@ -4,6 +4,7 @@
 const TAU = Math.PI * 2;
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const ARENA = { w: 20, h: 13.5 }, BUS = { w: 4.7, h: 1.45 };
+const WALK = 5.7; // How fast the driver runs, before anything that changes it.
 const STOPS = 15, TIERS = 4, MOST_FOES = 100;
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 // Where children wait for the bus.
@@ -134,9 +135,9 @@ const DRIVERS = {
   nana: { name: 'Nana Knotts', badge: 'win', mods: { pen: 30, haste: 8, kids: 100, walk: -8 }, guns: ['planes', 'crayons', 'glue', 'bands'], text: 'Children aboard throw twice as hard for Nana.' },
   otto: { name: 'Otto Pilot', badge: 'win2', slots: 3, mods: { power: 90, reach: 10, pad: 3, dodge: -20 }, guns: ['tyre', 'horn', 'triangle', 'crayons'], text: 'A robot with only 3 weapon slots, but what arms.' },
 };
-// hp, hurt and crowd multiply the foes'. `big` is how likely a pack is one jumbo instead.
+// hp, hurt, crowd and pace multiply the foes'. The first route is for learning the game. `big` is how likely a pack is one jumbo instead.
 const ROUTES = [
-  { name: 'Morning Run', hp: 1, hurt: 1, crowd: 1, big: 0.05, text: 'Sunshine all the way to school' },
+  { name: 'Morning Run', hp: 0.85, hurt: 0.75, crowd: 0.95, pace: 0.88, big: 0.05, text: 'Sunshine all the way to school' },
   { name: 'Rainy Thursday', hp: 1.15, hurt: 1.1, crowd: 1.05, big: 0.06, early: 'umbrella', text: 'Umbrellas turn up early' },
   { name: 'Windy Term', hp: 1.3, hurt: 1.2, crowd: 1.12, big: 0.07, early: 'book', text: 'Library books on the wing' },
   { name: 'Snow Day', hp: 1.48, hurt: 1.3, crowd: 1.18, big: 0.13, text: 'Twice as many jumbos' },
@@ -503,7 +504,7 @@ class Run {
     const f = FOES[kind], r = ROUTES[this.route], hp = f.hp * (f.boss ? 1 : 0.62) * hardness(this.stop) * r.hp * (big ? 5.5 : 1) * share * (this.gentle ? 0.85 : 1);
     const foe = {
       kind, x, z, hp, max: hp, seed: this.chance(), size: f.size * (big ? 1.65 : 1), big, boss: !!f.boss, flies: !!f.flies,
-      speed: f.speed * (big ? 0.8 : 1) * (0.9 + this.chance() * 0.2) * (1 + Math.min(0.2, this.stop * 0.01)),
+      speed: f.speed * (r.pace ?? 1) * (big ? 0.8 : 1) * (0.9 + this.chance() * 0.2) * (1 + Math.min(0.2, this.stop * 0.01)),
       hurt: f.hurt * Math.min(1, 0.4 + this.stop * 0.12) * (1 + 0.1 * (this.stop - 1)) * r.hurt * (big ? 1.6 : 1) * (this.gentle ? 0.6 : 1),
       side: z >= 0 ? 1 : -1, t: this.chance() * 2, state: 'go', stun: 0, slow: 0, px: 0, pz: 0, yaw: 0, flash: 0, bash: this.chance(), age: 0, cone: 0, trick: 0,
     };
@@ -544,7 +545,7 @@ class Run {
       if ((me.down -= dt) <= 0) { me.down = 0; me.energy = this.maxEnergy * 0.6; me.safe = 1.5; this.events.push({ type: 'up' }); }
       return;
     }
-    const l = Math.max(1, Math.hypot(input.x, input.z)), v = 4.9 * clamp(1 + this.s.walk / 100, 0.5, 1.9);
+    const l = Math.max(1, Math.hypot(input.x, input.z)), v = WALK * clamp(1 + this.s.walk / 100, 0.5, 1.9);
     // A little weight, but quick to answer.
     const k = Math.min(1, dt * 14);
     me.vx += (input.x / l * v - me.vx) * k;
