@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Straw</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23a5372b'/><path d='M3 28q3-17 13-17t13 17z' fill='%23eebb4d'/><path d='M22 3l2 1-9 20-1-1z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"><div id="stick" aria-hidden="true"><i></i></div><div id="dot" aria-hidden="true"></div></div>
+  <header id="hud">
+    <p id="money" aria-label="Money"><b id="moneyText">$0</b></p>
+    <div id="job">
+      <p id="jobName"></p>
+      <p id="bar" role="progressbar" aria-label="Hay cleared" aria-valuemin="0" aria-valuemax="100"><i></i><span></span></p>
+    </div>
+    <nav>
+      <button id="shopButton"><span>Shop</span><kbd class="keys">B</kbd><b id="ready" hidden></b></button>
+      <button id="fullButton" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+      <button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button>
+    </nav>
+  </header>
+  <div id="toast" role="status"><img alt="" width="84" height="84"><p></p></div>
+  <div id="pops" aria-hidden="true"></div>
+  <p id="spot" hidden aria-hidden="true"><i></i></p>
+  <button id="nextButton" hidden><span>Next haystack</span><kbd class="keys">N</kbd></button>
+  <div id="foot">
+    <button id="sniff" hidden aria-label="Ask Hamlet to sniff"><img alt=""><i></i><span>Sniff</span><kbd class="keys">Q</kbd></button>
+    <button id="jump" aria-label="Jump"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 14l8-9 8 9M4 21l8-9 8 9" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></button>
+    <button id="act"><i id="fever"></i><span id="actText">Dig</span><small id="actMore"></small></button>
+  </div>
+</main>
+<div id="noScene" hidden><h1>The Last Straw</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your save is safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">The Last Straw</h1>
+  <p>Somebody has lost a needle in a haystack. Somebody always does. Roll up your sleeves: there are only 10,000 straws in the first one.</p>
+  <h2>Who is looking?</h2>
+  <div id="slots"></div>
+  <a href="../../index.html" data-all-games>All games</a>
+</dialog>
+<dialog id="heaps" aria-labelledby="heapsTitle">
+  <header><h2 id="heapsTitle">Haystacks</h2><button class="close main">Back</button></header>
+  <p id="heapsNote"></p>
+  <div id="places"></div>
+</dialog>
+<dialog id="shop" class="side" aria-labelledby="shopTitle">
+  <header><h2 id="shopTitle">Shop</h2><p class="purse"></p><button class="close main">Done</button></header>
+  <div id="tools" class="cards"></div>
+  <h3>For you</h3>
+  <div id="ups" class="cards"></div>
+  <div id="friends"><h3>Snacks for the animals</h3><div id="helpers" class="cards"></div></div>
+</dialog>
+<dialog id="menu" class="side" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Done</button></header>
+  <div class="row"><button id="toHeaps">Haystacks</button><button id="sound"></button><button id="toStart">Change player</button></div>
+  <h3>How to play</h3>
+  <ul class="how">
+    <li class="touch">Hold Dig. If there is no hay in reach, you walk to it by yourself.</li>
+    <li class="touch">Or hold a finger on the hay: you dig right there. Slide a finger to look around, and use the ring at the bottom left to walk.</li>
+    <li class="keys">The mouse looks around, and its button digs. WASD or arrows walk, Space jumps, E digs too. F sneezes, Q sends Hamlet, B opens the shop. Escape lets go of the mouse.</li>
+    <li>Hay slides into every hole. To get deep down, dig wide.</li>
+    <li>Digging makes your nose itch. When it cannot wait any longer: sneeze!</li>
+    <li>Once Hamlet is awake, he sniffs out a ring on the hay. The needle is somewhere inside it. Every ring is smaller.</li>
+    <li>A sparkle means the needle is just under the hay.</li>
+    <li>Golden eggs, lost things and sleeping animals are in there too. Animals help you dig.</li>
+    <li>Found the needle? You can go on, or clear the heap down to the very last straw.</li>
+  </ul>
+  <h3 id="findsTitle"></h3>
+  <p>Three things are lost in every haystack. Each one adds a twentieth to your pay, for ever.</p>
+  <ul id="finds"></ul>
+  <h3>So far</h3>
+  <p id="stats"></p>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Throw this game away</button></div>
+  <p id="sure" hidden>This throws away the money, tools, animals and needles of this player. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep them</button></p>
+</dialog>
+<dialog id="found" aria-labelledby="foundTitle">
+  <p class="over">You found it!</p>
+  <div class="prize"><img id="foundPicture" alt="" width="144" height="144"><div><h2 id="foundTitle"></h2><p id="foundText"></p></div></div>
+  <blockquote><p id="foundThanks"></p><cite id="foundWho"></cite></blockquote>
+  <p id="foundPay"></p>
+  <div class="row"><button id="foundNext" class="main"></button><button id="foundStay">Stay for the last straw</button></div>
+</dialog>
+<dialog id="won" aria-labelledby="wonTitle">
+  <h2 id="wonTitle">All eight needles!</h2>
+  <p>The scarecrow has trousers, the rooster has music, the hedgehog is warm, the hamster is in space and the cat is nearly satisfied.</p>
+  <p id="wonStats"></p>
+  <p>But look: a new harvest is coming in. And your customers are as careless as ever. You keep all your tools and animals, and every straw pays more.</p>
+  <div class="row"><button id="newHarvest" class="main">Bring in the hay</button><button class="close">Not yet</button></div>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect these as globals. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DataTexture, DirectionalLight, DodecahedronGeometry, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, FloatType, Fog, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LatheGeometry,
+    Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RedFormat,
+    RepeatWrapping, Scene, Shape, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+  globalThis.THREE = {
+    ACESFilmicToneMapping, AdditiveBlending, AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry,
+    DataTexture, DirectionalLight, DodecahedronGeometry, DoubleSide, EquirectangularReflectionMapping, ExtrudeGeometry, FloatType, Fog, Group, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, LatheGeometry,
+    Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, RedFormat,
+    RepeatWrapping, Scene, Shape, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
+  };
+  Object.assign(globalThis, { mergeGeometries, RoundedBoxGeometry });
+</script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="materials.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
