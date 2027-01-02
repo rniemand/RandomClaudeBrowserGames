@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmuration: listening</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; background: #1b1830; color: #f2ecff; }
+  label { display: inline-block; margin: 2px 14px 2px 0; } input[type=range] { width: 200px; vertical-align: middle; }
+  button { font: inherit; padding: 8px 16px; margin: 4px 8px 4px 0; } pre { white-space: pre-wrap; background: #0006; padding: 12px; }
+</style>
+</head>
+<body>
+<h1>Murmuration: listening</h1>
+<p>A plain page for the sound. Choose who plays and how the flock flies. It is not part of the published game. It needs a web server.</p>
+<p><label>Evening <input id="seed" type="number" value="1" min="0"></label> <button id="play">Play</button> <button id="stop">Stop</button> <button id="measure">Measure all voices</button></p>
+<p><label>High <input id="high" type="range" min="0" max="1" step=".2" value=".4"></label><label>Wild <input id="wild" type="range" min="0" max="1" step=".2" value=".2"></label><label>Close <input id="close" type="range" min="0" max="1" step=".2" value="0"></label></p>
+<div id="band"></div>
+<div id="tune"></div>
+<pre id="out">Loudness is measured over two seconds, in dB below full.</pre>
+<script src="../../../shared/basics.js"></script>
+<script src="../../../shared/random.js"></script>
+<script src="../../../shared/sound.js"></script>
+<script src="../tune.js"></script>
+<script src="../sim.js"></script>
+<script src="../sound.js"></script>
+<script>
+const el = id => document.getElementById(id), sound = new Sound();
+const tick = (into, text, value) => { const l = document.createElement('label'), i = Object.assign(document.createElement('input'), { type: 'checkbox', value }); l.append(i, ` ${text}`); el(into).append(l); return i; };
+for (const [id, p] of Object.entries(PLAYERS)) tick('band', `${p.name} (${p.role})`, id).checked = true;
+for (const k of [0, 1, 2, 3]) tick('tune', `Phrase ${k + 1}`, k).checked = true;
+const chosen = into => [...el(into).querySelectorAll(':checked')].map(i => i.value);
+let timer = 0;
+el('play').onclick = () => {
+  clearInterval(timer);
+  sound.start();
+  const tune = new Tune(Number(el('seed').value)), song = new Song(tune), from = sound.ctx.currentTime + 0.1;
+  let n = 0;
+  el('out').textContent = `${tune.mode}, ${tune.tempo} beats a minute, ${tune.beats} in a bar, ${tune.bars} bars, chords ${tune.loop.map(c => c + 1).join(' ')}`;
+  timer = setInterval(() => {
+    while (from + tune.time(n) < sound.ctx.currentTime + 0.15) {
+      song.band = chosen('band');
+      song.known = chosen('tune').map(Number);
+      if (n % PER_BEAT === 0) song.beat(...['high', 'wild', 'close'].map(id => Number(el(id).value)));
+      sound.notes(song.notes(n), from + tune.time(n), tune.stepTime);
+      n++;
+    }
+    sound.flight(Number(el('close').value), 0.3, 0.5);
+  }, 25);
+};
+el('stop').onclick = () => clearInterval(timer);
+
+// Plays into memory instead of the speakers. fill(sound) asks for the notes. Returns both channels.
+async function render(seconds, fill) {
+  const real = window.AudioContext, offline = new OfflineAudioContext(2, 44100 * seconds, 44100);
+  window.AudioContext = function () { return offline; };
+  const s = new Sound();
+  s.start();
+  window.AudioContext = real;
+  fill(s);
+  return offline.startRendering();
+}
+const db = x => (20 * Math.log10(Math.max(1e-6, x)));
+// The peak, and the loudest stretch of 0.4 seconds.
+function loudness(buffer) {
+  let peak = 0, most = 0, sum = 0;
+  const wide = 17640, [l, r] = [0, 1].map(c => buffer.getChannelData(c));
+  for (let i = 0; i < l.length; i++) {
+    peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i]));
+    sum += (l[i] ** 2 + r[i] ** 2) / 2;
+    if (i >= wide) sum -= (l[i - wide] ** 2 + r[i - wide] ** 2) / 2;
+    most = Math.max(most, sum / wide);
+  }
+  return { peak: db(peak), loud: db(Math.sqrt(most)) };
+}
+const VOICES = { bass: 38, tuba: 38, cellos: 55, choir: 62, horns: 57, harp: 64, marimba: 64, piano: 62, flute: 74, accordion: 74, fiddle: 74, whistle: 74, bells: 79, glass: 84, mote: 79, air: 48 };
+async function measureAll() {
+  const lines = [];
+  for (const [v, p] of [...Object.entries(VOICES), ...['brushes', 'drum', 'blocks'].flatMap(v => [1, 2, 3].map(k => [v, k])), ['roll', 1], ['boom', 36], ['wave', 60], ...Object.keys(CALLS).map(k => [`call-${k}`, 65])]) {
+    const { peak, loud } = loudness(await render(2, s => s.note({ v, p, a: 0.7 }, 0.05, 0.8)));
+    lines.push(`${v.padEnd(15)} ${String(p).padStart(3)}  peak ${peak.toFixed(1).padStart(6)}  loud ${loud.toFixed(1).padStart(6)}`);
+  }
+  return lines.join('\n');
+}
+// A piece of an evening with a band.
+async function measureSong(seed, band, [high, wild, close] = [0.4, 0.2, 0], seconds = 20) {
+  const tune = new Tune(seed), song = new Song(tune);
+  song.band = band;
+  song.known = [0, 1, 2, 3];
+  return loudness(await render(seconds, s => {
+    for (let n = 0; tune.time(n) < seconds - 0.1; n++) {
+      if (n % PER_BEAT === 0) song.beat(high, wild, close);
+      s.notes(song.notes(n), tune.time(n) + 0.05, tune.stepTime);
+    }
+  }));
+}
+el('measure').onclick = async () => { el('out').textContent = await measureAll(); };
+</script>
+</body>
+</html>

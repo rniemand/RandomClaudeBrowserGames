@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Snow Problem and The Last Straw were asked for later.
 
-The first seven, Hexwright, Marginalia and Long Haul are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven, Hexwright, Marginalia, Long Haul and Murmuration are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -53,7 +53,7 @@ The first seven, Hexwright, Marginalia and Long Haul are built. The second batch
 | [Marginalia](games/marginalia) | Word game | Medium | ✅ Built |
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | [Streets Ahead](games/streets-ahead) | Laying streets in front of a parade, against the clock or not | Medium | ✅ Built |
-| Murmuration | Music and flow | Small | ⬜ Not started |
+| [Murmuration](games/murmuration) | Music and flow: a flock of starlings at dusk | Medium | ✅ Built |
 | Undergrowth | Exploration | Large | ⬜ Not started |
 | Kettle's On | Time management | Medium | ⬜ Not started |
 | Conkers | Two players, one screen | Small | ⬜ Not started |
@@ -201,12 +201,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Murmuration: music and flow
 
-**Status:** ⬜ Not started
-
-- **Play:** steer a flock of starlings through a dusk sky. Each roost you pass adds an instrument, so the flight becomes the song. There is no way to lose.
-- **Why come back:** a different sky and tune each evening, and flocks and instruments to collect.
-- **Main problem:** it must sound good however it is flown. Keep everything in one key and on the beat, and get the sound right with a plain test page before making the sky.
-- **Size:** small. A visit is about five minutes.
+**Status:** ✅ Built. See [its notes](games/murmuration/CLAUDE.md).
 
 ## Undergrowth: exploration
 

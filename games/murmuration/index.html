@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Murmuration</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23e8746a'/><circle cx='16' cy='21' r='7' fill='%23ffd99a'/><path d='M3 11q5-5 8 1q4-5 8 0q-5-1-7 4q-2-5-9-5zM17 7q3-3 5 1q3-3 6 0q-4 0-5 3q-1-3-6-4z' fill='%23261d45'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <div id="stick" aria-hidden="true" hidden><i></i></div>
+  <header id="hud">
+    <p id="birds"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M1 8q9-8 17 3q1 1 2 1t2-1q8-11 17-3q-11 0-16 9q-2 4-3 4t-3-4q-5-9-16-9z"/></svg><b></b><span class="hide">birds</span></p>
+    <div id="day" role="progressbar" aria-label="The evening" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <button id="pauseButton" aria-label="Pause"><i></i><i></i></button>
+  </header>
+  <div id="arrow" aria-hidden="true" hidden><svg viewBox="0 0 80 80"><path d="M40 2l11 17H29z"/></svg><img alt=""></div>
+  <div id="toast" role="status"><img alt=""><p></p></div>
+  <p id="say" role="status"></p>
+  <div id="band" aria-label="Who plays"></div>
+  <button id="gather" aria-label="Draw the flock together"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="ring" cx="30" cy="30" r="27" pathLength="100"/><g><path d="M4 30h13M17 30l-6-6M17 30l-6 6M56 30H43M43 30l6-6M43 30l6 6M30 4v13M30 17l-6-6M30 17l6-6M30 56V43M30 43l-6 6M30 43l6 6"/><circle cx="30" cy="30" r="5"/></g></svg><span>Gather</span></button>
+  <div id="listening"><p></p><button id="stopSong" class="main" data-first>Stop</button></div>
+</main>
+<div id="noScene" hidden><h1>Murmuration</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your songs are safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="home" aria-labelledby="homeTitle">
+  <h1 id="homeTitle">Murmuration</h1>
+  <p>Lead a flock of starlings through the dusk. Where you fly, the music goes.</p>
+  <button id="tonight" class="main"><small>Tonight</small><b></b><span></span></button>
+  <div class="row">
+    <button id="another">Any other evening</button>
+    <button id="songsButton">Songbook</button>
+    <button id="bandButton">My band</button>
+  </div>
+  <div class="row last"><button id="menuButton">How to play</button><button class="sound"></button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+
+<dialog id="menu" aria-labelledby="menuTitle">
+  <h2 id="menuTitle"></h2>
+  <button class="close main"></button>
+  <div class="row"><button class="sound"></button><button data-full-screen hidden>Full screen</button><button id="leave">Leave this evening</button><a href="../../index.html" data-all-games>All games</a></div>
+  <ul>
+    <li class="touch"><b>Drag anywhere</b> to steer: left, right, up and down. Let go, and the flock finds its own way for a while.</li>
+    <li class="keys">The flock follows <b>the mouse</b>, or use the <b>arrows</b> or WASD. Let go, and it finds its own way for a while. Esc pauses.</li>
+    <li><b>Shafts of light</b> show where starlings roost. Fly past, and they join. Each roost plays an instrument.</li>
+    <li><b>Golden notes</b> hang in the air. Follow them to catch a phrase of the tune. Then the band plays it.</li>
+    <li><b>High and low</b> move the music up and down. <b>Tight turns</b> make it run.</li>
+    <li><span class="touch">Hold <b>Gather</b></span><span class="keys">Hold <b>Space</b> or the mouse button</span> to draw the flock together and hush the band. Let go, and it bursts open. Held until the ring is full, it shakes a star loose.</li>
+    <li>Nothing can go wrong. An evening lasts under five minutes, and its song goes into your songbook.</li>
+  </ul>
+</dialog>
+
+<dialog id="end" aria-labelledby="endTitle">
+  <p id="endKind"></p>
+  <h2 id="endTitle"></h2>
+  <p id="endBirds"></p>
+  <ul id="endBand" class="tokens"></ul>
+  <p id="endMore"></p>
+  <button id="again" class="main">Hear it again</button>
+  <div class="row"><button id="next">Another evening</button><button id="toHome">Back to the start</button></div>
+</dialog>
+
+<dialog id="songs" aria-labelledby="songsTitle">
+  <header><h2 id="songsTitle">Songbook</h2><button class="close">Back</button></header>
+  <p id="songsText"></p>
+  <ol id="songList"></ol>
+</dialog>
+
+<dialog id="met" aria-labelledby="metTitle">
+  <header><h2 id="metTitle">My band</h2><button class="close">Back</button></header>
+  <p id="bandText"></p>
+  <div id="players" class="cards"></div>
+  <h3>Guests</h3>
+  <p id="guestText"></p>
+  <div id="guests" class="cards"></div>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    BackSide, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, Line,
+    LineBasicMaterial, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Points,
+    RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Sphere, SphereGeometry, Vector3, WebGLRenderer,
+    Matrix4, TorusGeometry,
+  } from 'three';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    BackSide, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, InstancedBufferAttribute, InstancedMesh, Line,
+    LineBasicMaterial, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PerspectiveCamera, PlaneGeometry, Points,
+    RepeatWrapping, SRGBColorSpace, Scene, ShaderMaterial, Sphere, SphereGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+    Matrix4, TorusGeometry,
+  };
+</script>
+<script defer src="../../shared/basics.js"></script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/messages.js"></script>
+<script defer src="../../shared/textures.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="../../shared/portraits.js"></script>
+<script defer src="../../shared/sprites.js"></script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
+<script defer src="../../shared/assets/library.js"></script>
+<script defer src="../../shared/assets/kits/embermarch.js"></script>
+<script defer src="../../shared/assets/kits/on-a-roll.js"></script>
+<script defer src="../../shared/assets/actors/evening-birds.js"></script>
+<script defer src="../../shared/assets/nature/ember-woods.js"></script>
+<script defer src="../../shared/assets/scenery/evening-places.js"></script>
+<script defer src="../../shared/assets/scenery/roll-places.js"></script>
+<script defer src="tune.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>

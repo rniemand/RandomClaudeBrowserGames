@@ -1,6 +1,6 @@
 # Catalogue of 3D models
 
-Written by `npm run assets -- catalog`. Do not edit it. 1113 models in 121 packs. [README.md](README.md) tells how to use them, and `npm run assets -- find <word>` searches.
+Written by `npm run assets -- catalog`. Do not edit it. 1133 models in 123 packs. [README.md](README.md) tells how to use them, and `npm run assets -- find <word>` searches.
 
 A model with several looks takes arguments. They are in the head of its pack.
 
@@ -176,6 +176,24 @@ Actors: two armies, the March and the Cinderborn, with their horses, hounds and 
 - `cinder-siege` Hurler of the Cinderborn (4 looks)
 - `cinder-vessa` Vessa of the Cinderborn (4 looks)
 - `cinder-cart` Cart with the ember (4 looks)
+
+### [actors/evening-birds](actors/evening-birds.js)
+
+Actors: birds in flight, in flat colours that read from far off. They face +z, with the middle of the body at 0, and a starling spans 1.6. (Murmuration)
+
+- `dusk-starling` Starling in flight. { group, left, right }
+- `dusk-starling-far` Starling for a flock, in few triangles
+- `dusk-falcon` Falcon in flight. { group, left, right }
+- `dusk-gull` Gull in flight. { group, left, right }
+- `dusk-goose` Goose in flight. { group, left, right }
+- `dusk-owl` Barn owl in flight. { group, left, right }
+- `dusk-parakeet` Parakeet in flight. { group, left, right }
+- `dusk-swan` Swan in flight. { group, left, right }
+- `dusk-flamingo` Flamingo in flight. { group, left, right }
+- `dusk-toucan` Toucan in flight. { group, left, right }
+- `dusk-pelican` Pelican in flight. { group, left, right }
+- `dusk-hen` Hen with flying goggles. { group, left, right }
+- `dusk-penguin` Penguin under three balloons. { group, left, right }
 
 ### [actors/farm-animals](actors/farm-animals.js)
 
@@ -951,6 +969,18 @@ Scenery: what stands along the wall of a dungeon. (As Advertised)
 - `wall-torch` Torch that glows (2 looks)
 - `dungeon-barrel` Barrel with a hoop
 - `horde-door` Iron door, without its stripes and writing
+
+### [scenery/evening-places](scenery/evening-places.js)
+
+Scenery: places at the edge of a small town where birds gather at dusk. One shape each, about 1 to 3 wide, to go with roll-places. (Murmuration)
+
+- `dusk-pylon` Pylon with its wires
+- `dusk-water-tower` Water tower
+- `dusk-bandstand` Bandstand
+- `dusk-stones` Ring of standing stones
+- `dusk-greenhouse` Greenhouse
+- `dusk-reeds` Reeds
+- `dusk-barge` Canal barge
 
 ### [scenery/garden-web](scenery/garden-web.js)
 

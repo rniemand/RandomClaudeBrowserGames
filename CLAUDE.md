@@ -47,6 +47,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |
 | Marginalia | `games/marginalia` | Word game: spelled words come alive in the margin of a manuscript; a book without end and a page a day | `sim.js`, `words.js`, `pages.js` | `node games/marginalia/tools/balance.mjs` |
 | Mulch Ado | `games/mulch-ado` | Incremental horde shredder: thump undead vegetables flat, sweep them into the blades, breed them, hold the gate | `sim.js` | `node games/mulch-ado/tools/balance.mjs` |
+| Murmuration | `games/murmuration` | Music and flow: steer a flock of starlings at dusk, and the flight becomes the song. Nothing to lose | `sim.js`, `tune.js` | `node games/murmuration/tools/balance.mjs` |
 | Nightshift | `games/nightshift` | Stealth as a cat burglar in a museum | `sim.js`, `floors.js` | `node games/nightshift/tools/balance.mjs` |
 | On a Roll | `games/on-a-roll` | 3D incremental for children: roll up the ground as a carpet for the Moon, from a back garden to the whole planet | `sim.js` | `node games/on-a-roll/tools/balance.mjs` |
 | Rest in Paint | `games/rest-in-paint` | First-person shooter for children: paint a sleepy zombie horde, with upgrades, presents and an ascension | `sim.js` | `node games/rest-in-paint/tools/balance.mjs` |
