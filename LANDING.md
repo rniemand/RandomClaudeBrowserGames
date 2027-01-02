@@ -17,7 +17,7 @@
 2. **Check it at phone width (375 px) and look at its controls.** This decides whether the tile needs the mouse note below.
 3. **Publish it** with `npm run publish:<slug>`.
 4. **Draw `icons/<slug>.svg`** (see "Icons").
-5. **Add one `<li>` at the top of `<ul class="games">`.** The list is newest first.
+5. **Add one `<li>` to `<ul class="games">`, right after the model library.** The list is newest first.
 
 ```html
       <li data-group="idle"><a class="tile" href="dist/SLUG/" style="--bg:#12343b;--fg:#f3e3c3">
@@ -43,6 +43,8 @@ The search box looks in the title, the genre, the description and the groups of 
 The whole tile is the button. Phones show two across, with the genre instead of the description. Tablets show three, and wide screens four or five.
 
 The layout adapts to any number of tiles, so no CSS changes are needed. Keep the filter to a few broad groups: only add a button when several games fit none of the existing ones.
+
+**The model library** (`shared/assets/`) is the first tile. Its `data-tool` says that it is not a game: it is listed under All and can be searched, but it is never on the stage, picked at random or saved for offline.
 
 When a game is removed, remove its tile and icon too.
 

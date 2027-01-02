@@ -28,6 +28,7 @@ for (const slug of games) {
   need(scripts['publish:all'].split(' && ').includes(`npm run publish:${slug}`), `${slug}: not in publish:all in package.json`);
 }
 for (const { href, icon } of tiles) {
+  if (href === 'shared/assets/') { need(has(href, 'index.html') && has(icon), `${href}: the page or its icon does not exist`); continue; } // The model library is no game.
   const slug = href.replace(/^dist\//, '').replace(/\/$/, '');
   need(hrefs.indexOf(href) === hrefs.lastIndexOf(href), `${slug}: more than one tile`);
   need(icon === `icons/${slug}.svg` && has(icon), `${slug}: its icon should be icons/${slug}.svg`);
@@ -40,7 +41,7 @@ for (const { src } of manifest.icons) need(has(src), `manifest.json: ${src} does
 need(manifest.icons.some(i => i.purpose === 'maskable'), 'manifest.json: no maskable icon for Android');
 need(has('app', 'icon-180.png') && page.includes('href="app/icon-180.png"'), 'index.html: no home screen icon for iPad');
 need(page.includes("register('sw.js')") && has('sw.js'), 'index.html: does not register sw.js');
-need(page.includes("'shared/pad.js', ...tiles") && page.includes('usePad(') && read('sw.js').includes("'shared/pad.js'"), 'index.html and sw.js: no controller on the landing page, or not offline');
+need(page.includes("'shared/pad.js', ...all") && page.includes('usePad(') && read('sw.js').includes("'shared/pad.js'"), 'index.html and sw.js: no controller on the landing page, or not offline');
 for (const slug of games) need(has('dist', slug, 'index.html') && read('dist', slug, 'index.html').includes('../../index.html'), `${slug}: no link back to the landing page, so an installed player is stuck in it`);
 for (const slug of games.filter(slug => has('dist', slug, 'index.html'))) {
   const file = read('dist', slug, 'index.html');

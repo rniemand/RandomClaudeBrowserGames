@@ -275,3 +275,6 @@ fetch('index.json').then(r => r.json()).then(list => {
   $('title').textContent = 'The list of models did not load';
   $('facts').replaceChildren(el('dt', { textContent: 'Try' }), el('dd', { textContent: 'This page needs a web server: run "python -m http.server 8080" in the root, and open /shared/assets/ there.' }));
 });
+
+// A game controller, as on the landing page: all of the page is a menu. See CONTROLLER.md.
+usePad({ play: () => false, left: [() => {}, 'Choose'], dpad: null, right: [() => {}, 'Scroll'], a: [() => {}, 'Look at it'], b: ['#back', 'All games'], start: ['#back', 'All games'] });

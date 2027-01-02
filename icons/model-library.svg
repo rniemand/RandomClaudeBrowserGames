@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.a{animation:a 5s ease-in-out infinite}
+@keyframes a{0%,55%,100%{transform:none}70%,85%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M100 118l70 30-70 34-70-34z" fill="#f4d9a8"/><path d="M30 148l70 34v12l-70-34z" fill="#c98f4e"/><path d="M170 148l-70 34v12l70-34z" fill="#a8713a"/>
+<g class="a">
+<path d="M100 22l52 26-52 26-52-26z" fill="#ffe27a"/><path d="M48 48l52 26v74l-52-26z" fill="#f2a92c"/><path d="M152 48l-52 26v74l52-26z" fill="#d97b1d"/>
+<path d="M60 72l12 6v18l-12-6zM80 82l12 6v18l-12-6z" fill="#3b2412"/><path d="M62 98q12 20 28 14l0 6q-20 6-28-14z" fill="#3b2412"/>
+</g>
+</svg>
