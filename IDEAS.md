@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Snow Problem and The Last Straw were asked for later.
 
-The first seven, Hexwright, Marginalia, Long Haul and Murmuration are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven, Hexwright, Marginalia, Long Haul, Murmuration and Undergrowth are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -54,7 +54,7 @@ The first seven, Hexwright, Marginalia, Long Haul and Murmuration are built. The
 | [Long Haul](games/long-haul) | Trading and travel | Medium | ✅ Built |
 | [Streets Ahead](games/streets-ahead) | Laying streets in front of a parade, against the clock or not | Medium | ✅ Built |
 | [Murmuration](games/murmuration) | Music and flow: a flock of starlings at dusk | Medium | ✅ Built |
-| Undergrowth | Exploration | Large | ⬜ Not started |
+| [Undergrowth](games/undergrowth) | Exploration: a beetle in a garden after a storm | Large | ✅ Built |
 | Kettle's On | Time management | Medium | ⬜ Not started |
 | Conkers | Two players, one screen | Small | ⬜ Not started |
 | Small Gods | Card game | Medium | ⬜ Not started |
@@ -205,12 +205,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Undergrowth: exploration
 
-**Status:** ⬜ Not started
-
-- **Play:** you are a beetle in a garden after a storm. New abilities (climb, glide, dig) open up more of one connected, hand-made map.
-- **Why come back:** mostly a game to finish once, with hidden corners and a tally of what is left to find.
-- **Main problem:** it needs a lot of hand-made map, and movement that feels good on touch. Build one flower bed with all three abilities first, and stop there if it is not fun.
-- **Size:** large, the biggest of these.
+**Status:** ✅ Built. See [its notes](games/undergrowth/CLAUDE.md).
 
 ## Kettle's On: time management
 

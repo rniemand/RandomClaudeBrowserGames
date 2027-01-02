@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<style>
+.b{animation:b 1.8s ease-in-out infinite alternate}
+.a{transform-origin:142px 76px;animation:a 1.8s ease-in-out infinite alternate}
+.d{animation:d 3.6s ease-in-out infinite alternate}
+@keyframes b{0%{transform:translateY(1px)}100%{transform:translateY(-4px)}}
+@keyframes a{0%{transform:rotate(-5deg)}100%{transform:rotate(7deg)}}
+@keyframes d{0%{transform:translateY(3px)}100%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M30 190Q18 96 84 34q10 48-8 92-14 36-46 64z" fill="#7cc35a"/><path d="M30 190q10-86 54-156 10 48-8 92-14 36-46 64z" fill="#4f9a41"/>
+<g class="d"><path d="M40 20q16 22 16 34a16 16 0 0 1-32 0q0-12 16-34z" fill="#8fd8f5"/><path d="M40 20q16 22 16 34a16 16 0 0 1-16 16z" fill="#56b2dd"/><circle cx="34" cy="52" r="5" fill="#eefaff"/></g>
+<g fill="#f4f0e6"><ellipse cx="62" cy="182" rx="15" ry="10"/><ellipse cx="98" cy="184" rx="15" ry="10"/><ellipse cx="136" cy="182" rx="15" ry="10"/></g>
+<g fill="#e8658c"><path d="M48 176q14-10 28 0v-10H48zM84 178q14-10 28 0v-10H84zM122 176q14-10 28 0v-10h-28z"/></g>
+<g class="b">
+<g class="a"><path d="M138 84Q132 52 114 42M156 84q4-28 20-36" fill="none" stroke="#3b2a48" stroke-width="6" stroke-linecap="round"/><circle cx="113" cy="40" r="9" fill="#ffd257"/><circle cx="177" cy="46" r="9" fill="#ffd257"/></g>
+<circle cx="146" cy="120" r="40" fill="#54395f"/><path d="M146 80a40 40 0 0 1 0 80q24-36 0-80z" fill="#3b2a48"/>
+<path d="M30 166q-10-88 66-90 44 2 40 90-50 18-106 0z" fill="#f0663a"/><path d="M96 76q44 2 40 90-22 8-48 9 24-50 8-99z" fill="#c9452a"/>
+<path d="M88 76q20 50 0 99" fill="none" stroke="#8c2c20" stroke-width="5" stroke-linecap="round"/>
+<path d="M44 124q6-26 28-34" fill="none" stroke="#ffb28c" stroke-width="9" stroke-linecap="round"/>
+<circle cx="140" cy="114" r="14" fill="#fff"/><circle cx="168" cy="114" r="13" fill="#fff"/><circle cx="144" cy="116" r="7" fill="#1d1426"/><circle cx="171" cy="116" r="7" fill="#1d1426"/>
+<path d="M146 140q10 9 20 0" fill="none" stroke="#f8c9d2" stroke-width="5" stroke-linecap="round"/>
+</g>
+</svg>

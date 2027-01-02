@@ -59,6 +59,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Syzygy | `games/syzygy` | Rhythm-flavoured incremental orbits | `sim.js` | None yet |
 | The Last Straw | `games/last-straw` | First-person 3D incremental for children: dig through haystacks that slide, for eight ever sillier needles | `sim.js` | `node games/last-straw/tools/balance.mjs` |
 | Twofold | `games/twofold` | Classic 2048 with folded paper tiles | `sim.js` | `node games/twofold/tools/check.mjs` |
+| Undergrowth | `games/undergrowth` | Exploration for children: a beetle in a garden after a storm learns to climb, glide and dig, and finds thirty ladybirds and the sun | `sim.js`, `map.js` | `node games/undergrowth/tools/check.mjs` |
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
 | Well Preserved | `games/well-preserved` | Jam factory and tower defense: belts of fruit and jam feed the towers and the stall | `sim.js` | `node games/well-preserved/tools/balance.mjs` |
 

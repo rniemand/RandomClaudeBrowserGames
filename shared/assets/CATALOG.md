@@ -1,6 +1,6 @@
 # Catalogue of 3D models
 
-Written by `npm run assets -- catalog`. Do not edit it. 1133 models in 123 packs. [README.md](README.md) tells how to use them, and `npm run assets -- find <word>` searches.
+Written by `npm run assets -- catalog`. Do not edit it. 1163 models in 126 packs. [README.md](README.md) tells how to use them, and `npm run assets -- find <word>` searches.
 
 A model with several looks takes arguments. They are in the head of its pack.
 
@@ -236,6 +236,19 @@ Actors: a mouse in parts to be tinted, drawn many at a time, and a snail. (Rubbl
 
 - `mouse-parts` Mouse in a coat, in parts
 - `shiny-snail` Snail
+
+### [actors/garden-neighbours](actors/garden-neighbours.js)
+
+Actors: a little beetle with parts that move, and the neighbours it meets in a garden. They face +z and stand on y = 0. A beetle is 1 long. (Undergrowth)
+
+- `shell-beetle` Beetle hero. { group, body, head, cases, wings, legs, feelers, boots, claws } (3 looks)
+- `lost-ladybird` Little ladybird. { group, left, right }
+- `mother-ladybird` Ladybird in a shawl. { group, head }
+- `sock-spider` Spider who knits. { group, head, arms }
+- `lamp-moth` Moth. { group, left, right }
+- `pond-toad` Toad. { group, throat }
+- `earth-worm` Worm coming out of the ground. { group, head }
+- `busy-ant` Ant with a crumb. { group, head }
 
 ### [actors/harbour-birds](actors/harbour-birds.js)
 
@@ -650,6 +663,15 @@ Buildings: rooms that stand on a railway car, open to the front. { solid, glow }
 - `room-lookout` Room: lookout
 
 ## clothes
+
+### [clothes/beetle-hats](clothes/beetle-hats.js)
+
+Clothes: hats and a scarf for a beetle. They stand on y = 0, the top of a head 0.2 wide, and face +z. The scarf goes round a neck at y = 0. (Undergrowth)
+
+- `beetle-hat-cap` Acorn cap
+- `beetle-hat-lily` Water lily hat
+- `beetle-hat-scarf` Red scarf
+- `beetle-hat-crown` Crown of sunflower petals
 
 ### [clothes/moon-hats](clothes/moon-hats.js)
 
@@ -1092,6 +1114,29 @@ Scenery: what stands by a snowy road. (Snow Problem)
 - `snow-present` Present (6 looks)
 - `snow-cane` Cane
 - `snow-gantry` Road signs over a highway
+
+### [scenery/storm-garden](scenery/storm-garden.js)
+
+Scenery: a garden after a storm, as big as a beetle sees it. Ledges hang from y = 0 with their top there, and go `w` along x. All else stands on y = 0. (Undergrowth)
+
+- `storm-lamp` Glowing bellflower lamp. { group, bell, light }
+- `storm-house` House in an upturned flower pot
+- `storm-leaf` Big leaf to stand on (2 looks)
+- `storm-pad` Lily pad (2 looks)
+- `storm-shelf` Shelf of bracket fungus (2 looks)
+- `storm-root` Root to stand on (2 looks)
+- `storm-basket` Hanging basket
+- `storm-sunflower` Head of a sunflower, face to the front
+- `storm-cap` Springy toadstool
+- `storm-thorns` Brambles
+- `storm-cactus` Row of little cactuses
+- `storm-bulrush` Head of a bulrush
+- `storm-glow-shrooms` Glowing mushrooms (2 looks)
+- `storm-crystals` Crystals (2 looks)
+- `storm-fern` Fern (2 looks)
+- `storm-heater` Warm pipe with a grille
+- `storm-lens` Lost reading glass
+- `storm-buried` Toy lost in the earth long ago (6 looks)
 
 ## things
 

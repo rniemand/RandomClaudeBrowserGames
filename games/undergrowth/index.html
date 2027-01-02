@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Undergrowth</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23254d3a'/><ellipse cx='16' cy='18' rx='10' ry='9' fill='%2354c274'/><path d='M16 9v18' stroke='%23254d3a' stroke-width='2'/><circle cx='16' cy='9' r='5' fill='%23f6ecd2'/><circle cx='14' cy='9' r='1.500' fill='%232a2230'/><circle cx='18' cy='9' r='1.500' fill='%232a2230'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="pad"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <header id="hud">
+    <p id="count"><span title="Ladybirds found"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M5 27a15 17 0 0 1 30 0z" fill="#e8392f"/><path d="M20 10v17" stroke="#2a2230" stroke-width="2"/><circle cx="20" cy="9" r="6" fill="#2a2230"/><circle cx="13" cy="19" r="2.500" fill="#2a2230"/><circle cx="27" cy="19" r="2.500" fill="#2a2230"/></svg><b id="lostCount"></b></span><span title="Drops of dew"><svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 4q10 13 10 19a10 9 0 0 1-20 0q0-6 10-19z" fill="#8fe2ff"/><path d="M7 22q0 5 5 6" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg><b id="dewCount"></b></span></p>
+    <nav><button id="mapButton">Map</button><button id="menuButton" aria-label="Menu"><i></i><i></i><i></i></button></nav>
+  </header>
+  <div id="bubble" role="status" hidden><b></b><p></p></div>
+  <div id="toast" role="status"><img alt=""><p></p></div>
+  <p id="hint" role="status"></p>
+  <button id="jump">Jump</button>
+  <div id="veil" aria-hidden="true"></div>
+</main>
+<div id="noScene" hidden><h1>Undergrowth</h1><p>This game draws in 3D, and this browser could not start WebGL. Another browser usually helps. Your games are safe.</p><a href="../../index.html" data-all-games>All games</a></div>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <h1 id="startTitle">Undergrowth</h1>
+  <p>A storm has blown the garden about. Thirty little ladybirds are lost, and the sun is stuck behind the clouds. Luckily, there is one small beetle.</p>
+  <h2>Who is playing?</h2>
+  <div id="slots"></div>
+  <div class="row"><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="map" aria-labelledby="mapTitle">
+  <header><h2 id="mapTitle">Map</h2><button class="close main">Back</button></header>
+  <p id="goal"></p>
+  <div id="sheet"><div id="paper"><canvas id="chart"></canvas><div id="marks"></div></div></div>
+  <p id="mapHelp">Press a lamp to go there.</p>
+  <ul id="areas"></ul>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Play on</button></header>
+  <div class="row"><button id="wardrobeButton">Shells and hats</button><button id="soundButton"></button><button id="musicButton"></button><button data-full-screen hidden>Full screen</button><button id="toStart">Change player</button></div>
+  <h3>How to play</h3>
+  <ul class="how">
+    <li class="touch">Put a thumb anywhere on the left to walk. Press Jump, or anywhere on the right, to jump. Hold it to jump higher.</li>
+    <li class="keys">Arrows or WASD walk. Space, Enter or Z jumps. Hold it to jump higher. M opens the map, Esc this menu.</li>
+    <li>Pull down on a leaf to drop through it.</li>
+    <li>Your neighbours have things that help. New skills open new ways.</li>
+    <li>Lamps remember you. On the map, any lamp takes you to any other.</li>
+    <li>Water and thorns only bring you back to where you last stood. Nobody loses.</li>
+  </ul>
+  <h3>So far</h3>
+  <p id="stats"></p>
+  <div class="row last"><a href="../../index.html" data-all-games>All games</a><button id="reset">Throw this game away</button></div>
+  <p id="sure" hidden>This throws away everything this player has found. Are you sure? <button id="yes">Yes, start again</button> <button id="no" class="main">No, keep it</button></p>
+</dialog>
+<dialog id="wardrobe" aria-labelledby="wardrobeTitle">
+  <header><h2 id="wardrobeTitle">Shells and hats</h2><button class="close main">Done</button></header>
+  <img id="mirror" alt="Your beetle">
+  <h3>Shells</h3>
+  <div id="shells" class="cards"></div>
+  <h3>Hats</h3>
+  <div id="hats" class="cards"></div>
+</dialog>
+<dialog id="gift" aria-labelledby="giftTitle">
+  <img id="giftPicture" alt="">
+  <h2 id="giftTitle"></h2>
+  <p id="giftSay"></p>
+  <p id="giftHow"></p>
+  <p id="giftMore"></p>
+  <button class="close main">Thank you!</button>
+</dialog>
+<dialog id="won" aria-labelledby="wonTitle">
+  <h2 id="wonTitle"></h2>
+  <p id="wonText"></p>
+  <p id="wonStats"></p>
+  <button class="close main">Play on</button>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+</script>
+<script type="module">
+  // The game's scripts expect THREE as a global. They are deferred, so they run after this.
+  // Only what the game uses is named, so publishing can leave the rest of three.js out.
+  import {
+    AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, Object3D,
+    PerspectiveCamera, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, Scene, Sphere, SphereGeometry, Vector3, WebGLRenderer,
+    CapsuleGeometry, CircleGeometry, IcosahedronGeometry, LatheGeometry, Matrix4, MeshStandardMaterial, TorusGeometry, Vector2,
+  } from 'three';
+  import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+  globalThis.THREE = {
+    AdditiveBlending, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Color, ConeGeometry, CylinderGeometry,
+    DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, Object3D,
+    PerspectiveCamera, PlaneGeometry, PointLight, RepeatWrapping, SRGBColorSpace, Scene, Sphere, SphereGeometry, Vector3, WebGLRenderer,
+    mergeGeometries,
+    CapsuleGeometry, CircleGeometry, IcosahedronGeometry, LatheGeometry, Matrix4, MeshStandardMaterial, RoundedBoxGeometry, TorusGeometry, Vector2,
+  };
+</script>
+<script defer src="../../shared/basics.js"></script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/players.js"></script>
+<script defer src="../../shared/messages.js"></script>
+<script defer src="../../shared/textures.js"></script>
+<script defer src="../../shared/scene.js"></script>
+<script defer src="../../shared/portraits.js"></script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
+<script defer src="../../shared/assets/library.js"></script>
+<script defer src="../../shared/assets/kits/bee-line.js"></script>
+<script defer src="../../shared/assets/kits/on-a-roll.js"></script>
+<script defer src="../../shared/assets/actors/garden-insects.js"></script>
+<script defer src="../../shared/assets/actors/garden-neighbours.js"></script>
+<script defer src="../../shared/assets/actors/roll-helpers.js"></script>
+<script defer src="../../shared/assets/clothes/beetle-hats.js"></script>
+<script defer src="../../shared/assets/nature/giant-garden.js"></script>
+<script defer src="../../shared/assets/scenery/storm-garden.js"></script>
+<script defer src="map.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="text.js"></script>
+<script defer src="models.js"></script>
+<script defer src="world.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
