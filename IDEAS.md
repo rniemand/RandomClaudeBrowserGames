@@ -55,7 +55,7 @@ The first seven, Hexwright, Marginalia, Long Haul, Murmuration and Undergrowth a
 | [Streets Ahead](games/streets-ahead) | Laying streets in front of a parade, against the clock or not | Medium | ✅ Built |
 | [Murmuration](games/murmuration) | Music and flow: a flock of starlings at dusk | Medium | ✅ Built |
 | [Undergrowth](games/undergrowth) | Exploration: a beetle in a garden after a storm | Large | ✅ Built |
-| Kettle's On | Time management | Medium | ⬜ Not started |
+| [Kettle's On](games/kettles-on) | Time management: a tea room for ghosts | Medium | ✅ Built |
 | Conkers | Two players, one screen | Small | ⬜ Not started |
 | Small Gods | Card game | Medium | ⬜ Not started |
 | Clockwork | Machine-building puzzle | Medium | ⬜ Not started |
@@ -209,12 +209,7 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 
 ## Kettle's On: time management
 
-**Status:** ⬜ Not started
-
-- **Play:** run a tiny tea room for ghosts, each with a particular order and an unfinished story. Serve them well and they move on.
-- **Why come back:** new regulars, blends and rooms over a run of evenings, with ratings for each evening.
-- **Main problem:** busy without being stressful. Orders must be readable at a glance on a phone, and a mistake should cost time, not the evening.
-- **Size:** medium.
+**Status:** ✅ Built. See [its notes](games/kettles-on/CLAUDE.md).
 
 ## Conkers: two players on one screen
 

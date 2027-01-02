@@ -37,6 +37,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Hearsay | `games/hearsay` | Deduction puzzles about who is lying | `sim.js` | `node games/hearsay/tools/balance.mjs` |
 | Hexwright | `games/hexwright` | Turn-based tactics: witches defend a village on hexes | `sim.js`, `solver.js` | `node games/hexwright/tools/balance.mjs` |
 | High and Dry | `games/high-and-dry` | 3D incremental about raising a drowned city out of the sea | `sim.js`, `text.js` | `node games/high-and-dry/tools/balance.mjs` |
+| Kettle's On | `games/kettles-on` | Time management: a tea room for ghosts, each with an order and an unfinished story | `sim.js`, `text.js` | `node games/kettles-on/tools/balance.mjs` |
 | Kitted Out | `games/kitted-out` | Incremental for ages 8 to 12: bop piñatas and dress an avatar in legendary skins | `sim.js`, `text.js` | `node games/kitted-out/tools/check.mjs` |
 | Knight Mail | `games/knight-mail` | Endless runner with close combat: jump, slide and strike, choose roads, wear kit | `sim.js` | `node games/knight-mail/tools/balance.mjs` |
 | Knock Knock | `games/knock-knock` | First-person 3D incremental for children: punch through twelve walls to a garden party, with a joke behind each | `sim.js` | `node games/knock-knock/tools/balance.mjs` |
