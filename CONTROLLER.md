@@ -22,7 +22,16 @@ A controller cannot do everything:
 
 ## Steam Controller
 
-A browser sees a Steam Controller as a gamepad only when Steam passes it on as one. On the desktop Steam may make it act as a mouse and keyboard instead. The games can be played that way too, but without the ring, the list and the buttons below.
+A browser sees a Steam Controller as a gamepad only when Steam passes it on as one. Otherwise Windows gets a mouse and a keyboard, and the page cannot tell it from real ones. Steam's desktop layout for the Steam Deck, which the new Steam Controller seems to share, sends these:
+
+| Controller | What the page gets |
+|---|---|
+| Left stick, arrows | Arrow keys |
+| Right stick, right pad | The mouse |
+| A, B, Y | Enter, Escape, Space |
+| X | Nothing: it opens Steam's keyboard |
+
+So B leaves full screen, and no list of controls appears. The buttons do what those keys do in the game, not what the list says.
 
 To get the gamepad:
 

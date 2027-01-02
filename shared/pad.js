@@ -39,6 +39,7 @@
 // Notes
 //   - It takes the buttons' places from the browser's standard layout, as Xbox controllers and Steam Input give it.
 //   - Made events are not trusted ones: they cannot open a <select> or lock the mouse. Selects and sliders are handled here.
+//   - It also takes the focus off a button that the mouse pressed, so that Enter and Space go to the game.
 //   - It does not need page.js. It declares only usePad, padStick and padNext.
 
 // A stick with its slack taken out: nothing below `slack`, then evenly up to 1 in every direction.
@@ -71,6 +72,13 @@ const padNext = (from, boxes, x, y) => {
 };
 
 const usePad = (...maps) => {
+  // Some controllers act as a keyboard, such as a Steam Controller on the desktop: A is Enter and Y is Space. Those would
+  // press the button again that the mouse pressed last, so it does not keep the focus. This comes before the game hears of
+  // the click, as a dialog gives the focus back on closing. A button pressed with a key has no `detail`, and keeps it.
+  addEventListener('click', e => {
+    const button = e.isTrusted && e.detail && e.target.closest?.('button, a[href], summary, [role=button]');
+    if (button && button === document.activeElement) button.blur();
+  }, true);
   if (!navigator.getGamepads) return;
   const BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'ls', 'rs', 'dup', 'ddown', 'dleft', 'dright'];
   const NAMES = { left: 'Left stick', right: 'Right stick', dpad: 'Arrows', a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: 'View', start: 'Menu', ls: 'Left stick, pressed', rs: 'Right stick, pressed', dup: 'Up', ddown: 'Down', dleft: 'Left', dright: 'Right' };
