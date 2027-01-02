@@ -1,82 +1,5 @@
 // What things are made of: worn paint, steel, rust, timber, gravel and the sky. Every picture is worked out here, none is loaded.
 
-const DARK = 0x24272b, STEEL = 0xb9bec3;
-
-
-// ---- noise that repeats without seams, from 0 to 1 ----
-const GRAIN = 512, { cloudy, pixels } = grainOf(GRAIN);
-const FINE = cloudy(32, 32, 4, 11), BROAD = cloudy(4, 4, 6, 12), STREAKS = cloudy(4, 128, 3, 13);
-
-// ---- surfaces. Textures repeat by the metre, see fix() in models.js. ----
-// Roughness is in the green channel and metal in the blue, as three.js wants them.
-const chip = i => smooth(0.71, 0.75, BROAD[i] * 0.4 + FINE[i] * 0.62);
-const wornMaps = once(() => ({
-  map: pixels(i => { const k = chip(i), d = 0.8 + BROAD[(i * 7 + 90) % FINE.length] * 0.1 + FINE[i] * 0.1; return [d * (1 - k) + 0.42 * k, d * (1 - k) + 0.27 * k, d * (1 - k) + 0.2 * k]; }, { repeat: 0.8 }),
-  roughnessMap: pixels(i => [0, 0.36 + BROAD[i] * 0.28 + chip(i) * 0.35, 0], { data: true, repeat: 0.8 }),
-  bumpMap: pixels(i => { const v = 0.75 - chip(i) * 0.6 + FINE[i] * 0.08; return [v, v, v]; }, { data: true, repeat: 0.8 }),
-}));
-const steelMaps = once(() => ({
-  map: pixels(i => { const v = 0.74 + STREAKS[i] * 0.16 + BROAD[i] * 0.1; return [v, v, v]; }, { repeat: 1.3 }),
-  roughnessMap: pixels(i => [0, 0.5 + STREAKS[i] * 0.25 + BROAD[i] * 0.35, 1], { data: true, repeat: 1.3 }),
-}));
-const rustMaps = once(() => ({
-  map: pixels(i => { const a = BROAD[i], b = FINE[i]; return [0.3 + a * 0.24 + b * 0.12, 0.17 + a * 0.13 + b * 0.07, 0.11 + a * 0.05 + b * 0.05]; }, { repeat: 0.7 }),
-  bumpMap: pixels(i => [FINE[i], FINE[i], FINE[i]], { data: true, repeat: 0.7 }),
-}));
-const woodMaps = once(() => ({
-  map: pixels((i, x, y) => {
-    const v = STREAKS[i] * 0.55 + STREAKS[(y * 3 % GRAIN) * GRAIN + x] * 0.3 + BROAD[i] * 0.25;
-    return [0.4 + v * 0.36, 0.35 + v * 0.34, 0.29 + v * 0.31];
-  }, { repeat: 0.9 }),
-  bumpMap: pixels(i => [STREAKS[i], STREAKS[i], STREAKS[i]], { data: true, repeat: 0.9 }),
-}));
-const stoneMaps = once(() => ({
-  map: pixels(i => { const v = 0.62 + BROAD[i] * 0.22 + FINE[i] * 0.16; return [v, v * 0.98, v * 0.94]; }, { repeat: 0.35 }),
-  bumpMap: pixels(i => [FINE[i], FINE[i], FINE[i]], { data: true, repeat: 0.7 }),
-}));
-// Zinc sheet, with rust running down from the top and up from the ground.
-const zincMaps = once(() => ({
-  map: pixels((i, x, y) => {
-    const v = y / GRAIN, run = STREAKS[(x % GRAIN) * GRAIN + (y >> 2)], edge = Math.max(smooth(0.35, 0, v), smooth(0.72, 1, v));
-    const k = smooth(0.42, 0.75, run * 0.55 + edge * 0.27 + BROAD[i] * 0.3), z = 0.62 + BROAD[i] * 0.2 + FINE[i] * 0.08;
-    return [z * (1 - k) + 0.46 * k, z * (1 - k) + 0.3 * k, z * (1 - k) + 0.21 * k];
-  }),
-}));
-
-// Painted iron that has seen some work.
-const worn = color => keep(`worn${color}`, () => standard({ color, ...wornMaps(), roughness: 1, bumpScale: 1.2 }));
-const steel = (color = STEEL, roughness = 0.62) => keep(`steel${color},${roughness}`, () => standard({ color, ...steelMaps(), roughness, metalness: 1 }));
-const chrome = () => keep('chrome', () => standard({ color: 0xdfe2e4, roughness: 0.14, metalness: 1 }));
-const rusty = (color = 0xffffff) => keep(`rust${color}`, () => standard({ color, ...rustMaps(), roughness: 0.88, metalness: 0.25, bumpScale: 1.5 }));
-const timber = (color = 0xffffff) => keep(`wood${color}`, () => standard({ color, ...woodMaps(), roughness: 0.82, bumpScale: 1 }));
-const stone = (color = 0xffffff) => keep(`stone${color}`, () => standard({ color, ...stoneMaps(), roughness: 0.94, bumpScale: 1.5 }));
-const zinc = (color = 0xffffff) => keep(`zinc${color}`, () => standard({ color, ...zincMaps(), roughness: 0.58, metalness: 0.45, side: THREE.DoubleSide }));
-const rubber = (color = 0x1b1c1e) => keep(`rubber${color}`, () => standard({ color, roughness: 0.86 }));
-const glass = () => keep('glass', () => standard({ color: 0x141a1d, roughness: 0.06, metalness: 0.55 }));
-const lamp = (color, glow = 1.2) => keep(`lamp${color},${glow}`, () => standard({ color, emissive: color, emissiveIntensity: glow, roughness: 0.3 }));
-// Smooth paint, plastic, glaze. `both` shows the inside too.
-const plain = (color, { roughness = 0.42, metalness = 0, both = false, flat = false } = {}) =>
-  keep(`plain${[color, roughness, metalness, both, flat]}`, () => standard({ color, roughness, metalness, flatShading: flat, side: both ? THREE.DoubleSide : THREE.FrontSide }));
-const GOLD = standard({ color: 0xe0ab3a, roughness: 0.24, metalness: 1 });
-const hazard = () => keep('hazard', () => standard({
-  roughness: 0.62,
-  map: canvasTexture(256, 256, c => {
-    c.fillStyle = '#c79a1b';
-    c.fillRect(0, 0, 256, 256);
-    c.fillStyle = '#1d1d1c';
-    for (let i = -2; i < 3; i++) {
-      c.beginPath();
-      c.moveTo(i * 128, 256);
-      c.lineTo(i * 128 + 64, 256);
-      c.lineTo(i * 128 + 320, 0);
-      c.lineTo(i * 128 + 256, 0);
-      c.fill();
-    }
-    c.fillStyle = 'rgba(70,50,35,.5)';
-    for (let i = 0; i < 90; i++) c.fillRect((i * 97) % 256, (i * 53) % 256, 1 + i % 6, 1 + i % 3);
-  }, { repeat: 3 }),
-}));
-
 // ---- the ground ----
 function gravel() {
   const { fraction } = dice(21), size = 1024, stones = [];
@@ -160,8 +83,6 @@ const blotch = once(() => new THREE.MeshBasicMaterial({
     c.fillRect(0, 0, 128, 128);
   }),
 }));
-// A fine grain without colour, for leather and cloth.
-const rustGrain = () => ({ bumpMap: rustMaps().bumpMap, bumpScale: 0.8 });
 // A broad-leaved tree on nothing, seen from the side: clumps of small leaves, lit from above, with sky showing between.
 function treePicture(kind) {
   const { fraction } = dice(40 + kind), size = 1024;
@@ -215,8 +136,4 @@ const ruts = once(() => {
     }
   }, { repeat: 1 }) });
   return m;
-});
-const leather = () => ({
-  bumpScale: 1.4, bumpMap: rustMaps().bumpMap,
-  map: pixels(i => { const v = 0.55 + BROAD[i] * 0.55 + FINE[i] * 0.2; return [v, v * 0.97, v * 0.92]; }, { repeat: 1.5 }),
 });

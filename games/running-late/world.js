@@ -114,10 +114,9 @@ class World {
     this.scene.add(this.station);
     // Bridges and tunnels: the same frame again and again.
     const top = DECK_Y + 2 * CELL.h + 0.55;
-    const bridge = merge([part(BOX, 0x5f5a58, [0, top + 0.7, -1], [1.6, 1.1, 14]), part(BOX, 0x8a4a38, [0, top + 0.05, -1], [1.8, 0.2, 14]), part(BOX, 0x6f6864, [0, top / 2, -6], [2.2, top + 1, 1.6])]);
+    const bridge = Assets.make('railway-bridge', top);
     this.bridges = [0, 1, 2, 3].map(() => this.mesh(this.scene, bridge, this.solid));
-    const bore = merge([part(BOX, 0x4a4440, [0, 5, -4.8], [21, 13, 1]), part(BOX, 0x5a524c, [0, 5, -4.2], [1.4, 13, 0.8]), part(BOX, 0x4a4440, [0, 11.4, 0], [21, 0.6, 10]), part(BOX, 0x5a524c, [0, 10.9, 0], [1.4, 0.8, 10]), part(BOX, 0x3a3634, [0, -0.2, 58], [21, 0.4, 122])]);
-    const lampG = merge([part(BALL, 0xffc070, [5, 6.6, -4.2], [0.3]), part(BOX, 0xffb060, [-5, 1.4, -4.27], [0.8, 0.25, 0.05])]);
+    const { solid: bore, glow: lampG } = Assets.make('railway-tunnel');
     this.bores = Array.from({ length: 10 }, () => {
       const g = new THREE.Group();
       this.mesh(g, bore, this.solid);
@@ -134,9 +133,7 @@ class World {
     put(this.train, ROD, dark, [ARM[0], 1.25, 1.5], [0.42, 0.5, 0.42]);
     this.bones = [put(this.train, BOX, orange), put(this.train, BOX, orange)];
     this.joint = put(this.train, BALL, dark, [0, 0, 0], [0.24]);
-    this.claw = new THREE.Group();
-    for (const a of [0, 2.1, 4.2]) put(this.claw, BOX, dark, [Math.cos(a) * 0.3, -0.2, Math.sin(a) * 0.3], [0.1, 0.65, 0.1], [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]);
-    put(this.claw, BALL, dark, [0, 0.12, 0], [0.24]);
+    this.claw = Assets.make('grabbing-claw');
     this.train.add(this.claw);
     this.hand = new THREE.Vector3(ARM[0] + 2, 3.4, 3);
     this.charge = put(this.scene, BALL, paint(0xffb040, { glow: 1 }), [0, 0, 0], [0.32]);

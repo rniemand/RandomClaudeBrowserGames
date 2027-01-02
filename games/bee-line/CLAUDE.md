@@ -7,12 +7,14 @@ Built in December 2026 on request: a variant of As Advertised with more to do fo
 ## Files
 
 - `sim.js`: rules, stages, bosses, upgrades, and `Pilot`, which plays by itself (behind the title, and in the check). No page, drawing or sound. Every number to balance is in it.
-- `models.js`: bees, insects, flowers, what stands beside the path (`PROPS`) and the bosses, from simple shapes.
+- `models.js`: the bees, insects, flowers, bosses and what stands beside the path (`PROPS`), from the library.
 - `world.js`: `World` draws a `Flight` and never changes its rules. It keeps a few fields of its own on bees (`was`, `lean`, `size`).
 - `sound.js`: the sounds and a small tune. `main.js`: input, hints, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/garden-insects`, `nature/giant-garden`, `scenery/garden-web`, with the kit `bee-line`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `flight.step()` pushes to `flight.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

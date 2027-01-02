@@ -1,4 +1,3 @@
-import { HW, HH, Z_PX } from './raster.js';
 import { T, valueNoise } from './map.js';
 import { UNITS, BUILDINGS, ABILITIES, rng, clamp } from './data.js';
 import {
@@ -14,6 +13,7 @@ import {
   TEAM_CSS,
 } from './models.js';
 
+const { HW, HH, Z_PX } = Sprites;
 const GP = 32; // ground texture pixels per tile
 const PAL = {
   green: {

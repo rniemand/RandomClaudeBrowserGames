@@ -13,11 +13,13 @@ Players of the original like the belts, the exploring and the look. They dislike
 ## Files
 
 - `sim.js`: every rule and number, the land, belts, waves, cards, saves. No page, drawing or sound.
-- `models.js`: all shapes, as merged geometry with colours per corner. `world.js`: `World` draws a `Sim` and never changes it; `picture()` makes the button pictures from the same models.
+- `models.js`: looks of fruit, jars and bosses, and the shapes the game takes from the library, merged and with colours per corner. `world.js`: `World` draws a `Sim` and never changes it; `picture()` makes the button pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, keys, dock, panel, dialogs, tips, saving, loop. `style.css`: layout.
 - `tools/player.mjs`: simulated players. `tools/balance.mjs`: the check. `tools/demo.js`: jumps to a late stage in the browser (see Checks).
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `messages.js`, `textures.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/jam-pests`, `nature/jam-garden`, `things/jam-machines`, with the kit `well-preserved`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, `shared/` included. `sim.step()` pushes to `sim.events`, and `hear()` in `main.js` turns them into pictures and sound.
 

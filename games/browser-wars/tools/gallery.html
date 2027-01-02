@@ -1,4 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>Sprite gallery</title><style>body{background:#58703f;font:12px sans-serif;color:#fff;margin:8px}div{display:inline-block;margin:3px;text-align:center;vertical-align:bottom}canvas{display:block}</style>
+<script defer src="../../../shared/random.js"></script>
+<script defer src="../../../shared/sprites.js"></script>
+<script defer src="../../../shared/assets/library.js"></script>
+<script defer src="../../../shared/assets/kits/embermarch.js"></script>
+<script defer src="../../../shared/assets/actors/ember-armies.js"></script>
+<script defer src="../../../shared/assets/buildings/ember-towns.js"></script>
+<script defer src="../../../shared/assets/nature/ember-woods.js"></script>
 <script type="module">
 import * as M from '../src/models.js'; import {UNITS,BUILDINGS} from '../src/data.js';
 const show=(s,n,z=1)=>{const d=document.createElement('div'),c=document.createElement('canvas'),k=z/s.s;c.width=s.w*k+60;c.height=s.h*k+20;const g=c.getContext('2d');if(s.sh){g.globalAlpha=.35;g.drawImage(s.sh.img,s.ox*k+10-s.sh.ox*z,s.oy*k+5-s.sh.oy*z,s.sh.img.width*z,s.sh.img.height*z);g.globalAlpha=1}g.drawImage(s.img,10,5,s.w*k,s.h*k);d.append(c,n);document.body.append(d)};

@@ -198,22 +198,18 @@ class World {
       put(this.stage, BOX, paint(theme.wall, { flat: true }), [side * 10.5, 0.2, -48], [0.7, 0.4, 130]);
       for (let z = 4; z > -92; z -= 9) {
         put(this.stage, BOX, paint(theme.wall, { flat: true }), [side * 10.5, 1.9, z], [0.9, 3.8, 1.2]);
-        put(this.stage, ROD, paint(0x3a3038), [side * 9.95, 1.9, z], [0.09, 0.9, 0.09]);
-        put(this.stage, SPIKE, paint(theme.lamp, { glow: 1 }), [side * 9.95, 2.65, z], [0.26, 0.7, 0.26]);
+        this.stage.add(pose(Assets.make('wall-torch', theme.lamp), [side * 9.95, 1.9, z]));
         const at = z - chance.between(2, 6);
         if (chance.upTo(2)) {
-          put(this.stage, ROD, paint(0x8a5530), [side * 9.6, 0.5, at], [0.45, 1, 0.45]);
-          put(this.stage, ROD, paint(0x50505e), [side * 9.6, 0.5, at], [0.48, 0.14, 0.48]);
+          this.stage.add(pose(Assets.make('dungeon-barrel'), [side * 9.6, 0, at]));
         } else for (let i = 0; i < 4; i++) put(this.stage, BALL, paint(0xe2d8c6), [side * (9.4 + chance.fraction() * 0.7), 0.2, at + i * 0.4], [0.24]);
       }
     }
     this.doors = run.lanes.map(lane => {
       if (!lane.door) return null;
-      const group = new THREE.Group();
+      const group = Assets.make('horde-door');
       group.position.set(lane.x + lane.side * 0.05, 0, MOUTH);
       this.stage.add(group);
-      put(group, BOX, paint(0x646b80), [0, 1.1, 0], [4.9, 1.7, 0.3]);
-      put(group, BOX, paint(0x454a5c), [0, 1.1, 0.16], [4.5, 1.3, 0.02]);
       for (const y of [0.22, 1.98]) {
         const bar = striped(4.95, 0.22, 0.36, [0, y, 0], 9);
         group.add(bar);

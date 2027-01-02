@@ -10,11 +10,13 @@ Built in December 2026 on request. It takes the shape of the genre (classes, ran
 - `maps.js`: `makeFloor(f, seed)` and `makeVillage()`. Plans: rooms (with or without pools), stacks (rows of shelves), cave, bridges (platforms over a drop), ring.
 - `items.js`: rolling items, prices, and `addUp()`, which works out everything about the hero from level, ranks and gear.
 - `sim.js`: the rules (`Sim`), `newHero()`, and `reviveHero()`, which checks a save. Each skill is a method named after its id.
-- `models.js`: shapes. `world.js`: `World` draws a `Sim` and never changes it. `icons.js`: small pictures for skills and slots.
+- `models.js`: the themes of the floors, and the shapes the game takes from the library. `world.js`: `World` draws a `Sim` and never changes it. `icons.js`: small pictures for skills and slots.
 - `sound.js`, `main.js` (fingers, mouse, keys, dialogs, saving, loop), `style.css`.
 - `tools/balance.mjs`: the check. `tools/player.mjs`: simulated players. `tools/demo.js`: helpers for the console.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/crypt-creatures`, `actors/crypt-heroes`, `actors/crypt-villagers`, `buildings/crypt-chapel`, `buildings/crypt-village`, `scenery/crypt-relics`, `things/crypt-shots`, `things/crypt-things`, `things/crypt-weapons`, with the kit `dead-ringer`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures, words and sound. The page gives orders through `sim.want` (go, foe, use, stand), `sim.push` (stick or WASD) and `sim.cast()`.
 

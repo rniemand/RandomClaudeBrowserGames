@@ -174,15 +174,16 @@ class World {
     });
     this.nextDecal = 0;
     // Where a zombie fell asleep, a flower comes up.
-    this.stems = many(mergeGeometries([part(ROD, 0x4f8a3a, [0, 0.12, 0], [0.008, 0.24, 0.008]), part(BALL, 0x5f9a44, [0.05, 0.07, 0], [0.05, 0.008, 0.02], [0, 0, 0.6]), part(BALL, 0x5f9a44, [-0.045, 0.1, 0.01], [0.045, 0.008, 0.02], [0, 0.4, -0.6]), part(BALL, 0xf2c83a, [0, 0.25, 0.012], [0.024])]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), FLOWERS, true);
-    this.petals = many(mergeGeometries(Array.from({ length: 7 }, (_, i) => part(BALL, 0xffffff, [Math.cos(i * 0.9) * 0.05, 0.25 + Math.sin(i * 0.9) * 0.05, 0], [0.033, 0.022, 0.008], [0, 0, i * 0.9]))), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), FLOWERS, true);
+    const flower = Assets.make('sleep-flower');
+    this.stems = many(flower.stem, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), FLOWERS, true);
+    this.petals = many(flower.petals, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), FLOWERS, true);
     this.flowers = [];
     this.bits = many(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), BITS);
     this.bitAt = Array.from({ length: BITS }, () => [Math.random() * 30, Math.random() * 11, Math.random() * 34, Math.random() * 6]);
     this.turnips = Array.from({ length: 14 }, () => {
       const g = new THREE.Group();
-      g.turnip = new Kit().add(BALL, solid(0xd9a9c4, 0.5), [0, 0, 0], [0.13, 0.12, 0.13]).add(SPIKE, solid(0xeadfe0, 0.6), [0, -0.15, 0], [0.04, 0.14, 0.04], [Math.PI, 0, 0]).add(SPIKE, solid(0x5f9a3c, 0.8), [0, 0.17, 0], [0.05, 0.18, 0.02]).build();
-      g.pie = new Kit().rod(solid(0xc98a45, 0.7), 0.17, 0.08, [0, 0, 0], [], 0.21, 22).add(BALL, solid(0xfff3de, 0.7), [0, 0.04, 0], [0.18, 0.08, 0.18]).add(BALL, solid(0xd0253a, 0.3), [0, 0.13, 0], [0.04]).build();
+      g.turnip = Assets.make('turnip');
+      g.pie = Assets.make('cream-pie');
       g.add(g.turnip, g.pie);
       this.scene.add(g);
       return g;

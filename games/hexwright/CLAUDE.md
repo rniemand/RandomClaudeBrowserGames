@@ -8,13 +8,15 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 
 - `sim.js`: hexes, witches, spells, creatures, nights, offers, wishes, moons and saves. No drawing or browser features.
 - `solver.js`: `solve()` finds a way through a turn, and `plan()` moves the creatures and uses it. Generators, so that the page can spread the work over frames.
-- `models.js`: everything on the board, from simple shapes. `fuse()` joins a model's still parts by material.
+- `models.js`: the land, and the models the game takes from the library for what stands on it.
 - `world.js`: everything 3D, and the life marks over it (`World`). Plays events back. Never changes the game.
 - `sound.js`: synthesised effects.
 - `main.js`: input, panel, saving, main loop.
 - `tools/balance.mjs`: tests each rule, checks that every turn can be saved, and plays runs at several skills.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `actors/hedge-witches`, `buildings/hex-hamlet`, with the kit `hexwright`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, so top-level names must not clash. **Two functions with the same name do not cause an error: the later one silently wins.** The check looks for this.
 

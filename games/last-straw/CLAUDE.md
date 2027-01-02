@@ -8,12 +8,14 @@ Built in January 2027 on request, for the owner's children, for iPad and web bro
 
 - `sim.js`: the hay, what is buried, walking, digging, sneezing, animals, the shop, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`. Names and jokes of heaps, tools and animals are in the tables too.
 - `materials.js`: noise, surfaces, skies, and the two hay shaders (`hayPaint` for the sheet, `strawPaint` for the loose straws on it).
-- `models.js`: animals, needles, finds, tools, buildings.
+- `models.js`: the animals, needles, finds, tools and buildings that the game takes from the library.
 - `world.js`: `World` draws a `Sim` and never changes it. `pictures()` makes the small pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/farm-animals`, `buildings/farm`, `nature/farm-woods`, `things/barn-things`, `things/hay-finds`, `things/hay-tools`, `things/needles`, `vehicles/farm-vehicles`, with the kit `last-straw`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

@@ -119,7 +119,7 @@
   // The game's scripts expect these as globals. They are deferred, so they run after this.
   import * as THREE from 'three';
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-  Object.assign(globalThis, { THREE, mergeGeometries });
+  Object.assign(globalThis, { THREE: { ...THREE, mergeGeometries }, mergeGeometries });
 </script>
 <script defer src="../../shared/basics.js"></script>
 <script defer src="../../shared/random.js"></script>
@@ -131,6 +131,10 @@
 <script defer src="../../shared/numbers.js"></script>
 <script defer src="../../shared/full-screen.js"></script>
 <script defer src="../../shared/pad.js"></script>
+<script defer src="../../shared/assets/library.js"></script>
+<script defer src="../../shared/assets/kits/clearfell.js"></script>
+<script defer src="../../shared/assets/actors/lumberjacks.js"></script>
+<script defer src="../../shared/assets/nature/planet-trees.js"></script>
 <script defer src="sim.js"></script>
 <script defer src="world.js"></script>
 <script defer src="sound.js"></script>

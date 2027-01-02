@@ -187,15 +187,11 @@ class World {
       for (const x of [-6, 6]) for (const z of [-9.2, 9.2]) put(still, BOX, timber(0x8a6844), [x, 3.5, z], [0.4, 7, 0.4]);
       for (const x of [-6, 0, 6]) { put(still, BOX, timber(0x8a6844), [x, 5.6, 0], [0.35, 0.35, 21]); rod(still, timber(0x8a6844), [x, 5.6, -5], [x, 8.4, 0], 0.13); rod(still, timber(0x8a6844), [x, 5.6, 5], [x, 8.4, 0], 0.13); }
       // A ladder, a wheel and a horseshoe, as in every barn.
-      for (const x of [3.2, 4]) rod(still, timber(0xb8935e), [x, 0, -9.4], [x, 5.4, -10.7], 0.05);
-      for (let i = 1; i < 9; i++) rod(still, timber(0xb8935e), [3.2, i * 0.58, -9.4 - i * 0.14], [4, i * 0.58, -9.4 - i * 0.14], 0.035);
-      put(still, RING, timber(0x8a5c34), [-3.5, 1.1, -10.6], [1.05, 1.05, 0.8]);
-      for (let i = 0; i < 4; i++) put(still, BOX, timber(0x8a5c34), [-3.5, 1.1, -10.6], [0.09, 2, 0.09], [0, 0, i * PI / 4]);
-      put(still, new THREE.TorusGeometry(0.28, 0.06, 8, 20, PI * 1.4), metal(0x6b6f75), [0, 3.2, -10.8], [1], [0, 0, PI * 1.3]);
+      still.add(pose(Assets.make('barn-ladder'), [3.6, 0, -9.4]), pose(Assets.make('barn-wheel'), [-3.5, 1.1, -10.6]), pose(Assets.make('barn-horseshoe'), [0, 3.2, -10.8]));
       // Dusty sunlight through the door.
       const shaft = new THREE.Mesh(new THREE.PlaneGeometry(15, 8.5), keep('shaft', () => new THREE.MeshBasicMaterial({ color: 0xffdf9c, transparent: true, opacity: 0.05, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
       for (let i = 0; i < 4; i++) { const m = shaft.clone(); m.position.set(-5.5, 1.8, -2.6 + i * 1.7); m.rotation.set(0, 0.42, -0.5); this.place.add(m); }
-      for (const [x, z] of [[-9.6, -6.5], [-9.6, 6.8], [9.6, 7.5]]) { const k = group(); put(k, TUBE, timber(0x8a5c34), [0, 0.45, 0], [0.4, 0.9, 0.4]); for (const y of [0.15, 0.75]) put(k, RING, metal(0x6b6f75), [0, y, 0], [0.4, 0.4, 0.25], [PI / 2, 0, 0]); k.position.set(x, 0, z); still.add(k); }
+      for (const [x, z] of [[-9.6, -6.5], [-9.6, 6.8], [9.6, 7.5]]) still.add(pose(Assets.make('barn-barrel'), [x, 0, z]));
     } else {
       still.add(fence(edge + 1.2));
       const out = (make, a, far, turn = 0, size = 1) => { const g = make(); g.position.set(Math.sin(a) * (edge + far), 0, -Math.cos(a) * (edge + far)); g.rotation.y = -a + turn; g.scale.setScalar(size); return g; };
@@ -243,11 +239,11 @@ class World {
     this.who.scale.setScalar({ hedgehog: 1.25, tree: 1.15, hamster: 1.15, duck: 1.15, rooster: 1.1, goose: 1.05 }[place.who] ?? 1);
     this.place.add(this.who);
     this.rocket = null;
-    if (place.who === 'rooster') { const g = gramophone(); g.position.set(-3, 0, wz - 0.4); g.rotation.y = 0.6; still.add(g); for (const x of [-4.8, -4]) { put(still, SOFT, plain(0x2b2d33), [x, 0.9, wz - 1.3], [0.75, 1.8, 0.6]); for (const y of [0.5, 1.25]) { put(still, TUBE, plain(0x54565c), [x, y, wz - 0.99], [0.27, 0.05, 0.27], [PI / 2, 0, 0]); put(still, ROUND, plain(0x1c1d20), [x, y, wz - 0.97], [0.12, 0.12, 0.05]); } } }
+    if (place.who === 'rooster') { const g = gramophone(); g.position.set(-3, 0, wz - 0.4); g.rotation.y = 0.6; still.add(g); for (const x of [-4.8, -4]) still.add(pose(Assets.make('tall-speaker'), [x, 0, wz - 1.3])); }
     if (place.who === 'duck') { const water = put(this.place, new THREE.CircleGeometry(3.2, 40), keep('pond', () => standard({ color: 0x3f7f9c, roughness: 0.08, metalness: 0.3 })), [-4.9, 0.015, wz + 0.3], [1], [-PI / 2, 0, 0]); water.castShadow = false; for (let i = 0; i < 18; i++) put(still, ROUND, plain(0x9a958a), [-4.9 + Math.cos(i * 0.35) * 3.25, 0.06, wz + 0.3 + Math.sin(i * 0.35) * 3.25], [0.3, 0.17, 0.25]); const b = boat(); b.position.set(-4.9, 0, wz); b.rotation.y = 0.5; still.add(b); }
     if (place.who === 'hamster') { this.rocket = rocket(); this.rocket.position.set(-R * 0.75 - 7, 0, R * 0.95 + 1); this.place.add(this.rocket); }
-    if (place.who === 'cat') for (const [x, z] of [[-3.4, 0], [-6.4, 1.6]]) { put(still, BOX, timber(0xf0cf8a), [x, 0.5, wz + z], [1.5, 1, 1.5]); put(still, SOFT, metal(0xf0c24b, 0.3), [x, 1.3, wz + z], [0.55, 0.9, 0.8]); put(still, ROUND, metal(0xf0c24b, 0.3), [x, 1.95, wz + z + 0.2], [0.34]); for (const e of [-1, 1]) put(still, SPIKE, metal(0xf0c24b, 0.3), [x + e * 0.2, 2.3, wz + z + 0.2], [0.11, 0.3, 0.08]); }
-    if (place.who === 'hedgehog') for (let i = 0; i < 7; i++) { const x = -2.8 - i * 0.55, z = wz + Math.sin(i * 2) * 0.5; rod(still, plain(0xf3ead6), [x, 0, z], [x, 0.3 + i % 3 * 0.1, z], 0.08); put(still, ROUND, plain(0xcf3a30), [x, 0.34 + i % 3 * 0.1, z], [0.25, 0.16, 0.25]); }
+    if (place.who === 'cat') for (const [x, z] of [[-3.4, 0], [-6.4, 1.6]]) still.add(pose(Assets.make('golden-cat-idol'), [x, 0, wz + z]));
+    if (place.who === 'hedgehog') for (let i = 0; i < 7; i++) { const x = -2.8 - i * 0.55, z = wz + Math.sin(i * 2) * 0.5; still.add(pose(Assets.make('red-toadstool', 0.3 + i % 3 * 0.1), [x, 0, z])); }
     if (place.who === 'tree') this.place.add(forest([[-3.5, wz - 0.4, 0.5], [-4.9, wz + 0.8, 0.62], [-3.2, wz + 1.6, 0.4]], 'fir'));
     bake(still);
     this.place.add(still);

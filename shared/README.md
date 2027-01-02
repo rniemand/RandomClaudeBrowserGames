@@ -16,6 +16,8 @@ Code that several games need. Use it instead of copying from an older game. **Th
 | Big numbers and times as words | `numbers.js`: `short()`, `tiny()`, `letters()`, `compact()`, `span()`, `clock()` |
 | A full screen button | `full-screen.js`: `<button data-full-screen hidden>` |
 | A game controller | `pad.js`: `usePad()`. See [CONTROLLER.md](../CONTROLLER.md) |
+| A 3D model that is there already: people, animals, vehicles, houses, food, things | `assets/`: `Assets.object()`. See [its README](assets/README.md). **Look there first, and add new ones there** |
+| 3D models on a 2D canvas, without three.js | `sprites.js`: `Sprites`, or `Assets.sprite()` |
 | 3D models from simple shapes | `scene.js`: `paint()`, `put()`, `part()`, `fitView()`, `onScreen()`, `drawMany()`, `lathe()`, `BOX`, `BALL`, `ROD`, `SPIKE` |
 | Little pictures of 3D models, for buttons | `portraits.js`: `studio()`, `portraits()` |
 | Textures and noise, worked out in the browser | `textures.js`: `canvasTexture()`, `grainOf()`, `standard()` |
@@ -40,6 +42,8 @@ Load only what the game uses, all with `defer`, before the game's own scripts:
 <script defer src="../../shared/full-screen.js"></script>
 <script defer src="../../shared/pad.js"></script>
 ```
+
+`npm run assets -- link <slug>` adds the files of `assets/` after these, and `sprites.js` if a model needs it.
 
 `players.js` needs `save.js` and `page.js`. `messages.js` and `numbers.js` need `page.js`. `textures.js` needs `basics.js` and `random.js`. `textures.js`, `scene.js` and `portraits.js` need three.js, and the classes named in their headers.
 

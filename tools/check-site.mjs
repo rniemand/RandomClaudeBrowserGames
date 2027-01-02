@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLinks } from './assets.mjs';
 import { build } from './publish.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +49,9 @@ for (const slug of games.filter(slug => has('dist', slug, 'index.html'))) {
 }
 for (const slug of readdirSync(path.join(repo, 'dist'))) need(games.includes(slug), `dist/${slug}: there is no such game`);
 for (const icon of readdirSync(path.join(repo, 'icons'))) need(tiles.some(t => t.icon === `icons/${icon}`), `icons/${icon}: no tile uses it`);
+
+// The library of 3D models: an up to date catalogue, and each game with the packs it uses. "npm run assets" also builds them.
+problems.push(...checkLinks());
 
 await Promise.all(games.map(async slug => {
   if (!has('dist', slug, 'index.html')) need(false, `${slug}: not published. Run npm run publish:${slug}`);

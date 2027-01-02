@@ -32,6 +32,8 @@ Controls: click the star or Space to strike, click a world or 1–8 to hold it, 
 
 From `shared/` it uses `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`.
 
+Its models are in the library, `shared/assets/`: `nature/poster-worlds`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
+
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
 

@@ -9,12 +9,14 @@ Built in December 2026 on request: a game like Quadrillion Carrots (Steam) for t
 ## Files
 
 - `sim.js`: cakes, candles, helpers, upgrades, presents, guests, checking saves. No page, drawing or sound. Every number to balance is in `CAKES`, `TOOLS`, `UPS`, `GIFTS` or the getters of `Sim`.
-- `models.js`: characters, Gramps, tools, wagons and so on, from simple shapes. They face +z and stand on y = 0.
+- `models.js`: the characters, Gramps, tools, wagons and so on that the game takes from the library. They face +z and stand on y = 0.
 - `world.js`: `World` draws a `Sim` and never changes it, except for emptying `cake.dirty`. `picture()` makes the button pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/party-guests`, `food/party-food`, `things/party-things`, `vehicles/candle-pullers`, with the kit `a-million-candles`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

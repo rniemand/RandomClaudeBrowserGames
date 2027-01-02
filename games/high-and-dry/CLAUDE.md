@@ -8,13 +8,15 @@ The user asked for it in December 2026: "an epic 3d idle/incremental game where 
 
 - `text.js`: names of the 48 levels, and the six carvings, which hint at the turtle.
 - `sim.js`: rules, balance, saves. No drawing or browser features. `Sim` is the game.
-- `models.js`: shape of the hill, where every house stands, models of quarters, wonders, citadel and turtle.
+- `models.js`: shape of the hill, and where every house stands. Houses, quarters, wonders, citadel and turtle come from the library.
 - `world.js`: scene, light and colours of the six seas (`LOOKS`), water and sky shaders, camera, effects, quality levels, small pictures for the cards.
 - `sound.js`: synthesised effects and the wash of the sea.
 - `main.js`: input, cards, shop, dialogs, saving, time away, main loop.
 - `tools/balance.mjs`: simulated players, and checks of the rules and saves.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. three.js comes from jsdelivr, with bloom from its addons.
+
+Its models are in the library, `shared/assets/`: `actors/sea-turtle`, `buildings/sea-city`, `buildings/sea-wonders`, `nature/high-sea`, with the kit `high-and-dry`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, so top-level names must not clash. `sim` pushes to `sim.events`, and `hear()` in `main.js` turns them into sound, effects and notes.
 

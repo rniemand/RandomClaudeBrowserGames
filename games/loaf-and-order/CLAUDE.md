@@ -8,12 +8,14 @@ Built in December 2026 on request, for an iPad and a browser. The owner asked fo
 
 - `data.js`: tins, buns, ringleaders, tools, master recipes, specials, the recipe tree, finds, medals, moods. Most of what there is to balance.
 - `sim.js`: the rules. `Tray` works out a tin from its shape, `Bakery` is a player, `Shift` is one round. No page, drawing or sound. Growth per stage is at the top.
-- `models.js`: every model, the pictures made from them (`takePictures()`) and the table around each tin (`PLACES`).
+- `models.js`: the models the game takes from the library, the pictures made from them (`takePictures()`) and the table around each tin (`PLACES`).
 - `world.js`: `World` draws a `Shift` and never changes it. `sound.js`: the sounds.
 - `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check. `tools/pilot.js`: the simulated players. `tools/try.js`: helpers for a browser's console.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/runaway-buns`, `things/kitchen-towers`, `things/lost-in-dough`, with the kit `loaf-and-order`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `shift.step()` pushes to `shift.events`, and `happen()` in `main.js` and `world.js` turns them into sound and pictures.
 

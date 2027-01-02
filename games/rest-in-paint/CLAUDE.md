@@ -7,12 +7,14 @@ Built in December 2026 on request: a first-person zombie horde game for PC and i
 ## Files
 
 - `sim.js`: walking, shooting, zombies, waves, shop, presents, dawn, medals, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`. `SOLIDS` is the map: both the walls of the rules and what `models.js` draws.
-- `models.js`: surfaces, the town, the seasons and sky, zombie parts, blasters. All worked out in code.
+- `models.js`: surfaces, the town as `SOLIDS` lays it out, the seasons and sky. Zombies, blasters and the parts of the town come from the library.
 - `world.js`: `Crowd` poses and draws zombies, `World` draws a `Sim` and never changes it.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/sleepy-zombies`, `food/throwables`, `things/paint-blasters`, with the kit `rest-in-paint`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

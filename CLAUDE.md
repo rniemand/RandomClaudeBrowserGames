@@ -61,6 +61,8 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Undertow | `games/undertow` | Roguelike dice battler in a submarine | `sim.js` | `node games/undertow/tools/balance.mjs` |
 | Well Preserved | `games/well-preserved` | Jam factory and tower defense: belts of fruit and jam feed the towers and the stall | `sim.js` | `node games/well-preserved/tools/balance.mjs` |
 
+**Need a 3D model? Look in the library first: `npm run assets -- find <word>`.** See "3D models" below.
+
 **Making a new game? Read `NEW-GAME.md` first.** It has the order of work, a start to copy and what earlier games taught us.
 
 Games still to build are described in `IDEAS.md`, with a status for each. Update the status when a game is started and when it is built.
@@ -68,7 +70,7 @@ Games still to build are described in `IDEAS.md`, with a status for each. Update
 - If a request does not say which game it means and the context does not settle it, ask.
 - Players keep long-running saves in these games. Before changing what a game stores, read the Saving section of its notes.
 - Build one game with `npm run publish:<slug>`, or all of them with `npm run publish:all`. `build.ps1` installs packages, builds all and runs the site check. Run `npm install` first on a fresh clone.
-- Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json`, `manifest.json`, `sw.js`, `app/` (home screen icons) and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
+- Shared files are `index.html` and `icons/` (landing page), `tools/publish.mjs` (used by every game's build), `package.json`, `manifest.json`, `sw.js`, `app/` (home screen icons), `tools/assets.mjs` and `shared/` (see below). After changing `tools/publish.mjs`, build every game.
 
 ## The site
 
@@ -80,6 +82,17 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 - **Read `LANDING.md` before changing the landing page, a tile or an icon.**
 - Every file here can be read by anyone: never put passwords, keys or private notes in one.
 - `time-clicker/` is TimeClicker, built in a separate private repo and served from the root. Git tracks only its updater script. **Do not edit it, delete it or add the rest to git**: it holds a personal photo and this repo is public.
+
+## 3D models
+
+**`shared/assets/` holds every 3D model of every game**: people, animals, vehicles, buildings, plants, food, things. Read `shared/assets/README.md` before using, adding or changing one. The dev server shows them all at `/shared/assets/`.
+
+- **Look there before making a model:** `npm run assets -- find <word>`, or read `shared/assets/CATALOG.md`.
+- **Every new model goes there, not into the game**, also one that only one game uses for now. Then run `npm run assets -- catalog`.
+- A game takes one with `Assets.object('moon-bunny')`. `npm run assets -- link <slug>` then puts the right scripts and three.js classes into its `index.html`.
+- `npm run assets` builds every model (about 20 seconds). `npm run check` fails if a game does not load what it uses.
+- Only the ground, the sky, markers, effects and shapes that come from a game's rules stay in the game.
+- A game that draws on a 2D canvas uses the same models with `Assets.sprite()` and `shared/sprites.js`, as Embermarch does. Do not write another renderer.
 
 ## Shared helpers
 
@@ -99,6 +112,8 @@ This folder is served as it stands at https://games.richardn.ca, so `index.html`
 | `shared/full-screen.js` | Makes any `<button data-full-screen hidden>` work |
 | `shared/pad.js` | `usePad()`: a game controller, in the game and in its menus. See `CONTROLLER.md` |
 | `shared/scene.js` | three.js: `paint()`, `put()`, `part()`, `fitView()`, `onScreen()`, `drawMany()`, `lathe()` and basic shapes |
+| `shared/assets/library.js` | `Assets`: the library of 3D models, see above |
+| `shared/sprites.js` | `Sprites`: 3D models as pictures for a 2D canvas, without three.js |
 | `shared/portraits.js` | three.js: `studio()` and `portraits()`, small pictures of models for buttons |
 | `shared/tools/rules.mjs` | For a game's check script in Node: `loadRules()`, `check()`, `same()`, `mean()`, `median()`, `spread()` over threads |
 

@@ -164,10 +164,8 @@ class World {
     pebbles.forEach(([x, z, r], i) => { pose(tmp.o, [x, r * 0.25, z], [r], [0, fraction() * 6, 0]); tmp.o.updateMatrix(); stones.setMatrixAt(i, tmp.o.matrix); stones.setColorAt(i, tmp.c.set([0xb9b2a4, 0x9b958c, 0xc9b99b, 0x857f7a][i % 4])); });
     stones.castShadow = stones.receiveShadow = true;
     this.scene.add(stones);
-    const petals = [], stalks = [], petal = new THREE.SphereGeometry(1, 5, 3);
-    for (let i = 0; i < 18; i++) petals.push(tint(placed(petal, [Math.sin(i * 0.349) * 0.62, 0.02, Math.cos(i * 0.349) * 0.62], [0, i * 0.349, 0], [0.13, 0.025, 0.42]), 0xffffff));
-    petals.push(tint(placed(DOT, [0, 0.04, 0], [], [0.27, 0.13, 0.27]), 0xf0b020));
-    this.flowers = new THREE.InstancedMesh(mergeGeometries(petals), matter({ vertexColors: true, roughness: 0.7 }), 90);
+    const stalks = [];
+    this.flowers = new THREE.InstancedMesh(Assets.make('garden-daisy'), matter({ vertexColors: true, roughness: 0.7 }), 90);
     const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), matter({ color: 0x5f8a3c }), 90);
     for (let i = 0; i < 90; i++) {
       const garden = i >= 46, a = garden ? 0 : i / 46 * 6.283 + fraction() * 0.1, r = 32.5 + fraction() * 9, x = Math.sin(a) * r, z = Math.cos(a) * r, h = 3 + fraction() * 4.5, size = 0.9 + fraction() * 0.8;
@@ -180,11 +178,8 @@ class World {
     this.flowers.castShadow = stem.castShadow = true;
     this.flowers.frustumCulled = stem.frustumCulled = false;
     this.scene.add(this.flowers, stem);
-    const cap = lathe([[0, 0.9], [0.5, 0.82], [0.95, 0.45], [1.08, 0.08], [0.95, 0], [0.2, 0.1]], 26), foot = matter({ color: 0xeee3cc, roughness: 0.8 }), red = matter({ color: 0xc23a2c, roughness: 0.35, side: THREE.DoubleSide }), spot = matter({ color: 0xf6efe0 });
     for (const [x, z, h] of [[-9, -28, 2.6], [-7.2, -29, 1.5], [29.5, 6, 2.8], [28.5, 8.5, 1.7], [-22.5, 20.5, 2.4], [-21, 22.4, 3.4], [8.5, 29, 1.8]]) {
-      put(this.scene, ROD, foot, [x, h / 2, z], [h * 0.13, h, h * 0.13]);
-      put(this.scene, cap, red, [x, h * 0.86, z], [h * 0.52]);
-      for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.25 + i * 0.08; put(this.scene, BALL, spot, [x + Math.sin(a) * r * h * 0.52, h * 0.86 + (0.9 - r * r * 0.75) * h * 0.51, z + Math.cos(a) * r * h * 0.52], [h * 0.045, h * 0.018, h * 0.045]); }
+      this.scene.add(pose(Assets.make('tall-toadstool', h), [x, 0, z]));
     }
   }
   // How much of a path there is here, from 0 to 1.
@@ -239,7 +234,7 @@ class World {
   actors() {
     const { body, coat, arm, leg } = mouseParts(), n = 32, fur = matter({ vertexColors: true, roughness: 0.95 }), cloth = matter({ vertexColors: true, roughness: 0.9 });
     const many = (g, m, count) => { const mesh = new THREE.InstancedMesh(g, m, count); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; this.scene.add(mesh); return mesh; };
-    this.mice = { body: many(body, fur, n), coat: many(coat, cloth, n), arm: many(arm, fur, n * 2), leg: many(leg, fur, n * 2), hat: many(tint(metric(lathe([[0.22, 0], [0.22, 0.02], [0.16, 0.03], [0.145, 0.1], [0.09, 0.15], [0, 0.165]], 16).toNonIndexed()), 0xd8452f), cloth, 6) };
+    this.mice = { body: many(body, fur, n), coat: many(coat, cloth, n), arm: many(arm, fur, n * 2), leg: many(leg, fur, n * 2), hat: many(Assets.make('mouse-hat'), cloth, 6) };
     for (let i = 0; i < n; i++) {
       // The first six are helpers.
       const f = tmp.c.set(FURS[i % FURS.length]);
@@ -249,14 +244,11 @@ class World {
     }
     this.snail = snailModel();
     this.scene.add(this.snail);
-    this.ants = many(mergeGeometries([[0, 0, 0.06, 0.05], [0, 0.01, 0, 0.035], [0, 0, -0.08, 0.06]].map(([x, y, z, r]) => placed(BALL, [x, y, z], [], [r, r * 0.8, r * 1.25]))), matter({ color: 0x2a1a14, roughness: 0.25 }), 60);
+    this.ants = many(Assets.make('tiny-ant'), matter({ color: 0x2a1a14, roughness: 0.25 }), 60);
     this.ants.count = 0;
     // Your own paws, under the stack.
     this.paws = [-1, 1].map(s => {
-      const g = new THREE.Group(), furry = matter({ color: 0xa98262, roughness: 0.95 }), pad = matter({ color: 0xe7a79a, roughness: 0.6 });
-      put(g, BALL, furry, [0, 0, 0.16], [0.055, 0.05, 0.2]);
-      put(g, BALL, pad, [0, 0.005, -0.04], [0.06, 0.035, 0.065]);
-      for (let i = -1; i <= 1; i++) put(g, BALL, pad, [i * 0.036, 0.012, -0.1], [0.017, 0.017, 0.035]);
+      const g = Assets.make('mouse-paw');
       g.side = s;
       g.traverse(o => { o.castShadow = false; });
       this.scene.add(g);

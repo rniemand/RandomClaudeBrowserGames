@@ -167,24 +167,17 @@ class World {
     this.crate = [press.x + 1.12, 0.34, press.z + 0.35];
     scene.add(pose(tubModel(0x27476b, 0.4, 0.62), this.tub), pose(tubModel(RED, 0.4, 0.55), this.crate));
     for (const p of [this.tub, this.crate]) fix(yard, BOX, timber(0x9c8b76), [p[0], 0.17, p[2]], [0.75, 0.34, 0.75]);
-    const between = (a, b, width, material) => {
-      const g = group(scene), d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
-      pose(g, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
-      fix(g, BOX, material, [0, 0, 0], [width, 0.05, d.length()]);
-      for (const x of [-1, 1]) fix(g, BOX, worn(0x4a5a63), [x * width / 2, 0.05, 0], [0.035, 0.16, d.length()]);
-      g.lookAt(...b);
-      return { group: g, a, b };
-    };
+    const between = (...how) => { const way = Assets.make('belt-between', ...how); scene.add(way.group); return way; };
     this.belt = between([-2.3, 1.1, -8], [this.tub[0], 1.12, this.tub[2] - 0.35], 0.5, rubber(0x2a2b2d));
     for (const k of [0.2, 0.7]) fix(this.belt.group, BOX, worn(0x4a5a63), [0, -0.55, (k - 0.5) * 5], [0.4, 1, 0.12]);
     // It passes behind where the player stands at the press.
     this.chute = between([this.crate[0] + 0.3, 0.86, this.crate[2] - 0.2], [2.9, 0.8, -4], 0.45, steel(0xb1b5b8, 0.4));
 
     // The shelf for finds, facing the middle.
-    this.shelf = group(scene, -9.4, 0, 1.6);
+    this.shelf = Assets.make('finds-shelf');
+    this.shelf.position.set(-9.4, 0, 1.6);
+    scene.add(this.shelf);
     this.shelf.rotation.y = 1.35;
-    for (const y of [0.55, 1.45]) fix(this.shelf, BOX, timber(0xb09a80), [0, y, 0], [4.2, 0.08, 0.62]);
-    for (const x of [-2.05, 2.05]) fix(this.shelf, BOX, worn(DARK), [x, 1.05, 0], [0.1, 2.1, 0.6]);
     const board = sign(['NOT CANS'], 2, 0.42, '#2b3033', '#cfc9b6');
     board.position.set(0, 2.42, 0.1);
     this.shelf.add(board);
@@ -194,42 +187,30 @@ class World {
   // What lies about in the yard, and what one sees over the fence.
   around(yard, blot, fraction) {
     const can = (x, z, y, color, tipped) => {
-      put(yard, drumShape, worn(color), [x, tipped ? 0.3 : y, z], [0.29, 0.88, 0.29], tipped ? [0, tipped, Math.PI / 2] : [0, fraction() * 6, 0]);
-      if (!tipped) fix(yard, ROD, worn(color), [x, y + 0.86, z], [0.285, 0.02, 0.285]), blot(x, z, 1.1, 1.1);
+      yard.add(pose(Assets.make('oil-drum', color, !!tipped), [x, tipped ? 0.3 : y, z], [1], tipped ? [0, tipped, Math.PI / 2] : [0, fraction() * 6, 0]));
+      if (!tipped) blot(x, z, 1.1, 1.1);
     };
     // Oil drums, pallets, tyres and beams along the fence.
     can(10.6, 4.6, 0, 0x27476b); can(11.1, 3.9, 0, 0x7d2622); can(10.4, 3.7, 0, 0x4b5a4a); can(10.2, 5.8, 0, 0x7d2622, 0.5);
     can(-7.6, 9.2, 0, 0x4b5a4a); can(-8.3, 8.8, 0, 0x27476b);
-    const pallet = (x, y, z, turn) => {
-      const p = group(yard, x, y, z);
-      p.rotation.y = turn;
-      for (let i = 0; i < 6; i++) fix(p, BOX, timber(i % 2 ? 0xb3a18a : 0x9c8b76), [-0.5 + i * 0.2, 0.13, 0], [0.13, 0.022, 0.95]);
-      for (const z2 of [-0.42, 0, 0.42]) fix(p, BOX, timber(0x9c8b76), [0, 0.07, z2], [1.13, 0.09, 0.09]);
-    };
+    const pallet = (x, y, z, turn) => yard.add(pose(Assets.make('wooden-pallet'), [x, y, z], [1], [0, turn, 0]));
     for (let i = 0; i < 6; i++) pallet(7.6 + fraction() * 0.06, i * 0.145, 8.4, 0.6 + fraction() * 0.12);
     blot(7.6, 8.4, 2, 2);
     for (const [x, z, n] of [[-10.7, -2.4, 4], [-10.1, -1.5, 2], [4.4, 11.2, 3]]) {
-      for (let i = 0; i < n; i++) put(yard, TYRE, rubber(), [x + fraction() * 0.07, 0.12 + i * 0.22, z + fraction() * 0.07], [0.36, 0.22, 0.36]);
+      for (let i = 0; i < n; i++) yard.add(pose(Assets.make('old-tyre'), [x + fraction() * 0.07, i * 0.22, z + fraction() * 0.07]));
       blot(x, z, 1.3, 1.3);
     }
     for (let i = 0; i < 5; i++) fix(yard, BOX, rusty(), [-4.6 + i * 0.17, 0.08 + (i > 2 ? 0.14 : 0), 11.2 - i * 0.1], [3.4, 0.13, 0.13], [0, 0.1 + i * 0.03, 0]);
     // Shipping containers behind the fence.
     for (const [x, y, z, color, turn] of [[-19, 0, 9, 0x7a3524, 1.1], [-18.6, 2.6, 9.3, 0x2c4c66, 1.16], [19.5, 0, 9, 0x35566b, -1.1], [8, 0, 21, 0x5d6b4f, 0.2], [-9, 0, 20.5, 0x8a5b22, -0.25]]) {
-      const c = group(yard, x, y, z), m = worn(color);
-      c.rotation.y = turn;
-      fix(c, BOX, m, [0, 1.3, 0], [6, 2.5, 2.36]);
-      for (let i = 0; i < 20; i++) for (const s of [-1, 1]) fix(c, BOX, m, [-2.85 + i * 0.3, 1.3, s * 1.19], [0.15, 2.3, 0.05]);
-      for (const y2 of [0.08, 2.54]) for (const s of [-1, 1]) fix(c, BOX, m, [0, y2, s * 1.2], [6.06, 0.14, 0.1]);
-      for (const x2 of [-3, 3]) for (const s of [-1, 1]) fix(c, BOX, m, [x2, 1.3, s * 1.18], [0.14, 2.6, 0.14]);
+      yard.add(pose(Assets.make('shipping-container', color), [x, y, z], [1], [0, turn, 0]));
     }
     // Power lines.
     const poles = [[-46, 18], [-26, 27], [-4, 32], [19, 30], [41, 20]], wire = rubber(0x111214);
     poles.forEach(([x, z], i) => {
-      fix(yard, ROD, timber(0x6b5d4e), [x, 5, z], [0.15, 10, 0.15]);
-      fix(yard, BOX, timber(0x6b5d4e), [x, 9.2, z], [2.4, 0.14, 0.12]);
+      yard.add(pose(Assets.make('power-pole'), [x, 0, z]));
       const next = poles[i + 1];
       for (const o of [-1.1, 0, 1.1]) {
-        put(yard, BALL, plain(0x7f8f88, { roughness: 0.2 }), [x + o, 9.36, z], [0.07, 0.1, 0.07]);
         if (next) hose(yard, wire, [[x + o, 9.42, z], [(x + next[0]) / 2 + o, 8.5, (z + next[1]) / 2], [next[0] + o, 9.42, next[1]]], 0.018);
       }
     });

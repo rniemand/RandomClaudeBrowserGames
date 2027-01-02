@@ -20,7 +20,7 @@ class Stamps {
     this.spot = new THREE.Object3D();
     this.spot.rotation.order = 'YXZ';
     this.shapes = { ...WEAPON_SHAPES, ...SMALL_SHAPES, ...FOE_SHAPES };
-    CHILDREN.forEach((c, i) => { this.shapes[`head${i}`] = () => [ball(c.skin, [0, 0, 0], [0.2]), ball(c.tint, [0, 0.07, -0.05], [0.215, 0.18, 0.19]), [-1, 1].map(s => ball(INK, [s * 0.07, 0.02, 0.18], [0.03]))]; });
+    CHILDREN.forEach((_, i) => { this.shapes[`head${i}`] = () => Assets.make('child-head', i); });
   }
   begin() { for (const id in this.kinds) this.kinds[id].count = 0; }
   end() {

@@ -8,11 +8,13 @@ Built in December 2026 on request, for iPad and desktop: inspired by the kind of
 
 - `plans.js`: the ten buildings as lists of slots, and the kinds of piece (`SHAPES`). A slot knows what must be laid before it (`needs`) and its `stage`. `walls()` throws if two things in a wall clash.
 - `sim.js`: walking, heaps, carrying, laying, helpers, ants, tools, gifts, finds, rosettes, seasons, checking saves. No page, drawing or sound. The tables at the top and the getters of `Sim` hold what there is to balance.
-- `models.js`: colours, surfaces and shapes, all worked out in code. `world.js`: `Pieces` draws bricks, `World` draws a `Sim` and never changes it, `Studio` makes the small pictures.
+- `models.js`: colours, the year, the sky and the country round the town. Bricks, mice and finds come from the library. `world.js`: `Pieces` draws bricks, `World` draws a `Sim` and never changes it, `Studio` makes the small pictures.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/garden-mice`, `nature/mouse-garden`, `scenery/giant-garden`, `things/building-pieces`, with the kit `rubble-and-squeak`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

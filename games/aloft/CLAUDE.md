@@ -31,6 +31,8 @@ Controls: click to build or select, drag to turn, wheel to zoom, Space for the b
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`.
 
+Its models are in the library, `shared/assets/`: `buildings/sky-island`, `vehicles/sky-craft`, with the kit `aloft`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
+
 - **Controller:** the map is at the end of `ui.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
 

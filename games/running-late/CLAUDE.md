@@ -8,11 +8,13 @@ Built in December 2026 on request, for an adult to play until Railborn (Steam, p
 
 - `text.js`: all writing, with the small numbers that belong to it: regions, kinds of line, stops, plants, trades, the texts at stops, pages, endings.
 - `sim.js`: the rules (`Sim`) and `revive()`, which checks a saved journey. No page, drawing or sound. Rooms, engines, delays and prices are at the top.
-- `models.js`: shapes of rooms, plants, train, salvage and country. `world.js`: `World` draws a `Sim` and never changes it.
+- `models.js`: the rooms, plants, train, salvage and country that the game takes from the library. `world.js`: `World` draws a `Sim` and never changes it.
 - `sound.js`: the sounds. `main.js`: fingers, keys, drawer, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/passengers`, `buildings/railway-works`, `buildings/train-rooms`, `nature/train-plants`, `scenery/railside`, `vehicles/evening-train`, with the kit `running-late`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `Sim` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures, words and sound.
 

@@ -11,12 +11,14 @@ Built in December 2026 on request: a game like [ShredDead](https://store.steampo
 ## Files
 
 - `sim.js`: every rule and number, checking saves, and `Pilot`, a player for the check. No page, drawing or sound.
-- `models.js`: vegetables, bosses, neighbours, shredder and scenery, as merged simple shapes.
+- `models.js`: the vegetables, bosses, neighbours, shredder and scenery that the game takes from the library, as merged simple shapes.
 - `world.js`: `World` draws a `Sim` and never changes it. `resize(inset)` keeps the field clear of the panel and the buttons.
 - `panel.js`: the panel with its five tabs. `main.js`: input, hints, dialogs, flying numbers, saving, loop. `sound.js`, `style.css`.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/allotment-crew`, `actors/undead-vegetables`, `scenery/allotment`, `things/allotment-tools`, with the kit `mulch-ado`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

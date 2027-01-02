@@ -73,23 +73,16 @@ class World {
     const grass = paint(0x9dbb8f), grass2 = paint(0x86a985), rock = paint(0x9c8f94);
     for (const [x, z, w, h] of [[-30, -95, 34, 9], [4, -110, 30, 6], [32, -120, 26, 11], [-62, -130, 30, 15]]) put(far, BALL, x % 4 ? grass : grass2, [x, -1, z], [w, h, 12]).castShadow = false;
     // Houses up to their window sills in the sea.
-    const walls = [PAINT.blush, PAINT.white, PAINT.sky, PAINT.pale];
+    const walls = ['blush', 'white', 'sky', 'pale'];
     [[-24, -72, 1], [-17, -76, 1.2], [-10, -73, 0.9], [9, -80, 1.1], [16, -77, 1], [25, -84, 1.3]].forEach(([x, z, k], i) => {
-      const house = new THREE.Group();
-      block(house, walls[i % 4], [-1.9, -2, 1.9, 2.2], 3);
-      prism(house, i % 2 ? PAINT.rhubarb : PAINT.slate, [[-2.2, 2.2], [2.2, 2.2], [0, 4]], 3.4);
-      block(house, PAINT.slate, [0.9, 2.6, 1.4, 4.2], 0.5);
-      for (const wx of [-0.95, 0.95]) block(house, PAINT.glass, [wx - 0.4, 0.7, wx + 0.4, 1.6], 0.1, 1.5);
+      const house = Assets.make('drowned-house', walls[i % 4], i % 2 ? 'rhubarb' : 'slate');
       house.position.set(x, 0, z);
       house.rotation.z = ((i * 7) % 5 - 2) * 0.025;
       house.scale.setScalar(k * 1.25);
       far.add(house);
     });
-    const tower = new THREE.Group(); // a lighthouse, taking on water
-    put(tower, new THREE.CylinderGeometry(1.1, 1.7, 13, 16), PAINT.white, [0, 5, 0]);
-    for (const y of [3, 7.6]) put(tower, new THREE.CylinderGeometry(1.42 - y * 0.035, 1.56 - y * 0.035, 1.9, 16), PAINT.rhubarb, [0, y, 0], [1.03, 1, 1.03]);
-    this.lamp = put(tower, ROD, new THREE.MeshLambertMaterial({ color: 0xffe9a8, emissive: 0xffd873, emissiveIntensity: 0.4 }), [0, 12.2, 0], [0.8, 1.5, 0.8]);
-    put(tower, SPIKE, PAINT.rhubarb, [0, 13.5, 0], [1.3, 1.2, 1.3]);
+    const { group: tower, lamp } = Assets.make('drowned-lighthouse'); // taking on water
+    this.lamp = lamp;
     tower.position.set(36, -2, -76);
     tower.rotation.z = -0.09;
     far.add(tower);
@@ -99,7 +92,7 @@ class World {
 
     block(g, PAINT.stone, [-40, -4, -11.4, 1.1], 14, -3);
     block(g, rock, [-40, 0.85, -11.25, 1.12], 14.2, -3);
-    for (const z of [2, -4]) { put(g, ROD, PAINT.ink, [-11.9, 1.4, z], [0.25, 0.7, 0.25]); put(g, BALL, PAINT.ink, [-11.9, 1.8, z], [0.34, 0.2, 0.34]); }
+    for (const z of [2, -4]) { const m = Assets.make('harbour-bollard'); m.position.set(-11.9, 1.1, z); g.add(m); }
     [['wardrobe', -16, -4], ['chest', -14.6, -4.6], ['founder', -18.5, -3], ['piano', -14.4, 1.6], ['bath', -17.8, 1.2]].forEach(([id, x, z]) => {
       const kind = kindOf(id), model = buildCargo(kind, bodyOf(kind));
       model.position.set(x, 1.12 + bodyOf(kind).middle.y, z);
@@ -109,24 +102,12 @@ class World {
     return g;
   }
   makeCrane() {
-    const g = new THREE.Group(), jib = new THREE.Group(), trolley = new THREE.Group();
-    const mast = new THREE.Group();
-    for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) block(mast, PAINT.brass, [x - 0.09, 0, x + 0.09, 44], 0.18, z);
-    for (let y = 1; y < 44; y += 1.4) block(mast, PAINT.brass, [-0.5, y - 0.06, 0.5, y + 0.06], 1.1);
-    mast.position.set(-13, 1, -1.8);
-    for (const y of [0, 0.75]) block(jib, PAINT.brass, [-16.5, y - 0.09, 10.2, y + 0.09], 0.18, -1.8);
-    for (let x = -16; x < 10; x += 1.1) put(jib, BOX, PAINT.brass, [x + 0.3, 0.38, -1.8], [0.09, 0.95, 0.1], [0, 0, (Math.round(x * 10) % 2 ? 1 : -1) * 0.65]);
-    block(jib, PAINT.slate, [-16.6, -1.2, -14.8, 0.3], 1.4, -1.8);
-    block(trolley, PAINT.rhubarb, [-0.75, -0.42, 0.75, -0.12], 2.6, -0.6);
-    for (const x of [-0.5, 0.5]) put(trolley, ROD, PAINT.ink, [x, 0.04, -1.55], [0.16, 0.2, 0.16], [Math.PI / 2, 0, 0]);
-    put(trolley, ROD, PAINT.ink, [0, -0.3, 0], [0.28, 0.5, 0.28], [Math.PI / 2, 0, 0]);
+    const { group: g, jib, trolley } = Assets.make('harbour-crane');
     this.driver = buildDriver();
     this.driver.position.set(0, -0.12, 0.2);
     trolley.add(this.driver);
-    jib.add(trolley);
     this.rope = put(g, ROD, PAINT.ink, [0, 0, 0], [0.045, 1, 0.045]);
     this.hookUp = put(g, RING, PAINT.ink, [0, 0, 0], [0.16]);
-    g.add(mast, jib);
     this.scene.add(g);
     this.guide = put(this.scene, BOX, this.outline, [0, 0, 0]);
     return { g, jib, trolley, height: 12 };

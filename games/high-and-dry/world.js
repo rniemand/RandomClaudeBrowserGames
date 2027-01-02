@@ -532,8 +532,7 @@ class World {
   // ---------------------------------------------------------------- people, boats, gulls, the manta and what is below
 
   makeLife() {
-    const simple = (bits, n) => {
-      const g = join(bits);
+    const simple = (g, n) => {
       g.setAttribute('born', new THREE.InstancedBufferAttribute(new Float32Array(n).fill(-9), 1));
       const m = new THREE.InstancedMesh(g, this.material, n);
       m.frustumCulled = false;
@@ -541,33 +540,20 @@ class World {
       this.scene.add(m);
       return m;
     };
-    this.people = simple([bit(TAPER, 0xffffff, [0, 0.17, 0], [0.1, 0.34, 0.1]), bit(BLOB, 0xe8b48a, [0, 0.42, 0], [0.08])], 150);
+    this.people = simple(Assets.make('sea-walker'), 150);
     const chance = dice(3);
     const tint = new THREE.Color();
     this.walkers = Array.from({ length: 150 }, (_, i) => {
       this.people.setColorAt(i, tint.set(chance.pick([0xe8604a, 0x3a86c8, 0xffc94d, 0x5fb06a, 0xffffff, 0xb06fd0])));
       return { at: chance.fraction(), speed: (chance.fraction() < 0.5 ? -1 : 1) * (0.25 + 0.3 * chance.fraction()), lane: 0.86 + 0.08 * chance.fraction() };
     });
-    this.boats = simple([bit(BLOB, WOOD, [0, 0.1, 0], [0.36, 0.24, 1]), bit(BOX, STONE, [0, 0.3, 0], [0.4, 0.06, 1.3]), bit(BOX, WOOD, [0, 1.1, 0.1], [0.06, 1.8, 0.06]), bit(CONE, 0xffffff, [0, 1.25, -0.28], [0.04, 1.5, 0.7]), bit(CONE, ROOF, [0, 1.05, 0.5], [0.04, 1.1, 0.42]), bit(BLOB, LAMP, [0, 0.55, -0.8], [0.09], undefined, 3)], 16);
+    this.boats = simple(Assets.make('sea-sailboat'), 16);
     // Two wings each, that beat by themselves.
-    this.gulls = simple([bit(BLOB, 0xffffff, [0, 0, 0], [0.07, 0.06, 0.24]), bit(BOX, 0xffffff, [0, 0.02, 0], [0.95, 0.025, 0.15]), bit(BOX, 0x6d7488, [0.5, 0.02, 0], [0.13, 0.025, 0.1]), bit(BOX, 0x6d7488, [-0.5, 0.02, 0], [0.13, 0.025, 0.1])], 24);
+    this.gulls = simple(Assets.make('sea-gull'), 24);
 
     // The manta: a sheet whose edges beat.
-    const g = new THREE.PlaneGeometry(2, 2, 12, 6).rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
-    const colors = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      const [x, z] = [p.getX(i), p.getZ(i)];
-      const out = Math.abs(x);
-      p.setZ(i, z * (0.75 - 0.68 * out ** 1.4) + out * 0.42 - (z > 0.9 ? 0.2 : 0));
-      const spot2 = Math.sin(x * 9) * Math.sin(z * 8) > 0.35;
-      colors.set(spot2 ? [0.9, 2.6, 2.8] : [0.05 + 0.1 * out, 0.32 + 0.5 * out, 0.62 + 0.6 * out], i * 3);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    this.mantaBase = p.array.slice();
-    this.manta = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }));
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 2.2, 5).rotateX(Math.PI / 2).translate(0, 0, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.9, 1.2) }));
-    this.manta.add(tail);
+    this.manta = Assets.make('sea-manta');
+    this.mantaBase = this.manta.geometry.attributes.position.array.slice();
     this.manta.frustumCulled = false;
     this.manta.visible = false;
     this.manta.renderOrder = 2;
@@ -577,8 +563,7 @@ class World {
   // Rocks far out, so that the sea has a size.
   makeRocks() {
     const chance = dice(21);
-    const bits = [bit(TAPER, 0xffffff, [0, 0.6, 0], [0.62, 2.1, 0.55]), bit(TAPER, 0xe6e6ee, [0.62, 0.2, 0.25], [0.45, 1.2, 0.4], [0, 0.5, 0.08]), bit(TAPER, 0xf4f4fa, [-0.55, 0.3, -0.25], [0.36, 1.7, 0.4], [0.06, 0.4, 0.1]), bit(BLOB, 0xf4ffdc, [0, 1.64, 0], [0.5, 0.16, 0.44]), bit(BLOB, 0xeaf8d0, [0.58, 0.82, 0.25], [0.36, 0.12, 0.32]), bit(BLOB, 0xf4ffdc, [-0.64, 1.14, -0.2], [0.28, 0.12, 0.3])];
-    const g = join(bits);
+    const g = Assets.make('sea-rocks');
     g.setAttribute('born', new THREE.InstancedBufferAttribute(new Float32Array(26).fill(-9), 1));
     this.rocks = new THREE.InstancedMesh(g, this.cityMaterial(), 26);
     this.rocks.frustumCulled = false;

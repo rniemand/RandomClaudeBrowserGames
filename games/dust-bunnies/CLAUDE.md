@@ -7,12 +7,14 @@ Built in December 2026 on request: a game like Moon Sweepers (Steam) for the own
 ## Files
 
 - `sim.js`: moons, dust, bunnies, helpers, upgrades, checking saves. No page, drawing or sound. Every number to balance is at the top or in the getters of `Sim`.
-- `models.js`: bunnies, hats, tools, rocket and so on, from simple shapes. They face +z and stand on y = 0.
+- `models.js`: the bunnies, hats, tools, rocket and so on that the game takes from the library. They face +z and stand on y = 0.
 - `world.js`: `World` draws a `Sim` and never changes it. `picture()` makes the button pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/moon-bunnies`, `clothes/moon-hats`, `things/moon-things`, `vehicles/moon-cleaners`, with the kit `dust-bunnies`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

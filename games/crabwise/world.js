@@ -12,178 +12,12 @@ const LOOK = {
   stone: ['#b5ab98', '#a89e8c', '#c0b7a5', '#9d9484', '#aca18b'],
 };
 
-// Glues coloured parts into one geometry. `step` makes a part move like a leg; its value sets the timing.
-function part(geometry, color, { at = [0, 0, 0], turn = [0, 0, 0], size = [1, 1, 1], step = 0 } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  g.deleteAttribute('uv');
-  g.applyMatrix4(
-    new THREE.Matrix4().compose(
-      new THREE.Vector3(...at),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)),
-      new THREE.Vector3(...size),
-    ),
-  );
-  const n = g.attributes.position.count;
-  const c = new THREE.Color(color);
-  const colors = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) colors.set([c.r, c.g, c.b], i * 3);
-  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  g.setAttribute('aStep', new THREE.BufferAttribute(new Float32Array(n).fill(step), 1));
-  return g;
-}
-const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-const ball = (r, w = 8, h = 6) => new THREE.SphereGeometry(r, w, h);
-const tube = (top, bottom, h, n = 8) => new THREE.CylinderGeometry(top, bottom, h, n);
-
-// `up` tips the pincers from pointing ahead (0) towards the sky (1), which suits the big ones.
-const clawParts = (side, c, k = 1, up = 0) => [
-  part(tube(0.07, 0.09, 0.45, 5), c.dark, { at: [side * 0.55, 0.32, 0.38], turn: [1.2, 0, side * -0.5] }),
-  part(ball(0.2 * k, 7, 5), c.shell, { at: [side * 0.68, 0.42, 0.66], size: [0.95, 0.8, 1.25] }),
-  part(new THREE.ConeGeometry(0.11 * k, 0.4 * k, 5), c.shell, {
-    at: [side * (0.76 + up * 0.06), 0.46 + up * 0.3 * k, 0.96 - up * 0.2],
-    turn: [1.5 - up, 0, side * (0.35 - up * 0.6)],
-  }),
-  part(new THREE.ConeGeometry(0.08 * k, 0.34 * k, 5), c.pale, {
-    at: [side * 0.58, 0.42 + up * 0.3 * k, 0.94 - up * 0.2],
-    turn: [1.5 - up, 0, side * (up * 0.5 - 0.25)],
-  }),
-];
-const legParts = c =>
-  [-1, 1].flatMap(side =>
-    [0, 1, 2].flatMap(i => {
-      const step = 1 + i * 2.1 + (side > 0 ? 3.1 : 0);
-      const z = 0.22 - i * 0.26;
-      return [
-        part(box(0.42, 0.08, 0.09), c.shell, { at: [side * 0.62, 0.34, z], turn: [0, 0, side * 0.35], step }),
-        part(box(0.08, 0.4, 0.07), c.dark, { at: [side * 0.86, 0.2, z - 0.03], turn: [0, 0, side * 0.35], step }),
-      ];
-    }),
-  );
-const eyeParts = (c, y = 0.6, z = 0.36) =>
-  [-1, 1].flatMap(side => [
-    part(tube(0.03, 0.03, 0.2, 4), c.dark, { at: [side * 0.15, y, z] }),
-    part(ball(0.075, 6, 5), '#1b1b22', { at: [side * 0.15, y + 0.13, z] }),
-  ]);
-const crabParts = (c, claws = true) => [
-  part(ball(0.5, 9, 6), c.shell, { at: [0, 0.38, 0], size: [1.15, 0.56, 0.86] }),
-  part(ball(0.44, 8, 5), c.pale, { at: [0, 0.29, 0.06], size: [1.1, 0.45, 0.85] }),
-  ...eyeParts(c),
-  ...legParts(c),
-  ...(claws ? [...clawParts(-1, c), ...clawParts(1, c, 1.3)] : []),
-];
-const spiralShell = (color, band, k = 1) =>
-  [0, 1, 2, 3].map(i =>
-    part(ball(0.62 - i * 0.14, 9, 6), i % 2 ? band : color, {
-      at: [i * 0.13 * k, (0.72 + i * 0.3) * k, (-0.28 - i * 0.17) * k],
-      size: [k, 0.82 * k, k],
-      turn: [0, 0, -0.25],
-    }),
-  );
-const lobsterParts = c => [
-  part(ball(0.4, 8, 6), c.shell, { at: [0, 0.42, 0.15], size: [0.9, 0.75, 1.3] }),
-  ...[0, 1, 2].map(i =>
-    part(ball(0.34 - i * 0.06, 7, 5), i % 2 ? c.dark : c.shell, {
-      at: [0, 0.36, -0.4 - i * 0.32],
-      size: [1, 0.7, 0.8],
-    }),
-  ),
-  part(box(0.7, 0.06, 0.34), c.dark, { at: [0, 0.32, -1.4] }),
-  ...[-1, 1].map(s =>
-    part(tube(0.015, 0.03, 1.3, 4), c.dark, { at: [s * 0.3, 0.85, 0.95], turn: [0.9, 0, s * -0.35] }),
-  ),
-  ...eyeParts(c, 0.68, 0.5),
-  ...legParts(c),
-];
-
-const TINTS = {
-  crab: { shell: '#e2502c', dark: '#a8321f', pale: '#f6a878' },
-  ghost: { shell: '#f3e9d6', dark: '#c9a98c', pale: '#ffffff' },
-  hermit: { shell: '#c8553b', dark: '#7e2f2a', pale: '#eeb08c' },
-  lobster: { shell: '#8f2347', dark: '#5c1636', pale: '#e58a86' },
-  king: { shell: '#c93a26', dark: '#7c1d1c', pale: '#f0a070' },
-};
-
-const FOE_PARTS = {
-  crab: () => crabParts(TINTS.crab),
-  ghost: () => crabParts(TINTS.ghost),
-  hermit: () => [
-    ...eyeParts(TINTS.hermit, 0.55, 0.5),
-    ...legParts(TINTS.hermit),
-    ...clawParts(-1, TINTS.hermit),
-    ...clawParts(1, TINTS.hermit, 1.4),
-    ...spiralShell('#d8c39a', '#8d6f52'),
-  ],
-  urchin: () => {
-    const spikes = [];
-    const n = 34;
-    for (let i = 0; i < n; i++) {
-      const y = 1 - (2 * i + 1) / n;
-      const a = i * 2.39996;
-      const r = Math.sqrt(1 - y * y);
-      const dir = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
-      const turn = new THREE.Euler().setFromQuaternion(
-        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir),
-      );
-      spikes.push(
-        part(new THREE.ConeGeometry(0.06, 0.5, 4), i % 3 ? '#6b3fa0' : '#b98be0', {
-          at: dir.multiplyScalar(0.58).toArray(),
-          turn: [turn.x, turn.y, turn.z],
-        }),
-      );
-    }
-    return [part(ball(0.42, 9, 7), '#3d2466'), ...spikes];
-  },
-  lobster: () => [
-    ...lobsterParts(TINTS.lobster),
-    ...clawParts(-1, TINTS.lobster, 1.35),
-    ...clawParts(1, TINTS.lobster, 1.35),
-  ],
-};
+// The models are in the library, shared/assets/.
+const { box, ball } = Assets.kit('crabwise');
+const FOE_SHAPES = Assets.table('shore-', ['crab', 'ghost', 'hermit', 'urchin', 'lobster']);
+const CREW_SHAPES = Assets.table('sailor-', ['hand', 'harpooner', 'stoker', 'gunner']);
+const giantShape = Assets.maker('shore-giant');
 const FOE_SIZE = { crab: 1, ghost: 0.85, hermit: 1.35, urchin: 1.15, lobster: 1.35 };
-
-// The crew faces away from the camera, so backs and hats matter most.
-const sailor = (coat, trim, extra) => [
-  ...[-1, 1].map(s => part(box(0.15, 0.34, 0.18), '#22344f', { at: [s * 0.11, 0.17, 0], step: s > 0 ? 1 : 4.14 })),
-  part(tube(0.17, 0.29, 0.58, 8), coat, { at: [0, 0.58, 0] }),
-  part(tube(0.295, 0.3, 0.07, 8), trim, { at: [0, 0.36, 0] }),
-  part(ball(0.155, 8, 6), '#e9b48f', { at: [0, 0.98, -0.02] }),
-  ...extra,
-];
-const souwester = color => [
-  part(tube(0.12, 0.19, 0.17, 8), color, { at: [0, 1.1, 0] }),
-  part(tube(0.2, 0.28, 0.05, 8), color, { at: [0, 1.02, 0.05], turn: [0.25, 0, 0] }),
-];
-const CREW_PARTS = {
-  hand: () =>
-    sailor('#f2a516', '#22344f', [
-      ...souwester('#ffd84d'),
-      part(tube(0.125, 0.195, 0.05, 8), '#22344f', { at: [0, 1.055, 0] }),
-      part(box(0.12, 0.12, 0.34), '#f7b71d', { at: [0.2, 0.68, -0.2] }),
-      part(tube(0.035, 0.045, 0.7, 6), '#3a3f49', { at: [0.14, 0.72, -0.5], turn: [1.57, 0, 0] }),
-    ]),
-  harpooner: () =>
-    sailor('#f4f1e6', '#c8362f', [
-      part(ball(0.17, 8, 5), '#c8362f', { at: [0, 1.06, 0.01], size: [1, 0.8, 1] }),
-      part(tube(0.175, 0.17, 0.08, 8), '#f4f1e6', { at: [0, 0.74, 0] }),
-      part(tube(0.025, 0.025, 1.7, 5), '#7a5a3a', { at: [0.27, 0.85, -0.35], turn: [1.45, 0, 0] }),
-      part(new THREE.ConeGeometry(0.07, 0.24, 4), '#dfe6ea', { at: [0.27, 0.95, -1.25], turn: [-1.65, 0, 0] }),
-    ]),
-  stoker: () =>
-    sailor('#2f8f86', '#1d5c5a', [
-      part(ball(0.18, 8, 6), '#2b3a44', { at: [0, 1.02, 0] }),
-      part(tube(0.17, 0.17, 0.5, 9), '#c96a2b', { at: [0, 0.66, 0.29] }),
-      part(tube(0.175, 0.175, 0.05, 9), '#f0c26a', { at: [0, 0.78, 0.29] }),
-      part(tube(0.05, 0.05, 0.3, 6), '#5b3a26', { at: [0.1, 1.02, 0.33] }),
-      part(tube(0.11, 0.05, 0.5, 7), '#c9a24b', { at: [0.17, 0.62, -0.4], turn: [-1.57, 0, 0] }),
-    ]),
-  gunner: () =>
-    sailor('#2d4674', '#e9e2cf', [
-      part(tube(0.2, 0.17, 0.09, 8), '#f4f1e6', { at: [0, 1.12, 0] }),
-      part(tube(0.17, 0.17, 0.06, 8), '#1d2c4a', { at: [0, 1.06, 0] }),
-      part(tube(0.2, 0.13, 0.6, 9), '#b98a36', { at: [0.05, 0.98, -0.32], turn: [-0.9, 0, 0] }),
-      part(tube(0.22, 0.22, 0.06, 9), '#e0b75c', { at: [0.05, 1.17, -0.55], turn: [-0.9, 0, 0] }),
-    ]),
-};
 
 const GATE_STYLE = {
   good: { back: '#1c3f66', edge: '#f7b71d', text: '#ffffff' },
@@ -382,16 +216,9 @@ class World {
       this.p.y = -0.62 + o.y;
       this.s.x = o.w;
     }).receiveShadow = true;
-    const post = this.merge([
-      part(tube(0.13, 0.17, 1.1, 7), '#6b4d34', { at: [0, 0.5, 0] }),
-      part(tube(0.18, 0.18, 0.1, 7), '#f3ede0', { at: [0, 0.9, 0] }),
-      part(box(0.05, 0.05, 8), '#d9c7a0', { at: [0, 0.78, 4] }),
-    ]);
+    const post = Assets.make('causeway-post');
     place(posts, post, this.solid, o => (this.p.x = o.x)).castShadow = true;
-    const lamp = this.merge([
-      part(tube(0.06, 0.09, 3, 6), '#25364e', { at: [0, 1.5, 0] }),
-      part(tube(0.3, 0.12, 0.12, 6), '#25364e', { at: [0, 3.45, 0] }),
-    ]);
+    const lamp = Assets.make('causeway-lamp');
     const lamps = posts.filter(p => p.lamp);
     const outside = o => (this.p.x = o.x + Math.sign(o.x) * 0.1);
     place(lamps, lamp, this.solid, outside).castShadow = true;
@@ -414,9 +241,6 @@ class World {
     );
     this.scene.add(this.road);
   }
-  merge(parts) {
-    return mergeGeometries(parts);
-  }
   crowd(geometry, max, material = this.solid, shadow = true) {
     const mesh = new THREE.InstancedMesh(geometry, material, max);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -428,12 +252,12 @@ class World {
   }
   addPeople() {
     this.foes = {};
-    for (const [type, parts] of Object.entries(FOE_PARTS)) {
-      this.foes[type] = this.crowd(this.merge(parts()), type === 'crab' || type === 'ghost' ? 480 : 240);
+    for (const [type, shape] of Object.entries(FOE_SHAPES)) {
+      this.foes[type] = this.crowd(shape(), type === 'crab' || type === 'ghost' ? 480 : 240);
       this.foes[type].setColorAt(0, this.c.set('#fff')); // creates the colour buffer
     }
     this.crew = {};
-    for (const [type, parts] of Object.entries(CREW_PARTS)) this.crew[type] = this.crowd(this.merge(parts()), CREW_MAX);
+    for (const [type, shape] of Object.entries(CREW_SHAPES)) this.crew[type] = this.crowd(shape(), CREW_MAX);
   }
   addEffects() {
     const glow = color => new THREE.MeshBasicMaterial({ color, fog: false });
@@ -623,9 +447,7 @@ class World {
           group.add(sign.mesh);
           return sign;
         });
-        this.postShape ||= this.merge(
-          [-1, 0, 1].map(s => part(tube(0.12, 0.15, 4, 7), '#f3ede0', { at: [s * (ROAD - 0.15), 2, -0.15] })),
-        );
+        this.postShape ||= Assets.make('causeway-poles', ROAD);
         const posts = new THREE.Mesh(this.postShape, this.solid);
         posts.castShadow = true;
         group.add(posts);
@@ -667,13 +489,7 @@ class World {
     for (const w of run.wrecks) {
       let mesh = this.wreckMeshes.get(w.id);
       if (!mesh) {
-        this.wreckShape ||= this.merge([
-          part(box(2.6, 0.9, 1.3), '#7a5a3a', { at: [0, 0.45, 0] }),
-          part(box(2.9, 0.16, 1.5), '#5d4229', { at: [0, 0.9, 0], turn: [0, 0, 0.05] }),
-          part(tube(0.5, 0.5, 1.1, 9), '#8f6a42', { at: [-0.7, 1.4, 0], turn: [1.57, 0.3, 0] }),
-          part(box(0.9, 0.8, 0.9), '#a57f50', { at: [0.65, 1.35, 0], turn: [0, 0.4, 0] }),
-          part(tube(0.07, 0.09, 2.6, 6), '#5d4229', { at: [1.1, 1.7, -0.3], turn: [0.2, 0, -0.5] }),
-        ]);
+        this.wreckShape ||= Assets.make('causeway-wreck');
         mesh = new THREE.Group();
         const hull = new THREE.Mesh(this.wreckShape, this.solid);
         hull.castShadow = true;
@@ -840,30 +656,16 @@ class World {
   // ---- boss
 
   buildBoss(kind) {
-    const c = kind === 'lobster' ? { shell: '#d4313a', dark: '#7d1430', pale: '#f3a08a' } : TINTS.king;
-    const parts = kind === 'lobster' ? lobsterParts(c) : crabParts(c, false);
-    if (kind === 'queen') parts.push(...spiralShell('#e6d3a6', '#3f8f8a', 1.15));
-    if (kind === 'king') {
-      // Barnacles and a crown of old mooring posts.
-      for (let i = 0; i < 7; i++) {
-        const a = -1.2 + i * 0.4;
-        parts.push(
-          part(tube(0.035, 0.075, 0.2 + (i % 2) * 0.12, 6), i % 2 ? '#f0d9a8' : '#e6b04a', {
-            at: [Math.sin(a) * 0.46, 0.68, -0.1 + Math.cos(a) * 0.12],
-            turn: [0, 0, -Math.sin(a) * 0.5],
-          }),
-        );
-      }
-    }
+    const shapes = giantShape(kind);
     const group = new THREE.Group();
-    const body = new THREE.InstancedMesh(this.merge(parts), this.solid, 1);
+    const body = new THREE.InstancedMesh(shapes.body, this.solid, 1);
     body.setMatrixAt(0, new THREE.Matrix4());
     body.setColorAt(0, new THREE.Color('#fff'));
     body.castShadow = true;
     body.frustumCulled = false;
     group.add(body);
-    const claws = [-1, 1].map(side => {
-      const claw = new THREE.Mesh(this.merge(clawParts(side, c, side > 0 ? 1.7 : 1.35, 1)), this.solid);
+    const claws = shapes.claws.map(shape => {
+      const claw = new THREE.Mesh(shape, this.solid);
       claw.castShadow = true;
       group.add(claw);
       return claw;

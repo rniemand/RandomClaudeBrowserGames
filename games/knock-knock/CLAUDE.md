@@ -8,12 +8,14 @@ Built in January 2027 on request, for the owner's children on an iPad and the ow
 
 - `sim.js`: breaking, falling pieces, bits, money, tools, upgrades, weak spots, the wallop, helpers, finds, jokes, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`.
 - `materials.js`: painted pictures. `FRONTS` and `INSIDE` are the outside and inside of each wall, `wallPaint` the shader that shows cracks.
-- `models.js`: the rooms (`ROOM_LOOKS`), garden, tools, helpers, finds and pictures for upgrades.
+- `models.js`: the rooms (`ROOM_LOOKS`), garden, tools, helpers, finds and pictures for upgrades, from the library.
 - `world.js`: `WallMesh` and `World` draw a `Sim` and never change it. `pictures()` makes the shop's pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, jokes, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/house-helpers`, `scenery/house-rooms`, `things/house-finds`, `things/wall-breakers`, with the kit `knock-knock`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

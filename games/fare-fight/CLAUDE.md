@@ -7,12 +7,14 @@ Built in December 2026 on request: in the manner of Brotato and Vampire Survivor
 ## Files
 
 - `sim.js`: a trip (`Run`) and a player (`Profile`). No page, drawing or sound. Everything to balance is in the tables at the top.
-- `models.js`: the shapes of people, weapons, things, lost property, bus and street, all worked out in code.
+- `models.js`: the people, weapons, things, lost property, bus and street that the game takes from the library, and the ground.
 - `world.js`: `World` draws a `Run` and never changes it, `Marks` draws numbers, arrows and bars flat on top, `takeIcons` takes the pictures for the shop.
 - `sound.js`: the sounds. `main.js`: thumb stick, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check. `tools/pilot.js`: the simulated players. `tools/try.js`: for a browser's console, its header says how.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/bus-people`, `actors/lost-property`, `scenery/school-run`, `things/bus-items`, `things/bus-weapons`, `vehicles/school-bus`, with the kit `fare-fight`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `run` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

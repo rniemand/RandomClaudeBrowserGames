@@ -62,12 +62,14 @@ manifest.json, sw.js, app/   What makes the site installable and playable offlin
 time-clicker/     TimeClicker, built in another repo. Only its updater script is in git
 tools/            The build shared by every publish script, and the check of the site
 shared/           Helpers for games: chance, saving, players, sound, page, messages, controller, 3D, check scripts
+shared/assets/    The 3D models of all games, and the page that shows them
 ```
 
 ## Guides
 
 - [NEW-GAME.md](NEW-GAME.md): making a game, from idea to published
 - [shared/README.md](shared/README.md): the helpers, by what you want to do
+- [shared/assets/README.md](shared/assets/README.md): the library of 3D models, with a viewer at `/shared/assets/`
 - [CONTROLLER.md](CONTROLLER.md): playing with a controller, the Steam Controller, and giving a game its map
 - [LANDING.md](LANDING.md): the landing page, tiles and icons
 

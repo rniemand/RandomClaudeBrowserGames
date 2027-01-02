@@ -60,7 +60,7 @@ Set after the throne falls. Open from the start, with its own unlock order. Hero
 - **Simulation** (`src/data,map,nav,sim,ai,campaign`): fixed 20 Hz, seeded RNG, no DOM. Runs in Node for tests.
 - **Navigation**: Dijkstra flow fields keyed by goal, cached and shared by everyone heading there, with
   line-of-sight smoothing and local separation.
-- **Graphics** (`src/raster,models,render`): units and buildings are small 3D meshes, rendered by a
+- **Graphics** (`shared/sprites.js`, `shared/assets/`, `src/models,render`): units and buildings are small 3D meshes, rendered by a
   z-buffered software rasteriser into cached sprites (8 facings), drawn on Canvas 2D with interpolation.
 - **Audio** (`src/audio`): all effects and music synthesised with WebAudio.
 - **Build**: `publish.mjs` bundles everything into one `dist/browser-wars/index.html` (in the repo root) that opens by double-click.

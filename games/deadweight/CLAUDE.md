@@ -8,13 +8,15 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 
 - `physics.js`: rigid bodies in a flat plane (`Body`, `Space`). Knows nothing about ships or cargo.
 - `sim.js`: rules, cargo, ships, storms, one voyage (`Voyage`), records and saves, simulated players (`Player`, `simulate`). No drawing or browser features.
-- `models.js`: cargo, ships and the crane, all simple shapes.
+- `models.js`: cargo as the rules shape it. Ships, crane and cargo come from the library.
 - `world.js`: everything 3D (`World`). Never changes the voyage.
 - `sound.js`: synthesised effects and wind.
 - `main.js`: input, menus, lessons, saving, main loop.
 - `tools/balance.mjs`: checks the physics, plays simulated voyages, tests saves.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `actors/harbour-birds`, `buildings/drowned-harbour`, `things/ship-cargo`, `vehicles/cargo-ships`, with the kit `deadweight`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, so top-level names must not clash. The world is flat: `x` is right, `y` is up, water is at 0, and angles grow anticlockwise. Drawing adds depth.
 
@@ -38,7 +40,7 @@ Written for this game, because it was steadier than planck.js (Box2D) and 8 KB i
 
 - `TICK` is 1/60 s with 20 substeps. Three things keep a tall stack still: many substeps, turning the solving order round each time, and solving both corners of a flat contact together. **Lowering `SUBSTEPS` or changing `HERTZ` makes tall stacks fall.**
 - Never pass a frame's time to `Voyage`. The page draws part of the way between two steps.
-- Cargo shapes are convex parts with their corners in anticlockwise order; the script checks this. `models.js` must draw the same outline.
+- Cargo shapes are convex parts with their corners in anticlockwise order; the script checks this. `models.js` and the library's `things/ship-cargo` must draw the same outline.
 - `Math.sin` may differ slightly between browsers, so the same drops may not give exactly the same pile. A day's cargo and storm are the same everywhere.
 
 Results from `balance.mjs`. A stack's limit is the tilt at which it would topple on paper.

@@ -7,12 +7,14 @@ Built in December 2026 on request, from screenshots of an advert. The idea is a 
 ## Files
 
 - `sim.js`: rules, levels, shop, and `Pilot`, which plays by itself (behind the title, and in the check). No page, drawing or sound. Every number to balance is in it.
-- `models.js`: soldiers, skeletons, signs and the boss, from simple shapes.
+- `models.js`: the soldiers, skeletons, signs and the boss that the game takes from the library.
 - `world.js`: `World` draws a `Run` and never changes it. `THEMES` holds five streets, four levels each.
 - `sound.js`: the sounds. `main.js`: input, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check, and the tuning.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/advert-crowd`, `scenery/advert-gate`, `scenery/dungeon-wall`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `run.step()` pushes to `run.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

@@ -7,7 +7,7 @@ The request was for a game with the mechanics of classic tower defense games. Th
 ## Files
 
 - `sim.js`: rules and balance, no drawing or browser features. `Game` is one night on one quilt.
-- `models.js`: `THINGS` (what the player builds), `DREAMS` (what comes along the path), the sleeper, cat and book, all from simple shapes. Models stand on y = 0, are a little under one patch wide and face +x.
+- `models.js`: `THINGS` (what the player builds), `DREAMS` (what comes along the path), the sleeper, cat and book, from the library, and the colours of each kind. Models stand on y = 0, are a little under one patch wide and face +x.
 - `world.js`: everything 3D (`World`): the quilt's printed cloth, camera, crowds, effects, `pick()` for the patch under a pointer, and `pictures()`, which renders the images used on buttons. Reads a `Game` and never changes it.
 - `sound.js`: synthesised effects.
 - `main.js`: input, dock, dialogs, saving, main loop.
@@ -50,6 +50,8 @@ Controls: pick a thing then a patch, or a patch then a thing. With a finger, sli
 ## Controls
 
 From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `random.js` and `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `actors/bad-dreams`, `scenery/bedstead`, `things/bedside-things`, with the kit `counterpane`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

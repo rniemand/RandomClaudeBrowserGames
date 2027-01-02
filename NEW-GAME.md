@@ -2,14 +2,14 @@
 
 How to go from an idea to a published game. `CLAUDE.md` has the rules that hold for every change. This page has the order of work, the shape of a game, and what earlier games taught us.
 
-Other guides: [shared/README.md](shared/README.md) for the helpers, [CONTROLLER.md](CONTROLLER.md) for controllers, [LANDING.md](LANDING.md) for the tile and icon.
+Other guides: [shared/README.md](shared/README.md) for the helpers, [shared/assets/README.md](shared/assets/README.md) for the 3D models, [CONTROLLER.md](CONTROLLER.md) for controllers, [LANDING.md](LANDING.md) for the tile and icon.
 
 ## Checklist
 
 1. **Settle what it is.** Who plays (children, ages 8 to 12, anybody), on what (usually an iPad and a desktop), how long, and the one thing that makes it fun. Look in the table in `CLAUDE.md` for something too similar. Title, story, art and text must be our own.
 2. **Make `games/<slug>/`** with the files below.
 3. **Write `sim.js` first**, and `tools/balance.mjs` beside it. Get the rules right in Node before drawing anything.
-4. **Draw it, then sound, then menus.**
+4. **Draw it, then sound, then menus.** For 3D, search the library of models first (`npm run assets -- find <word>`) and add every new model to it.
 5. **Saving**: check every value that is read.
 6. **Full screen and controller.** Both are required. `npm run check` fails without them.
 7. **Play it** in a browser, at the sizes below.
@@ -24,7 +24,8 @@ Other guides: [shared/README.md](shared/README.md) for the helpers, [CONTROLLER.
 | `index.html` | The page, its dialogs and the list of scripts |
 | `style.css` | Layout |
 | `sim.js` | The rules. No page, drawing or sound. Tables for balance at the top |
-| `world.js`, `models.js`, `materials.js` | Drawing. Reads the sim and never changes it |
+| `world.js` | Drawing. Reads the sim and never changes it |
+| `models.js` | Which models of `shared/assets/` the game uses. The models themselves are there, not here |
 | `sound.js` | `class Sound extends Synth` |
 | `main.js` | Fingers, mouse, keys, controller, dialogs, saving and the loop |
 | `tools/balance.mjs` | The check |
@@ -170,6 +171,8 @@ For three.js, copy the `<script type="importmap">` and the module after it from 
 ## Drawing in 3D
 
 - `World` draws a `Sim` and never changes it.
+- **Take models from the library, and add yours to it** ([shared/assets/README.md](shared/assets/README.md)). `npm run assets -- link <slug>` then completes `index.html`. Look at them in the viewer, `/shared/assets/` on the dev server.
+- People and animals from different games differ in size and style. Look at them side by side in the viewer before mixing them.
 - Put everything that stands still into a few meshes (`mergeGeometries`), and crowds into `InstancedMesh`.
 - Work out textures in the browser (`shared/textures.js`). Nothing is loaded.
 - Lower the sharpness, then turn off shadows, when frames take too long. `World.pace()` in the newer games does this.

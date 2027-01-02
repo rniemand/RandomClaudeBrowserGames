@@ -5,7 +5,7 @@ Incremental game: run an ant colony from a crumb on the doorstep until the whole
 ## Files
 
 - `sim.js`: rules and balance, no drawing or browser features. `Sim` is the game.
-- `models.js`: `MODELS`, every food, guard and visitor built from simple shapes, plus `antModel`. Models stand on y = 0, are about one unit across and face +x.
+- `models.js`: `model(key)`, every food, guard and visitor, and `antModel`, from the library. Models stand on y = 0, are about one unit across and face +x.
 - `world.js`: everything 3D (`World`), the camera, and `pick()` for what lies under a pointer. Reads the state and never changes it.
 - `sound.js`: synthesised effects.
 - `main.js`: input, panels, dialogs, saving, time away, main loop.
@@ -49,6 +49,8 @@ When the game was built, the same active player needed 23.5 hours without ever s
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `numbers.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. It keeps a loop of its own, `frame()`, because it makes up for frames that were missed.
 
+Its models are in the library, `shared/assets/`: `actors/ants`, `food/crumbs`, `nature/ant-hill`, with the kit `every-crumb`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
+
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
 
@@ -71,7 +73,7 @@ From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js
 ## Watch out for
 
 - `index.html` names every three.js class it imports, twice, so that publishing leaves out the rest. **A new class must be added to both lists.** This keeps the published file at 679 KB, against about 815 KB for Crabwise and Clearfell.
-- `LOOKS` in `world.js` matches `PLACES` by position. A new food needs entries in `MODELS` and `FOOD_COLORS`; a new guard needs one in `MODELS`.
+- `LOOKS` in `world.js` matches `PLACES` by position. A new food needs a model `crumb-<key>` in the library and an entry in `FOOD_COLORS`; a new guard needs such a model.
 - The last place is a sphere cut open at `FRONT`. Use `height()` and `normal()` rather than assuming flat ground.
 - Founding party and Inherited nest take effect as soon as they are bought (`learn()`), not with the next queen.
 - `World` draws at most `MAX_ANTS` ants however big the colony is, and fewer when frames are slow (`world.quality`).

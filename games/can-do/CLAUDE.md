@@ -10,12 +10,14 @@ Built in December 2026 on request, for the owner's children: full screen in a br
 
 - `sim.js`: walking, working, the press, the shop, helpers, finds, golden cans, checking saves. No page, drawing or sound. Everything to balance is in the tables at the top or the getters of `Sim`.
 - `materials.js`: what things are made of (worn paint, steel, rust, timber, zinc, gravel), the sky, and the noise they are all worked out from.
-- `models.js`: everything in the yard, and `CanField`, which draws many cans at once. `HELPER_SPOTS` says where helpers stand.
+- `models.js`: the heap's pictures, `HELPER_SPOTS`, which says where helpers stand, and the models the game takes from the library.
 - `world.js`: `World` draws a `Sim` and never changes it, except for turning the player to the machine at the end. `pictures()` makes the shop's pictures from the same models.
 - `sound.js`: the sounds. `main.js`: fingers, mouse, keys, dialogs, saving, loop. `style.css`: layout.
 - `tools/balance.mjs`: the check.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `players.js`, `messages.js`, `numbers.js`, `textures.js`, `scene.js`, `portraits.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Library: three.js. A new three.js class must be named in both lists in `index.html`.
+
+Its models are in the library, `shared/assets/`: `actors/can-helpers`, `scenery/scrapyard`, `things/can-finds`, `things/can-presses`, `things/scrapyard`, `vehicles/can-carriers`, with the kit `can-do`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals. `sim.step()` pushes to `sim.events`, and `happen()` in `main.js` turns them into pictures and sound.
 

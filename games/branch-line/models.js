@@ -1,21 +1,15 @@
+// Which models of the shared library Branch Line uses. They live in shared/assets/: change or add them there.
+const { SIGNS, LUMP, GABLE } = Assets.kit('branch-line');
+const hall = Assets.maker('branch-station');
+const engineModel = Assets.maker('branch-engine');
+const wagonModel = Assets.maker('branch-wagon');
+
 // Branch Line: the land, track, stations, signals and trains, built from simple shapes. Uses shared/scene.js and random.js.
 // The map's x is x here and its y is z. One map unit is one unit.
 
-const SIGNS = {
-  ring: { color: '#30343b', path: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8z' },
-  disc: { color: '#d8352a', path: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z' },
-  square: { color: '#1d5fc9', path: 'M4 4h16v16H4z' },
-  peak: { color: '#e8a200', path: 'M12 2.5L22 20.5H2z' },
-  gem: { color: '#8b3fb3', path: 'M12 1.5L22.5 12L12 22.5L1.5 12z' },
-  star: { color: '#0c8f7d', path: 'M12 1.6l3.1 6.9 7.5.8-5.6 5 1.6 7.4L12 17.9l-6.6 3.8L7 14.3l-5.6-5 7.5-.8z' },
-};
 const signSvg = sign => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="${SIGNS[sign].color}" d="${SIGNS[sign].path}"/></svg>`;
-const tint = sign => new THREE.Color(SIGNS[sign].color).getHex();
 
-const LUMP = new THREE.SphereGeometry(1, 8, 5);
 const FIR = new THREE.ConeGeometry(1, 1, 6);
-// A roof: its ridge along x, half a unit below its middle to one above, and 1.73 wide.
-const GABLE = new THREE.CylinderGeometry(1, 1, 1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
 const PLATE = new THREE.CylinderGeometry(1, 1, 1, 40);
 const COLORED = new THREE.MeshLambertMaterial({ vertexColors: true });
 
@@ -115,33 +109,6 @@ function landShape(line) {
   return mergeGeometries(parts);
 }
 
-// A station hall, or a tunnel, with the track leading out of it.
-function hall(n) {
-  const { sign, hall: kind } = n.place, angle = Math.atan2(n.dy, n.dx), parts = [];
-  const place = (shape, color, [out, up, side], size) => {
-    parts.push(part(shape, color, [n.x + n.dx * out - n.dy * side, up, n.y + n.dy * out + n.dx * side], size, [0, -angle, 0]));
-  };
-  if (kind === 'tunnel') {
-    const { ground, field } = n.look;
-    place(LUMP, field[1], [-2.2, -0.1, 0], [2.9, 2.3, 2.6]);
-    place(LUMP, ground, [-3.2, -0.1, 1.8], [3, 1.7, 2.2]);
-    place(BOX, 0x9a8f86, [0.1, 0.62, 0], [0.5, 1.5, 1.9]);
-    place(BOX, 0xb8ada3, [0.1, 1.42, 0], [0.62, 0.18, 2.1]);
-    place(BOX, 0x1c1b22, [0.2, 0.5, 0], [0.42, 1, 1]);
-    return parts;
-  }
-  const color = tint(sign), side = n.dx > 0.5 || n.dy < -0.5 ? -1 : 1; // the platform
-  place(BOX, 0xf4ead6, [-0.85, 0.5, 0.72], [2.7, 1, 0.16]);
-  place(BOX, 0xf4ead6, [-0.85, 0.5, -0.72], [2.7, 1, 0.16]);
-  place(GABLE, color, [-0.85, 1.22, 0], [2.9, 0.44, 1.12]);
-  place(BOX, 0xffffff, [-0.85, 1.66, 0], [2.94, 0.08, 0.16]);
-  place(BOX, 0x1c1b22, [-2.1, 0.5, 0], [0.1, 1, 1.3]);
-  place(BOX, 0xd8cdb8, [1.2, 0.1, 0.95 * side], [2.6, 0.2, 0.6]);
-  place(BOX, 0xffffff, [1.2, 0.205, 0.7 * side], [2.6, 0.02, 0.07]);
-  for (const out of [0.7, 1.7]) place(LUMP, [0xd8352a, 0x1d5fc9, 0x30343b, 0xe8a200][(n.x + out * 10 | 0) % 4], [out, 0.42, 1.02 * side], [0.1, 0.24, 0.1]);
-  return parts;
-}
-
 // ---------------------------------------------------------------- what the player works
 
 // Which way points lie: a yellow arrow along each way on, of which one shows.
@@ -191,30 +158,3 @@ function signalModel(line, s) {
 // ---------------------------------------------------------------- trains
 
 const SPACE = 0.95; // from one wagon to the next
-function engineModel(engine, kind) {
-  const g = new THREE.Group(), body = paint(engine.body), trim = paint(engine.trim), dark = paint(0x23252b);
-  put(g, BOX, dark, [0, 0.24, 0], [1, 0.16, 0.46]);
-  put(g, ROD, body, [0.14, 0.52, 0], [0.24, 0.72, 0.24], [0, 0, Math.PI / 2]);
-  put(g, ROD, trim, [0.5, 0.52, 0], [0.25, 0.06, 0.25], [0, 0, Math.PI / 2]);
-  put(g, BOX, body, [-0.32, 0.6, 0], [0.36, 0.56, 0.54]);
-  put(g, BOX, trim, [-0.32, 0.92, 0], [0.48, 0.07, 0.64]);
-  put(g, ROD, dark, [0.36, 0.85, 0], [0.08, 0.32, 0.08]);
-  put(g, ROD, trim, [0.36, 1.0, 0], [0.11, 0.07, 0.11]);
-  put(g, BALL, trim, [0.06, 0.76, 0], [0.11]);
-  if (kind === 'express') put(g, BOX, paint(0xffffff), [0.55, 0.3, 0], [0.12, 0.14, 0.56]);
-  return g;
-}
-function wagonModel(sign, kind) {
-  const g = new THREE.Group(), body = paint(tint(sign));
-  put(g, BOX, paint(0x23252b), [0, 0.22, 0], [0.8, 0.12, 0.42]);
-  if (kind === 'goods') {
-    put(g, BOX, body, [0, 0.42, 0], [0.82, 0.32, 0.54]);
-    put(g, LUMP, paint(0x59616e, { flat: true }), [0, 0.56, 0], [0.36, 0.2, 0.23]);
-  } else {
-    put(g, BOX, body, [0, 0.48, 0], [0.84, 0.44, 0.52]);
-    put(g, BOX, paint(0xfff3c4), [0, 0.55, 0], [0.62, 0.15, 0.54]);
-    put(g, BOX, body, [0, 0.74, 0], [0.88, 0.09, 0.56]);
-    put(g, BOX, paint(0xffffff), [0, 0.8, 0], kind === 'express' ? [0.9, 0.04, 0.14] : [0.3, 0.05, 0.2]);
-  }
-  return g;
-}

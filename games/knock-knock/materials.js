@@ -1,41 +1,5 @@
 // What things are made of. Every picture is worked out here, none is loaded.
 
-const css = (hex, light = 1) => `rgb(${[16, 8, 0].map(s => Math.round(clamp((hex >> s & 255) * light, 0, 255))).join()})`;
-
-// Noise that repeats without seams, from 0 to 1, 256 by 256.
-const GRAIN = 256, { cloudy } = grainOf(GRAIN);
-const FINE = cloudy(32, 32, 3, 11), BROAD = cloudy(4, 4, 5, 12), STREAKS = cloudy(2, 64, 3, 13);
-
-const picture = (w, h, draw, repeat) => canvasTexture(w, h, draw, { repeat });
-// Noise as a stamp, to lay over a drawing: dark where the noise is low.
-const stamps = new Map();
-function stamp(noise, strength) {
-  const key = `${noise === FINE ? 0 : noise === BROAD ? 1 : 2},${strength}`;
-  if (stamps.has(key)) return stamps.get(key);
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = GRAIN;
-  const c = canvas.getContext('2d'), image = c.createImageData(GRAIN, GRAIN);
-  noise.forEach((v, i) => { const light = v > 0.5; image.data.set([light ? 255 : 0, light ? 250 : 0, light ? 240 : 0, Math.abs(v - 0.5) * 2 * strength * 255], i * 4); });
-  c.putImageData(image, 0, 0);
-  stamps.set(key, canvas);
-  return canvas;
-}
-function weather(c, w, h, noise, strength, size = 256) {
-  const s = stamp(noise, strength);
-  for (let y = 0; y < h; y += size) for (let x = 0; x < w; x += size) c.drawImage(s, x, y, size, size);
-}
-// A block with a light edge above and a dark one below, as if lit from the top left.
-function block(c, x, y, w, h, color, edge = 3, light = 0.25) {
-  c.fillStyle = color;
-  c.fillRect(x, y, w, h);
-  c.fillStyle = `rgba(255,255,255,${light})`;
-  c.fillRect(x, y, w, edge);
-  c.fillRect(x, y, edge, h);
-  c.fillStyle = `rgba(0,0,0,${light * 1.3})`;
-  c.fillRect(x, y + h - edge, w, edge);
-  c.fillRect(x + w - edge, y, edge, h);
-}
-
 // ---- the walls, as they look from the front. 1020 by 612: 34 pixels to a block. ----
 const B = 34;
 const FRONTS = {
@@ -267,21 +231,6 @@ function wallPaint(id) {
   m.customProgramCacheKey = () => 'wall';
   return m;
 }
-
-// ---- rooms and things ----
-// Any plain thing: paint, cloth, plastic, metal.
-const stuff = (color, rough = 0.7, metal = 0, glow = 0) => keep(`stuff${[color, rough, metal, glow]}`, () => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, emissive: glow ? color : 0, emissiveIntensity: glow }));
-const glassy = (color, opacity = 0.45) => keep(`glass${color},${opacity}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.1, transparent: true, opacity }));
-const timber = (color = 0x8a5f3a) => keep(`wood${color}`, () => new THREE.MeshStandardMaterial({ color, roughness: 0.75, map: keep('grainwood', () => picture(256, 256, c => { c.fillStyle = '#d8d0c8'; c.fillRect(0, 0, 256, 256); weather(c, 256, 256, STREAKS, 0.6); }, [1, 1])) }));
-// Surfaces of a room: [how it is drawn, colour, second colour].
-const SURFACES = {
-  plain: (c, a) => { c.fillStyle = css(a); c.fillRect(0, 0, 512, 512); weather(c, 512, 512, BROAD, 0.22, 512); weather(c, 512, 512, FINE, 0.12); },
-  tiles: (c, a, b) => { c.fillStyle = css(a, 0.7); c.fillRect(0, 0, 512, 512); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) block(c, i * 64 + 2, j * 64 + 2, 60, 60, css((i + j) % 2 ? a : b, 0.95 + (i * 5 + j * 3) % 4 * 0.03), 2, 0.18); weather(c, 512, 512, BROAD, 0.12, 512); },
-  bricks: (c, a, b) => { c.fillStyle = css(b); c.fillRect(0, 0, 512, 512); for (let j = 0; j < 16; j++) for (let i = -1; i < 8; i++) block(c, i * 64 + (j % 2) * 32 + 2, j * 32 + 2, 60, 28, css(a, 0.85 + ((i * 7 + j * 5) % 6) * 0.05), 2, 0.14); weather(c, 512, 512, FINE, 0.3); },
-  planks: (c, a) => { for (let j = 0; j < 8; j++) { c.fillStyle = css(a, 0.86 + (j * 5 % 4) * 0.07); c.fillRect(0, j * 64, 512, 64); } weather(c, 512, 512, STREAKS, 0.4); c.fillStyle = 'rgba(20,10,4,.6)'; for (let j = 0; j < 8; j++) { c.fillRect(0, j * 64, 512, 3); c.fillRect((j * 197) % 512, j * 64, 3, 64); } },
-  stripes: (c, a, b) => { for (let i = 0; i < 8; i++) { c.fillStyle = css(i % 2 ? a : b); c.fillRect(i * 64, 0, 64, 512); } weather(c, 512, 512, FINE, 0.1); weather(c, 512, 512, BROAD, 0.1, 512); },
-};
-const surface = ([how, a, b], rough, u, v) => new THREE.MeshStandardMaterial({ roughness: rough, map: picture(512, 512, c => SURFACES[how](c, a, b), [u, v]) });
 
 // Light from all round, and what metal mirrors: a bright ceiling, darker below, with a few lamps.
 const around = () => keep('around', () => {

@@ -425,7 +425,7 @@ class World {
   setHole() {
     if (!this.hole) {
       this.hole = new THREE.Group();
-      this.hole.add(new THREE.Mesh(mergeGeometries([part(new THREE.TorusGeometry(0.75, 0.32, 6, 16).rotateX(Math.PI / 2).scale(1.15, 0.8, 1), '#dcbb7c', 0, 0.02, 0), ...each(9, (i, a) => S(0.13, '#c9a261', Math.cos(a) * 1.25, 0.04, Math.sin(a) * 1.05, 1, 1, 1, 0)), C(0.72, 0.72, 0.02, 14, '#3a2418', 0, 0.08)]), this.solid));
+      this.hole.add(new THREE.Mesh(Assets.make('ant-hole'), this.solid));
       this.scene.add(this.hole);
     }
     this.hole.position.set(HOLE.x, this.height(HOLE.x, HOLE.z), HOLE.z);

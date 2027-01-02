@@ -7,7 +7,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 ## Files
 
 - `sim.js`: rules, puzzle maker and solver, no drawing or browser features. `shine()` follows the light, `solve()` finds every answer, `makeTown(id)` makes a puzzle, `Game` is one being played.
-- `models.js`: houses, lanterns, mirrors, prisms and cats, all simple shapes.
+- `models.js`: the houses, lanterns, mirrors, prisms and cats that the game takes from the library.
 - `world.js`: everything 3D (`World`): the town, the light spreading, dusk and night, the camera, and which square is under a pointer. Never changes the game.
 - `sound.js`: synthesised effects.
 - `main.js`: input, the tray, title, almanac, sharing, saving, main loop.
@@ -57,6 +57,8 @@ The slowest puzzle took under half a second to make. The page makes it in slices
 ## Controls
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `actors/rooftop-cats`, `buildings/night-town`, `things/night-town`, with the kit `lamplighter`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

@@ -49,6 +49,8 @@ Two things were tuned on purpose. Crew growth is held back by gate charging, bec
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
 
+Its models are in the library, `shared/assets/`: `actors/harbour-crew`, `actors/shore-creatures`, `scenery/causeway`, with the kit `crabwise`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
+
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.
 

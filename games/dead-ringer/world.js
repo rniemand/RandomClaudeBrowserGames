@@ -48,16 +48,6 @@ class World {
     this.sweep = new THREE.RingGeometry(0.35, 1, 24, 1, -1.1, 2.2).rotateX(-Math.PI / 2);
     this.shaft = new THREE.CylinderGeometry(0.07, 0.07, 1, 8, 1, true);
     this.makeBits();
-    this.shotLooks = {
-      arrow: [[part(BOX, WOOD, [0, 0, 0], [0.025, 0.025, 0.5]), part(SPIKE, 0xd8d2c4, [0, 0, 0.28], [0.04, 0.1, 0.04], [Math.PI / 2, 0, 0]), part(BOX, 0xf1ead8, [0, 0, -0.22], [0.09, 0.02, 0.1])], []],
-      spark: [[], [part(GEM, 0xd8ccff, [0, 0, 0], [0.12]), part(GEM, 0x8f7aff, [0, 0, -0.13], [0.08])]],
-      fire: [[], [part(GEM, 0xffc34d, [0, 0, 0.03], [0.16]), part(GEM, 0xff7a1e, [0, 0, -0.12], [0.15]), part(GEM, 0xc43a14, [0, 0, -0.27], [0.1])]],
-      bone: [[part(ROD, BONE, [0, 0, 0], [0.035, 0.32, 0.035], [Math.PI / 2, 0, 0]), part(BALL, BONE, [0, 0, 0.17], [0.07]), part(BALL, BONE, [0, 0, -0.17], [0.07])], []],
-      poison: [[], [part(BALL, 0x9be04a, [0, 0, 0], [0.15]), part(BALL, 0xd8ff8a, [0.04, 0.05, 0.04], [0.06])]],
-      cold: [[], [part(GEM, 0xd8f6ff, [0, 0, 0.02], [0.08, 0.08, 0.24]), part(GEM, 0x8fd8ff, [0, 0, -0.1], [0.1, 0.1, 0.16])]],
-      ink: [[], [part(BALL, 0x9a6aff, [0, 0, 0], [0.15]), part(BALL, 0x4a2a8a, [0, 0.03, -0.13], [0.1]), part(BALL, 0xe0ccff, [0.05, 0.06, 0.05], [0.045])]],
-      storm: [[], [part(GEM, 0xb9a8ff, [0, 0, 0], [0.17]), part(HOOP, 0xffe9a0, [0, 0, 0], [0.22])]],
-    };
   }
   // Makes a material that is dark where the hero has not looked. `cut` opens walls that hide the hero.
   veil(material, cut = false) {
@@ -226,7 +216,7 @@ class World {
     this.own.push(tree);
     this.crowd(tree, MATTER.plain, spots, ([x, y], o) => { o.position.set(x, 0, y); o.scale.setScalar(0.9 + chance.fraction() * 0.8); return this.tint.setHex(0xffffff); }, true);
     // What is left of the chapel, round the hole.
-    const ruin = mergedMesh([part(BOX, 0x6d6a76, [-3.4, 0.8, -1.6], [0.5, 1.6, 0.5]), part(BOX, 0x7d7a86, [-3.4, 0.5, 0.2], [0.45, 1, 3]), part(BOX, 0x6d6a76, [3.4, 1.2, -1.6], [0.5, 2.4, 0.5]), part(BOX, 0x7d7a86, [3.4, 0.35, 0.1], [0.45, 0.7, 2.8]), part(BOX, 0x7d7a86, [-1.6, 0.6, -1.8], [3, 1.2, 0.45]), part(BOX, 0x75727e, [2, 1, -1.8], [2.4, 2, 0.45]), part(BOX, 0x7d7a86, [0.4, 0.3, -1.8], [1.2, 0.6, 0.45])]);
+    const ruin = Assets.make('village-chapel-ruin');
     ruin.position.set(15, 0, 6);
     this.place.add(ruin);
   }
@@ -495,9 +485,9 @@ class World {
     if (rig.skins[0].material !== m) rig.skins.forEach(s => { s.material = m; });
     // The ghostly axes, the storm and the way home.
     const n = me.axes?.n ?? 0;
-    this.ghosts ??= [0, 1].map(() => { const g = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }); put(g, BOX, glow, [0, 0, 0], [0.05, 0.05, 0.9]); put(g, BOX, glow, [0.2, 0, 0.3], [0.4, 0.04, 0.34]); this.scene.add(g); return g; });
+    this.ghosts ??= [0, 1].map(() => { const g = Assets.make('crypt-ghost-axe'); this.scene.add(g); return g; });
     this.ghosts.forEach((g, i) => { g.visible = i < n; if (i < n) { const a = me.axes.a + (i * TAU) / n; g.position.set(me.x + Math.cos(a) * me.axes.r, 0.6, me.y + Math.sin(a) * me.axes.r); g.rotation.y = -a * 3; } });
-    if (!this.cloud) { this.cloud = new THREE.Group(); const grey = paint(0x4a4666, { clear: 0.8 }); for (const p of [[0, 0, 0, 0.5], [0.45, -0.05, 0.1, 0.36], [-0.42, -0.04, 0.05, 0.38], [0.1, 0.05, -0.35, 0.36]]) put(this.cloud, BALL, grey, p, [p[3], p[3] * 0.55, p[3]]); this.scene.add(this.cloud); }
+    if (!this.cloud) { this.cloud = Assets.make('crypt-storm-cloud'); this.scene.add(this.cloud); }
     this.cloud.visible = !!me.storm;
     this.cloud.position.set(me.x, 2.5 + Math.sin(t * 2) * 0.08, me.y);
     if (me.recall > 0 && Math.random() < dt * 60) this.burst(me.x + Math.random() - 0.5, 0.1, me.y + Math.random() - 0.5, 0x9fd8ff, 1, { speed: 0.3, up: 3.5, fall: 0 });
@@ -517,7 +507,7 @@ class World {
     // Somebody who is being led to the stairs.
     this.keep(this.guests, sim.here.guest ? [sim.here.guest] : [], g => makeRig(`person ${g.id}`, PERSONS[g.id]));
     for (const [g, rig] of this.guests) { rig.root.position.set(g.x, 0, g.y); this.aim(rig, g.face, dt); this.stance(rig, { moved: g.moved, t, act: 0, dt }); }
-    this.keep(this.traps, sim.traps, () => mergedMesh([part(HOOP, IRON2, [0, 0.05, 0], [0.32, 0.32, 0.3], [Math.PI / 2, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => part(SPIKE, IRON, [Math.cos(i * 0.785) * 0.3, 0.12, Math.sin(i * 0.785) * 0.3], [0.04, 0.15, 0.04])), part(ROD, 0xb8433a, [0, 0.05, 0], [0.09, 0.04, 0.09])]));
+    this.keep(this.traps, sim.traps, Assets.maker('crypt-snare'));
     for (const [p, m2] of this.traps) m2.position.set(p.x, 0, p.y);
   }
   drawThings(sim, t) {
@@ -542,10 +532,10 @@ class World {
   }
   drawFlying(sim, dt, t) {
     this.keep(this.shots, sim.here.shots, b => {
-      const [plain, lit] = this.shotLooks[b.look] ?? this.shotLooks.bone;
-      if (!built.has(`shot ${b.look}`)) built.set(`shot ${b.look}`, { plain: plain.length ? THREE.mergeGeometries(plain) : null, lit: lit.length ? THREE.mergeGeometries(lit) : null });
-      const g = built.get(`shot ${b.look}`);
-      return new THREE.Mesh(g.plain ?? g.lit, g.plain ? MATTER.struck : MATTER.glow);
+      const look = ['arrow', 'spark', 'fire', 'poison', 'cold', 'ink', 'storm'].includes(b.look) ? b.look : 'bone';
+      if (!built.has(`shot ${look}`)) built.set(`shot ${look}`, Assets.make(`crypt-shot-${look}`));
+      const g = built.get(`shot ${look}`);
+      return new THREE.Mesh(g.plain ?? g.glow, g.plain ? MATTER.struck : MATTER.glow);
     });
     for (const [b, m] of this.shots) {
       m.position.set(b.x, 0.62, b.y);
@@ -563,9 +553,7 @@ class World {
       g.edge.position.y = 0.01;
       g.add(g.fill, g.edge);
       if (z.look === 'bramble') {
-        const n = Math.round(z.r * z.r * 5);
-        const list = Array.from({ length: n }, (_, i) => { const a = i * 2.4, d = Math.sqrt(i / n) * z.r * 0.95; return part(SPIKE, [0x4a7a2c, 0x5f8f35, 0x3b6326][i % 3], [Math.cos(a) * d, 0.18, Math.sin(a) * d], [0.06, 0.4 + (i % 4) * 0.09, 0.06], [Math.sin(i) * 0.5, 0, Math.cos(i * 1.7) * 0.5]); });
-        const shape = THREE.mergeGeometries(list);
+        const shape = Assets.make('crypt-brambles', z.r);
         g.thorns = new THREE.Mesh(shape, MATTER.plain);
         g.thorns.castShadow = true;
         g.own.push(shape);
@@ -587,12 +575,12 @@ class World {
       if (z.look === 'volley' && Math.random() < dt * 60) { const a = Math.random() * TAU, d = Math.random() * z.r; this.bolts.push({ x: z.x + Math.cos(a) * d - 0.6, y: z.y + Math.sin(a) * d - 0.3, h: 3.4, tx: z.x + Math.cos(a) * d, ty: z.y + Math.sin(a) * d, t: 0, arrow: true }); }
     }
     this.keep(this.drops, sim.here.drops, d => {
-      const g = d.item ? new THREE.Group() : d.gold ? mergedMesh([0, 1, 2, 3].map(i => part(ROD, GOLD, [Math.cos(i * 2) * 0.08, 0.03 + i * 0.02, Math.sin(i * 2) * 0.08], [0.08, 0.03, 0.08]))) : mergedMesh([], [part(BALL, 0xff4a4a, [0, 0.2, 0], [0.13]), part(BALL, 0xffb0a0, [0.04, 0.25, 0.04], [0.04])]);
+      const g = d.item ? new THREE.Group() : Assets.make(d.gold ? 'crypt-coins' : 'crypt-heart');
       if (d.item) {
         g.own = [];
         if (d.item.slot === 'weapon') { const m = heldWeapon(d.item); m.position.y = 0.42; m.rotation.x = 0.1; g.add(m); } else {
           const color = setOf(d.item) ? 0x4fb86c : [0x8a8580, 0x5d7fc9, 0xc9a93a, 0xe07a2a][d.item.rarity];
-          g.add(mergedMesh(d.item.slot === 'ring' || d.item.slot === 'neck' ? [part(HOOP, GOLD, [0, 0.09, 0], [0.1, 0.1, 0.12], [1.2, 0, 0]), part(GEM, color, [0, 0.17, 0.03], [0.05])] : [part(BOX, color, [0, 0.09, 0], [0.32, 0.16, 0.26]), part(BOX, WOOD2, [0, 0.12, 0], [0.34, 0.05, 0.1])]));
+          g.add(Assets.make(d.item.slot === 'ring' || d.item.slot === 'neck' ? 'crypt-loot-ring' : 'crypt-loot-box', color));
         }
         if (d.item.rarity > 1) {
           const m = new THREE.MeshBasicMaterial({ color: colorOf(d.item), transparent: true, opacity: d.item.rarity === 3 ? 0.5 : 0.25, depthWrite: false, blending: THREE.AdditiveBlending });

@@ -8,7 +8,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 
 - `valleys.js`: the eight valleys: track, signals, timetable, tips and colours. Its header explains the format.
 - `sim.js`: the track (`Line`), the timetable, a shift (`Shift`), stars, engines and saves. No drawing or browser features.
-- `models.js`: land, track, halls, signals and trains, all simple shapes, and the station signs (`SIGNS`).
+- `models.js`: the land, the track, points and signals, which follow the valley. Halls, trains and the station signs (`SIGNS`) come from the library.
 - `world.js`: everything 3D and the signs over it (`World`). Never changes the shift.
 - `sound.js`: synthesised effects.
 - `main.js`: input, menus, tips, saving, main loop.
@@ -17,6 +17,8 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/draw.mjs`: draws all the track plans as one page, for designing a layout.
 
 From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `buildings/branch-line-stations`, `vehicles/branch-line-trains`, with the kit `branch-line`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, so top-level names must not clash. A map is 28 by 15 units. `x` is right and `y` is down (`z` when drawn). On an upright screen the camera turns, so the map lies on its side.
 

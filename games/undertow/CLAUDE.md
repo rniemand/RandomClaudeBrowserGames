@@ -7,7 +7,7 @@ It came from `IDEAS.md`: something turn-based, to balance a collection full of i
 ## Files
 
 - `sim.js`: rules and balance, no drawing or browser features. `Game.s` is a whole dive as plain data. `describe()` gives the words for anything that can be chosen.
-- `models.js`: `buildBoat()` and `MONSTERS`, all simple shapes. `chain()` makes anything that bends.
+- `models.js`: `buildBoat()` and `buildMonster()`, from the library. `chain()` there makes anything that bends.
 - `world.js`: everything 3D (`World`): waters, scenery for each zone, bubbles, shots, and `project()` for placing HTML over the scene. Never changes the game.
 - `sound.js`: synthesised effects.
 - `main.js`: input, the panel, playing events back, saving, main loop.
@@ -57,6 +57,8 @@ The rules settle a whole turn at once and push `events`, each with a `now` copy 
 ## Controls
 
 From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`. Chance stays in `sim.js`, because where it has got to is part of the save.
+
+Its models are in the library, `shared/assets/`: `actors/deep-monsters`, `nature/sea-bed`, `vehicles/submarines`, with the kit `undertow`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

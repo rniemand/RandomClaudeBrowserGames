@@ -7,7 +7,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 ## Files
 
 - `sim.js`: rules, balance, road maker, the cart (`Run`), simulated drivers (`Driver`, `simulate`) and ghosts. No drawing or browser features.
-- `models.js`: cart, goat, houses and banners, all simple shapes.
+- `models.js`: the cart, goat, houses and banners that the game takes from the library.
 - `world.js`: everything 3D (`World`): the mountain round a road, dust, tyre marks, camera. Never changes the run.
 - `sound.js`: synthesised effects.
 - `main.js`: input, menus, lessons, saving, main loop.
@@ -59,7 +59,9 @@ The baker takes about 80 to 95 seconds on a weekly road. Two things were tuned o
 
 ## Controls
 
-From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+From `shared/` it uses `basics.js`, `random.js`, `save.js`, `sound.js`, `page.js`, `textures.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `buildings/hill-village`, `scenery/road-signs`, `vehicles/soapbox`, with the kit `switchback`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 - **Controller:** the map is at the end of `main.js`. See `CONTROLLER.md` in the root.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

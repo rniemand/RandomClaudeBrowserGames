@@ -1,9 +1,17 @@
+// Which models of the shared library High and Dry uses. They live in shared/assets/: change or add them there.
+const { TAU, STONE, ROOF, WOOD, LAMP, BLOB, TAPER, CONE, bit, join } = Assets.kit('high-and-dry');
+const PIECES = Assets.table('sea-', ['house1', 'house2', 'house3', 'house4', 'stall', 'hall', 'belfry', 'chapel', 'tree',
+  'cypress', 'blossom', 'bed', 'fountain', 'pavilion', 'ship', 'crane', 'store', 'library', 'study', 'observatory', 'dish',
+  'obelisk', 'arch', 'lamp', 'pennant', 'pillar', 'coral', 'wall']);
+const makeCitadel = Assets.maker('sea-citadel');
+const GREAT = Assets.table('wonder-', ['colossus', 'dome', 'organ', 'tree', 'wheel', 'beacon', 'spire', 'orrery', 'gate']);
+const makeTurtle = () => Assets.make('city-turtle', RIM, FLOOR);
+
 // The shape of the hill, and everything that stands on it. All simple shapes, merged and drawn as crowds.
 // The city is one long ramp that winds down from the top. A place on it is a `turn`: 0 at the top, 1 after once round.
 
 const STEP = 0.55; // how much lower each plot lies than the last
 const TOP = 0.9; // height of the summit; plot 0 lies at 0
-const TAU = Math.PI * 2;
 const TURNS = RINGS.length;
 
 const highOf = i => -STEP * i;
@@ -34,67 +42,6 @@ const spot = (turn, across) => {
 };
 
 // ---------------------------------------------------------------- shapes
-
-const STONE = 0xf3e6d0, STONE2 = 0xe2cdaa, ROOF = 0xe06a45, TEAL = 0x2f9c9a, GOLD = 0xf5b93d, LEAF = 0x6aa84a, LEAF2 = 0x3f8453, BLOSSOM = 0xf49ab0, WOOD = 0x8a5a3c, BLUE = 0x3b6fb5, LAMP = 0xffc977, WHITE = 0xfffaf0, BRONZE = 0x58a893, DARK = 0x4a3a4c;
-const BLOB = new THREE.IcosahedronGeometry(1, 1);
-const DRUM = new THREE.CylinderGeometry(1, 1, 1, 10);
-const TAPER = new THREE.CylinderGeometry(0.72, 1, 1, 8);
-const CONE = new THREE.ConeGeometry(1, 1, 8);
-const HIP = new THREE.ConeGeometry(0.7071, 1, 4, 1).rotateY(Math.PI / 4); // a roof, 1 wide
-const DOME = new THREE.SphereGeometry(1, 14, 6, 0, TAU, 0, Math.PI / 2);
-const HOOP = new THREE.TorusGeometry(1, 0.05, 5, 40);
-
-// Glow above 0 lights up at night. Below 0 it always shines.
-const bit = (shape, color, at, size, turn, glow = 0) => {
-  const g = part(shape, color, at, size, turn);
-  g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(glow), 1));
-  return g;
-};
-const join = bits => THREE.mergeGeometries(bits);
-
-const house = (floors, w, d, roof) => {
-  const h = 0.62 * floors;
-  const bits = [bit(BOX, STONE, [0, h / 2, 0], [w, h, d]), bit(HIP, roof, [0, h + 0.24, 0], [w * 1.16, 0.48, d * 1.16]), bit(BOX, WOOD, [w * 0.18, 0.18, d / 2], [0.17, 0.34, 0.04])];
-  for (let f = 0; f < floors; f++) {
-    for (const x of f ? [-0.24, 0.24] : [-0.22]) for (const s of [1, -1]) bits.push(bit(BOX, LAMP, [x * w, f * 0.62 + 0.38, (s * d) / 2], [0.15, 0.2, 0.05], undefined, 1.6));
-    for (const s of [1, -1]) bits.push(bit(BOX, LAMP, [(s * w) / 2, f * 0.62 + 0.38, 0], [0.05, 0.2, 0.15], undefined, 1.6));
-  }
-  return bits;
-};
-const window8 = (y, r, h = 0.3, w = 0.16, n = 8) => Array.from({ length: n }, (_, i) => bit(BOX, LAMP, [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r], [0.08, h, w], [0, (-i / n) * TAU, 0], 1.8));
-const column = (x, z, h, r = 0.09) => [bit(DRUM, WHITE, [x, h / 2, z], [r, h, r]), bit(BOX, STONE, [x, h, z], [r * 3, 0.07, r * 3])];
-
-// What the quarters are made of. Each is drawn once for every place it stands in.
-const PIECES = {
-  house1: () => join(house(1, 0.9, 0.8, ROOF)),
-  house2: () => join(house(2, 0.9, 0.85, ROOF)),
-  house3: () => join([...house(3, 0.95, 0.9, TEAL), bit(BOX, STONE2, [0.62, 0.5, 0], [0.5, 1, 0.6]), bit(HIP, ROOF, [0.62, 1.17, 0], [0.6, 0.36, 0.7])]),
-  house4: () => join([...house(4, 0.95, 0.95, TEAL), bit(DRUM, STONE, [0.5, 1.6, 0.4], [0.27, 3.2, 0.27]), bit(CONE, GOLD, [0.5, 3.5, 0.4], [0.36, 0.7, 0.36])]),
-  stall: () => join([...[-0.35, 0.35].flatMap(x => [-0.25, 0.25].map(z => bit(BOX, WOOD, [x, 0.3, z], [0.05, 0.6, 0.05]))), bit(HIP, 0xffffff, [0, 0.74, 0], [1, 0.34, 0.8]), bit(BOX, STONE2, [0, 0.15, 0], [0.7, 0.24, 0.45]), bit(BLOB, LAMP, [0, 0.5, 0.3], [0.07], undefined, 2.5)]),
-  hall: () => join([bit(BOX, STONE, [0, 0.55, 0], [2, 1.1, 1.3]), bit(HIP, ROOF, [0, 1.5, 0], [2.3, 0.85, 1.6]), bit(BOX, GOLD, [0, 2, 0], [0.12, 0.4, 0.12]), ...[-0.7, -0.23, 0.23, 0.7].flatMap(x => [1, -1].map(s => bit(BOX, LAMP, [x, 0.5, s * 0.65], [0.26, 0.6, 0.05], undefined, 1.6)))]),
-  belfry: () => join([bit(BOX, STONE, [0, 1.5, 0], [0.95, 3, 0.95]), bit(BOX, STONE2, [0, 3, 0], [1.15, 0.14, 1.15]), ...[-0.4, 0.4].flatMap(x => [-0.4, 0.4].map(z => bit(BOX, WHITE, [x, 3.5, z], [0.16, 0.9, 0.16]))), bit(CONE, GOLD, [0, 3.5, 0], [0.32, 0.62, 0.32], undefined, -0.25), bit(BOX, STONE2, [0, 4, 0], [1.15, 0.14, 1.15]), bit(HIP, TEAL, [0, 4.7, 0], [1.2, 1.3, 1.2]), bit(BALL, GOLD, [0, 5.4, 0], [0.1], undefined, -0.8), ...[0.9, 1.9].flatMap(y => [0, 1, 2, 3].map(i => bit(BOX, LAMP, [Math.sin((i * TAU) / 4) * 0.48, y, Math.cos((i * TAU) / 4) * 0.48], [i % 2 ? 0.05 : 0.2, 0.5, i % 2 ? 0.2 : 0.05], undefined, 1.7)))]),
-  chapel: () => join([bit(BOX, STONE, [0, 0.45, 0], [0.8, 0.9, 1.3]), bit(HIP, TEAL, [0, 1.2, 0], [1, 0.65, 1.5]), ...[1, -1].flatMap(s => [-0.35, 0.35].map(z => bit(BOX, LAMP, [s * 0.4, 0.5, z], [0.05, 0.45, 0.17], undefined, 1.7)))]),
-  tree: () => join([bit(DRUM, WOOD, [0, 0.2, 0], [0.07, 0.4, 0.07]), bit(BLOB, LEAF, [0, 0.72, 0], [0.42, 0.44, 0.42]), bit(BLOB, LEAF2, [0.2, 0.54, 0.14], [0.27])]),
-  cypress: () => join([bit(CONE, LEAF2, [0, 0.85, 0], [0.22, 1.7, 0.22]), bit(DRUM, WOOD, [0, 0.06, 0], [0.06, 0.12, 0.06])]),
-  blossom: () => join([bit(DRUM, WOOD, [0, 0.28, 0], [0.08, 0.56, 0.08], [0, 0, 0.1]), bit(BLOB, BLOSSOM, [0, 0.95, 0], [0.56, 0.44, 0.56]), bit(BLOB, 0xffc4cf, [-0.28, 0.76, 0.2], [0.32]), bit(BLOB, 0xffd9dc, [0.3, 1.05, -0.12], [0.3])]),
-  bed: () => join([bit(BOX, LEAF2, [0, 0.09, 0], [1, 0.18, 0.5]), ...[[-0.35, 0xff6f61], [-0.12, 0xffd15c], [0.12, 0xffffff], [0.35, 0xc77dff]].flatMap(([x, c]) => [bit(BLOB, c, [x, 0.22, 0.08], [0.11]), bit(BLOB, c, [x + 0.05, 0.22, -0.12], [0.09])])]),
-  fountain: () => join([bit(DRUM, STONE2, [0, 0.12, 0], [0.9, 0.24, 0.9]), bit(DRUM, 0x7fe0e6, [0, 0.22, 0], [0.78, 0.08, 0.78], undefined, 0.3), bit(DRUM, STONE, [0, 0.5, 0], [0.12, 0.9, 0.12]), bit(DRUM, WHITE, [0, 0.9, 0], [0.4, 0.08, 0.4]), bit(CONE, 0xcff6fa, [0, 1.15, 0], [0.14, 0.5, 0.14], undefined, -0.25), bit(CONE, 0xbdf0f5, [0, 0.55, 0], [0.42, 0.7, 0.42], undefined, 0.2)]),
-  pavilion: () => join([bit(DRUM, STONE2, [0, 0.08, 0], [1, 0.16, 1]), ...Array.from({ length: 8 }, (_, i) => column(Math.cos((i * TAU) / 8) * 0.8, Math.sin((i * TAU) / 8) * 0.8, 1.2, 0.06)).flat(), bit(DOME, TEAL, [0, 1.22, 0], [0.98, 0.72, 0.98]), bit(BALL, GOLD, [0, 2, 0], [0.1], undefined, -0.6), bit(BLOB, LAMP, [0, 0.8, 0], [0.13], undefined, 2.5)]),
-  ship: () => join([bit(BOX, WOOD, [0, 0.42, 0], [0.62, 0.4, 1.5]), bit(CONE, WOOD, [0, 0.42, 1.05], [0.31, 0.62, 0.21], [Math.PI / 2, 0, 0]), bit(BOX, ROOF, [0, 0.64, 0], [0.68, 0.07, 1.55]), bit(BOX, WOOD, [0, 1.6, 0], [0.06, 2.1, 0.06]), bit(BOX, WHITE, [0, 1.75, 0.08], [1.25, 1.1, 0.05], [0.12, 0, 0]), bit(BOX, ROOF, [0, 1.75, 0.12], [0.3, 1.12, 0.05], [0.12, 0, 0]), bit(BLOB, LAMP, [0, 0.95, -0.66], [0.08], undefined, 2.5)]),
-  crane: () => join([bit(BOX, STONE2, [0, 0.5, 0], [0.8, 1, 0.8]), bit(BOX, WOOD, [0, 1.8, 0], [0.16, 2, 0.16]), bit(BOX, WOOD, [0, 2.7, 0.6], [0.12, 0.12, 2.2], [-0.28, 0, 0]), bit(BOX, DARK, [0, 2.2, 1.6], [0.03, 1.5, 0.03]), bit(BOX, GOLD, [0, 1.4, 1.6], [0.34, 0.3, 0.34])]),
-  store: () => join([bit(BOX, 0xd9a87c, [0, 0.45, 0], [1.1, 0.9, 1.4]), bit(HIP, BLUE, [0, 1.17, 0], [1.3, 0.55, 1.6]), bit(BOX, LAMP, [0, 0.35, 0.7], [0.45, 0.55, 0.05], undefined, 1.4)]),
-  library: () => join([bit(BOX, STONE2, [0, 0.12, 0], [2.7, 0.24, 2]), bit(BOX, STONE, [0, 0.95, 0], [1.9, 1.45, 1.2]), ...[-1.1, -0.66, -0.22, 0.22, 0.66, 1.1].flatMap(x => [0.82, -0.82].flatMap(z => column(x, z, 1.6).map(g => g.translate(0, 0.2, 0)))), bit(BOX, WHITE, [0, 1.9, 0], [2.7, 0.2, 2]), bit(DRUM, STONE, [0, 2.25, 0], [0.72, 0.5, 0.72]), ...window8(2.25, 0.72, 0.26, 0.14), bit(DOME, BLUE, [0, 2.5, 0], [0.78, 0.76, 0.78]), bit(BALL, GOLD, [0, 3.35, 0], [0.13], undefined, -0.7), bit(BOX, LAMP, [0, 0.8, 0.61], [0.4, 0.95, 0.05], undefined, 1.8), bit(BOX, LAMP, [0, 0.8, -0.61], [0.4, 0.95, 0.05], undefined, 1.8)]),
-  study: () => join([bit(BOX, STONE, [0, 0.65, 0], [0.9, 1.3, 0.9]), bit(DOME, BLUE, [0, 1.3, 0], [0.5, 0.5, 0.5]), ...[0, 1, 2, 3].map(i => bit(BOX, LAMP, [Math.sin((i * TAU) / 4) * 0.45, 0.7, Math.cos((i * TAU) / 4) * 0.45], [i % 2 ? 0.05 : 0.24, 0.6, i % 2 ? 0.24 : 0.05], undefined, 1.7))]),
-  observatory: () => join([bit(DRUM, STONE, [0, 0.9, 0], [1.1, 1.8, 1.1]), ...window8(0.8, 1.1, 0.6), bit(DRUM, GOLD, [0, 1.85, 0], [1.2, 0.13, 1.2]), bit(DOME, 0x5a4a9c, [0, 1.9, 0], [1.08, 1.05, 1.08]), bit(BOX, 0xbfe6ff, [0, 2.45, 0.66], [0.3, 0.85, 0.2], [-0.72, 0, 0], -0.5), bit(DRUM, GOLD, [0, 2.75, 1], [0.13, 1.3, 0.13], [0.85, 0, 0])]),
-  dish: () => join([bit(BOX, STONE, [0, 0.4, 0], [0.6, 0.8, 0.6]), bit(HOOP, GOLD, [0, 1.3, 0], [0.5, 0.5, 0.9]), bit(HOOP, GOLD, [0, 1.3, 0], [0.4, 0.4, 0.9], [Math.PI / 2, 0.4, 0]), bit(BALL, 0xbfe6ff, [0, 1.3, 0], [0.16], undefined, -0.7)]),
-  obelisk: () => join([bit(BOX, STONE2, [0, 0.15, 0], [0.9, 0.3, 0.9]), bit(TAPER, GOLD, [0, 1.7, 0], [0.26, 2.9, 0.26], undefined, -0.12), bit(CONE, 0xfff0b8, [0, 3.4, 0], [0.21, 0.55, 0.21], undefined, -1)]),
-  arch: () => join([bit(BOX, STONE, [-0.5, 0.75, 0.06], [0.2, 1.5, 0.2]), bit(BOX, STONE, [0.5, 0.75, 0.06], [0.2, 1.5, 0.2]), bit(BOX, STONE2, [0, 1.52, 0.08], [1.3, 0.16, 0.26]), bit(BOX, 0x8a5a44, [0, 0.7, 0.03], [0.8, 1.45, 0.06], undefined, 1.9)]),
-  lamp: () => join([bit(BOX, DARK, [0, 0.35, 0], [0.05, 0.7, 0.05]), bit(BLOB, LAMP, [0, 0.74, 0], [0.09], undefined, 3)]),
-  pennant: () => join([bit(BOX, WOOD, [0, 0.9, 0], [0.05, 1.8, 0.05]), bit(BOX, 0xffffff, [0.24, 1.5, 0], [0.46, 0.5, 0.03])]),
-  pillar: () => join([bit(DRUM, 0xb9b7a4, [0, 0.45, 0], [0.13, 0.9, 0.13], [0, 0, 0.12]), bit(DRUM, 0xa8a895, [0.5, 0.12, 0.2], [0.13, 0.8, 0.13], [0.2, 0.5, 1.5]), bit(BOX, 0xc4bfa8, [-0.4, 0.1, -0.2], [0.4, 0.25, 0.3], [0.2, 0.5, 0.1])]),
-  coral: () => join([bit(CONE, 0xff7f6b, [0, 0.35, 0], [0.12, 0.8, 0.12], [0, 0, 0.2]), bit(CONE, 0xff9d7a, [0.16, 0.28, 0.1], [0.1, 0.6, 0.1], [0.3, 0, -0.5]), bit(CONE, 0xf2607d, [-0.14, 0.25, -0.05], [0.1, 0.55, 0.1], [-0.2, 0, 0.6]), bit(BLOB, 0x8fd0a0, [0.35, 0.06, -0.2], [0.18, 0.12, 0.18])]),
-  wall: () => join([bit(BOX, 0xb0ab97, [0, 0.35, 0], [1.1, 0.7, 0.22]), bit(BOX, 0xa39f8c, [0.35, 0.8, 0], [0.4, 0.5, 0.22]), bit(BLOB, 0x6fa58a, [-0.3, 0.65, 0.1], [0.26, 0.12, 0.2])]),
-};
 
 // For each kind: what stands in the middle, what fills the rest of the plot, and how tightly.
 const HOUSES = ['house1', 'house2', 'house3', 'house4'];
@@ -290,92 +237,3 @@ function layArches() {
 }
 
 // ---------------------------------------------------------------- the citadel and the wonders
-
-// On the summit. It gets grander with every finished terrace, `stage` 0 to 6.
-function makeCitadel(stage) {
-  const h = 3.4 + stage * 2.5;
-  const r = 0.85 + stage * 0.09;
-  const bits = [];
-  const levels = 1 + stage;
-  for (let l = 0; l < levels; l++) {
-    const w = r * (1 - (l / levels) * 0.45);
-    const y = (h * l) / levels;
-    const tall = h / levels;
-    bits.push(bit(DRUM, l % 2 ? WHITE : STONE, [0, y + tall / 2, 0], [w, tall, w]), bit(DRUM, l % 2 ? TEAL : GOLD, [0, y + tall, 0], [w * 1.12, 0.12, w * 1.12]), ...window8(y + tall * 0.5, w, tall * 0.35, 0.17));
-  }
-  const top = r * 0.6;
-  bits.push(...Array.from({ length: 6 }, (_, i) => column(Math.cos((i * TAU) / 6) * top, Math.sin((i * TAU) / 6) * top, 0.9, 0.07).map(g => g.translate(0, h, 0))).flat());
-  bits.push(bit(BALL, 0xffdf9a, [0, h + 0.45, 0], [0.24 + stage * 0.03], undefined, -2.6), bit(CONE, GOLD, [0, h + 1.7 + stage * 0.12, 0], [top * 1.35, 1.6 + stage * 0.24, top * 1.35], undefined, -0.12));
-  for (let i = 0; i < stage; i++) {
-    const a = (i / 6) * TAU + 0.5;
-    const tall = h * (0.34 + 0.07 * ((i * 3) % 4));
-    const [x, z] = [Math.cos(a) * (r + 0.75), Math.sin(a) * (r + 0.75)];
-    bits.push(bit(DRUM, STONE, [x, tall / 2, z], [0.42, tall, 0.42]), bit(CONE, i % 2 ? TEAL : ROOF, [x, tall + 0.6, z], [0.56, 1.3, 0.56]), bit(BALL, GOLD, [x, tall + 1.3, z], [0.08], undefined, -1), bit(BOX, WHITE, [x * 0.62, tall * 0.72, z * 0.62], [1, 0.22, 0.2], [0, -a, 0]));
-    for (let y = 0.8; y < tall - 0.3; y += 1.1) bits.push(...window8(y, 0.41, 0.35, 0.12, 4).map(g => g.translate(x, 0, z)));
-  }
-  return join(bits);
-}
-
-// Each about 6 high and 3 wide. `spin` turns about the given axis, at `at`.
-const ring3 = (color, r, turn, thick = 1, glow = 0) => bit(HOOP, color, [0, 0, 0], [r, r, r * thick], turn, glow);
-const GREAT = {
-  colossus: () => ({
-    still: join([bit(BOX, STONE2, [0, 0.3, 0], [2, 0.6, 2]), bit(TAPER, BRONZE, [0, 1.9, 0], [0.8, 2.8, 0.62]), bit(TAPER, 0x4a9682, [0, 3.7, 0], [0.62, 1.2, 0.46], [Math.PI, 0, 0]), bit(DRUM, GOLD, [0, 3.1, 0], [0.62, 0.12, 0.5]), bit(BALL, BRONZE, [0, 4.75, 0], [0.38, 0.46, 0.4]), ...Array.from({ length: 7 }, (_, i) => bit(CONE, GOLD, [Math.cos((i / 6) * Math.PI) * 0.5, 4.95 + Math.sin((i / 6) * Math.PI) * 0.42, 0], [0.07, 0.4, 0.07], [0, 0, (i / 6) * Math.PI - Math.PI / 2], -0.3)), bit(DRUM, BRONZE, [0.82, 4.75, 0.1], [0.17, 1.9, 0.17], [0, 0, -0.22]), bit(DRUM, BRONZE, [-0.72, 3.45, 0.22], [0.17, 1.5, 0.17], [0.5, 0, -0.3]), bit(BOX, GOLD, [-0.78, 2.9, 0.6], [0.6, 0.8, 0.14], [0.2, 0.3, 0]), bit(DRUM, GOLD, [1.02, 5.7, 0.1], [0.27, 0.12, 0.27]), bit(BALL, 0xffd98a, [1.02, 6, 0.1], [0.3], undefined, -2.8)]),
-  }),
-  dome: () => ({
-    still: join([bit(DRUM, STONE2, [0, 0.2, 0], [1.9, 0.4, 1.9]), bit(DRUM, STONE, [0, 1.3, 0], [1.5, 2, 1.5]), ...Array.from({ length: 12 }, (_, i) => column(Math.cos((i * TAU) / 12) * 1.68, Math.sin((i * TAU) / 12) * 1.68, 1.9).map(g => g.translate(0, 0.35, 0))).flat(), ...window8(1.3, 1.5, 0.9, 0.3, 12), bit(DRUM, WHITE, [0, 2.35, 0], [1.85, 0.2, 1.85]), bit(DRUM, STONE, [0, 2.8, 0], [1.42, 0.8, 1.42]), bit(DOME, GOLD, [0, 3.2, 0], [1.52, 1.75, 1.52], undefined, -0.12), bit(DRUM, WHITE, [0, 5.1, 0], [0.3, 0.55, 0.3]), bit(CONE, GOLD, [0, 5.75, 0], [0.34, 0.8, 0.34], undefined, -0.4), ...[0, 1, 2, 3].flatMap(i => [bit(DRUM, STONE, [Math.cos((i + 0.5) * TAU / 4) * 1.95, 1.2, Math.sin((i + 0.5) * TAU / 4) * 1.95], [0.32, 2.4, 0.32]), bit(DOME, GOLD, [Math.cos((i + 0.5) * TAU / 4) * 1.95, 2.4, Math.sin((i + 0.5) * TAU / 4) * 1.95], [0.4, 0.5, 0.4], undefined, -0.12)])]),
-  }),
-  organ: () => ({
-    still: join([bit(BOX, STONE2, [0, 0.4, 0], [3, 0.8, 1.6]), ...Array.from({ length: 11 }, (_, i) => {
-      const h = 5.6 - Math.abs(i - 5) * 0.62 + (i % 2) * 0.35;
-      const [x, z] = [(i - 5) * 0.27, -Math.cos(((i - 5) / 5) * 1.3) * 0.35 + 0.2];
-      return [bit(DRUM, i % 2 ? 0xd9e6ee : 0xa9c9dc, [x, 0.8 + h / 2, z], [0.13, h, 0.13]), bit(CONE, GOLD, [x, 0.8 + h, z], [0.17, 0.3, 0.17], [Math.PI, 0, 0]), bit(BOX, 0x7fe0e6, [x, 1.35, z + 0.13], [0.12, 0.35, 0.05], undefined, -0.9)];
-    }).flat(), bit(BOX, GOLD, [0, 0.95, 0.55], [2.4, 0.18, 0.4]), bit(BOX, 0x7fe0e6, [0, 0.6, 0.82], [2.2, 0.6, 0.06], undefined, -0.5)]),
-  }),
-  tree: () => ({
-    still: join([bit(TAPER, WOOD, [0, 1.5, 0], [0.62, 3, 0.62]), ...[0, 1, 2, 3, 4].map(i => bit(TAPER, 0x7a4d35, [Math.cos(i * 1.256) * 0.7, 0.3, Math.sin(i * 1.256) * 0.7], [0.24, 1.5, 0.24], [Math.sin(i * 1.256) * 1, 0, -Math.cos(i * 1.256) * -1])), ...Array.from({ length: 11 }, (_, i) => {
-      const a = i * 2.4;
-      const r = i ? 0.75 + (i % 3) * 0.42 : 0;
-      return bit(BLOB, [0xf7a6b8, 0xffc9cf, 0xf28aa6, 0xffe1d8][i % 4], [Math.cos(a) * r, 4.4 + Math.sin(i * 1.7) * 0.7 + (i ? 0 : 1), Math.sin(a) * r], [1.05 - (i % 3) * 0.14], undefined, 0.35);
-    }), ...Array.from({ length: 9 }, (_, i) => bit(BLOB, LAMP, [Math.cos(i * 2.1) * (0.9 + (i % 3) * 0.4), 3.1 + (i % 4) * 0.22, Math.sin(i * 2.1) * (0.9 + (i % 3) * 0.4)], [0.09], undefined, -1.6))]),
-  }),
-  wheel: () => ({
-    still: join([...[-0.55, 0.55].flatMap(z => [bit(BOX, STONE, [0, 0.35, z * 1.3], [2.6, 0.7, 0.6]), bit(BOX, STONE, [-0.55, 1.7, z], [0.24, 3.4, 0.24], [0, 0, -0.3]), bit(BOX, STONE, [0.55, 1.7, z], [0.24, 3.4, 0.24], [0, 0, 0.3])]), bit(BOX, 0x7fe0e6, [0, 0.62, 0], [2.4, 0.2, 0.6], undefined, 0.4)]),
-    spin: join([ring3(GOLD, 2.5, [0, 0, 0], 2.2), ring3(WOOD, 2.2, [0, 0, 0], 3), bit(DRUM, GOLD, [0, 0, 0], [0.28, 1.35, 0.28], [Math.PI / 2, 0, 0]), ...Array.from({ length: 12 }, (_, i) => [bit(BOX, WOOD, [Math.cos((i * TAU) / 12) * 1.2, Math.sin((i * TAU) / 12) * 1.2, 0], [2.4, 0.09, 0.12], [0, 0, (i * TAU) / 12]), bit(BOX, i % 2 ? TEAL : ROOF, [Math.cos((i * TAU) / 12) * 2.5, Math.sin((i * TAU) / 12) * 2.5, 0], [0.42, 0.42, 0.7], [0, 0, (i * TAU) / 12])]).flat()]),
-    at: [0, 3.2, 0], axis: 'z', speed: 0.35,
-  }),
-  beacon: () => ({
-    still: join([bit(DRUM, STONE2, [0, 0.35, 0], [1.4, 0.7, 1.4]), ...[0, 1, 2, 3, 4].map(i => bit(DRUM, i % 2 ? ROOF : WHITE, [0, 1.15 + i * 0.95, 0], [0.86 - i * 0.09, 0.95, 0.86 - i * 0.09])), bit(DRUM, GOLD, [0, 5.5, 0], [0.75, 0.12, 0.75]), bit(BALL, 0xffe7ad, [0, 5.95, 0], [0.4], undefined, -3), bit(CONE, TEAL, [0, 6.7, 0], [0.62, 0.8, 0.62])]),
-    beam: true, at: [0, 5.95, 0], axis: 'y', speed: 0.4,
-  }),
-  spire: () => ({
-    still: join([bit(DRUM, STONE2, [0, 0.15, 0], [1.5, 0.3, 1.5]), ...[[0, 0, 6.6, 0.62, 0], [0.75, 0.1, 3.7, 0.42, -0.16], [-0.62, 0.42, 4.3, 0.42, 0.13], [0.1, -0.75, 3, 0.38, 0.05], [-0.4, -0.55, 2.2, 0.3, 0.24], [0.45, 0.7, 2.4, 0.3, -0.14]].map(([x, z, h, r, lean], i) => bit(new THREE.ConeGeometry(1, 1, 5), [0x9ff0f2, 0x6fd3ea, 0xb9c8ff][i % 3], [x, h / 2, z], [r, h, r], [0, i, lean], -0.55))]),
-  }),
-  orrery: () => ({
-    still: join([bit(DRUM, STONE2, [0, 0.25, 0], [1.4, 0.5, 1.4]), bit(TAPER, STONE, [0, 1.1, 0], [0.5, 1.4, 0.5]), bit(BALL, 0xffd273, [0, 3.7, 0], [0.62], undefined, -1.8)]),
-    spin: join([ring3(GOLD, 2.3, [0.5, 0, 0], 1.2), ring3(GOLD, 1.85, [1.4, 0.4, 0], 1.2), ring3(GOLD, 1.35, [2.2, 0.9, 0], 1.2), bit(BALL, 0x67b7e8, [2.3, 0, 0], [0.3], undefined, -0.4), bit(BALL, ROOF, [-1.85, 0, 0], [0.24], undefined, -0.4), bit(BALL, 0x9be08a, [0, 1.35, 0], [0.2], undefined, -0.4)]),
-    at: [0, 3.7, 0], axis: 'y', speed: 0.6,
-  }),
-  gate: () => ({
-    still: join([bit(BOX, STONE2, [0, 0.3, 0], [3, 0.6, 1.3]), bit(HOOP, WHITE, [0, 3.2, 0], [2.4, 2.4, 6]), bit(HOOP, STONE, [0, 3.2, 0], [2.62, 2.62, 4]), ...Array.from({ length: 9 }, (_, i) => bit(BALL, 0xbfe6ff, [Math.cos((i / 8) * Math.PI) * 2.5, 3.2 + Math.sin((i / 8) * Math.PI) * 2.5, 0], [0.17], undefined, -1.4)), bit(new THREE.CircleGeometry(1, 32), 0x8fd6ff, [0, 3.2, 0], [2.3], undefined, -0.55), bit(new THREE.CircleGeometry(1, 32), 0x8fd6ff, [0, 3.2, -0.01], [2.3], [0, Math.PI, 0], -0.55)]),
-  }),
-};
-
-// What it all stands on. The head looks along x. `flippers` and `head` move by themselves.
-const SKIN = 0x4f8f86, SKIN2 = 0x6db39f, SHELL = 0x6e6f58, BELLY = 0xd9cf9f;
-function makeTurtle() {
-  const plates = [];
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * TAU;
-    plates.push(bit(new THREE.CylinderGeometry(0.75, 1, 1, 6), i % 2 ? 0x7d8060 : SHELL, [Math.cos(a) * (RIM + 1), FLOOR - 1.6, Math.sin(a) * (RIM + 1)], [7.4, 4.2, 7.4], [0, -a, 0.42 * 0]));
-  }
-  const spots = Array.from({ length: 14 }, (_, i) => bit(BLOB, SKIN2, [16 + Math.cos(i * 2.4) * (3 + (i % 4) * 2), 7.6 - (i % 4) * 0.6, Math.sin(i * 2.4) * (3 + (i % 4) * 1.6)], [1.6, 0.7, 1.4]));
-  const flipper = (long, wide) => join([bit(BLOB, SKIN, [long * 0.5, 0, 0], [long * 0.62, 1.7, wide]), bit(BLOB, SKIN2, [long * 0.62, 0.8, 0], [long * 0.42, 1.3, wide * 0.6]), ...[0, 1, 2, 3, 4].map(i => bit(BLOB, SKIN2, [long * (0.25 + i * 0.16), 1.5, (i % 2 ? 1 : -1) * wide * 0.3], [1.3, 0.5, 1.1]))]);
-  return {
-    shell: join([bit(DRUM, SHELL, [0, FLOOR - 2.4, 0], [RIM + 1, 3, RIM + 1]), ...plates]),
-    head: join([bit(BLOB, SKIN, [-3, -3, 0], [15, 6.5, 7.5]), bit(new THREE.IcosahedronGeometry(1, 2), SKIN, [16, 1.2, 0], [12, 7.4, 9]), bit(new THREE.IcosahedronGeometry(1, 2), SKIN2, [23.5, -0.6, 0], [7, 4.8, 6.2]), bit(BLOB, BELLY, [18, -3.6, 0], [10, 3.4, 6.8]), ...spots, ...[1, -1].flatMap(s => [bit(BALL, DARK, [29, 1.6, s * 1.7], [0.5]), bit(BLOB, SKIN2, [20, 4.6, s * 6.3], [3.4, 2.5, 2]), bit(BLOB, LEAF2, [9, 7.4, s * 2.5], [2.6, 1, 2]), bit(BLOB, LEAF, [6, 7, -s * 4], [2, 1.2, 1.6])])]),
-    eye: join([bit(BALL, 0x2a1d2e, [0, 0, 0], [1.75, 1.75, 1.05]), bit(BALL, 0xffb84a, [0.1, 0, 0.22], [1.45, 1.45, 0.95], undefined, -0.9), bit(BALL, 0x1a1020, [0.2, 0, 0.6], [0.6, 1, 0.65]), bit(BALL, 0xffffff, [0.55, 0.55, 1.12], [0.26], undefined, -2)]),
-    front: flipper(40, 9),
-    back: flipper(20, 8),
-  };
-}

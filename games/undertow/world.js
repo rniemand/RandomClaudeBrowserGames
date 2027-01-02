@@ -79,8 +79,10 @@ class World {
     for (let i = 0; i < 26; i++) {
       const [x, z] = [-20 + ((i * 7.3) % 41), -5 - ((i * 3.7) % 15)];
       const tall = 5 + (i % 4);
-      const weed = chain(g, [x, -5.2, z], { joints: tall, radius: 0.16, length: 0.62, color: i % 3 ? 0x47743f : 0x7a7f35, turn: [Math.PI, 0, 0] });
-      this.sway.push(t => weed(t + i, 0.09, 0.9));
+      const weed = Assets.make('sea-weed', i % 3 ? 0x47743f : 0x7a7f35, tall);
+      weed.position.set(x, -5.2, z);
+      g.add(weed);
+      this.sway.push(t => weed.userData.sway(t + i, 0.09, 0.9));
     }
     for (let i = 0; i < 16; i++) put(g, LUMP, paint(i % 2 ? 0x6d7a66 : 0x81745c, { flat: true }), [-19 + i * 2.7, -5.1, -6 - ((i * 5.1) % 13)], [0.7 + (i % 3) * 0.5, 0.6 + (i % 4) * 0.4, 0.8], [i, i * 2, 0]);
     this.shafts = [];
@@ -97,14 +99,11 @@ class World {
       const y = -13 + ((i * 2.9) % 26);
       put(g, LUMP, paint([0x3a4e5c, 0x2f4250, 0x46596a][i % 3], { flat: true }), [-15 + ((i * 3.3) % 9) + y * -0.18, y, -11 - ((i * 1.7) % 7)], [2.2 + (i % 3) * 0.7, 1.5 + (i % 4) * 0.4, 1.8], [i, i * 1.7, i * 0.6]);
     }
-    for (let i = 0; i < 12; i++) put(g, new THREE.CylinderGeometry(0.4, 0.16, 1.1, 9, 1, true), paint(i % 2 ? 0xb8674e : 0xc0a04f, { flat: true }), [-9.5 + ((i * 2.3) % 5), -9 + ((i * 4.1) % 17), -7.5 - (i % 3)], [1], [0.2, 0, Math.sin(i) * 0.4]);
-    const ship = new THREE.Group();
+    for (let i = 0; i < 12; i++) g.add(pose(Assets.make('sea-sponge', i % 2 ? 0xb8674e : 0xc0a04f), [-9.5 + ((i * 2.3) % 5), -9 + ((i * 4.1) % 17), -7.5 - (i % 3)], [1], [0.2, 0, Math.sin(i) * 0.4]));
+    const ship = Assets.make('sunken-ship');
     ship.position.set(10.5, -4.6, -17);
     ship.rotation.set(0.1, -0.5, 0.35);
     g.add(ship);
-    const hull = paint(0x4b4038, { flat: true });
-    put(ship, new THREE.CapsuleGeometry(1.5, 7, 4, 8), hull, [0, 0, 0], [0.8, 1, 0.75], [0, 0, Math.PI / 2]);
-    for (const x of [-2.4, 0.4, 3]) { put(ship, ROD, hull, [x, 2.7, 0], [0.11, 4, 0.11]); put(ship, ROD, hull, [x, 3.4, 0], [0.07, 2.2, 0.07], [Math.PI / 2, 0, 0]); }
     return g;
   }
   trench() {
@@ -112,8 +111,8 @@ class World {
     this.vents = [];
     for (let i = 0; i < 13; i++) {
       const [x, z, h] = [-16 + i * 2.8, -8 - ((i * 4.3) % 9), 3 + ((i * 2.7) % 5)];
-      put(g, new THREE.CylinderGeometry(0.35, 1.0, h, 7), paint(0x2c3036, { flat: true }), [x, -5.4 + h / 2, z], [1], [0, i, Math.sin(i * 3) * 0.12]);
-      const glow = put(g, BALL, paint(i % 3 ? 0xff7a33 : 0xffb14a, { glow: 1.3 }), [x, -5.35 + h, z], [0.3, 0.12, 0.3]);
+      const { group, glow } = Assets.make('sea-vent', h, i % 3 ? 0xff7a33 : 0xffb14a);
+      g.add(pose(group, [x, -5.4, z], [1], [0, i, Math.sin(i * 3) * 0.12]));
       if (i % 2) this.vents.push(glow);
     }
     for (let i = 0; i < 22; i++) put(g, LUMP, paint(0x20262d, { flat: true }), [-22 + i * 2.1, -5.6, -5 - ((i * 3.1) % 12)], [1.6, 0.8 + (i % 3) * 0.5, 1.5], [i, i, 0]);
@@ -220,7 +219,7 @@ class World {
       const big = FOES[id].boss;
       const size = big ? 1.12 : foes.length === 3 ? 0.95 : 1.15;
       body.scale.setScalar(size);
-      const foe = { id, body, size, x: spots[i], y: big ? -0.1 : [0, 0.35, -0.3][i], z: 0, high: MONSTERS[id].height * size, coming: fresh ? 1 : 0, lunge: 0, flinch: 0, dead: hp > 0 ? 0 : 1, t: i * 2.3 };
+      const foe = { id, body, size, x: spots[i], y: big ? -0.1 : [0, 0.35, -0.3][i], z: 0, high: body.userData.height * size, coming: fresh ? 1 : 0, lunge: 0, flinch: 0, dead: hp > 0 ? 0 : 1, t: i * 2.3 };
       body.visible = hp > 0;
       this.scene.add(body);
       return foe;

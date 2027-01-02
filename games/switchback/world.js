@@ -80,8 +80,8 @@ class World {
       const tall = 260 + ((i * 53) % 170) + row * 130, wide = 330 + ((i * 37) % 150);
       const away = 900 + row * 230;
       const at = [Math.sin(a) * away, -270, Math.cos(a) * away];
-      put(g, CONE, this.farPaints[row], [at[0], at[1] + tall / 2, at[2]], [wide * 1.5, tall, wide], [0, i, 0]).castShadow = false;
-      if (row) put(g, CONE, snow, [at[0], at[1] + tall * 0.86 + 1, at[2]], [wide * 0.43, tall * 0.285, wide * 0.285], [0, i, 0]).castShadow = false;
+      place(g, CONE, this.farPaints[row], [at[0], at[1] + tall / 2, at[2]], [wide * 1.5, tall, wide], [0, i, 0]).castShadow = false;
+      if (row) place(g, CONE, snow, [at[0], at[1] + tall * 0.86 + 1, at[2]], [wide * 0.43, tall * 0.285, wide * 0.285], [0, i, 0]).castShadow = false;
     }
     this.scene.add(g);
     return g;
@@ -154,7 +154,7 @@ class World {
       chunks.get(key).push(item);
     }
     for (const part of chunks.values()) {
-      const mesh = new THREE.InstancedMesh(geometry, paint(0xffffff, flat), part.length);
+      const mesh = new THREE.InstancedMesh(geometry, matt(0xffffff, flat), part.length);
       part.forEach(([at, scale, color, turn = [0, 0, 0]], i) => {
         this.pose.position.set(...at);
         this.pose.scale.set(...scale);
@@ -321,8 +321,8 @@ class World {
         stones.push([[x, y + tall / 2 - 0.1, z], [0.55, tall + 0.2, long], [0xb9ad98, 0xa89c88, 0xc7bca8, 0x9d927f][upTo(4)], [0, -road.a[i], 0]]);
       }
     }
-    this.many(BOX, stones);
-    this.many(BOX, bales);
+    this.many(CUBE, stones);
+    this.many(CUBE, bales);
   }
   addLeaves(upTo) {
     const list = [];
@@ -340,31 +340,14 @@ class World {
   // Boards with arrows on the outside of tight bends, facing whoever is coming.
   addSigns() {
     const { road } = this;
-    this.arrows ??= [-1, 1].map(way => new THREE.MeshLambertMaterial({ map: this.picture(128, 128, (c, w, h) => {
-      c.fillStyle = '#c8322e';
-      c.fillRect(0, 0, w, h);
-      c.translate(w / 2, h / 2);
-      c.scale(way, 1);
-      c.strokeStyle = '#fff6e3';
-      c.lineWidth = 24;
-      c.lineJoin = 'miter';
-      c.beginPath();
-      c.moveTo(-22, -40);
-      c.lineTo(20, 0);
-      c.lineTo(-22, 40);
-      c.stroke();
-    }) }));
     for (const m of road.marks) {
       if (Math.abs(m.turn) < 450) continue;
       const way = Math.sign(m.turn), n = m.what === 'hairpin' ? 4 : 2;
       for (let k = 0; k < n; k++) {
         const i = Math.min(road.n - 1, Math.round((m.from + (m.to - m.from) * (0.12 + (k * 0.6) / n)) / GAP));
         const [x, y, z] = this.beside(i, -way * (road.wide[i] + VERGE.wide + 1));
-        const g = new THREE.Group();
+        const g = Assets.make('curve-sign', way < 0 ? -1 : 1);
         g.position.set(x, y, z);
-        const board = put(g, BOX, this.arrows[way < 0 ? 0 : 1], [0, 1.75, 0], [1.5, 1.5, 0.1]);
-        board.castShadow = true;
-        put(g, BOX, paint(0x6b4428), [0, 0.5, -0.1], [0.16, 2, 0.12]);
         // Turned towards the road a little before it.
         const [px, , pz] = this.beside(Math.max(0, i - 9), 0);
         g.rotation.y = Math.atan2(px - x, pz - z);
@@ -400,11 +383,11 @@ class World {
       cones.push([[x, y + 1.4 + tall * 0.3, z], [tall * 0.5, tall * 0.62, tall * 0.5], color, [0, upTo(6), 0]]);
       cones.push([[x, y + 1.4 + tall * 0.66, z], [tall * 0.34, tall * 0.56, tall * 0.34], color, [0, upTo(6), 0]]);
     }
-    this.many(ROD, trunks, { shadow: false });
+    this.many(POLE, trunks, { shadow: false });
     this.many(CONE, cones, { flat: true });
     this.many(LUMP, rocks, { flat: true });
-    this.many(BALL, wool);
-    this.many(BALL, faces, { shadow: false });
+    this.many(BEAD, wool);
+    this.many(BEAD, faces, { shadow: false });
     this.motesOf = look.name === 'evening' || look.name === 'morning';
   }
   addPlaces(upTo) {
@@ -446,13 +429,13 @@ class World {
       heads.push([[x, y + 1.45 * tall, z], [0.4, 0.44, 0.4], [0xf0c8a0, 0xc98f63, 0x8a5a3c, 0xf5d7b8][upTo(4)]]);
     }
     this.many(CONE, bodies);
-    this.many(BALL, heads);
+    this.many(BEAD, heads);
     // Bunting where the clock is read on the way down.
     const flags = [];
     for (const s of road.splits.slice(0, 3)) {
       const i = at(s), w = wide(i);
       const g = new THREE.Group();
-      for (const k of [-1, 1]) put(g, ROD, paint(0xf7f0e0), [k * w, 2, 0], [0.16, 6.4, 0.16]);
+      for (const k of [-1, 1]) place(g, POLE, matt(0xf7f0e0), [k * w, 2, 0], [0.16, 6.4, 0.16]);
       stand(g, i, 0);
       for (let n = 1; n < 16; n++) {
         const d = (n / 8 - 1) * w, [x, y, z] = this.beside(i, d);

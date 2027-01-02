@@ -218,76 +218,21 @@
   scene.add(sparks);
   for (let i = 0; i < SPARKS; i++) sparks.setColorAt(i, col.ink);
 
-  const comet = new THREE.Group();
+  const comet = Assets.make('poster-comet');
   comet.visible = false;
   scene.add(comet);
   {
-    const tail = new THREE.Mesh(
-      new THREE.ConeGeometry(0.42, 3.6, 14),
-      new THREE.MeshBasicMaterial({ color: '#f6ead2' }),
-    );
-    tail.rotation.z = Math.PI / 2;
-    tail.position.x = -1.8;
     const hit = new THREE.Mesh(
       new THREE.SphereGeometry(1.7, 8, 6),
       new THREE.MeshBasicMaterial({ visible: false }),
     );
     hit.userData.comet = true;
-    comet.add(
-      new THREE.Mesh(
-        new THREE.SphereGeometry(0.46, 20, 14),
-        new THREE.MeshBasicMaterial({ color: '#ff5d8f' }),
-      ),
-      tail,
-      hit,
-    );
+    comet.add(hit);
   }
   let cometT = -1;
 
-  const G = {
-    ball: (r = 1) => new THREE.SphereGeometry(r, 28, 18),
-    ring: (r, t) => new THREE.TorusGeometry(r, t, 8, 40),
-    rock: d => new THREE.IcosahedronGeometry(1.05, d),
-    box: (x, y, z) => new THREE.BoxGeometry(x, y, z),
-    cone: (r, h, n) => new THREE.ConeGeometry(r, h, n),
-    can: (r, h) => new THREE.CylinderGeometry(r, r, h, 28),
-  };
-  // Each world: [geometry, x, y, z, tilt x, tilt z][]
-  const BODY = {
-    ember: () => [[G.rock(0)]],
-    hermit: () => [[G.ball(0.7)], [G.ring(1.25, 0.07), 0, 0, 0, 0.3]],
-    twin: () => [
-      [G.ball(0.72), -0.7],
-      [G.ball(0.55), 0.75],
-    ],
-    prime: () => [[new THREE.DodecahedronGeometry(1.05)]],
-    choir: () => [
-      [G.ball(0.8)],
-      [G.ball(0.25), 1.2],
-      [G.ball(0.25), -0.6, 0, 1.05],
-      [G.ball(0.25), -0.6, 0, -1.05],
-    ],
-    pendulum: () => [[G.ball(0.75)], [G.can(0.06, 1.6), 0, 1.1], [G.ball(0.3), 0, 1.9]],
-    lens: () => [[G.ring(0.95, 0.24), 0, 0, 0, 0.9]],
-    fever: () => [[new THREE.OctahedronGeometry(1.25)]],
-    frost: () => [[G.rock(1)], [G.cone(0.3, 0.8, 5), 0, 1.2]],
-    vault: () => [[G.box(1.5, 1.5, 1.5)], [G.box(1.7, 0.2, 1.7)]],
-    herald: () => [[G.cone(0.9, 2, 18), 0, 0.2]],
-    colossus: () => [[G.ball(1.25)], [G.ring(1.9, 0.13), 0, 0, 0, 1.25, 0.2]],
-    mayfly: () => [
-      [G.ball(0.5)],
-      [G.box(1.1, 0.06, 0.6), 0.85, 0.2, 0, 0, 0.4],
-      [G.box(1.1, 0.06, 0.6), -0.85, 0.2, 0, 0, -0.4],
-    ],
-    echo: () => [[G.ball(0.4)], [G.ring(0.8, 0.08), 0, 0, 0, 1.3], [G.ring(1.25, 0.08), 0, 0, 0, 1.3]],
-    drum: () => [[G.can(1, 1.1)], [G.can(1.12, 0.16), 0, 0.5], [G.can(1.12, 0.16), 0, -0.5]],
-    moth: () => [
-      [G.ball(0.55)],
-      [G.cone(0.75, 1.3, 3), 0.95, 0, 0, 0, 1.57],
-      [G.cone(0.75, 1.3, 3), -0.95, 0, 0, 0, -1.57],
-    ],
-    umbra: () => [[G.ball(0.95)], [G.ring(1.3, 0.24), 0, 0, 0, 1.57]],
-  };
+  // The worlds are in the library, shared/assets/nature/poster-worlds.js.
+  const worldModel = (type, mat) => Assets.make('poster-world-' + type, mat);
   let globes = [];
   const dotGeo = new THREE.CircleGeometry(0.07, 12);
   function drop(o) {
@@ -307,14 +252,8 @@
     for (let i = globes.length; i < s.worlds.length; i++) {
       const type = s.worlds[i].type,
         group = new THREE.Group(),
-        body = new THREE.Group(),
-        mat = toon(SLOT[i]);
-      for (const [geo, x = 0, y = 0, z = 0, rx = 0, rz = 0] of BODY[type]()) {
-        const m = new THREE.Mesh(geo, mat);
-        m.position.set(x, y, z);
-        m.rotation.set(rx, 0, rz);
-        body.add(m);
-      }
+        mat = toon(SLOT[i]),
+        body = worldModel(type, mat);
       const hit = new THREE.Mesh(
         new THREE.SphereGeometry(1.8, 8, 6),
         new THREE.MeshBasicMaterial({ visible: false }),

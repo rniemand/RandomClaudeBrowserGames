@@ -25,18 +25,20 @@ Browser side:
 
 - `src/main.js`: title, menus, settings, saving, main loop.
 - `src/game.js`: selection, orders, hotkeys, command card, HUD.
-- `src/render.js`: drawing, effects, fog, minimap. `src/models.js`: every mesh and sprite. `src/raster.js`: the software renderer.
+- `src/render.js`: drawing, effects, fog, minimap. `src/models.js`: bakes the models of the library into sprites and keeps them. The software renderer is `shared/sprites.js`.
 - `src/audio.js`: synthesised effects, voices and music.
 
 ## Common changes
 
 - **Balance:** edit `data.js`, then run the tests and both tools below.
-- **New unit or building:** add it to `data.js`, give it a model in `UM` or `BM` in `models.js`, and check it in the gallery. March types start with `m_`, Cinderborn with `c_`; `world.type(player, role)` picks the right one.
+- **New unit or building:** add it to `data.js`, give it a model in `UM` of `actors/ember-armies.js` or `BM` of `buildings/ember-towns.js` in `shared/assets/`, and its name in `MARCH` or `CINDER` in `models.js`. Check it in the gallery. `m_worker` is `march-worker` in the library, and `c_worker` is `cinder-worker`. March types start with `m_`, Cinderborn with `c_`; `world.type(player, role)` picks the right one.
 - **New mission:** add an object to the campaign's list with `make(difficulty)`, which builds a map and world and sets `w.script`, called every half second. End it with `w.finish(win, reason)`. Give it a `w.testPlan` so the scripted player can play it. Missions open in list order, and progress is stored by mission `id`.
 
 ## Controls
 
-From `shared/` it uses `save.js`, `sound.js`, `page.js`, `numbers.js`, `full-screen.js` and `pad.js`. They are classic scripts, which load before the modules and give them `Synth`, `SaveSlot`, `runLoop()` and `clock()` as globals. `sim.js`, `ai.js`, `map.js`, `campaign.js` and `data.js` also run in Node as modules, for the tests, so they must not use them: that is why `clamp()` and `rng()` stay in `data.js`.
+From `shared/` it uses `save.js`, `sound.js`, `page.js`, `numbers.js`, `sprites.js`, `random.js`, `full-screen.js` and `pad.js`. They are classic scripts, which load before the modules and give them `Synth`, `SaveSlot`, `runLoop()` and `clock()` as globals. `sim.js`, `ai.js`, `map.js`, `campaign.js` and `data.js` also run in Node as modules, for the tests, so they must not use them: that is why `clamp()` and `rng()` stay in `data.js`.
+
+Its models are in the library, `shared/assets/`: `actors/ember-armies`, `buildings/ember-towns`, `nature/ember-woods`, with the kit `embermarch`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 - **Controller:** the map is at the end of `src/main.js`. See `CONTROLLER.md` in the root. It works the menus while a `.shade` is on the page.
 - **Full screen:** a button in the menus, hidden where the browser cannot do it.

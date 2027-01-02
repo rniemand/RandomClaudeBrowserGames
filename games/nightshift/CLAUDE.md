@@ -8,7 +8,7 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 
 - `floors.js`: the ten floors as text maps, with guards' rounds, cameras, tips and target times. Its header explains every tile.
 - `sim.js`: one night on a floor (`Night`), badges, coats and saves. No drawing or browser features.
-- `models.js`: building, cat, guards and exhibits, all simple shapes.
+- `models.js`: the building of each floor (`FLOORING`). Cat, guards and exhibits come from the library.
 - `world.js`: everything 3D, and the signs over heads (`World`). Never changes the night.
 - `sound.js`: synthesised effects.
 - `main.js`: input, menus, tips, saving, main loop.
@@ -16,6 +16,8 @@ It came from `IDEAS.md`. Its theme, names and art are original; keep it that way
 - `tools/balance.mjs`: checks floors, senses and saves.
 
 From `shared/` it uses `basics.js`, `save.js`, `sound.js`, `page.js`, `scene.js`, `full-screen.js` and `pad.js`, and only in the check `tools/rules.mjs`.
+
+Its models are in the library, `shared/assets/`: `actors/museum-night`, `things/museum-things`, with the kit `nightshift`. Change a model there, and **add every new one there**, not here: see [its README](../../shared/assets/README.md).
 
 These are classic scripts sharing globals, so top-level names must not clash. A tile is one metre. `x` is right and `y` is down the map (`z` when drawn). Angles are from `atan2(y, x)`, so 90 degrees is down.
 
