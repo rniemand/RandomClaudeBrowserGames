@@ -43,6 +43,7 @@ Work on any game from the repo root. Find it here by its title or its folder, re
 | Knock Knock | `games/knock-knock` | First-person 3D incremental for children: punch through twelve walls to a garden party, with a joke behind each | `sim.js` | `node games/knock-knock/tools/balance.mjs` |
 | Lamplighter | `games/lamplighter` | Daily light puzzle with mirrors and prisms | `sim.js` | `node games/lamplighter/tools/balance.mjs 25` |
 | Last One Spinning | `games/last-one-spinning` | Incremental about battling spinning tops | `sim.js` | `node games/last-one-spinning/tools/balance.mjs` |
+| Little Faith | `games/little-faith` | Deck-building card game: a very small god wins followers from rival gods, in nine villages of five days | `sim.js`, `cards.js` | `node games/little-faith/tools/balance.mjs` |
 | Loaf and Order | `games/loaf-and-order` | Incremental tower defense for children: kitchen tools on the rim of a tin bake crowds of runaway buns | `sim.js`, `data.js` | `node games/loaf-and-order/tools/balance.mjs` |
 | Long Haul | `games/long-haul` | Trading by airship between floating towns, before winter comes | `sim.js`, `text.js` | `node games/long-haul/tools/balance.mjs` |
 | Looks Good to Me | `games/looks-good-to-me` | Incremental about an AI that merges code for users | `sim.js`, `text.js` | `node games/looks-good-to-me/tools/balance.mjs` |

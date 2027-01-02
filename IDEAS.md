@@ -4,7 +4,7 @@ Games we have agreed to build, in the suggested order. Titles are provisional un
 
 They were picked to fill gaps. In December 2026 four of the eight games were incrementals and the others were mostly real-time, so the first seven are not incrementals. Looks Good to Me, Attractive Nuisance, Last One Spinning, All Ships, Twofold, AI Slop Incremental, Bone Idle, High and Dry, Fussy Eaters, Kitted Out, Fright Switch, Goat Boat, Do As I Say, Dust Bunnies, A Million Candles, Running Late, Well Preserved, Dead Ringer, As Advertised, Bee Line, Mulch Ado, Knight Mail, Streets Ahead, Face the Music, Can Do, Rest in Paint, On a Roll, Fare Fight, Rubble and Squeak, Loaf and Order, Snow Problem and The Last Straw were asked for later.
 
-The first seven, Hexwright, Marginalia, Long Haul, Murmuration and Undergrowth are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Small Gods on, adds more kinds of game that are not here yet.
+The first seven, Hexwright, Marginalia, Long Haul, Murmuration, Undergrowth, Kettle's On and Little Faith are built. The second batch, from Hexwright on, fills what was still missing: tactics, words, trading, music, exploration, time management and two players. The third, from Little Faith on, adds more kinds of game that are not here yet.
 
 ## Status
 
@@ -57,7 +57,7 @@ The first seven, Hexwright, Marginalia, Long Haul, Murmuration and Undergrowth a
 | [Undergrowth](games/undergrowth) | Exploration: a beetle in a garden after a storm | Large | ✅ Built |
 | [Kettle's On](games/kettles-on) | Time management: a tea room for ghosts | Medium | ✅ Built |
 | Conkers | Two players, one screen | Small | ⬜ Not started |
-| Small Gods | Card game | Medium | ⬜ Not started |
+| [Little Faith](games/little-faith) | Card game about very small gods | Medium | ✅ Built |
 | Clockwork | Machine-building puzzle | Medium | ⬜ Not started |
 | Eighteen Roofs | Mini golf | Medium | ⬜ Not started |
 | Tidepool | Creature breeding | Medium | ⬜ Not started |
@@ -220,14 +220,9 @@ The statuses are ⬜ Not started, 🚧 In progress and ✅ Built. Change a game'
 - **Main problem:** both players need fair controls on one phone or one keyboard, and the swing must feel weighty. Try the swing on its own first.
 - **Size:** small. A match is about two minutes.
 
-## Small Gods: a card game
+## Little Faith: a card game
 
-**Status:** ⬜ Not started
-
-- **Play:** you are the god of something minor, like doorknobs. Play miracles from a deck to win followers from rival gods, and build the deck as you go.
-- **Why come back:** runs with a different god, each with its own starting deck and way to win, and rivals who change from run to run.
-- **Main problem:** cards that combine in surprising ways without one deck always winning. Have simulated players draft and play thousands of runs, and look for cards nobody should take or skip.
-- **Size:** medium. The title is also that of a well-known novel, so choose another before starting.
+**Status:** ✅ Built. See [its notes](games/little-faith/CLAUDE.md). It was called Small Gods here, which is the title of a well-known novel.
 
 ## Clockwork: a machine-building puzzle
 

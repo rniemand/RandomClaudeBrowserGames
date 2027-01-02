@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Faith</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23274b6d'/><ellipse cx='16' cy='6' rx='7' ry='2' fill='none' stroke='%23ffe38a' stroke-width='1.500'/><circle cx='16' cy='18' r='9' fill='%23e9b53c'/><circle cx='13' cy='17' r='1.300' fill='%232b2540'/><circle cx='19' cy='17' r='1.300' fill='%232b2540'/><path d='M13 21q3 3 6 0' stroke='%232b2540' stroke-width='1.300' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <header id="top">
+    <div id="me" class="god"><i></i><b></b><small></small></div>
+    <div id="middle"><p id="day"></p><div id="tally" aria-hidden="true"></div><button id="way" data-at="way"><i></i><span></span></button></div>
+    <div id="them" class="god"><i></i><b></b><small></small></div>
+    <button id="menuButton" data-at="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+  </header>
+  <div id="habits"></div>
+  <section id="street" aria-label="The street">
+    <div id="hills" aria-hidden="true"></div>
+    <div id="houses" aria-hidden="true"></div>
+    <div id="people" aria-hidden="true"></div>
+    <div id="spots"></div>
+    <div id="pops" aria-hidden="true"></div>
+    <p id="banner" aria-hidden="true"></p>
+  </section>
+  <section id="bar">
+    <div id="prayers" role="img"></div>
+    <div id="say"><p id="words" role="status"></p><button id="doIt" class="main" data-at="doit" hidden>Play it</button></div>
+    <div id="sides"><button id="deckButton" data-at="deck" aria-label="Your deck"></button><button id="endDay" data-at="end"><span>End the day</span><kbd class="keys">E</kbd></button></div>
+  </section>
+  <section id="hand" aria-label="Your hand"></section>
+</main>
+
+<dialog id="start" aria-labelledby="startTitle">
+  <div id="startArt" aria-hidden="true"></div>
+  <h1 id="startTitle">Little Faith</h1>
+  <p>You are a god of something very small. Nine villages, five days in each, and always somebody else who wants to be believed in.</p>
+  <button id="goOn" class="main" data-first hidden></button>
+  <h2 id="chooseTitle">Who will you be?</h2>
+  <div id="gods"></div>
+  <div id="chosen"></div>
+  <div class="row"><button id="startMenu">Menu</button><button data-full-screen hidden>Full screen</button><a href="../../index.html" data-all-games>All games</a></div>
+</dialog>
+<dialog id="step" aria-labelledby="stepTitle">
+  <div id="stepTop"></div>
+  <h2 id="stepTitle"></h2>
+  <p id="stepText"></p>
+  <div id="stepBody"></div>
+  <div class="row" id="stepButtons"></div>
+  <div class="row foot"><button id="stepDeck">Your deck</button><button id="stepMenu">Menu</button></div>
+</dialog>
+<dialog id="cards" aria-labelledby="cardsTitle">
+  <header><h2 id="cardsTitle"></h2><button class="close main">Done</button></header>
+  <p id="cardsText"></p>
+  <div id="cardList"></div>
+</dialog>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <header><h2 id="menuTitle">Menu</h2><button class="close main">Go on</button></header>
+  <div class="row"><button id="soundButton"></button><button id="musicButton"></button><button data-full-screen hidden>Full screen</button><button id="allCards">All miracles</button></div>
+  <h3>How to win a village</h3>
+  <ol class="how">
+    <li>Each village has nine people and five days. When the fifth day ends, whoever has more followers wins. A draw goes to you.</li>
+    <li>You have three prayers and five cards a day. Press a card, then a person. Or drag it there.</li>
+    <li>The marks at the top show what the rival does this evening, and where. Charm people before it comes, or sway them back.</li>
+    <li>If everybody follows you, you win at once. Every god also has a way to win at once that is theirs alone.</li>
+    <li>Losing a village puts out a candle. When the last one is out, you are forgotten.</li>
+  </ol>
+  <h3>Words on the cards</h3>
+  <dl id="glossary"></dl>
+  <p class="keys"><b>Keys:</b> arrows and Enter reach everything. Quicker: <kbd>1</kbd> to <kbd>0</kbd> choose a card, <kbd>E</kbd> ends the day, <kbd>V</kbd> shows your deck, <kbd>Esc</kbd> puts a card back or opens this menu.</p>
+  <div class="row last"><button id="toStart">Title page</button><button id="giveUp">Give up this journey</button><a href="../../index.html" data-all-games>All games</a><button id="reset">Forget everything</button></div>
+  <p id="sureUp" hidden>This ends the journey you are on. Are you sure? <button id="yesUp">Yes, give up</button> <button id="noUp">No, go on</button></p>
+  <p id="sure" hidden>This throws away your journey, your wins and the gods you have met. Are you sure? <button id="yes">Yes, forget it all</button> <button id="no">No, keep it</button></p>
+</dialog>
+<dialog id="elsewhere" aria-labelledby="elsewhereTitle">
+  <h2 id="elsewhereTitle">Playing somewhere else</h2>
+  <p>This game was opened in another tab, so it has stopped here.</p>
+  <button id="reload" class="main">Play here instead</button>
+</dialog>
+
+<script defer src="../../shared/basics.js"></script>
+<script defer src="../../shared/random.js"></script>
+<script defer src="../../shared/save.js"></script>
+<script defer src="../../shared/sound.js"></script>
+<script defer src="../../shared/page.js"></script>
+<script defer src="../../shared/players.js"></script>
+<script defer src="../../shared/messages.js"></script>
+<script defer src="../../shared/full-screen.js"></script>
+<script defer src="../../shared/pad.js"></script>
+<script defer src="cards.js"></script>
+<script defer src="sim.js"></script>
+<script defer src="art.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="main.js"></script>
+</body>
+</html>
